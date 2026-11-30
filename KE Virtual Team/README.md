@@ -1,0 +1,152 @@
+# KE Virtual Engineering Team
+
+An implementation of *Virtual Engineering Team & Agentic Fabric Specification* (the PDF in this folder). The team has four isolated Claude agents in a hub-and-spoke layout:
+
+| Agent | Role | Receives | Hands off |
+|---|---|---|---|
+| **ROUTER_AGENT** (hub) | Intake, intent classification, DAG decomposition, dispatch | user request, approved nodes | one spoke per cycle |
+| **BUILDER_AGENT** | Architecture and implementation | `ROUTED`, `NEEDS_REVISION` | `IN_TEST` → Tester |
+| **TESTER_AGENT** | Adversarial verification | `IN_TEST` | `APPROVED` → Router · `NEEDS_REVISION` → Builder · `MAINTENANCE_TUNING` → Maintenance |
+| **MAINTENANCE_AGENT** | Prompt and config tuning | `MAINTENANCE_TUNING` | `IN_TEST` → Tester · code bugs via Router |
+
+Agents exchange only `AgenticFabricHandoffPayload` JSON (spec 2.1). Each call is stateless, so the Tester never sees the Builder's reasoning.
+
+You can run the team three ways: from the web interface, from Terminal, or inside Claude Code.
+
+## 1. KE Virtual Team Workbench (index.html)
+
+Start it the same way as the KE Workbench:
+
+```bash
+cd "KE Virtual Team"
+source .venv/bin/activate
+pip install -e ".[dev]"          # once, after each update
+export ANTHROPIC_API_KEY=...     # needed for real runs
+python3 proxy.py                 # opens http://localhost:3001/  (index.html)
+```
+
+Options:
+- `python3 proxy.py --demo` uses sample data and scripted agents, with no API calls.
+- `--port 3005` picks another port. The default, 3001, keeps it clear of the KE Workbench on :3000.
+- `--no-open` stops it opening the browser.
+
+If you double-click `index.html` without the launcher, the page shows these steps instead.
+
+The layout matches the KE Workbench: `index.html`, `assets/` (including the Workbench's own `ke-theme.css` and `ke-bridge.js`) and `tools/`. You get the same grouped sidebar, tabs, status pill and light/dark setting.
+
+| Group | Tool | What it does |
+|---|---|---|
+| | **Overview** | Readiness, counts, the lifecycle, the working loop |
+| Operate | **Run Console** | Write a request, attach files or built registry entries, start a run, follow it live, stop it |
+| | **Operations Dashboard** | KPIs, team load, run history; each run's timeline, artifacts, criteria, logs and record; Run again; Save to registry |
+| Registry | **Agent Registry** | **Virtual Team:** versioned prompts with the protected lines enforced. **Semantic Services:** Inbound, Processing, Outbound and Common (shared) agents and microservices, each with spec, contract, guardrails, dependencies, system prompt, status, spec history, versions and runs; Build, Re-test, Extend |
+| Knowledge & versions | **Document Library** | Versioned reference documents (PDF, Markdown, Office, images, RDF and more), read in place. Seeded with the Agentic Fabric Specification, the **KE Virtual Team Design** and the release notes |
+| | **Releases & Versions** | Unreleased changes, cutting a release, release history with notes and manifests; Git status, commit and tag for this folder |
+| Reference | **Fabric Reference** | Routing matrix, allowed handoffs, guardrails, handoff schema |
+
+### Version control
+
+- **Virtual Team prompts.** Every edit or adopted patch is a new version. Runs record the versions they used.
+- **Semantic Services entries.** Spec edits create spec revisions, with the previous spec kept. Approved builds become numbered versions with their files.
+- **Documents.** Every upload is a new version. All versions stay readable.
+- **Change log.** Every change is appended to `registry/changelog.jsonl`.
+- **Releases.** A release pins the exact version of every prompt, entry and document in `releases/<version>/manifest.json`. It also lists the changes and regenerates the **KE Virtual Team Workbench release notes**: a new version in the library, plus `RELEASE_NOTES.md` here.
+- **Git.** Releases can commit this folder and tag it as `vt-v<version>`. It never commits files outside this folder. Push with your usual Git client.
+
+The first start seeds the library and cuts release **1.0.0**. The history before that (0.1.0, 0.2.0) is recorded too.
+
+### Storage
+
+Everything lives in this folder as plain files. Commit everything except `runs/`:
+
+| Path | Holds |
+|---|---|
+| `registry/` | Prompt versions, Semantic Services catalog and builds, settings, change log |
+| `docs/` | Document library and every document version |
+| `releases/` | Release history and manifests |
+| `RELEASE_NOTES.md` | The generated release notes |
+| `runs/` | One folder per run (git-ignored) |
+
+The server listens on `127.0.0.1` only. Write requests must carry an `X-KE-VT` header and come from the same origin. HTML documents in the library are served sandboxed. Runs started from Terminal also use the registry's active prompts and appear on the dashboard.
+
+## 2. Terminal (Anthropic API)
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+export ANTHROPIC_API_KEY=...
+
+# The spec's first virtual training loop (section 7.2: token-bucket rate limiter)
+python -m ke_fabric --verify --execute-tests
+
+# Your own request, starting from existing KE files
+python -m ke_fabric "Build a SHACL validation service for the HR Advisory ontology" \
+    --context-dir ../ontology --execute-tests
+```
+
+Each run writes to `runs/<timestamp>-<task>/`:
+- `workspace/`: the approved artifacts
+- `transcript.jsonl`: every handoff payload, for audit and replay
+- `final_payload.json` (or `last_payload_unapproved.json` if the run stopped)
+- `prompt_patches/`: Maintenance Agent prompt changes that the Tester approved. **These are not applied automatically.** Review them, copy the ones you accept into a directory, and pass that with `--prompt-dir`.
+
+Useful options: `--model` (default `claude-sonnet-5-5`, or set `KE_FABRIC_MODEL`), `--router-model claude-haiku-5-5`, `--max-steps`, `--max-tokens`, `--no-runtime-contract`, `--print-schema`.
+
+## 3. Inside Claude Code
+
+The `.claude/` folder gives Claude Code the same team:
+- `.claude/agents/builder-agent.md`, `tester-agent.md` and `maintenance-agent.md` are subagents with the spec prompts. The Tester has no edit tools, so it cannot fix the code it is judging.
+- `.claude/commands/fabric.md` makes the main session act as the Router hub: `/fabric <request>`.
+
+## Where this goes beyond the spec's reference loop
+
+The reference loop in spec 7.1 trusts each model's JSON. The runtime here enforces the rules in code:
+
+- **State machine (`fsm.py`)**: every handoff is checked against the allowed `(state, target)` pairs for the agent that produced it, and against the routing matrix (3.3) for the Router. Only the Tester can set `APPROVED`. The Builder must always hand to the Tester. Maintenance and Tester may not change code artifacts (6.3).
+- **Rejected handoffs** go back to the same agent with an `ERROR` entry explaining why (`--max-retries`, default 2). After that the run stops.
+- **Immutable fields**: `task_id`, `parent_task_id` and `original_user_prompt` cannot be changed. `source_agent` is stamped by the runtime. `feedback_logs` is append-only.
+- **Prompt-patch invariant (6.3)**: a patch must keep the role declaration and every `NEVER` / `ALWAYS` / `must` guardrail line word for word.
+- **Bounded loops**: `--max-steps` (default 40) stops a Builder/Tester loop that never converges.
+- **DAG execution**: after a node is `APPROVED`, control returns to the Router if `state_variables.pending_nodes` is not empty.
+- **Real test evidence** (`--execute-tests`, opt-in): before the Tester rules, the runtime runs the Builder's pytest files and adds the real output to `feedback_logs`. This runs model-written code on your machine.
+- **Path safety**: artifact paths that escape the workspace are rejected.
+- **Model and token settings**: the spec's `claude-3-7-sonnet` and `max_tokens=4096` are out of date and too small for complete files. This runtime streams responses, defaults to 32k tokens and reports truncation as an error.
+
+### Runtime contract
+
+The four system prompts in `ke_fabric/prompts/` are the spec's text, unchanged. `runtime_contract.md` is added after each one. It states the conventions the runtime relies on: JSON-only replies, and the `pending_nodes`, `current_node`, `completed_nodes` and `prompt_patches` keys in `state_variables`. Pass `--no-runtime-contract` to run the prompts exactly as the spec gives them.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+The 32 tests use scripted agents, so they make no API calls. They cover spec paths A and B, maintenance escalation, every hub guardrail, decomposition, real test execution, the API runner and the web API. The web API tests cover CSRF protection, runs from the browser, stop and re-run, prompt versioning with the protected lines, building Semantic Services entries with their dependencies, document versions, releases and change log, and Git commits scoped to this folder.
+
+## Layout
+
+```
+ke_fabric/
+  prompts/          router.md builder.md tester.md maintenance.md runtime_contract.md
+  schema.py         handoff JSON schema + validation
+  fsm.py            lifecycle state machine and routing rules
+  agents.py         isolated per-agent Claude execution
+  runtime.py        hub loop, guards, DAG walk, run records
+  executor.py       optional pytest execution
+  workspace.py      safe artifact read/write
+  registry.py       Virtual Team prompt versions + Semantic Services catalog
+  library.py        versioned document library
+  releases.py       releases, manifests, release notes
+  history.py        change log and folder-scoped Git
+  seed/             KE Virtual Team Design (seeded into the library)
+  cli.py
+  web/              server, run launcher, read model, demo
+index.html          the workbench shell
+assets/             ke-theme.css and ke-bridge.js (from the KE Workbench), vt-* shell and tool styles/scripts
+tools/              one page per tool
+proxy.py            starts the workbench on :3001
+.claude/agents/     Claude Code subagents
+.claude/commands/   /fabric hub command
+tests/
+```

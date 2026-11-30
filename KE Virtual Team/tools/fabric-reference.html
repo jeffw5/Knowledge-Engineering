@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric Reference — KE Virtual Team</title>
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<link rel="stylesheet" href="../assets/vt.css">
+<script src="../assets/vt.js"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <header>
+    <div class="eyebrow">Reference <span class="sep">•</span> Agentic Fabric Specification §2–§6</div>
+    <h1>Fabric reference</h1>
+    <p class="lede">The rules the hub enforces on every handoff. These are checked in code, not left to the agents.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">§3.3</div><h2>Routing matrix</h2>
+    <div class="card tw"><table>
+      <thead><tr><th>Intent</th><th>Dispatched to</th><th>State</th><th>Typical signals</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">SYSTEM_BUILD</td><td data-agent="BUILDER_AGENT" class="ag">Builder</td><td><span class="state">ROUTED</span></td><td>create, build, architect, implement, scaffold</td></tr>
+        <tr><td class="mono">SYSTEM_TEST</td><td data-agent="TESTER_AGENT" class="ag">Tester</td><td><span class="state IN_TEST">IN_TEST</span></td><td>test, verify, benchmark, validate, check edge cases</td></tr>
+        <tr><td class="mono">PROMPT_OPTIMIZATION</td><td data-agent="MAINTENANCE_AGENT" class="ag">Maintenance</td><td><span class="state MAINTENANCE_TUNING">MAINTENANCE_TUNING</span></td><td>refine prompt, fix drift, optimize token count</td></tr>
+        <tr><td class="mono">BUG_FIX</td><td data-agent="BUILDER_AGENT" class="ag">Builder</td><td><span class="state NEEDS_REVISION">NEEDS_REVISION</span></td><td>failure log, stack trace, fix error</td></tr>
+        <tr><td class="mono">DECOMPOSITION_NODE</td><td data-agent="ROUTER_AGENT" class="ag">Router</td><td>first sub-task</td><td>multi-intent requests; remaining sub-tasks wait in <code>pending_nodes</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">§2.2 · §4–§6</div><h2>Who may hand off what</h2>
+    <div class="card tw"><table>
+      <thead><tr><th>Agent</th><th>Allowed handoffs</th></tr></thead>
+      <tbody>
+        <tr><td class="ag" data-agent="ROUTER_AGENT">Router</td><td>exactly one spoke per cycle, per the routing matrix; never <span class="state APPROVED">APPROVED</span></td></tr>
+        <tr><td class="ag" data-agent="BUILDER_AGENT">Builder</td><td><span class="state IN_TEST">IN_TEST</span> → Tester, always</td></tr>
+        <tr><td class="ag" data-agent="TESTER_AGENT">Tester</td><td><span class="state APPROVED">APPROVED</span> → Router · <span class="state NEEDS_REVISION">NEEDS_REVISION</span> → Builder · <span class="state MAINTENANCE_TUNING">MAINTENANCE_TUNING</span> → Maintenance; may not change artifacts</td></tr>
+        <tr><td class="ag" data-agent="MAINTENANCE_AGENT">Maintenance</td><td><span class="state IN_TEST">IN_TEST</span> → Tester · code bugs <span class="state NEEDS_REVISION">NEEDS_REVISION</span> → Router; may not change artifacts</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Runtime</div><h2>Hub guardrails</h2>
+    <ul class="plain bullets">
+      <li><b>Immutable fields.</b> <code>task_id</code>, <code>parent_task_id</code> and <code>original_user_prompt</code> cannot change; <code>source_agent</code> is stamped by the hub.</li>
+      <li><b>Append-only log.</b> No agent can remove earlier <code>feedback_logs</code> entries.</li>
+      <li><b>Rejected handoffs</b> go back to the same agent with the reason, up to the retry limit; then the run fails.</li>
+      <li><b>Prompt patches</b> must keep the specification’s role line and every NEVER / ALWAYS / must guardrail word for word, and are never applied without your review.</li>
+      <li><b>Step limit</b> stops a Builder–Tester loop that never converges.</li>
+      <li><b>Workspace safety.</b> Artifact paths that escape the workspace are rejected.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="eyebrow">§2.1</div><h2>Handoff payload schema</h2>
+    <pre class="pre" id="schema">Loading…</pre>
+  </section>
+</div>
+<script src="fabric-reference.js"></script>
+</body>
+</html>

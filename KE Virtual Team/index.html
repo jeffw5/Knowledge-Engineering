@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KE Virtual Team Workbench</title>
+<script src="assets/vt-theme-init.js"></script>
+<link rel="stylesheet" href="assets/ke-theme.css">
+<link rel="stylesheet" href="assets/vt-shell.css">
+<script src="assets/vt-tools.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sb" id="sb" aria-label="Virtual team navigation">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">VT</div>
+      <div class="brand-x">
+        <div class="brand-t">KE Virtual Team</div>
+        <div class="brand-s">Workbench · agentic fabric &amp; semantic services</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sb-foot">
+      <a id="relLbl" data-open="releases">Release …</a> · <a id="specLnk">Agentic Fabric Specification</a><br>
+      <span id="homeLbl">Home folder …</span>
+    </div>
+  </aside>
+  <div class="scrim" id="drawerScrim"></div>
+
+  <main class="main">
+    <div class="top">
+      <button class="iconbtn" id="sbToggle" title="Toggle navigation" aria-label="Toggle navigation">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      </button>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="tool-acts">
+        <button class="iconbtn" id="reloadBtn" title="Reload this tool" aria-label="Reload this tool">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg>
+        </button>
+        <button class="iconbtn" id="popoutBtn" title="Open this tool in its own window" aria-label="Open in new window">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h4.5V7"/><path d="M13.5 2.5 7.5 8.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg>
+        </button>
+      </div>
+      <div class="ctrls">
+        <button class="pill" id="runPill" title="Runs in progress">
+          <span class="dot"></span><span class="lbl" id="runLbl">No active runs</span>
+        </button>
+        <button class="pill" id="fabPill" title="Fabric settings">
+          <span class="dot"></span><span class="lbl" id="fabLbl">Fabric…</span>
+        </button>
+        <button class="theme" id="themeBtn" aria-label="Toggle light / dark mode">
+          <svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"/></svg>
+          <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>
+          <span class="lbl" id="themeLbl">Light</span>
+        </button>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div class="loading" id="loading">Loading…</div></div>
+  </main>
+</div>
+
+<div class="scrim" id="popScrim"></div>
+<div class="pop" id="pop" role="dialog" aria-label="Fabric settings">
+  <h3>Fabric settings</h3>
+  <div class="sub">Applied to every run started from this interface. Each run records the settings it used.</div>
+  <div class="body">
+    <div class="envlist" id="envList"></div>
+    <div class="fld">
+      <label for="modelIn">Default model</label>
+      <input id="modelIn" autocomplete="off" spellcheck="false" placeholder="claude-sonnet-5-5">
+      <div class="hint">Per-agent overrides live in the Agent Registry.</div>
+    </div>
+    <div class="fld">
+      <label for="routerIn">Router model <span class="opt">optional</span></label>
+      <input id="routerIn" autocomplete="off" spellcheck="false" placeholder="same as default">
+    </div>
+    <div class="fld3">
+      <div class="fld"><label for="stepsIn">Max steps</label><input id="stepsIn" type="number" min="3" max="200"></div>
+      <div class="fld"><label for="retriesIn">Retries</label><input id="retriesIn" type="number" min="0" max="5"></div>
+      <div class="fld"><label for="tokensIn">Max tokens</label><input id="tokensIn" type="number" min="1024" max="128000" step="1024"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="execIn"> <span><b>Run the Builder's tests for real</b> before the Tester rules. Executes generated code on this computer.</span></label>
+    <label class="check"><input type="checkbox" id="contractIn"> <span><b>Append the runtime contract</b> to each agent prompt (recommended).</span></label>
+    <div class="row">
+      <span class="msg" id="popMsg"></span>
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn pri" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+<div class="filemode" id="fileMode" hidden>
+  <div class="fm-card">
+    <div class="mark">VT</div>
+    <div class="eyebrow">KE Virtual Team Workbench</div>
+    <h1>Start the workbench server first</h1>
+    <p>Like the KE Workbench, this page needs its local server to run the team and save changes. In Terminal:</p>
+    <pre id="fmCmd"><span id="cdLine">cd "KE Virtual Team"</span>
+source .venv/bin/activate
+python3 proxy.py</pre>
+    <p>Your browser opens <b>http://localhost:3001/</b>. Add <code>--demo</code> to try it with sample data and no API calls.</p>
+  </div>
+</div>
+<script src="assets/vt-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* KE Virtual Team — tool registry (shared by the shell and the overview page).
+   Same shape as the KE Workbench's ke-registry.js, so these tools can also be
+   listed in the Workbench's "Agents & operations" group. */
+window.VT_REGISTRY = {
+  version: '1.0.0',   // replaced at runtime by the latest release from the Releases tool
+  groups: [
+    {
+      id: 'operate', label: 'Operate', eyebrow: 'Run the fabric',
+      blurb: 'Hand requests to the team, watch every handoff live, and stop or re-run work.',
+      tools: [
+        { id: 'run-console', code: 'RC', file: 'tools/run-console.html', title: 'Run Console', live: true,
+          desc: 'Write a request, attach files or built registry entries, and start a run. Follow it handoff by handoff and stop it if needed.',
+          functions: ['Launch', 'Live progress'] },
+        { id: 'ops-dashboard', code: 'OD', file: 'tools/ops-dashboard.html', title: 'Operations Dashboard', live: true,
+          desc: 'Every run with status, revision cycles and hub rejections; per-agent load; the full handoff timeline, artifacts and logs; re-run and register results.',
+          functions: ['Change monitoring', 'Governance workflow'] }
+      ]
+    },
+    {
+      id: 'registry', label: 'Registry', eyebrow: 'Agents & services',
+      blurb: 'The Virtual Team and the Semantic Services agents and microservices it builds.',
+      tools: [
+        { id: 'agent-registry', code: 'AR', file: 'tools/agent-registry.html', title: 'Agent Registry', live: true,
+          desc: 'Virtual Team agents with versioned prompts, and the Semantic Services catalog — inbound, processing and outbound agents and microservices — with specs, contracts, guardrails, dependencies and every approved build. Build, re-test or extend any entry.',
+          functions: ['Artifact versioning', 'Governance workflow', 'Impact visualization'] }
+      ]
+    },
+    {
+      id: 'knowledge', label: 'Knowledge & versions', eyebrow: 'Documents, change log, releases',
+      blurb: 'Reference documents under version control, and the release history of the workbench.',
+      tools: [
+        { id: 'document-library', code: 'DL', file: 'tools/document-library.html', title: 'Document Library', live: true,
+          desc: 'Reference documents — the fabric specification, the KE Virtual Team design, standards, release notes — with every version kept. Upload new documents or new versions and read them here.',
+          functions: ['Artifact versioning'] },
+        { id: 'releases', code: 'RL', file: 'tools/releases.html', title: 'Releases & Versions', live: true,
+          desc: 'Unreleased changes from the change log, release history with notes and manifests, cutting a release, and Git status, commit and tag for this folder.',
+          functions: ['Artifact versioning', 'Change monitoring'] }
+      ]
+    },
+    {
+      id: 'reference', label: 'Reference', eyebrow: 'How the fabric works',
+      blurb: 'The contract every handoff follows.',
+      tools: [
+        { id: 'fabric-reference', code: 'FR', file: 'tools/fabric-reference.html', title: 'Fabric Reference',
+          desc: 'Lifecycle state machine, routing matrix, hub guardrails and the handoff JSON schema.',
+          functions: [] }
+      ]
+    }
+  ]
+};
+window.VT_TOOLS = {};
+window.VT_REGISTRY.groups.forEach(function (g) { g.tools.forEach(function (t) { t.group = g.id; window.VT_TOOLS[t.id] = t; }); });

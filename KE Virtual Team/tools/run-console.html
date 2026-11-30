@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run Console — KE Virtual Team</title>
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<link rel="stylesheet" href="../assets/vt.css">
+<script src="../assets/vt.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Operate <span class="sep">•</span> Run Console</div>
+    <h1>Hand a request to the team</h1>
+    <p class="lede">The Router classifies the request and dispatches it; the Builder and Tester loop until the Tester approves. Follow every handoff on the right, and stop the run at any point.</p>
+  </header>
+  <div id="envWarn"></div>
+  <section class="split r">
+    <div class="card">
+      <div class="card-h"><span class="t">New run</span></div>
+      <form class="form card-body" id="runForm">
+        <div class="fld">
+          <label for="req">Request</label>
+          <textarea id="req" rows="9" placeholder="e.g. Build a SHACL validation service for the HR Advisory 360 ontology. Include tests that prove every shape rejects a malformed example."></textarea>
+          <div class="row" id="starters"></div>
+        </div>
+        <div class="fld">
+          <label>Start from the Agent Registry <span class="faint">optional</span></label>
+          <div id="compPick" class="pick"></div>
+          <div class="hint">The current version of each entry you pick is given to the team as starting files. To build or extend a registry entry, use its own Build or Extend button so the run is linked to it.</div>
+        </div>
+        <div class="fld">
+          <label for="fileIn">Attach files <span class="faint">optional · text files up to 2 MB in total</span></label>
+          <input type="file" id="fileIn" multiple>
+          <ul id="fileList" class="attach"></ul>
+        </div>
+        <div class="callout" id="settingsLine"></div>
+        <div class="row">
+          <span class="err" id="formErr"></span>
+          <span class="spacer"></span>
+          <button class="btn pri" id="startBtn" type="submit">Start run</button>
+        </div>
+      </form>
+    </div>
+    <div class="stack">
+      <div class="card" id="live"></div>
+      <div class="card">
+        <div class="card-h"><span class="t">Recent runs</span><span class="r"><button class="lnk" id="openDash">Operations Dashboard →</button></span></div>
+        <div class="tw"><table><tbody id="recent"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="run-console.js"></script>
+</body>
+</html>

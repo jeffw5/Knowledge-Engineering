@@ -1,0 +1,489 @@
+"""KE Virtual Team web interface: a KE Workbench-style shell for running and operating the fabric.
+
+    python -m ke_fabric.web            # http://127.0.0.1:8765, using ./runs and ./registry
+    python -m ke_fabric.web --open     # and open the browser
+    python -m ke_fabric.web --demo     # sample data in a temporary folder, no API calls
+
+Binds to localhost. Write requests must carry the X-KE-VT header and a same-origin Origin,
+so other websites open in your browser cannot drive it.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import mimetypes
+import threading
+import webbrowser
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+from ..history import ChangeLog, Git
+from ..library import CATEGORIES, DOC_STATUSES, DocLibrary
+from ..registry import GROUPS, SLUG_TO_AGENT, STATUSES, TYPES, AgentRegistry, CatalogRegistry, RegistryError
+from ..releases import NOTES_DOC, ReleaseManager
+from ..schema import HANDOFF_SCHEMA
+from ..workspace import UnsafeArtifactPath, safe_relative_path
+from .data import RunStore
+from .launcher import RunManager, Settings, environment_status
+
+# The interface lives at the top of the KE Virtual Team folder, like the KE Workbench:
+# index.html, assets/, tools/. Only those are served as static files.
+STATIC_ROOT = Path(__file__).resolve().parents[2]
+STATIC_DIRS = {"assets", "tools"}
+STATIC_SUFFIXES = {".html", ".css", ".js", ".svg", ".png", ".ico"}
+MAX_BODY = 36 * 1024 * 1024   # documents up to 25 MB, sent base64-encoded
+MAX_CONTEXT_BYTES = 2 * 1024 * 1024
+
+
+class App:
+    """Everything the handlers need, wired once."""
+
+    def __init__(self, home: Path, runner_factory=None, demo: bool = False) -> None:
+        self.home = Path(home).resolve()
+        self.demo = demo
+        self.runs_dir = self.home / "runs"
+        self.log = ChangeLog(self.home / "registry" / "changelog.jsonl")
+        self.agents = AgentRegistry(self.home / "registry", on_change=self.log.add)
+        self.components = CatalogRegistry(self.home / "registry", on_change=self.log.add)
+        self.library = DocLibrary(self.home / "docs", on_change=self.log.add)
+        self.settings = Settings(self.home / "registry" / "settings.json")
+        self.releases = ReleaseManager(self.home, self.agents, self.components, self.library, self.log)
+        self.git = Git(self.home)
+        self._seed()
+        self.manager = RunManager(self.runs_dir, self.agents, self.settings, runner_factory,
+                                  on_finish=self._on_finish)
+        self.store = RunStore(self.runs_dir, self.agents, self.components, self.manager.active_ids)
+
+    def _seed(self) -> None:
+        """First start in a folder: put the reference documents in the library and cut release 1.0.0."""
+        if not self.library.exists():
+            spec = next((p for folder in (self.home, STATIC_ROOT) for p in sorted(folder.glob("*.pdf"))
+                         if "specification" in p.name.lower()), None)
+            if spec is not None:
+                self.library.add({"title": "Virtual Engineering Team & Agentic Fabric Specification",
+                                  "category": "Specification", "status": "approved", "owner": "KE Architecture",
+                                  "summary": "The specification the Virtual Team implements: hub-and-spoke agents, "
+                                             "handoff schema, lifecycle state machine and agent prompts."},
+                                 spec.name, spec.read_bytes(), "Original specification", did="agentic-fabric-specification")
+            design = Path(__file__).resolve().parents[1] / "seed" / "KE_Virtual_Team_Design.md"
+            self.library.add({"title": "KE Virtual Team — Design", "category": "Design", "status": "approved",
+                              "owner": "KE Architecture",
+                              "summary": "How the Virtual Team, the Semantic Services catalog, version control and the "
+                                         "workbench interface are designed."},
+                             design.name, design.read_bytes(), "Design as built for release 1.0.0",
+                             did="ke-virtual-team-design")
+        self.releases.seed()
+
+    def _on_finish(self, run_id: str, outcome: dict) -> None:
+        cid = (outcome.get("meta") or {}).get("component_id")
+        if cid:
+            self.components.link_run(cid, run_id)
+
+    # ------------------------------------------------------------ actions
+    def start_run(self, body: dict) -> dict:
+        artifacts = []
+        for f in body.get("files") or []:
+            path = str(f.get("file_path", "")).strip()
+            safe_relative_path(path)
+            artifacts.append({"file_path": path, "content": str(f.get("content", "")),
+                              "language": str(f.get("language") or "text")})
+        comp_ids = [c for c in body.get("component_ids") or [] if isinstance(c, str)]
+        for cid in comp_ids:
+            files = self.components.files(cid)
+            prefix = f"{cid}/" if len(comp_ids) > 1 else ""
+            artifacts += [{**a, "file_path": prefix + a["file_path"]} for a in files]
+        if sum(len(a["content"].encode("utf-8")) for a in artifacts) > MAX_CONTEXT_BYTES:
+            raise RegistryError("context files exceed 2 MB; attach fewer or smaller files")
+        meta = {"launched_from": "web", "purpose": body.get("purpose") or "build",
+                "context_components": comp_ids, "context_files": [a["file_path"] for a in artifacts]}
+        if len(comp_ids) == 1:
+            meta["component_id"] = comp_ids[0]
+        run_id = self.manager.start(str(body.get("request", "")), artifacts, meta)
+        if meta.get("component_id"):
+            self.components.link_run(meta["component_id"], run_id)
+        return {"run_id": run_id}
+
+    def rerun(self, run_id: str) -> dict:
+        d = self.store.resolve(run_id)
+        if d is None:
+            raise RegistryError("no such run")
+        first = next((e["payload"] for e in self.store.events(d) if "payload" in e), None)
+        if first is None:
+            raise RegistryError("that run has no recorded request")
+        old = self.store.meta(run_id)
+        meta = {"launched_from": "web", "purpose": old.get("purpose", "build"), "rerun_of": run_id,
+                "context_components": old.get("context_components", []),
+                "context_files": [a["file_path"] for a in first["context_payload"]["artifacts"]]}
+        if old.get("component_id"):
+            meta["component_id"] = old["component_id"]
+        new_id = self.manager.start(first["original_user_prompt"], first["context_payload"]["artifacts"], meta)
+        if meta.get("component_id"):
+            self.components.link_run(meta["component_id"], new_id)
+        return {"run_id": new_id}
+
+    def run_component(self, cid: str, body: dict) -> dict:
+        mode = body.get("mode", "")
+        request, artifacts = self.components.run_request(cid, mode, str(body.get("instruction", "")))
+        entry = self.components.get(cid)
+        meta = {"launched_from": "web", "purpose": mode, "component_id": cid,
+                "component_version": entry["current_version"],
+                "context_files": [a["file_path"] for a in artifacts]}
+        run_id = self.manager.start(request, artifacts, meta)
+        self.components.link_run(cid, run_id)
+        return {"run_id": run_id}
+
+    def _approved(self, run_id: str) -> dict:
+        final = self.store.final_payload(run_id)
+        if final is None:
+            raise RegistryError("only an approved run can be saved to the registry")
+        return final
+
+    ENTRY_FIELDS = ("name", "code", "group", "type", "status", "description", "owner", "inputs", "outputs",
+                    "guardrails", "system_prompt", "depends_on")
+
+    def register_component(self, body: dict) -> dict:
+        fields = {k: body[k] for k in self.ENTRY_FIELDS if k in body}
+        run_id = str(body.get("run_id") or "")
+        if not run_id:
+            return self.components.create(fields)
+        final = self._approved(run_id)
+        return self.components.create(fields, final, run_id, self.store.meta(run_id).get("prompt_versions"))
+
+    def component_version(self, cid: str, body: dict) -> dict:
+        run_id = str(body.get("run_id", ""))
+        final = self._approved(run_id)
+        return self.components.add_version(cid, final, run_id, self.store.meta(run_id).get("prompt_versions"),
+                                           str(body.get("note", "")))
+
+    def adopt_patch(self, agent: str, run_id: str) -> dict:
+        patch = next((p for p in self.store._patches(agent) if p["run_id"] == run_id), None)
+        if patch is None:
+            raise RegistryError("no pending patch for this agent from that run")
+        v = self.agents.add_version(agent, patch["proposed"], source="patch", run_id=run_id,
+                                    note=f"Maintenance patch approved by the Tester in run {run_id}")
+        return {"version": v}
+
+    # ---------------------------------------------------- documents
+    @staticmethod
+    def _decode(body: dict) -> tuple[str, bytes]:
+        name = str(body.get("filename") or "")
+        try:
+            data = base64.b64decode(str(body.get("data_base64") or ""), validate=True)
+        except ValueError:
+            raise RegistryError("file data is not valid base64") from None
+        return name, data
+
+    def add_document(self, body: dict) -> dict:
+        name, data = self._decode(body)
+        fields = {k: body[k] for k in ("title", "category", "status", "owner", "summary") if k in body}
+        return self.library.add(fields, name, data, str(body.get("note", "")))
+
+    def add_document_version(self, did: str, body: dict) -> dict:
+        if did == NOTES_DOC:
+            raise RegistryError("release notes are generated by the Releases tool")
+        name, data = self._decode(body)
+        return self.library.add_version(did, name, data, str(body.get("note", "")))
+
+    # ----------------------------------------------------- releases
+    def releases_view(self) -> dict:
+        cur = self.releases.current()
+        return {"current": cur, "releases": self.releases.releases(), "unreleased": self.releases.unreleased(),
+                "suggest": self.releases.suggest(), "snapshot": self.releases.snapshot()}
+
+    def cut_release(self, body: dict) -> dict:
+        version = str(body.get("version", "")).strip()
+        commit, tag = bool(body.get("git_commit")), bool(body.get("git_tag"))
+        if (commit or tag) and not self.git.available():
+            raise RegistryError("this folder is not inside a Git repository")
+        if tag and not commit:
+            raise RegistryError("tagging needs the release committed first")
+        git_info = {"tag": f"vt-v{version}"} if tag else None
+        rel = self.releases.cut(version, str(body.get("title", "")), str(body.get("notes", "")), git_info)
+        out = {"release": rel}
+        if commit:
+            try:
+                out["commit"] = self.git.commit(f"KE Virtual Team release {version}: {rel['title']}")
+                if tag:
+                    self.git.tag(f"vt-v{version}", f"KE Virtual Team {version}: {rel['title']}")
+                    out["tag"] = f"vt-v{version}"
+            except RuntimeError as exc:
+                out["git_error"] = str(exc)
+        return out
+
+    def status(self) -> dict:
+        env = environment_status()
+        if self.demo:
+            env = {**env, "ready": True, "problems": [], "demo": True}
+        cur = self.releases.current()
+        return {"environment": env, "settings": self.settings.get(), "demo": self.demo,
+                "release": cur["version"] if cur else None,
+                "home": str(self.home), "active_runs": sorted(self.manager.active_ids())}
+
+
+def make_handler(app: App):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "KEVirtualTeam/1.0"
+
+        def log_message(self, fmt, *args):
+            pass
+
+        # ------------------------------------------------------- plumbing
+        def _send(self, status: int, body: bytes, ctype: str) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; "
+                             "frame-src 'self'; frame-ancestors 'self'; connect-src 'self'; object-src 'self'")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def _json(self, obj, status: int = 200) -> None:
+            self._send(status, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+        def _error(self, status: int, msg: str) -> None:
+            self._json({"error": msg}, status)
+
+        def _static(self, rel: str) -> None:
+            parts = rel.split("/")
+            if not (rel == "index.html" or (len(parts) > 1 and parts[0] in STATIC_DIRS)):
+                return self._error(404, "not found")
+            target = (STATIC_ROOT / rel).resolve()
+            if STATIC_ROOT not in target.parents or target.suffix not in STATIC_SUFFIXES or not target.is_file():
+                return self._error(404, "not found")
+            ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or target.suffix == ".js":
+                ctype += "; charset=utf-8"
+            self._send(200, target.read_bytes(), ctype)
+
+        def _file(self, path: Path, ver: dict, download: bool) -> None:
+            data = path.read_bytes()
+            ctype = ver.get("media_type") or "application/octet-stream"
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            # Library documents are content, not part of the app: HTML and SVG never run script here.
+            if "html" in ctype or "svg" in ctype:
+                self.send_header("Content-Security-Policy", "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'")
+            disp = "attachment" if download or not ctype.startswith(("application/pdf", "image/", "text/")) else "inline"
+            self.send_header("Content-Disposition", f'{disp}; filename="{path.name}"')
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _body(self) -> dict:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > MAX_BODY:
+                raise RegistryError("request body too large")
+            raw = self.rfile.read(n) if n else b"{}"
+            try:
+                data = json.loads(raw or b"{}")
+            except json.JSONDecodeError:
+                raise RegistryError("body must be JSON") from None
+            if not isinstance(data, dict):
+                raise RegistryError("body must be a JSON object")
+            return data
+
+        def _write_allowed(self) -> bool:
+            if self.headers.get("X-KE-VT") != "1":
+                return False
+            origin = self.headers.get("Origin")
+            host = self.headers.get("Host", "")
+            return origin is None or origin in (f"http://{host}", f"https://{host}")
+
+        # ---------------------------------------------------------- routes
+        def do_HEAD(self) -> None:  # noqa: N802
+            self.do_GET()
+
+        def do_GET(self) -> None:  # noqa: N802
+            url = urlparse(self.path)
+            parts = [unquote(p) for p in url.path.strip("/").split("/") if p]
+            q = parse_qs(url.query)
+            try:
+                if not parts:
+                    return self._static("index.html")
+                if parts == ["favicon.ico"]:
+                    return self._send(204, b"", "image/x-icon")
+                if parts[0] != "api":
+                    return self._static("/".join(parts))
+                api = parts[1:]
+                if api == ["status"]:
+                    return self._json(app.status())
+                if api == ["settings"]:
+                    return self._json(app.settings.get())
+                if api == ["overview"]:
+                    return self._json(app.store.overview())
+                if api == ["schema"]:
+                    return self._json(HANDOFF_SCHEMA)
+                if len(api) == 2 and api[0] == "runs":
+                    d = app.store.run_detail(api[1])
+                    return self._json(d) if d else self._error(404, "no such run")
+                if len(api) == 3 and api[0] == "runs" and api[2] == "artifact":
+                    a = app.store.artifact(api[1], (q.get("path") or [""])[0])
+                    return self._json(a) if a else self._error(404, "no such artifact")
+                if api == ["agents"]:
+                    return self._json(app.store.agents_index())
+                if len(api) >= 2 and api[0] == "agents" and api[1] in SLUG_TO_AGENT:
+                    agent = SLUG_TO_AGENT[api[1]]
+                    if len(api) == 2:
+                        return self._json(app.store.agent_detail(agent))
+                    if len(api) == 4 and api[2] == "versions":
+                        return self._json({"version": int(api[3]), "prompt": app.store.version_text(agent, int(api[3]))})
+                if api == ["library"]:
+                    return self._json({"docs": app.library.list(), "categories": CATEGORIES, "statuses": DOC_STATUSES})
+                if len(api) == 2 and api[0] == "library":
+                    return self._json(app.library.get(api[1]))
+                if len(api) == 3 and api[0] == "library" and api[2] == "file":
+                    v = int((q.get("version") or ["0"])[0]) or None
+                    path, ver = app.library.path(api[1], v)
+                    return self._file(path, ver, bool(q.get("download")))
+                if api == ["changelog"]:
+                    return self._json(app.log.entries(limit=int((q.get("limit") or ["500"])[0])))
+                if api == ["releases"]:
+                    return self._json(app.releases_view())
+                if len(api) == 3 and api[0] == "releases" and api[2] == "manifest":
+                    return self._json(app.releases.manifest(api[1]))
+                if api == ["git"]:
+                    return self._json(app.git.status())
+                if api == ["components"]:
+                    return self._json(app.components.list())
+                if api == ["catalog"]:
+                    return self._json({"groups": GROUPS, "types": TYPES, "statuses": STATUSES})
+                if len(api) == 2 and api[0] == "components":
+                    return self._json(app.store.component_detail(api[1]))
+                if len(api) == 3 and api[0] == "components" and api[2] == "files":
+                    v = int((q.get("version") or ["0"])[0]) or None
+                    path = (q.get("path") or [""])[0]
+                    files = app.components.files(api[1], v)
+                    if path:
+                        f = next((f for f in files if f["file_path"] == path), None)
+                        return self._json(f) if f else self._error(404, "no such file")
+                    return self._json([{k: f[k] for k in ("file_path", "language")} for f in files])
+                return self._error(404, "not found")
+            except (RegistryError, ValueError) as exc:
+                return self._error(400, str(exc))
+            except Exception as exc:
+                return self._error(500, f"{type(exc).__name__}: {exc}")
+
+        def do_POST(self) -> None:  # noqa: N802
+            self._write("POST")
+
+        def do_PUT(self) -> None:  # noqa: N802
+            self._write("PUT")
+
+        def _write(self, method: str) -> None:
+            if not self._write_allowed():
+                return self._error(403, "write requests must come from the KE Virtual Team pages")
+            parts = [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
+            api = parts[1:] if parts[:1] == ["api"] else None
+            try:
+                body = self._body()
+                if api is None:
+                    return self._error(404, "not found")
+                if method == "PUT" and api == ["settings"]:
+                    before = app.settings.get()
+                    after = app.settings.update(body)
+                    diff = [f"{k} {before[k]} → {after[k]}" for k in after if before.get(k) != after[k]]
+                    if diff:
+                        app.log.add("settings.update", "settings", "Fabric settings: " + ", ".join(diff))
+                    return self._json(after)
+                if method == "POST" and api == ["library"]:
+                    return self._json(app.add_document(body), 201)
+                if method == "POST" and len(api) == 3 and api[0] == "library" and api[2] == "versions":
+                    return self._json(app.add_document_version(api[1], body), 201)
+                if method == "PUT" and len(api) == 2 and api[0] == "library":
+                    return self._json(app.library.update(api[1], body))
+                if method == "POST" and api == ["releases"]:
+                    return self._json(app.cut_release(body), 201)
+                if method == "POST" and api == ["git", "commit"]:
+                    try:
+                        return self._json({"commit": app.git.commit(str(body.get("message", "")))}, 201)
+                    except RuntimeError as exc:
+                        return self._error(400, str(exc))
+                if method == "POST" and api == ["runs"]:
+                    return self._json(app.start_run(body), 201)
+                if method == "POST" and len(api) == 3 and api[0] == "runs" and api[2] == "stop":
+                    return self._json({"stopping": app.manager.stop(api[1])})
+                if method == "POST" and len(api) == 3 and api[0] == "runs" and api[2] == "rerun":
+                    return self._json(app.rerun(api[1]), 201)
+                if len(api) >= 2 and api[0] == "agents" and api[1] in SLUG_TO_AGENT:
+                    agent = SLUG_TO_AGENT[api[1]]
+                    if method == "PUT" and len(api) == 2:
+                        app.agents.set_model(agent, body.get("model"))
+                        return self._json(app.store.agent_detail(agent))
+                    if method == "POST" and api[2:] == ["versions"]:
+                        v = app.agents.add_version(agent, str(body.get("prompt", "")), source="edit",
+                                                   note=str(body.get("note", "")))
+                        return self._json({"version": v}, 201)
+                    if method == "POST" and api[2:] == ["activate"]:
+                        app.agents.activate(agent, int(body.get("version", 0)))
+                        return self._json({"active_version": int(body["version"])})
+                    if method == "POST" and api[2:] == ["adopt"]:
+                        return self._json(app.adopt_patch(agent, str(body.get("run_id", ""))), 201)
+                if method == "POST" and api == ["components"]:
+                    return self._json(app.register_component(body), 201)
+                if len(api) >= 2 and api[0] == "components":
+                    if method == "PUT" and len(api) == 2:
+                        fields = {k: body[k] for k in (*app.ENTRY_FIELDS, "current_version") if k in body}
+                        return self._json(app.components.update(api[1], fields))
+                    if method == "POST" and api[2:] == ["versions"]:
+                        return self._json(app.component_version(api[1], body), 201)
+                    if method == "POST" and api[2:] == ["run"]:
+                        return self._json(app.run_component(api[1], body), 201)
+                return self._error(404, "not found")
+            except (RegistryError, UnsafeArtifactPath, ValueError, KeyError) as exc:
+                return self._error(400, str(exc).strip("'"))
+            except Exception as exc:
+                return self._error(500, f"{type(exc).__name__}: {exc}")
+
+    return Handler
+
+
+def serve(home: Path, host: str = "127.0.0.1", port: int = 8765, runner_factory=None,
+          demo: bool = False) -> ThreadingHTTPServer:
+    app = App(home, runner_factory, demo)
+    httpd = ThreadingHTTPServer((host, port), make_handler(app))
+    httpd.app = app  # type: ignore[attr-defined]
+    return httpd
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="ke_fabric.web", description="KE Virtual Team web interface")
+    ap.add_argument("--home", type=Path, default=Path("."),
+                    help="folder holding runs/ and registry/ (default: current folder)")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--host", default="127.0.0.1", help="keep 127.0.0.1 unless you mean to expose it")
+    ap.add_argument("--open", action="store_true", help="open the interface in your browser")
+    ap.add_argument("--demo", action="store_true",
+                    help="sample runs and components in a temporary folder; runs use scripted agents, no API calls")
+    args = ap.parse_args(argv)
+    factory = None
+    if args.demo:
+        import tempfile
+
+        from .demo import demo_runner_factory, make_demo_home
+
+        args.home = make_demo_home(Path(tempfile.mkdtemp(prefix="ke_vt_demo_")))
+        factory = demo_runner_factory
+    httpd = serve(args.home, args.host, args.port, factory, demo=args.demo)
+    url = f"http://{args.host}:{httpd.server_address[1]}/"
+    print(f"KE Virtual Team: {url}")
+    print(f"  home: {Path(args.home).resolve()}{'  (demo data)' if args.demo else ''}")
+    print("  Ctrl+C to stop")
+    if args.open:
+        threading.Timer(0.6, webbrowser.open, [url]).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0

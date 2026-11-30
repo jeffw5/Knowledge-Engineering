@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ke-fabric"
+version = "0.1.0"
+description = "KE Virtual Engineering Team: hub-and-spoke agentic fabric on Claude"
+requires-python = ">=3.10"
+dependencies = ["anthropic>=0.40", "jsonschema>=4.18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+ke-fabric = "ke_fabric.cli:main"
+ke-fabric-web = "ke_fabric.web.server:main"
+
+[tool.setuptools.packages.find]
+include = ["ke_fabric*"]
+
+[tool.setuptools.package-data]
+"ke_fabric.prompts" = ["*.md"]
+"ke_fabric.web" = ["static/*.html", "static/assets/*", "static/tools/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

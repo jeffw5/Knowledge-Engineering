@@ -1,0 +1,126 @@
+"""Load portfolios and reference documents into a KE Virtual Team workbench folder.
+
+    python3 -m ke_fabric.importer semantic-services [--home .]
+    python3 -m ke_fabric.importer doc FILE --title "..." --category Architecture [--summary "..."] [--home .]
+
+Both are additive and idempotent: entries that already exist (by name) and documents whose
+content is already in the library are skipped. Each run writes one change-log entry, so the
+import appears in the next release's notes.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+from pathlib import Path
+
+from .history import ChangeLog
+from .library import CATEGORIES, DocLibrary
+from .registry import AgentRegistry, CatalogRegistry, RegistryError
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48]
+
+
+def dependency_order(entries: list[dict]) -> list[dict]:
+    by_id = {_slug(e["name"]): e for e in entries}
+    order, state = [], {}
+
+    def visit(eid: str, path: tuple = ()) -> None:
+        if state.get(eid) == "done":
+            return
+        if state.get(eid) == "active":
+            raise RegistryError("dependency cycle: " + " → ".join((*path, eid)))
+        state[eid] = "active"
+        for d in by_id[eid].get("depends_on", []):
+            if d in by_id:
+                visit(d, (*path, eid))
+        state[eid] = "done"
+        order.append(by_id[eid])
+
+    for eid in by_id:
+        visit(eid)
+    return order
+
+
+def import_catalog(home: Path, entries: list[dict], conventions: str | None = None,
+                   label: str = "portfolio") -> dict:
+    home = Path(home)
+    AgentRegistry(home / "registry")  # make sure the registry exists
+    catalog = CatalogRegistry(home / "registry")  # no per-entry change-log lines; one summary below
+    log = ChangeLog(home / "registry" / "changelog.jsonl")
+    existing = {e["id"] for e in catalog.list()}
+    created, skipped = [], []
+    for e in dependency_order(entries):
+        eid = _slug(e["name"])
+        if eid in existing:
+            skipped.append(eid)
+            continue
+        fields = {k: v for k, v in e.items() if v is not None}
+        missing = [d for d in fields.get("depends_on", []) if d not in existing and d not in created]
+        if missing:
+            raise RegistryError(f"{e['name']} depends on unknown entries {missing}")
+        catalog.create(fields)
+        created.append(eid)
+        existing.add(eid)
+    wrote_conventions = False
+    conv_path = home / "registry" / "build_conventions.md"
+    if conventions and not conv_path.exists():
+        conv_path.write_text(conventions.strip() + "\n", encoding="utf-8")
+        wrote_conventions = True
+    if created or wrote_conventions:
+        kinds = {}
+        for e in entries:
+            if _slug(e["name"]) in created:
+                kinds[e["type"]] = kinds.get(e["type"], 0) + 1
+        summary = (f"Imported the {label}: {len(created)} entries ("
+                   + ", ".join(f"{n} {t}s" for t, n in sorted(kinds.items())) + ")"
+                   + ("; added registry/build_conventions.md" if wrote_conventions else ""))
+        log.add("entry.create", "catalog", summary, created=len(created))
+    return {"created": created, "skipped": skipped, "conventions": wrote_conventions}
+
+
+def import_document(home: Path, path: Path, title: str, category: str, summary: str = "",
+                    owner: str = "", status: str = "draft", note: str = "") -> dict:
+    home = Path(home)
+    log = ChangeLog(home / "registry" / "changelog.jsonl")
+    lib = DocLibrary(home / "docs", on_change=log.add)
+    data = Path(path).read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    for d in lib.list():
+        if any(v["sha256"] == sha for v in d["versions"]):
+            return {"skipped": d["id"]}
+        if d["title"] == title:
+            return {"updated": lib.add_version(d["id"], Path(path).name, data, note or "New version")["id"]}
+    doc = lib.add({"title": title, "category": category, "summary": summary, "owner": owner, "status": status},
+                  Path(path).name, data, note or "First version")
+    return {"created": doc["id"]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="ke_fabric.importer")
+    ap.add_argument("--home", type=Path, default=Path("."), help="the KE Virtual Team folder")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("semantic-services", help="load the SKL Semantic Services portfolio")
+    d = sub.add_parser("doc", help="add a reference document to the library")
+    d.add_argument("file", type=Path)
+    d.add_argument("--title", required=True)
+    d.add_argument("--category", required=True, choices=CATEGORIES)
+    d.add_argument("--summary", default="")
+    d.add_argument("--owner", default="")
+    d.add_argument("--status", default="draft", choices=["draft", "approved", "superseded"])
+    args = ap.parse_args(argv)
+    if args.cmd == "semantic-services":
+        from .seed.semantic_services import BUILD_CONVENTIONS, ENTRIES
+
+        r = import_catalog(args.home, ENTRIES, BUILD_CONVENTIONS, "SKL Semantic Services portfolio")
+        print(f"created {len(r['created'])}, already present {len(r['skipped'])}"
+              + (", wrote build conventions" if r["conventions"] else ""))
+    else:
+        print(import_document(args.home, args.file, args.title, args.category, args.summary, args.owner, args.status))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

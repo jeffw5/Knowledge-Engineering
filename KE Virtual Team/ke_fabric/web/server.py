@@ -142,7 +142,7 @@ class App:
         return final
 
     ENTRY_FIELDS = ("name", "code", "group", "type", "status", "description", "owner", "inputs", "outputs",
-                    "guardrails", "system_prompt", "depends_on")
+                    "guardrails", "system_prompt", "depends_on", "phase", "source")
 
     def register_component(self, body: dict) -> dict:
         fields = {k: body[k] for k in self.ENTRY_FIELDS if k in body}

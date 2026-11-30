@@ -15,7 +15,8 @@ from pathlib import Path
 
 from .registry import RegistryError, _atomic_write, _noop, _now
 
-CATEGORIES = ["Design", "Specification", "Standards & governance", "Release notes", "Reference", "Meeting notes"]
+CATEGORIES = ["Architecture", "Design", "Roadmap & plans", "Specification", "Standards & governance",
+              "Release notes", "Reference", "Meeting notes"]
 DOC_STATUSES = ["draft", "approved", "superseded"]
 ALLOWED = {".pdf", ".md", ".txt", ".html", ".htm", ".docx", ".xlsx", ".pptx", ".png", ".jpg", ".jpeg",
            ".svg", ".gif", ".ttl", ".owl", ".rdf", ".jsonld", ".json", ".csv", ".yaml", ".yml", ".drawio"}

@@ -33,7 +33,7 @@ GROUPS = {
     "ss-outbound": "Semantic Services · Outbound",
     "ss-common": "Semantic Services · Common (shared)",
 }
-TYPES = {"agent": "Agent", "microservice": "Microservice"}
+TYPES = {"agent": "Agent", "microservice": "Microservice", "foundation": "Platform foundation"}
 STATUSES = ["planned", "approved", "deployed", "retired"]
 
 
@@ -252,14 +252,14 @@ class CatalogRegistry:
             out["group"] = fields["group"]
         if "type" in fields:
             if fields["type"] not in TYPES:
-                raise RegistryError("type must be agent or microservice")
+                raise RegistryError(f"type must be one of {', '.join(TYPES)}")
             out["type"] = fields["type"]
         if "status" in fields:
             if fields["status"] not in STATUSES:
                 raise RegistryError(f"status must be one of {', '.join(STATUSES)}")
             out["status"] = fields["status"]
-        for k, limit in (("description", 4000), ("owner", 120), ("inputs", 4000), ("outputs", 4000),
-                         ("guardrails", 6000), ("system_prompt", 20000)):
+        for k, limit in (("description", 6000), ("owner", 120), ("inputs", 4000), ("outputs", 4000),
+                         ("guardrails", 6000), ("system_prompt", 20000), ("phase", 80), ("source", 300)):
             if k in fields:
                 val = str(fields[k] or "").replace("\r\n", "\n").strip()
                 if len(val) > limit:
@@ -312,7 +312,7 @@ class CatalogRegistry:
             data = self._load()
             meta = self._validate({"group": "ss-inbound", "type": "agent", "description": "", "owner": "",
                                    "inputs": "", "outputs": "", "guardrails": "", "system_prompt": "",
-                                   "depends_on": [], **fields}, data, None)
+                                   "phase": "", "source": "", "depends_on": [], **fields}, data, None)
             if "name" not in meta:
                 raise RegistryError("name is required")
             base = re.sub(r"[^a-z0-9]+", "-", meta["name"].lower()).strip("-")[:48] or "entry"
@@ -381,6 +381,7 @@ class CatalogRegistry:
                     "spec": {k: e.get(k) for k in self.SPEC_FIELDS}})
                 e["spec_revision"] = e.get("spec_revision", 1) + 1
             status_changed = "status" in meta and meta["status"] != e["status"]
+            phase_changed = "phase" in meta and meta["phase"] != e.get("phase", "")
             e.update(meta)
             e["updated_at"] = _now()
             self._save(data)
@@ -389,6 +390,8 @@ class CatalogRegistry:
                        revision=e["spec_revision"])
         if status_changed:
             self._emit("entry.status", eid, f"{e['name']} is now {e['status']}")
+        if phase_changed:
+            self._emit("entry.status", eid, f"{e['name']} moved to {e['phase'] or 'no phase'}")
         if "current_version" in fields:
             self._emit("entry.current", eid, f"{e['name']} current version set to v{e['current_version']}")
         return e
@@ -422,6 +425,12 @@ class CatalogRegistry:
             parts.append("Depends on:\n" + "\n".join(deps))
         if e["type"] == "agent" and e.get("system_prompt"):
             parts.append(f"The agent's system prompt (implement it faithfully):\n{e['system_prompt']}")
+        if e.get("source"):
+            parts.append(f"Specified in: {e['source']}")
+        conventions = self.root / "build_conventions.md"
+        if conventions.exists():
+            parts.append("Build conventions for every Semantic Services component:\n"
+                         + conventions.read_text(encoding="utf-8").strip())
         return "\n\n".join(parts)
 
     def _dependency_files(self, e: dict) -> list[dict]:

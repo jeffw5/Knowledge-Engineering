@@ -1,0 +1,9 @@
+- Language and runtime: Python 3.11, asyncio, type hints, dataclasses; FastAPI only for HTTP entry points (receive-request, capture-session, serve-graph, serve-tools). Roadmap 6.
+- Every microservice subclasses BaseMicroservice (microservice-base) and implements only `run(event) -> dict`; every agent subclasses BaseAgent (agent-base). Reuse the supplied dependency files; do not re-implement the base classes.
+- Events are CloudEvents 1.0 with correlationid, assetiri and traceparent; topics follow knowledge.{area}.{step}.{requested|completed|failed}.v1 and are registered in the schema registry with a JSON Schema.
+- Claim check: payloads carry references (staging location, checksum, IRIs), never asset content, credentials or personal data.
+- Microservices are deterministic and never call a model (R2). Agents reach a model only through llm-gateway and choose from a closed list of allowed actions; every agent decision passes evaluate-decision (R3).
+- No raw query and no caller-supplied graph IRI (R1); one named graph per tenant (R6); nothing is added to a core or domain graph by onboarding (R4).
+- Tests with pytest on the InMemoryEventBus and RecordedProvider: contract test (schemas, no content in payloads), stepped route test, replay/idempotency test, failure test (three retries then a failed event with a category). Tests must run offline.
+- Stores, graph store and broker are reached through small interfaces with in-memory implementations for tests; product adapters are separate files.
+- Each deliverable includes a README section: purpose, topics in and out, configuration, how to run the tests.

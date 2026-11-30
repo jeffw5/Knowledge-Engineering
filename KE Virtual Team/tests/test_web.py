@@ -13,6 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from ke_fabric.history import ChangeLog
 from ke_fabric.registry import AgentRegistry, CatalogRegistry, RegistryError
 from ke_fabric.web.demo import DemoAgent
 from ke_fabric.web.server import serve
@@ -281,3 +282,32 @@ def test_git_commit_and_tag_scoped_to_folder(tmp_path):
         assert call(base, "POST", "api/git/commit", {"message": "nothing"})[0] == 400
     finally:
         httpd.shutdown(); httpd.server_close()
+
+
+# ---------------------------------------------------------------- semantic services portfolio import
+def test_portfolio_import_is_complete_ordered_and_idempotent(tmp_path):
+    from ke_fabric.importer import import_catalog, import_document
+    from ke_fabric.seed.semantic_services import BUILD_CONVENTIONS, ENTRIES
+
+    r = import_catalog(tmp_path, ENTRIES, BUILD_CONVENTIONS, "SKL Semantic Services portfolio")
+    assert len(r["created"]) == len(ENTRIES) == 92 and r["conventions"]
+    again = import_catalog(tmp_path, ENTRIES, BUILD_CONVENTIONS)
+    assert again["created"] == [] and len(again["skipped"]) == 92
+    cat = CatalogRegistry(tmp_path / "registry")
+    agents = [e for e in cat.list() if e["type"] == "agent"]
+    assert len(agents) == 19 and all("Allowed actions" in a["system_prompt"] for a in agents)
+    assert {e["group"] for e in cat.list()} == {"ss-inbound", "ss-processing", "ss-outbound", "ss-common"}
+    req, files = cat.run_request("extract-asset", "build")
+    assert "Build conventions" in req and "BaseMicroservice" in req and "Specified in" in req
+    log = ChangeLog(tmp_path / "registry" / "changelog.jsonl").entries()
+    assert len([e for e in log if e["kind"] == "entry.create"]) == 1
+    doc = tmp_path / "a.pdf"
+    doc.write_bytes(b"%PDF-1.4 test")
+    assert "created" in import_document(tmp_path, doc, "Inbound Architecture", "Architecture")
+    assert "skipped" in import_document(tmp_path, doc, "Inbound Architecture", "Architecture")
+
+
+def test_changelog_seq_survives_two_writers(tmp_path):
+    a, b = ChangeLog(tmp_path / "log.jsonl"), ChangeLog(tmp_path / "log.jsonl")
+    a.add("x", "t", "one"); b.add("x", "t", "two"); a.add("x", "t", "three")
+    assert [e["seq"] for e in a.entries()] == [3, 2, 1]

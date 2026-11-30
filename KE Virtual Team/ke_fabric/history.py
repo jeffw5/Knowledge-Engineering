@@ -22,18 +22,28 @@ class ChangeLog:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
         self._lock = threading.Lock()
-        self._seq = sum(1 for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()) \
-            if self.path.exists() else 0
+
+    def _max_seq(self) -> int:
+        # Read from the file every time, so a second writer (for example an import run while the
+        # workbench server is up) can never produce duplicate sequence numbers.
+        if not self.path.exists():
+            return 0
+        top = 0
+        for line in self.path.read_text(encoding="utf-8").splitlines():
+            try:
+                top = max(top, int(json.loads(line).get("seq", 0)))
+            except (ValueError, json.JSONDecodeError):
+                continue
+        return top
 
     @property
     def seq(self) -> int:
         """Sequence number of the newest entry (0 when empty)."""
-        return self._seq
+        return self._max_seq()
 
     def add(self, kind: str, target: str, summary: str, **data) -> dict:
         with self._lock:
-            self._seq += 1
-            entry = {"seq": self._seq, "at": _now(), "kind": kind, "target": target, "summary": summary, **data}
+            entry = {"seq": self._max_seq() + 1, "at": _now(), "kind": kind, "target": target, "summary": summary, **data}
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(entry, ensure_ascii=False) + "\n")

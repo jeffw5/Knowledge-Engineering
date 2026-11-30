@@ -11,7 +11,8 @@ const ui = {
   editing: false, sig: null, viewVersion: null, file: null, version: null,
   cat: null, entries: [], team: [],
 };
-['q', 'statusF'].forEach(id => $('#' + id).addEventListener('input', renderCatalog));
+['q', 'statusF', 'phaseF'].forEach(id => $('#' + id).addEventListener('input', renderCatalog));
+const phaseShort = p => { const m = /^Phase (\d)/.exec(p || ''); return m ? `P${m[1]}` : (p ? p.split(' ')[0] : ''); };
 
 async function refresh() {
   const [team, entries, cat] = await Promise.all([VT.get('agents'), VT.get('components'), ui.cat ? ui.cat : VT.get('catalog')]);
@@ -49,7 +50,7 @@ function renderBand() {
   const cell = (k, v, s, cls) => h('div', { class: 'cellx' }, h('div', { class: 'k', text: k }), h('div', { class: `v ${cls || ''}`, text: v }), h('div', { class: 's', text: s }));
   $('#band').replaceChildren(
     cell('Virtual Team', ui.team.length, patches ? `${patches} prompt patch${patches > 1 ? 'es' : ''} to review` : 'agents'),
-    cell('Semantic Services', ui.entries.length, `${ui.entries.filter(e => e.type === 'agent').length} agents · ${ui.entries.filter(e => e.type === 'microservice').length} microservices`),
+    cell('Semantic Services', ui.entries.length, `${ui.entries.filter(e => e.type === 'agent').length} agents · ${ui.entries.filter(e => e.type === 'microservice').length} microservices · ${ui.entries.filter(e => e.type === 'foundation').length} foundations`),
     cell('Planned', by('planned'), 'specified, not built yet', by('planned') ? 'acc' : ''),
     cell('Approved', by('approved'), 'built and verified', 'ok'),
     cell('Deployed', by('deployed'), 'in service', 'ok'),
@@ -70,20 +71,20 @@ function renderTeam() {
 
 // ── Semantic Services catalog ────────────────────────────
 function filtered() {
-  const q = $('#q').value.trim().toLowerCase(), sf = $('#statusF').value;
-  return ui.entries.filter(e => (!sf || e.status === sf) &&
+  const q = $('#q').value.trim().toLowerCase(), sf = $('#statusF').value, pf = $('#phaseF').value;
+  return ui.entries.filter(e => (!sf || e.status === sf) && (!pf || e.phase === pf) &&
     (!q || `${e.name} ${e.code} ${e.description} ${e.id}`.toLowerCase().includes(q)));
 }
 function entryRow(e) {
   return h('button', { class: `entry${e.id === ui.entry ? ' on' : ''}`, onclick: () => selectEntry(e.id), title: e.description || e.name },
     h('span', { class: `code t-${e.type}`, text: e.code }),
-    h('span', { class: 'en' }, h('b', { text: e.name }), h('span', { class: 'sub', text: e.current_version ? `v${e.current_version}${e.depends_on.length ? ` · ${e.depends_on.length} dep` : ''}` : (e.depends_on.length ? `${e.depends_on.length} dep` : 'spec only') })),
+    h('span', { class: 'en' }, h('b', { text: e.name }), h('span', { class: 'sub', text: [phaseShort(e.phase), e.current_version ? `v${e.current_version}` : 'not built', e.depends_on.length ? `${e.depends_on.length} dep` : ''].filter(Boolean).join(' · ') })),
     h('span', { class: `sdot s-${e.status}`, title: e.status, text: e.status }));
 }
 function section(group, type, list) {
   const items = list.filter(e => e.group === group && e.type === type);
   return h('div', { class: 'ssec' },
-    h('div', { class: 'ssec-h' }, h('span', { class: 'lbl', text: type === 'agent' ? 'Agents' : 'Microservices' }),
+    h('div', { class: 'ssec-h' }, h('span', { class: 'lbl', text: { agent: 'Agents', microservice: 'Microservices', foundation: 'Platform foundations' }[type] }),
       h('span', { class: 'faint', text: items.length }), h('span', { class: 'spacer' }),
       h('button', { class: 'lnk add', text: '+ Add', onclick: () => addEntry(group, type) })),
     items.length ? items.map(entryRow) : h('div', { class: 'none', text: 'None yet' }));
@@ -95,10 +96,48 @@ function renderCatalog() {
     h('div', { class: 'stage-h' }, h('div', { class: 'eyebrow', text: `Stage ${STAGES.indexOf(g) + 1}` }), h('b', { text: ui.cat.groups[g].replace('Semantic Services · ', '') }),
       h('span', { class: 'sub', text: `${list.filter(e => e.group === g).length} entries` })),
     section(g, 'agent', list), section(g, 'microservice', list))));
+  const hasFound = ui.entries.some(e => e.group === COMMON && e.type === 'foundation');
   $('#common').replaceChildren(h('div', { class: 'card stage common-band' },
     h('div', { class: 'stage-h' }, h('div', { class: 'eyebrow', text: 'shared by all three stages' }), h('b', { text: 'Common services' }),
       h('span', { class: 'sub', text: `${list.filter(e => e.group === COMMON).length} entries` })),
-    h('div', { class: 'common-grid' }, section(COMMON, 'agent', list), section(COMMON, 'microservice', list))));
+    h('div', { class: 'common-grid' + (hasFound ? ' three' : '') }, hasFound ? section(COMMON, 'foundation', list) : null,
+      section(COMMON, 'agent', list), section(COMMON, 'microservice', list))));
+  renderPlan(list);
+}
+
+// ── build plan by phase ──────────────────────────────────
+// Dependency (topological) order, so reading a phase left to right is the order to build it in.
+function buildOrder() {
+  const byId = Object.fromEntries(ui.entries.map(e => [e.id, e]));
+  const out = [], seen = new Set(), active = new Set();
+  const visit = id => {
+    if (seen.has(id) || active.has(id) || !byId[id]) return;
+    active.add(id);
+    [...byId[id].depends_on].sort().forEach(visit);
+    active.delete(id); seen.add(id); out.push(id);
+  };
+  [...ui.entries].sort((a, b) => a.name.localeCompare(b.name)).forEach(e => visit(e.id));
+  return Object.fromEntries(out.map((id, i) => [id, i]));
+}
+function renderPlan(list) {
+  const rank = buildOrder();
+  const phases = [...new Set(ui.entries.map(e => e.phase || 'Unphased'))].sort((a, b) => (a.startsWith('Phase') ? a : 'Z' + a).localeCompare(b.startsWith('Phase') ? b : 'Z' + b));
+  const sel = $('#phaseF');
+  if (sel.options.length - 1 !== phases.length) {
+    const cur = sel.value;
+    sel.replaceChildren(h('option', { value: '', text: 'All phases' }), ...phases.map(p => h('option', { value: p === 'Unphased' ? '' : p, text: p })));
+    sel.value = cur;
+  }
+  $('#plan').replaceChildren(...(phases.length ? phases.map(p => {
+    const items = list.filter(e => (e.phase || 'Unphased') === p).sort((a, b) => rank[a.id] - rank[b.id]);
+    if (!items.length) return null;
+    const built = items.filter(e => e.current_version).length;
+    return h('div', { class: 'phase' },
+      h('div', { class: 'phase-h' }, h('b', { text: p }), h('span', { class: 'sub', text: `${items.length} entries · ${built} built` }),
+        h('div', { class: 'pbar' }, (() => { const f = h('span'); f.style.width = `${Math.round(100 * built / items.length)}%`; return f; })())),
+      h('div', { class: 'pchips' }, items.map((e, i) => h('button', { class: `pchip s-${e.status}${e.id === ui.entry ? ' on' : ''}`, title: `${i + 1}. ${e.name} · ${ui.cat.groups[e.group]} · ${e.status}${e.depends_on.length ? ' · needs ' + e.depends_on.join(', ') : ''}`, onclick: () => selectEntry(e.id) },
+        h('span', { class: 'pn', text: i + 1 }), h('span', { class: `code t-${e.type}`, text: e.code }), e.name))));
+  }) : [h('div', { class: 'empty', text: 'No entries yet.' })]));
 }
 
 // ── add / edit an entry ──────────────────────────────────
@@ -124,6 +163,10 @@ function specFields(e, group, type) {
       h('div', { class: 'fld' }, h('label', { text: 'Outputs' }), h('textarea', { name: 'outputs', rows: 3, value: e ? e.outputs : '' }))),
     h('div', { class: 'fld' }, h('label', { text: 'Guardrails' }), h('textarea', { name: 'guardrails', rows: 3, value: e ? e.guardrails : '', placeholder: '- One rule per line; the Tester checks each one' })),
     promptFld,
+    h('div', { class: 'form2' },
+      h('div', { class: 'fld' }, h('label', { text: 'Build phase' }), h('input', { name: 'phase', list: 'phaseList', maxlength: 80, value: e ? e.phase || '' : '' }),
+        h('datalist', { id: 'phaseList' }, [...new Set(ui.entries.map(x => x.phase).filter(Boolean))].map(p => h('option', { value: p })))),
+      h('div', { class: 'fld' }, h('label', { text: 'Specified in' }), h('input', { name: 'source', maxlength: 300, value: e ? e.source || '' : '', placeholder: 'document and section' }))),
     h('div', { class: 'form2' },
       h('div', { class: 'fld' }, h('label', { text: 'Depends on' }), depSel, h('div', { class: 'hint', text: 'Cmd/Ctrl-click to pick several. Their built files are given to the team as context.' })),
       h('div', { class: 'fld' }, h('label', { text: 'Owner' }), h('input', { name: 'owner', maxlength: 120, value: e ? e.owner : '' }))),
@@ -166,6 +209,7 @@ async function renderEntryDetail() {
       h('span', { class: 'chip', text: e.current_version ? `current v${e.current_version} of ${e.versions.length}` : 'not built yet' }),
       h('span', { class: 'chip', text: `${e.run_history.length} runs` }),
       h('span', { class: 'chip', text: `spec r${e.spec_revision || 1}` }),
+      e.phase ? h('span', { class: 'chip warnc', text: e.phase }) : null,
       e.owner ? h('span', { class: 'chip', text: `owner ${e.owner}` }) : null,
       h('span', { class: 'chip faintc', text: e.id })),
     h('div', { class: 'row actions' },
@@ -193,6 +237,7 @@ const block = (title, text, mono) => h('div', {}, h('h3', { text: title }),
   text ? h('div', { class: `pre wrapl${mono ? '' : ' prose'}`, text }) : h('p', { class: 'muted', text: 'Not specified.' }));
 function specView(e, ver) {
   return h('div', { class: 'stack' },
+    e.source ? h('p', { class: 'hint' }, 'Specified in ', h('b', { text: e.source })) : null,
     h('div', { class: 'form2' }, block('Inputs', e.inputs), block('Outputs', e.outputs)),
     block('Guardrails', e.guardrails),
     e.type === 'agent' ? block('System prompt', e.system_prompt, true) : null,

@@ -44,6 +44,20 @@ The layout matches the KE Workbench: `index.html`, `assets/` (including the Work
 | | **Releases & Versions** | Unreleased changes, cutting a release, release history with notes and manifests; Git status, commit and tag for this folder |
 | Reference | **Fabric Reference** | Routing matrix, allowed handoffs, guardrails, handoff schema |
 
+### Semantic Services portfolio
+
+`python3 -m ke_fabric.importer semantic-services` loads the SKL Semantic Services portfolio. It's authored from the architecture documents in `ke_fabric/seed/semantic_services.py` and contains 92 entries:
+
+- 19 agents with system prompts
+- 67 microservices, including capture-session, the target adapters and the proposed downstream services
+- 6 platform foundations: event-backbone, schema-registry, microservice-base, agent-base, llm-gateway and route-plan-registry
+
+Every entry has its contract, guardrails, dependencies, source section and build phase (Phase 0 to 4, or Later). It also writes `registry/build_conventions.md`, which is appended to every build request so all components follow the Roadmap's reference implementation. Edit that file to change the conventions.
+
+The Agent Registry's **Build plan** lists each phase in dependency order, so you build left to right. The import is additive and idempotent.
+
+`python3 -m ke_fabric.importer doc FILE --title "…" --category Architecture` adds a reference document. A file already in the library is skipped. A file with an existing title becomes a new version of that document.
+
 ### Version control
 
 - **Virtual Team prompts.** Every edit or adopted patch is a new version. Runs record the versions they used.

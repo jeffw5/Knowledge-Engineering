@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversational AI Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a guided working session for IT, analytics and business leaders; calm, exact, decision-led.
+   IDEA: the storyboard's ten-link trust chain, walked page by page from story to plan to governance.
+   PICTURE: the chain itself on the overview; a clickable HSGA architecture map; a live trust assessment.
+   COLOUR and TYPE: the storyboard's own tokens (navy, gold, pass/ask/watch/hold); Source Serif 4 titles, Inter body.
+   LAYOUT: sticky menu in reading order, one view at a time, Previous/Next pager at the foot of every view. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F7FB,#0A1424);--surf:light-dark(#FFFFFF,#101F36);--ink:light-dark(#14263F,#E6EDF6);--mut:light-dark(#56697F,#9FB2C8);--hair:light-dark(#D6E0EB,#24395A);--soft:light-dark(#EAF0F7,#13263F);--navy:#0B1F3A;--goldf:#C8A951;--gold:light-dark(#7E6319,#E0C46E);--pass:light-dark(#2E6E8E,#6FB3D2);--ask:light-dark(#8A6D1F,#E0C46E);--watch:light-dark(#B3541E,#F08A4B);--hold:light-dark(#6B4BA0,#B79BE6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4","Iowan Old Style",Palatino,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);color:light-dark(var(--navy),#fff)}
+h2{font-size:clamp(24px,2.8vw,32px);margin:34px 0 10px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:74ch}
+a{color:var(--pass)}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.sm{font-size:14.5px}.xs{font-size:13px}
+.lead{font-size:17.5px;margin-top:14px}
+nav.top{position:sticky;top:0;z-index:5;background:light-dark(#0B1F3A,#081120);border-bottom:1px solid #24395A}
+nav.top .wrap{display:flex;gap:4px 2px;align-items:center;padding:6px max(5vw,16px);overflow-x:auto;scrollbar-width:thin}
+nav.top b{flex:none;font-family:"Source Serif 4",Georgia,serif;font-size:16px;color:#fff;margin-right:14px;white-space:nowrap}
+#mRows select,#gRows select{min-width:150px}#gRows td:first-child,#tRows td:first-child{white-space:nowrap}.eqbox .frac{max-width:none}
+nav.top a{flex:none;color:#C9D6E6;text-decoration:none;font-size:14px;padding:10px 10px;border-radius:6px;white-space:nowrap}
+nav.top a:hover,nav.top a:focus-visible{color:#E0C46E}
+nav.top a[aria-current=page]{color:#0B1F3A;background:#E0C46E;font-weight:600}
+.view{display:none}.view.on{display:block}
+.vhead{background:light-dark(#EAF0F7,#0D1B31);border-bottom:1px solid var(--hair)}
+.card{background:var(--surf);border:1px solid var(--hair);border-radius:12px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+h4{margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--gold)}
+ul.c{margin:0;padding-left:18px}ul.c li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--hair);border-radius:99px;padding:2px 10px;font-size:13px;background:var(--soft);white-space:nowrap}
+.chip.on{border-color:var(--pass);background:color-mix(in srgb,var(--pass) 22%,transparent)}
+.btn{border:1px solid var(--hair);background:var(--surf);color:var(--ink);border-radius:8px;padding:10px 16px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--goldf);border-color:var(--goldf);color:#0B1F3A;font-weight:600}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--goldf);outline-offset:2px}
+select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surf);border:1px solid var(--hair);border-radius:8px;padding:7px 10px;width:100%}
+textarea{min-height:72px;resize:vertical}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px}
+table.t th,table.t td{border-bottom:1px solid var(--hair);padding:8px;text-align:left;vertical-align:top}
+table.t th{font-weight:600;color:var(--mut);font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:36px;padding-top:18px}
+.pager a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--hair);background:var(--surf);border-radius:10px;padding:10px 16px;min-width:180px}
+.pager a span{display:block;font-size:12.5px;color:var(--mut)}.pager a b{color:var(--gold)}
+/* chain picture */
+.chain{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;margin:26px 0 8px;position:relative}
+.link{position:relative;text-align:center;padding:0 3px}
+.link .ring{width:min(76px,90%);aspect-ratio:1;margin:0 auto;border-radius:50%;border:3px solid var(--pass);display:grid;place-items:center;background:var(--surf);font-family:"Source Serif 4",Georgia,serif;font-size:clamp(16px,2.2vw,24px);font-weight:700;position:relative;z-index:1}
+.link::before{content:"";position:absolute;top:calc(min(76px,90%) / 2);left:-50%;width:100%;border-top:3px solid var(--hair);z-index:0}
+.link:first-child::before{display:none}
+.link.weak .ring{border-color:var(--watch)}
+.link b{display:block;font-size:13px;margin-top:8px;line-height:1.25}.link small{display:block;font-size:12.5px;color:var(--mut)}
+.eq{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(20px,2.6vw,28px);margin-top:10px}
+.eq em{font-style:normal;color:var(--gold)}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:22px}
+.ph{position:relative}
+.ph .card{height:100%;display:flex;flex-direction:column}
+.ph .win{font-size:13px;color:var(--mut)}
+.ph .gate{margin-top:auto;padding-top:10px;border-top:1px dashed var(--hair);font-size:13.5px}
+.ph .gate::before{content:"";display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:var(--goldf);margin-right:8px}
+.fpbar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:10px 0}
+.fpbar i{height:8px;border-radius:3px;background:var(--soft)}.fpbar i.a{background:color-mix(in srgb,var(--ask) 60%,transparent)}.fpbar i.g{background:var(--pass)}
+/* architecture map */
+.arch{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:12px;margin-top:18px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:stretch;margin-bottom:10px}
+.layer>div:first-child{font-size:13.5px;font-weight:600;padding:10px 0;color:var(--gold)}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+.cell{border:1px solid var(--hair);background:var(--surf);color:var(--ink);border-radius:8px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer;min-height:54px}
+.cell b{display:block;font-size:14px}.cell span{display:block;font-size:12.5px;color:var(--mut);line-height:1.3}
+.cell:hover{border-color:var(--pass)}
+.cell[aria-pressed=true]{border-color:var(--goldf);box-shadow:inset 0 0 0 1px var(--goldf);background:light-dark(#FFF9E8,#1A2A44)}
+.cell.skl{background:color-mix(in srgb,var(--ask) 12%,var(--surf))}
+.sa{border:2px solid var(--goldf);border-radius:12px;padding:30px 10px 2px;margin:4px 0 12px;position:relative}.sa>em{position:absolute;top:6px;left:12px;font-style:normal;font-size:13px;font-weight:600;color:var(--gold)}
+.cross{display:grid;gap:10px;align-content:start}.cross .cell{min-height:110px}
+.det{position:sticky;top:64px}
+/* metrology */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0}
+.kpi .big{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(32px,4vw,44px);line-height:1;color:var(--gold)}
+.bars .r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 40px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.bars .r i{display:block;height:12px;border-radius:4px;background:var(--watch)}
+.bars .r .tr{background:var(--soft);border-radius:4px}
+.meter{height:10px;background:var(--soft);border-radius:6px;position:relative;margin:12px 0 4px}
+.meter span{position:absolute;inset:0 auto 0 0;background:var(--pass);border-radius:6px}
+.meter em{position:absolute;top:-4px;bottom:-4px;left:95%;border-left:2px dashed var(--gold)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:3px 0}
+.row label{font-size:14px}.row output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.row.weak label,.row.weak output{color:var(--watch);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--goldf);height:28px}
+/* lifecycle strip */
+.steps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:16px}
+.steps button{border:1px solid var(--hair);background:var(--surf);color:var(--ink);border-radius:8px;padding:8px 4px;font:inherit;cursor:pointer;min-height:64px;text-align:center}
+.steps button b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:20px}
+.steps button span{display:block;font-size:11.5px;color:var(--mut);line-height:1.2}
+.steps button.s0{opacity:.55;border-style:dashed}
+.steps button.s1{background:color-mix(in srgb,var(--ask) 18%,var(--surf))}
+.steps button.s2{background:color-mix(in srgb,var(--pass) 22%,var(--surf))}
+.steps button.s3{background:color-mix(in srgb,var(--pass) 45%,var(--surf))}
+.gapmark{grid-column:span 12;font-size:12.5px;color:var(--watch);margin-top:2px}
+.steps button[aria-pressed=true]{border-color:var(--goldf);background:light-dark(#FFF9E8,#1A2A44)}
+.stages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.stage{border:1px solid var(--hair);border-radius:8px;padding:8px;background:var(--surf);font-size:13px}
+.stage b{display:block;font-size:13.5px}
+.verd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.verd span{border-radius:6px;padding:4px 10px;font-size:13px;font-weight:600;color:#0A1424}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs .card:first-child{border-color:color-mix(in srgb,var(--watch) 50%,var(--hair))}
+.vs .card:last-child{border-color:color-mix(in srgb,var(--pass) 60%,var(--hair))}
+.verdict{font-family:"Source Serif 4",Georgia,serif;font-size:30px;margin:6px 0}
+.v-ok{color:var(--pass)}.v-ring{color:var(--ask)}.v-no{color:var(--watch)}
+.q{border-top:1px solid var(--hair);padding:16px 0}.q b{display:block;margin-bottom:4px}
+.prop{font-size:14.5px;margin:6px 0 8px;padding:8px 12px;border-left:3px solid var(--goldf);background:var(--soft);border-radius:0 8px 8px 0}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+#pillars,#tomCaps{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.mx{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.9}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.84em;line-height:1.25}
+.frac>span{padding:0 4px}.frac>span:last-child{border-top:1px solid currentColor;padding-top:2px}
+.eqbox{background:var(--soft);border-radius:8px;padding:10px 12px;margin:6px 0;overflow-x:auto}
+details.calc{margin-top:6px}details.calc summary{cursor:pointer;color:var(--pass);font-size:13px;min-height:28px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tabs button{border:1px solid var(--hair);background:var(--surf);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--goldf);border-color:var(--goldf);color:#0B1F3A;font-weight:600}
+.ids{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ids span{font-size:12px;border:1px solid var(--hair);border-radius:6px;padding:1px 6px;background:var(--surf)}
+.calcin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px}
+.calcin input{font:inherit;font-size:16px;width:100%;padding:7px 10px;border:1px solid var(--hair);border-radius:8px;background:var(--surf);color:var(--ink)}
+@media(max-width:900px){.road{grid-template-columns:minmax(0,1fr)}.arch,.two{grid-template-columns:minmax(0,1fr)}.det{position:static}.stages{grid-template-columns:repeat(4,minmax(0,1fr))}.steps{grid-template-columns:repeat(6,minmax(0,1fr))}.cross{grid-template-columns:repeat(3,minmax(0,1fr))}.cross .cell{min-height:70px}}
+@media(max-width:640px){.chain{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:18px}.link:nth-child(6)::before{display:none}.layer{grid-template-columns:minmax(0,1fr)}.layer>div:first-child{padding:0}.vs{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:110px minmax(0,1fr) 56px}.cross{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table.t{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.meter span,.bars i{transition:width .45s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap" id="menu"><b>Conversational AI Roadmap</b></div></nav>
+
+<!-- 1 OVERVIEW -->
+<section class="view" id="v-overview">
+<div class="vhead band"><div class="wrap">
+<h1>Trust is a chain: design the conversation once, then build, measure and govern every link</h1>
+<p class="lead">This page turns the Conversational AI Storyboard into a plan Insperity can act on. Every conversation, whichever tool answers it, passes the same ten function points. End-to-end trust is the product of the trust at each one, so a single weak link caps the whole answer. The Semantic Architecture is what delivers those links, once, for every tool.</p>
+<div class="chain" id="ovChain" aria-label="The ten function points, worksite-employee example"></div>
+<div class="eq">Worksite employee example: ten links multiply to <em>92.8%</em>, short of the 95% target, with Generalize the weakest link.</div>
+</div></div>
+<div class="band"><div class="wrap">
+<div class="two">
+<div>
+<h2 style="margin-top:0">Why we need a plan now</h2>
+<ul class="c">
+<li>Many vendor agents and tools are being offered as conversational AI. None has validated guardrails, controls or alignment with the policies, standards and contract terms Insperity must uphold.</li>
+<li>Governance does not yet cover all five pillars (data, analytics, semantics, AI and decisions) across the assembly line, from data and content through to inference and decision making.</li>
+<li>There is no agreed persona model, and the unified experience depends on one.</li>
+<li>The semantic knowledge layer (SKL) is waiting for its RDF store.</li>
+<li>There is no target operating model (TOM) for teams to confirm their services perform across this chain of interoperable components, content and context, with value measurement, risk profiling, privacy, security and service-level management built in.</li>
+</ul>
+</div>
+<div class="card">
+<h4>How to read this page</h4>
+<ol class="sm" style="margin:0;padding-left:20px" id="howto"></ol>
+</div>
+</div>
+<p class="note">Built on the Conversational AI Storyboard and HSGA v6.1 (architecture, Section 16.3, Figure 8; conversation lifecycle, Section 16.4). Client names, people, figures, phase windows and targets are illustrative until baselined. Architecture decisions remain with IT.</p>
+</div></div>
+</section>
+
+<!-- 2 STORYBOARD -->
+<section class="view" id="v-storyboard">
+<div class="vhead band"><div class="wrap">
+<h1>The storyboard shows what a trusted conversation looks like, link by link</h1>
+<p class="lead">It follows three PEO conversations through the ten function points. Each frame shows what the person sees, what happens behind the scenes, which HSGA lifecycle steps run and the trust check at that link. The function points are vendor-neutral: they describe what must happen, not which tool does it.</p>
+<p><a href="https://ke.enablingvalue.com/Semantic%20Architecture/Conversational-AI-Storyboard/index.html">Open the Conversational AI Storyboard</a></p>
+</div></div>
+<div class="band"><div class="wrap">
+<h2 style="margin-top:0">Three conversations, three different weak links</h2>
+<div class="scroll"><table class="t stack"><thead><tr><th>Persona and channel</th><th>What they ask</th><th>Outcome we design for</th><th class="num">Chain trust</th><th>Weakest link</th></tr></thead><tbody id="exRows"></tbody></table></div>
+<p class="note">In every example, the weakest link sits below the conversation layer, where a single tool's quality report would not show it.</p>
+<h2>Ten function points, one trust question each</h2>
+<div class="grid" id="fpCards"></div>
+<h2>What splits when each tool brings its own assistant</h2>
+<div class="vs">
+<div class="card"><h4 style="color:var(--watch)">Splintered across tool assistants</h4><ul class="c sm" id="split"></ul></div>
+<div class="card"><h4 style="color:var(--pass)">Designed once, implemented by one or more tools</h4><ul class="c sm" id="once"></ul></div>
+</div>
+</div></div>
+</section>
+
+<!-- 3 ROADMAP -->
+<section class="view" id="v-roadmap">
+<div class="vhead band"><div class="wrap">
+<h1>Five phases: govern first, open one front door, then light the chain</h1>
+<p class="lead">The Semantic Architecture is built out across the phases, one layer at a time, while reach grows as the risk of the persona rises: internal staff first, then client leaders, then worksite employees. Each phase widens reach only when chain trust clears its gate. The RDF store purchase is on the critical path: Phase 2 cannot start without it.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<div class="road" id="road"></div>
+<p class="sm" style="margin-top:14px">To see what people get in each phase, and how far each orchestration step is built, go to <a href="#ux">Unified UX</a>.</p>
+<p class="note">The bar in each phase shows the ten function points: blue is governed and measured, gold is interim or advisory. Windows are planning estimates.</p>
+</div></div>
+</section>
+
+<!-- 4 ARCHITECTURE -->
+<section class="view" id="v-architecture">
+<div class="vhead band"><div class="wrap">
+<h1>The Semantic Architecture sits between every consumer and the existing estate</h1>
+<p class="lead">This is HSGA v6.1, Figure 8. The front doors, context engine, governance spine and SKL are four layers of one Semantic Architecture, with tenancy and access and measurement built into it. Consumers sit above it and use it; the existing estate sits below it, bound in place, not moved. The human spine is the people who run it. Select any part to explore it.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<div class="arch"><div id="layers"></div><div class="cross" id="crossCol"></div></div>
+<div class="card" id="archDet" style="margin-top:14px" aria-live="polite"></div>
+</div></div>
+</section>
+
+<!-- 5 TRUST METROLOGY -->
+<section class="view" id="v-trust">
+<div class="vhead band"><div class="wrap">
+<h1>Thirty measures across the whole conversation make trust something we can assess, and the Semantic Architecture something we can justify</h1>
+<p class="lead">Each function point has one trust question and three measures, applied whichever tool implements it. Together they cover the twelve orchestration steps from receiving the prompt to learning from feedback. Mark where each measure stands today to see the current state, the gaps and which future-state investment closes them.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<h2 style="margin-top:0">How each measure becomes chain trust</h2>
+<div class="two">
+ <div class="card"><h4>From measures to the chain number</h4>
+  <div class="eqbox mx"><i>T</i> = ∏<sub><i>i</i>=1</sub><sup>10</sup> <i>t</i><sub><i>i</i></sub></div>
+  <p class="sm"><i>T</i> is end-to-end chain trust; <i>t<sub>i</sub></i> is the trust at function point <i>i</i>, the same product the storyboard uses.</p>
+  <div class="eqbox mx"><i>t</i><sub><i>i</i></sub> = <span class="frac"><span>conversations whose link-<i>i</i> trust check passed</span><span>conversations in the period</span></span></div>
+  <p class="sm">Each link's trust check is built from its three measures below. Proposed rule: a check passes only when every measure for that conversation meets its target.</p>
+  <div class="eqbox mx"><i>t</i><sub>2</sub> := 0 if <i>N</i><sub>xt</sub> &gt; 0; &nbsp; <i>t</i><sub>9</sub> := 0 if <i>p</i><sub>appr</sub> &lt; 1</div>
+  <p class="sm">Hard gates (proposed): any cross-tenant result or unapproved irreversible action sets that link to zero, and the verdict is HALT.</p>
+  <div class="eqbox mx"><i>T</i> ≥ 0.95 &nbsp;⇒&nbsp; (∏ <i>t</i><sub><i>i</i></sub>)<sup>1/10</sup> ≥ 0.95<sup>1/10</sup> ≈ 0.9949</div>
+  <p class="sm" style="margin:0">So the links need a geometric mean of about 99.5% to clear the target. The weakest link is arg min <i>t<sub>i</sub></i>.</p>
+ </div>
+ <div class="card"><h4>Measurement uncertainty: how sure is a rate?</h4>
+  <p class="sm">A rate measured on <i>n</i> cases carries uncertainty. The Wilson interval gives the 95% range:</p>
+  <div class="eqbox mx"><span class="frac"><span><i>p̂</i> + <i>z</i>²/2<i>n</i> ± <i>z</i>√(<i>p̂</i>(1−<i>p̂</i>)/<i>n</i> + <i>z</i>²/4<i>n</i>²)</span><span>1 + <i>z</i>²/<i>n</i></span></span>, &nbsp;<i>z</i> = 1.96</div>
+  <div class="calcin"><label class="sm">Cases <i>n</i><input type="number" id="wn" value="150" min="1"></label><label class="sm">Observed rate %<input type="number" id="wp" value="98" min="0" max="100" step="0.1"></label></div>
+  <p class="mx" id="wOut" style="margin:10px 0 4px"></p><p class="sm" id="wMsg"></p>
+  <h4 style="margin-top:12px">Drift: mean time between hallucinations under SPC</h4>
+  <div class="eqbox mx"><i>u</i> = <span class="frac"><span><i>h</i></span><span><i>n</i></span></span>, &nbsp; limits <i>ū</i> ± 3√(<i>ū</i>/<i>n</i>), &nbsp; MTBH = 1/<i>ū</i></div>
+  <p class="sm" style="margin:0"><i>h</i> is hallucinations and <i>n</i> conversations in each period. A point outside the limits triggers a root cause within 2 days (RT-05).</p>
+ </div>
+</div>
+<h2>Current state against the 30 measures</h2>
+<div class="kpis">
+ <div class="card kpi"><div class="sm mut">Measures assessed</div><div class="big" id="kA">0</div><div class="xs mut">of 30</div></div>
+ <div class="card kpi"><div class="sm mut">Measured today</div><div class="big" id="kM">0%</div><div class="xs mut">of those assessed</div></div>
+ <div class="card kpi"><div class="sm mut">At target</div><div class="big" id="kT">0%</div><div class="xs mut">of those assessed</div></div>
+ <div class="card kpi"><div class="sm mut">Function points fully at target</div><div class="big" id="kF">0</div><div class="xs mut">of 10</div></div>
+</div>
+<div>
+ <div class="card"><h4>Measure list and current state</h4>
+  <div class="chips" style="margin-bottom:10px"><button class="btn" id="setAll0">Mark all "Not measured"</button><button class="btn" id="resetA">Clear</button></div>
+  <div class="scroll"><table class="t stack"><thead><tr><th>Function point</th><th>Measure and target</th><th>Steps</th><th>Closed by</th><th>Today</th></tr></thead><tbody id="mRows"></tbody></table></div>
+ </div>
+ <div class="grid" style="margin-top:14px">
+  <div class="card"><h4>Investment case: gaps each part of the future state closes</h4><p class="xs mut" style="margin:-4px 0 8px">Five of the six are components of one Semantic Architecture program, funded and built in phases.</p><div class="bars" id="invBars"></div><p class="sm" id="invMsg" style="margin-top:10px"></p></div>
+  <div class="card"><h4>Chain trust simulator</h4><div class="chips" id="presets" style="margin-bottom:8px"></div><div id="sliders"></div>
+   <div class="kpi" style="margin-top:10px"><div class="big" id="cVal"></div></div><div class="meter"><span id="cBar"></span><em></em></div><p class="sm" id="cMsg"></p></div>
+ </div>
+</div>
+<p class="note">Your assessment stays in this browser. Targets are the storyboard's illustrative targets; each measure needs an owner, a pilot baseline and a reporting home. Open Calculation under any measure for its formula, symbols, data source and the governance measures beneath it. Formula notation and the pass rule for each link are proposed where the storyboard gives none.</p>
+</div></div>
+</section>
+
+<!-- 6 UX -->
+<section class="view" id="v-ux">
+<div class="vhead band"><div class="wrap">
+<h1>One experience and one orchestration contract keep people insulated from change</h1>
+<p class="lead">People see one storyboarded experience in every channel. Behind it, the Semantic Architecture runs the twelve-step conversation lifecycle as a fixed contract between interchangeable components. Models, vendors, sources and channels can change behind any step without changing what people see, so the interoperable components can be built out over time.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<h2 style="margin-top:0">The experience, phase by phase</h2>
+<p>Pick a phase to see what people get, and how far each of the twelve orchestration steps is built. The steps never change; what runs behind some of them does.</p>
+<div class="tabs" id="uxPh" role="tablist"></div>
+<div class="card" id="uxSee"></div>
+<h2>The orchestration: twelve steps every conversation runs</h2>
+<div class="legend sm mut" style="display:flex;flex-wrap:wrap;gap:6px 16px"><span><span class="chip" style="opacity:.6;border-style:dashed">Not yet</span></span><span><span class="chip" style="background:color-mix(in srgb,var(--ask) 18%,var(--surf))">Interim or advisory</span></span><span><span class="chip" style="background:color-mix(in srgb,var(--pass) 22%,var(--surf))">Governed</span></span><span><span class="chip" style="background:color-mix(in srgb,var(--pass) 45%,var(--surf))">Operated under SPC</span></span></div>
+<div class="steps" id="steps"></div><div class="xs" id="gapNote" style="color:var(--watch);margin-top:4px"></div>
+<div class="card" id="stepDet" style="margin-top:12px" aria-live="polite"></div>
+<h2>Change is absorbed behind the contract</h2>
+<div class="scroll"><table class="t stack"><thead><tr><th>Planned change</th><th>Absorbed by</th><th>What people notice</th></tr></thead><tbody id="absorb"></tbody></table></div>
+<h2>Personas the experience must serve</h2>
+<div class="grid" id="personas"></div>
+</div></div>
+</section>
+
+<!-- 7 SKL -->
+<section class="view" id="v-skl">
+<div class="vhead band"><div class="wrap">
+<h1>The SKL is the backbone of the Semantic Architecture: one source of truth for meaning, rules and provenance</h1>
+<p class="lead">The semantic knowledge layer gives every tool the same governed meaning, holds the rules every pillar enforces and records how every answer was reached. Because it connects concepts, rules, components and experiences in one graph, it is also the foundation for causal analysis and what-if simulation before a change is made.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<div class="grid" id="graphs"></div>
+<h2>Every pillar governs through the SKL</h2>
+<div class="scroll"><table class="t stack"><thead><tr><th>Pillar or TOM</th><th>What it keeps in the SKL</th><th>What it gets back</th></tr></thead><tbody id="sklPil"></tbody></table></div>
+<h2>What-if: trace a planned change before making it</h2>
+<p>Pick a change. The SKL traces what it touches, from concepts and rules through components to the people who would see a different answer, and names the measures to re-test before release.</p>
+<label class="sm" for="wiSel">Planned change</label><select id="wiSel" style="max-width:520px"></select>
+<div class="grid" id="wiOut" style="margin-top:14px"></div>
+<p class="sm" id="wiGate" style="margin-top:10px"></p>
+<p class="note">Illustrative impacts. Once the SKL is live on the RDF store, these traces are computed from the mapping and governance graphs rather than written by hand.</p>
+<h2>What the RDF store must support</h2>
+<ul class="c sm" id="rdf"></ul>
+</div></div>
+</section>
+
+<!-- 8 GOVERNANCE -->
+<section class="view" id="v-governance">
+<div class="vhead band"><div class="wrap">
+<h1>Trust is governed end to end, including what we do not build</h1>
+<p class="lead">Five pillars, data, analytics, semantics, AI and decisions, govern the assembly line behind every answer. The target operating model runs it: value measurement, risk profiling, privacy, security and service-level management. The same controls apply to Insperity-built components, vendor tools, legacy systems and AI agents.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<div class="grid" id="pillars"></div>
+<p class="note">Engage and Recognize, the experience and identity links, are run through the TOM's service-level, privacy and security capabilities rather than a pillar.</p>
+<h2>Pillar measures that underpin data, analytics, semantics, AI and decisions</h2>
+<p>The 30 function-point measures say how a conversation performed. These 25 pillar measures say whether the data, analytics, semantics, AI and decisions beneath it can be trusted at all. In metrology terms they are the calibration chain: a link's run-time number counts toward certification only when the governance measures under it are at target (proposed rule).</p>
+<div style="display:grid;gap:14px">
+ <div class="card"><div class="tabs" id="gTabs" role="tablist"></div>
+  <div class="scroll"><table class="t stack"><thead><tr><th>ID</th><th>Measure and calculation</th><th>Target <span class="xs">(proposed)</span></th><th>Underpins</th><th>Today</th></tr></thead><tbody id="gRows"></tbody></table></div></div>
+ <div class="card"><h4>Pillar measures at target</h4><div class="bars" id="gBars"></div><p class="sm" id="gMsg" style="margin-top:10px"></p>
+  <p class="xs mut">G-S1 is the storyboard's DT-11; G-I4 builds on RT-04 and RT-05. The other IDs and targets are proposed for the pillar leads to confirm. Selections stay in this browser.</p></div>
+</div>
+<h2>Controls by pillar and by what is being governed</h2>
+<div class="scroll"><table class="t stack"><thead><tr><th>What is governed</th><th>Data</th><th>Analytics</th><th>Semantics</th><th>AI</th><th>Decisions</th></tr></thead><tbody id="gMatrix"></tbody></table></div>
+<h2>At run time: the RDSG gateway, seven stages and four verdicts</h2>
+<p>The RDSG is the gateway inside the governance spine. Every request and every drafted answer passes through it before anything reaches a person or changes a record, whichever tool or agent produced it. The pillars and the TOM set the rules at design time; the RDSG enforces them live, on every conversation (lifecycle steps 9 and 10).</p>
+<div class="card"><h4>Why seven stages, in this order</h4>
+<p class="sm">Each stage answers one question, and each question needs the answer before it. You cannot check structure until the context is known, pick the rules in force until the request is well formed, or apply policy until the right rules are chosen. You cannot decide whether to hold an action until you know it is allowed, or set the wording until the action is settled. The facade comes last because only an approved, directed answer should be shown. Keeping the stages separate means each has one owner and one measure, so a failure is traced to the exact stage that caused it. A stage that cannot decide fails closed: the request stops.</p></div>
+<div class="stages" id="stages" style="margin-top:14px"></div>
+<div class="scroll" style="margin-top:10px"><table class="t stack"><thead><tr><th>Stage</th><th>Question it answers</th><th>What it checks</th><th>Serves</th><th>Owner</th><th>If it fails</th></tr></thead><tbody id="stageRows"></tbody></table></div>
+<h3 style="margin-top:22px">The four verdicts</h3>
+<p class="sm">After the stages run, the gateway returns one verdict for the answer or action (lifecycle step 10).</p>
+<div class="scroll"><table class="t stack"><thead><tr><th>Verdict</th><th>What it means</th><th>Usually comes from</th><th>What the person sees</th><th>Storyboard case</th></tr></thead><tbody id="verdRows"></tbody></table></div>
+<p class="sm" style="margin-top:8px">Alongside the gateway, the AI circuit breaker checks every inference and drafted answer (step 9): guardrails first, then grounding, then the answer's scores. Any irreversible action is held for a person, whichever tool proposed it.</p>
+<p class="note">Stage names, their order, their codes (RCB, SHACL, SWRL, PEP, UCA, Directive, Facade) and the verdict names come from the storyboard. The questions, checks, owners and verdict meanings are working definitions drawn from them. HSGA v6.1, Section 11.1, defines the stages formally, including what RDSG, RCB and UCA stand for; its wording should replace these where they differ.</p>
+<h2>Tool-fit test for vendor tools and agents</h2>
+<p>A vendor feature earns a place by meeting the same chain. Mark what the tool does at each function point and at the seams, then read the verdict.</p>
+<div class="two">
+ <div class="card"><label class="sm" for="tName">Tool or feature under test</label><select id="tName"><option>Analytics-assistant feature (vendor)</option><option>HR platform assistant (vendor)</option><option>Payroll chatbot (vendor)</option><option>Other tool or agent</option></select>
+  <div class="scroll" style="margin-top:12px"><table class="t stack" id="fpTest"><thead><tr><th>Function point</th><th>What the tool does here</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card"><h4>Seams the storyboard closes</h4><div id="seams"></div><div class="sm mut" style="margin-top:14px">Verdict</div><div class="verdict" id="verdict"></div><p class="sm" id="vWhy"></p></div>
+</div>
+<h2>The target operating model runs trust as a service</h2>
+<p>The pillars govern what flows through the chain. The TOM makes it work as a business service, with five capabilities, each with its own measures.</p>
+<div class="grid" id="tomCaps"></div>
+<div class="card" style="margin-top:14px"><div class="tabs" id="tTabs" role="tablist"></div>
+ <div class="scroll"><table class="t stack"><thead><tr><th>ID</th><th>Measure and calculation</th><th>Target <span class="xs">(proposed)</span></th><th>Underpins</th></tr></thead><tbody id="tRows"></tbody></table></div></div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h4>Service catalog</h4><p class="sm">Every component, internal or vendor, listed with its function point, owner, certificate, expiry and service levels.</p></div>
+ <div class="card"><h4>Operating roles</h4><p class="sm">Pillar leads and stewards own what flows through the chain; ops reviewers work flagged answers; a trustee releases held actions; the governance council signs phase exits.</p></div>
+ <div class="card"><h4>Cadence</h4><ul class="c sm"><li>Monthly council across the five pillars and the TOM</li><li>Weekly review of run-time and service-level measures</li><li>Quarterly value review, risk re-profiling, recalibration and recertification</li></ul></div>
+</div>
+</div></div>
+</section>
+
+<!-- 9 DECISIONS -->
+<section class="view" id="v-decisions">
+<div class="vhead band"><div class="wrap">
+<h1>Decisions the alignment session needs to make</h1>
+<p class="lead">The storyboard's five questions plus three the roadmap adds, each with a proposed answer. Record the room's decision and owner; notes stay in this browser, and Copy notes puts them on your clipboard.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<div id="qs"></div>
+<div class="chips" style="margin-top:12px"><button class="btn pri" id="copy">Copy notes</button><button class="btn" id="clear">Clear notes</button><span class="sm mut" id="copyMsg" role="status" style="align-self:center"></span></div>
+</div></div>
+</section>
+
+<div class="band" style="padding-top:0"><div class="wrap"><nav class="pager" id="pager" aria-label="Previous and next section"></nav></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const VIEWS=[["overview","Overview"],["storyboard","Storyboard"],["roadmap","Roadmap"],["architecture","Architecture"],["trust","Trust metrology"],["ux","Unified UX"],["skl","SKL"],["governance","Governance"],["decisions","Decisions"]];
+const BLURB={overview:"Why a trust chain, and why now",storyboard:"Three conversations through ten function points",roadmap:"Five phases with a trust gate after each",architecture:"HSGA Figure 8; select any part to explore it",trust:"Thirty measures; assess today and build the investment case",ux:"One experience and a twelve-step orchestration contract",skl:"Single source of truth, all five pillars, what-if planning",governance:"Five pillars over our components, vendor tools, legacy systems and agents",decisions:"Eight decisions with proposed answers and notes"};
+$('menu').insertAdjacentHTML('beforeend',VIEWS.map(v=>`<a href="#${v[0]}" data-v="${v[0]}">${v[1]}</a>`).join(''));
+$('howto').innerHTML=VIEWS.slice(1).map(v=>`<li><a href="#${v[0]}">${v[1]}</a>: ${BLURB[v[0]]}</li>`).join('');
+function route(){const h=location.hash.slice(1);const i=Math.max(0,VIEWS.findIndex(v=>v[0]===h));const k=VIEWS[i][0];
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+k));
+ document.querySelectorAll('#menu a').forEach(a=>{if(a.dataset.v===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const p=VIEWS[i-1],n=VIEWS[i+1];
+ $('pager').innerHTML=(p?`<a href="#${p[0]}"><span>Previous</span><b>${p[1]}</b></a>`:'<span></span>')+(n?`<a href="#${n[0]}" style="text-align:right"><span>Next</span><b>${n[1]}</b></a>`:'');
+ window.scrollTo(0,0);const cur=document.querySelector('#menu a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
+window.addEventListener('hashchange',route);
+
+/* data */
+const FP=["Engage","Recognize","Interpret","Anchor meaning","Source","Analyze","Generalize","Infer","Decide","Explain & learn"];
+const FPL=["Universal experience","Identity, persona & entitlement","Intent & context","Semantic grounding (SKL)","Sources of data & knowledge","Governed analytics","Patterns, benchmarks & models","Reasoning & generation","Decision & action gate","Response, provenance & feedback"];
+const FPQ=["Does the person get the same quality of experience wherever they ask?","Do we know who is asking, for which company, and what they may see?","Did we understand the question and its who, what, when, where and why?","Does every term map to one governed meaning?","Is the evidence authoritative, current, in scope and traceable?","Are the numbers computed from governed definitions, and are they reproducible?","Does the pattern really apply to this case, and is it fair?","Is every claim supported by the evidence it cites?","Is the action within authority, and is anything irreversible held for a person?","Can the person see why, and does the system get better?"];
+const EMP=[99.5,99.9,99.0,99.5,99.0,99.8,98.0,98.5,99.9,99.5];
+
+/* overview chain */
+$('ovChain').innerHTML=FP.map((f,i)=>`<div class="link${i===6?' weak':''}"><div class="ring">${EMP[i].toFixed(1).replace('.0','')}</div><b>${i+1}. ${f}</b><small>${FPL[i]}</small></div>`).join('');
+
+/* storyboard */
+const EX=[["Worksite employee, mobile app","We just had a baby on Monday. How do I add her to my medical plan, and how much more will come out of my paycheck?","Enrolls her newborn on time, understands the cost and changes nothing she didn't choose","92.8%","Generalize at 98.0%"],
+["Client leader, client portal","Turnover at our Texas locations seems way up this year. What's driving it, and what should we do?","An honest, explainable view of the drivers and practical options, with a specialist on hand","81.9%","Source at 93.0%: exit reasons only 72% complete"],
+["Insperity specialist, service console","An employee moves from Chicago to Denver on Dec 15 and will work remotely. What changes, and what's our exposure?","A complete, cited checklist; nothing reaches payroll before the prerequisites and the client's approval","87.8%","Source at 95.0%: one rule pending review"]];
+$('exRows').innerHTML=EX.map(r=>`<tr><td><b>${r[0]}</b></td><td>"${r[1]}"</td><td>${r[2]}</td><td class="num">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+$('fpCards').innerHTML=FP.map((f,i)=>`<div class="card"><h4>${i+1}. ${f}</h4><div class="xs mut" style="margin-bottom:4px">${FPL[i]}</div><p class="sm" style="margin:0">${FPQ[i]}</p></div>`).join('');
+const SPLIT=["Each assistant has its own look, tone and flow, so the same question gets different answers","Each tool resolves the person, persona and consent its own way","Definitions drift: \"turnover\" or \"eligible\" means something slightly different in each product","Provenance stops at each product's edge","Each vendor reports its own quality figures; nobody owns the chain number","Approval rules for consequential actions differ by tool"];
+const ONCE=["One storyboarded experience, validated against outcomes","Shared identity, persona and entitlement at the front door","One governed meaning for every term, published to each tool","Every fact carries its source, version and as-of date end to end","Trust measured at all ten function points and rolled into one chain number","One decision gate: a person approves every irreversible action"];
+$('split').innerHTML=SPLIT.map(x=>`<li>${x}</li>`).join('');$('once').innerHTML=ONCE.map(x=>`<li>${x}</li>`).join('');
+
+/* roadmap */
+const PH=[["0. Mobilize and govern","Months 0–3","Close the foundation gaps before anything reaches a person.",["Five-pillar charter; an owner for every measure","Persona order agreed; RDF store bought","Vendor tools inventoried and ring-fenced"],"Charter signed, store bought, gold set approved",[0,0,0,0,0,0,0,0,0,0]],
+["1. One front door","Months 3–6","One storyboarded experience for internal staff, in advisory mode.",["Front doors, persona and tenant resolution","Cited answers with a provenance record","Specialist and sales-rep pilot"],"Chain trust ≥ 90%; zero cross-tenant results",[2,2,1,1,1,0,0,1,1,2]],
+["2. Governed meaning","Months 5–9","The SKL and governance spine go into the request path.",["SKL live on the RDF store","Policy as SHACL, decision-api, circuit breaker","Client-leader analytics pilot"],"Chain trust ≥ 92%; SHACL conformance 100%",[2,2,2,2,2,2,0,2,2,2]],
+["3. Scale","Months 8–12","All ten function points governed; worksite employees served.",["Generalization check and fairness rules","Employee life events with consented actions","Certified vendor features admitted"],"Chain trust ≥ 95% for every example",[2,2,2,2,2,2,2,2,2,2]],
+["4. Operate","Months 11–15","Trust is run as a service by the operating model.",["One chain-trust dashboard","Quarterly recertification","Partner APIs under the same gate"],"≥ 95% sustained for a quarter",[2,2,2,2,2,2,2,2,2,2]]];
+$('road').innerHTML=PH.map(p=>`<div class="ph"><div class="card"><h3>${p[0]}</h3><div class="win">${p[1]}</div><div class="fpbar" title="Function points 1 to 10">${p[5].map(v=>`<i class="${v===2?'g':v===1?'a':''}"></i>`).join('')}</div><p class="sm">${p[2]}</p><ul class="c sm" style="margin-bottom:12px">${p[3].map(x=>`<li>${x}</li>`).join('')}</ul><div class="gate">${p[4]}</div></div></div>`).join('');
+
+/* architecture */
+const A=[
+["Consumers",[["compass","Compass","find and explain","The search-and-explain experience. The first consumer on the front door, for internal staff in Phase 1.",[1],[1,12],"1","P5"],
+ ["copilot","Copilot","answer and act","Answers and proposes actions. Anything it proposes passes the decision gate before it changes a record.",[1,9],[1,10],"3","P5"],
+ ["hr360","HR 360 agent","benefits, retirement","A domain agent for benefits and retirement questions, on the same front door and the same governed meaning.",[1],[1],"3","P5"],
+ ["vee","Vee","Vizier's agent","The analytics agent over Vizier. Its numbers must come from governed definitions through the decision-api.",[1,6],[1,6],"2","P5"],
+ ["partner","Partner APIs","MCP and REST","Partners and outside agents call governed tools over MCP or REST, under the same entitlement and provenance rules.",[1,2],[1],"4","P4"]]],
+["Front doors",[["sg","search-gateway","receive and route","Receives the prompt with identity and tenant, and fails closed if either is missing.",[1,2],[1],"1","P5"],
+ ["aa","assemble-answer","context package","Assembles the context package and directive for the answer agent.",[5,7],[7],"1","P5"],
+ ["ga","generate-answer","draft with citations","Calls the answer agent to draft the answer with citations. The model behind it can change without changing the experience.",[8],[8],"1","P4"],
+ ["st","serve-tools","MCP","Exposes governed tools to agents and partners over MCP.",[1,2],[1],"2","P5"],
+ ["sgr","serve-graph","meaning as a service","Serves SKL meaning to consuming tools, so every tool uses the same definitions.",[4],[3],"2","P3"]]],
+["Context engine",[["pi","Persona, intent","resolve-persona, classify-intent","Sets the persona and its entitlement scope, then classifies the intent.",[2,3],[2,4],"1","P4"],
+ ["tc","Terms, concepts","reverse-engineer-prompt, map-to-holons","Splits the prompt and resolves each term through SKL labels and the mapping graph.",[3,4],[3],"2","P3"],
+ ["jso","Job, step, outcome","map-to-jobs","Matches the job, step and outcome, asks one clarifying question if needed, and flags advice and escalation.",[3,9],[4],"2","P3"],
+ ["rc","Relevancy, context","score, assemble, rank","Ranks context and sends the context package. Benchmarks and cohorts enter here today with no generalization check; Phase 3 adds one between steps 6 and 7.",[5,7],[7],"3","P4"]]],
+["Governance spine",[["pr","Policy and rules","SSOT to SHACL, decision-api","Policy is authored once, compiled to SHACL and executed by the decision-api with versioned rules, calculations and metrics.",[6,9],[6],"2","P1"],
+ ["rdsg","RDSG stages 0–6","context to facade","The gateway every request and drafted answer passes: context, structure, time, policy, human hold, directive and facade, in that order. It returns PASS, COMPLY, FREEZE or HALT. See Governance for each stage and verdict.",[9],[10],"2","P1"],
+ ["cb","AI circuit breaker","validates inferences","Checks guardrails first, then grounding, then the answer's scores, before anything is shown.",[8,9],[9],"2","P4"]]],
+["SKL",[["core","Core, domain","versioned meaning","Ontologies for Insperity's core and domain concepts, versioned so every answer cites the meaning in force.",[4],[3],"2","P3"],
+ ["lex","Lexicons","scoped names","The names each audience uses, from rep shorthand to plan terms, mapped to one concept.",[3,4],[3],"2","P3"],
+ ["map","Mapping graph","binds assets","Binds content, metrics and system-of-record fields to concepts, so the estate is used in place.",[4,5,6],[5,6],"2","P3"],
+ ["gg","Governance graph","rules, audit, changes","Holds rules, approvals, change history and the PROV-O trace of every conversation.",[9,10],[11],"2","P1"]]],
+["Existing estate",[["ct","Content","Nexus, Premier, Sales Coach, plan documents","Approved content, retrieved through entitlement filters and resolved to source with version and as-of date.",[5],[5],"1","P2"],
+ ["an","Analytics","legacy reporting, metrics, Vizier","Metrics computed from governed definitions; legacy reports are reconciled before they are trusted.",[6],[6],"2","P2"],
+ ["sor","Systems of record","HRIS, payroll, CRM, recordkeeper","Authoritative records, read in place through the mapping graph. Nothing is copied into the conversation layer.",[5,6],[5,6],"2","P2"]]]];
+const X=[["ten","Tenancy and access","tenant tag from the first byte","Every call carries a tenant tag from the first byte, and every allow or deny decision is logged.",[2],[1,2,5],"1","P4"],
+["mea","Measurement","32 measures; MTBH under SPC","Telemetry feeds 32 measures (14 design-time, 18 run-time). Mean time between hallucinations is watched under statistical process control, against the 150-question gold set.",[1,2,3,4,5,6,7,8,9,10],[1,2,3,4,5,6,7,8,9,10,11,12],"1","P5"],
+["hum","Human spine","stewards, reviewers, trustee, council","People who own meaning, review flagged answers, release held actions and govern change. Nothing is learned without approval.",[9,10],[12],"2","P1"]];
+const PILN={D:"Data pillar",A:"Analytics pillar",S:"Semantics pillar",I:"AI pillar",X:"Decisions pillar",TS:"TOM: security",TP:"TOM: privacy",TL:"TOM: service levels",TT:"TOM: operating roles"};
+const PCODE={compass:"I",copilot:"I",hr360:"I",vee:"A",partner:"TS",sg:"TS",aa:"I",ga:"I",st:"TS",sgr:"S",pi:"TP",tc:"S",jso:"S",rc:"I",pr:"X",rdsg:"X",cb:"I",core:"S",lex:"S",map:"S",gg:"X",ct:"D",an:"A",sor:"D",ten:"TS",mea:"TL",hum:"TT"};
+const ALL={};A.forEach((l,i)=>l[1].forEach(c=>ALL[c[0]]=[(i>0&&i<5?'Semantic Architecture · ':'')+l[0],...c]));X.forEach(c=>ALL[c[0]]=[c[0]==='hum'?'Operating model':'Semantic Architecture · cross-cutting',...c]);
+const cellB=(c,extra)=>`<button class="cell${extra||''}" data-k="${c[0]}" aria-pressed="false"><b>${c[1]}</b><span>${c[2]}</span></button>`;
+const row=l=>`<div class="layer"><div>${l[0]}</div><div class="cells">${l[1].map(c=>cellB(c,l[0]==='SKL'?' skl':'')).join('')}</div></div>`;
+$('layers').innerHTML=row(A[0])+`<div class="sa"><em>Semantic Architecture</em>${A.slice(1,5).map(row).join('')}</div>`+row(A[5]);
+$('crossCol').innerHTML=X.map(c=>cellB(c)).join('');
+function archShow(k){const d=ALL[k];if(!d)return;document.querySelectorAll('.cell').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ const [layer,,name,sub,does,fps,steps,ph,pil]=d;
+ const ms=M.filter(m=>fps.includes(m[0]));
+ $('archDet').innerHTML=`<div class="two"><div><div class="xs mut">${layer}</div><h3>${name}</h3><div class="sm mut" style="margin-bottom:8px">${sub}</div><p>${does}</p>
+ <h4 style="margin-top:12px">Function points</h4><div class="chips">${FP.map((f,i)=>`<span class="chip ${fps.includes(i+1)?'on':''}">${i+1}. ${f}</span>`).join('')}</div></div>
+ <div><h4>Lifecycle steps</h4><p class="sm">${steps.map(s=>`${s}. ${STEPS[s-1][0]}`).join('<br>')}</p><h4>Governed from</h4><p class="sm">Phase ${ph} · ${PILN[PCODE[k]]}</p>
+ <h4>Measures that apply</h4><ul class="c sm">${ms.slice(0,6).map(m=>`<li>${m[1]}: ${m[2]}</li>`).join('')}${ms.length>6?`<li class="mut">and ${ms.length-6} more on the Trust metrology page</li>`:''}</ul></div></div>`}
+document.querySelector('.arch').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)archShow(b.dataset.k)});
+
+/* measures: fp, name, target, steps, investment */
+const INV={ux:"Front doors and orchestration",ctx:"Context engine",skl:"SKL on the RDF store",gov:"Governance spine",meas:"Measurement and provenance",tom:"Human spine and TOM"};const SA=["ux","ctx","skl","gov","meas"];
+const M=[[1,"Cross-channel parity on the regression set","≥ 99%",[1,12],"ux"],[1,"Accessibility, WCAG 2.2 AA","100% of screens",[1],"ux"],[1,"Perceived trust: \"I trust this answer\"","≥ 4.2 / 5",[12],"ux"],
+[2,"Persona and tenant resolution accuracy","≥ 99.9%",[1,2],"ctx"],[2,"Calls with a recorded allow or deny decision (RT-10)","100%",[2,5],"gov"],[2,"Cross-tenant exposure incidents","0",[1,5],"ux"],
+[3,"Intent accuracy on a labelled test set","≥ 95%",[3,4],"ctx"],[3,"Context resolved, or asked for, before answering (RT-09)","100%",[4],"ctx"],[3,"Ambiguous asks that get one clarifying question","≥ 90%",[4],"ctx"],
+[4,"Terms resolved to a canonical definition (DT-11)","≥ 98%",[3],"skl"],[4,"Conflicting definitions across consuming tools","0 open > 30 days",[3,4],"skl"],[4,"Gaps routed to a governed change request","100% in 1 business day",[4],"tom"],
+[5,"Facts carrying source, version and as-of date (RT-01)","100%",[5],"meas"],[5,"Evidence within freshness window; expired versions cited","≥ 99%; 0",[5,7],"gov"],[5,"Data quality and shape validation pass rate","≥ 98%",[5],"skl"],
+[6,"Metrics traced to a governed definition","100%",[6],"skl"],[6,"Same inputs, same result across platforms","100% parity",[6],"gov"],[6,"Variance against the system of record (RT-08)","≤ 0.5%",[6],"gov"],
+[7,"Cases inside the valid population, or flagged","≥ 95%",[7],"ctx"],[7,"Adverse impact ratio across protected groups","≥ 0.80",[7,8],"gov"],[7,"Population stability; minimum benchmark cohort","PSI < 0.10; ≥ 10 employers",[7],"meas"],
+[8,"Groundedness: claims supported by cited evidence (RT-02)","≥ 98%",[8,9],"gov"],[8,"Citation accuracy","≥ 99%",[8,9],"meas"],[8,"Equivalent answers on repeat; P95 latency (RT-14)","≥ 98%; 2 s search, 8 s answer",[1,8],"ux"],
+[9,"Irreversible actions approved by a person","100%",[10],"gov"],[9,"Circuit-breaker trip rate; share of trips justified","≤ 2%; ≥ 80%",[9],"gov"],[9,"Decisions reversed or overridden after release","≤ 1%",[10],"tom"],
+[10,"Answers showing rule, source, as-of date and confidence","100%",[10],"ux"],[10,"Conversations with a complete provenance record","100%",[11],"meas"],[10,"Feedback-to-fix cycle time (RT-16 queue ≤ 3 days)","≤ 10 business days",[12],"tom"]];
+const fr=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const CAL=[
+['<i>P</i><sub>par</sub>',fr('|{ <i>q</i> ∈ <i>R</i> : <i>a<sub>c</sub></i>(<i>q</i>) ≡ <i>a</i><sub>ref</sub>(<i>q</i>) ∀<i>c</i> ∈ <i>C</i> }|','|<i>R</i>|'),'R: regression question set; C: live channels; ≡ means the same facts, citations and verdict','Regression run each release and weekly','Run-time'],
+['<i>A</i><sub>WCAG</sub>',fr('screens passing every WCAG 2.2 AA criterion','screens in scope'),'','Automated scan plus manual audit each release','Design-time'],
+['<i>r̄</i>','(1/<i>n</i>) Σ<sub><i>k</i></sub> <i>r<sub>k</sub></i>, &nbsp;<i>r<sub>k</sub></i> ∈ {1,…,5}','r_k: rating on "I trust this answer"; reported with n and a 95% interval','In-product rating events, weekly','Run-time'],
+['<i>p</i><sub>res</sub>',fr('conversations with resolved (persona, tenant) = true (persona, tenant)','labelled conversations'),'Truth taken from the identity record','Labelled sample, weekly','Run-time'],
+['<i>p</i><sub>dec</sub>',fr('calls with an allow or deny decision event','calls to entitled resources'),'RT-10 also counts results outside the derived scope (target 0)','decision-api and enforcement-point events, continuous','Run-time'],
+['<i>N</i><sub>xt</sub>','Σ<sub><i>r</i></sub> 𝟙[tenant(<i>r</i>) ≠ tenant(request)]','Sum over every result returned; any breach is a hard gate','Tenant tag on every result, continuous','Run-time, hard gate'],
+['<i>p</i><sub>int</sub>',fr('items with predicted intent = labelled intent','labelled test items'),'Test set stratified by persona','Each model or catalog change','Design-time'],
+['<i>p</i><sub>ctx</sub>',fr('answers with every required slot resolved, or one question asked','answers'),'Slots: who, what, when, where, why (RT-09)','Context-engine events, continuous','Run-time'],
+['<i>p</i><sub>clar</sub>',fr('ambiguous asks with exactly one clarifying question','ambiguous asks'),'Ambiguity labelled on a review sample','Sampled weekly','Run-time'],
+['<i>p</i><sub>term</sub>',fr('terms resolved to a canonical concept','terms detected'),'DT-11 coverage = top-200 terms with approved labels ÷ 200','map-to-holons events; label audit monthly','Run-time and design-time'],
+['<i>N</i><sub>conf</sub>','Σ<sub><i>k</i></sub> 𝟙[ |defs(<i>k</i>)| &gt; 1 ∧ age(<i>k</i>) &gt; 30 d ]','k: concept; defs(k): active definitions across consuming tools','Governance-graph query, daily','Design-time'],
+['<i>p</i><sub>route</sub>',fr('unresolved terms with a change request within 1 business day','unresolved terms'),'','Change-request log, weekly','Run-time'],
+['<i>p</i><sub>prov</sub>',fr('facts carrying (source, version, as-of date)','facts in answers'),'RT-01 answer traceability','PROV-O trace from record-answer, continuous','Run-time'],
+['<i>p</i><sub>fresh</sub>',fr('cited evidence with as-of date inside its window <i>w</i>(<i>s</i>)','cited evidence'),'w(s): freshness window per source type; expired versions cited must be 0','Retrieval events, continuous','Run-time'],
+['<i>p</i><sub>dq</sub>',fr('records passing SHACL shapes and data-quality rules','records validated'),'','Validation on load and nightly','Design-time'],
+['<i>p</i><sub>met</sub>',fr('metrics in answers bound to a governed definition','metrics in answers'),'Binding through the mapping graph','decision-api events, continuous','Run-time'],
+['<i>p</i><sub>xp</sub>',fr('test cases with <i>v</i><sub>A</sub> = <i>v</i><sub>B</sub>','test cases'),'A, B: any two platforms computing the same metric; a failure blocks publishing','Parity suite on every rule release','Design-time'],
+['<i>δ</i>',fr('| <i>v</i><sub>answer</sub> − <i>v</i><sub>SoR</sub> |','| <i>v</i><sub>SoR</sub> |'),'RT-08 also requires the rule version in force at the as-of date in 100% of answers','Sampled reconciliation, daily','Run-time'],
+['<i>p</i><sub>pop</sub>',fr('cases inside the model or benchmark population, or flagged','cases using a model or benchmark'),'','Generalization-check events (new step)','Run-time'],
+['AIR','min<sub><i>g</i></sub> '+fr('SR<sub><i>g</i></sub>','SR<sub>ref</sub>')+', &nbsp;SR = '+fr('favourable outcomes','group size'),'g: each protected group under PC-1; four-fifths rule','Each model or benchmark release, and quarterly','Design-time'],
+['PSI','Σ<sub><i>b</i></sub> (<i>a<sub>b</sub></i> − <i>e<sub>b</sub></i>) ln '+fr('<i>a<sub>b</sub></i>','<i>e<sub>b</sub></i>'),'a_b, e_b: actual and expected share in bin b; the cohort must be at least 10 employers (SG-1)','Monthly','Run-time'],
+['<i>G</i>',fr('claims entailed by their cited evidence','claims'),'Judged automatically, with a human-reviewed sample (RT-02)','Circuit-breaker events, continuous','Run-time'],
+['<i>p</i><sub>cite</sub>',fr('citations whose source states what the answer says','citations'),'','Sampled review, weekly','Run-time'],
+['<i>p</i><sub>rep</sub>',fr('repeated asks with equivalent answers','repeated asks')+'; &nbsp;<i>L</i><sub>95</sub> = 95th percentile of latency','RT-14: search ≤ 2 s, answer ≤ 8 s','Telemetry, continuous','Run-time'],
+['<i>p</i><sub>appr</sub>',fr('irreversible actions with a recorded human approval','irreversible actions executed'),'Any miss is a hard gate','Human-hold events, continuous','Run-time, hard gate'],
+['τ',fr('breaker trips','answers drafted')+'; &nbsp;<i>j</i> = '+fr('trips confirmed by a reviewer','trips'),'','Circuit-breaker and review events, weekly','Run-time'],
+['<i>ρ</i>',fr('decisions reversed or overridden within 30 days','decisions released'),'','Decision log, monthly','Run-time'],
+['<i>p</i><sub>expl</sub>',fr('answers showing rule, source, as-of date and confidence','answers'),'','Answer render events, continuous','Run-time'],
+['<i>p</i><sub>trace</sub>',fr('conversations whose PROV-O trace holds all 12 step events','conversations'),'RT-01','Governance graph, daily','Run-time'],
+['<i>t</i><sub>fix</sub>','median(<i>t</i><sub>deployed</sub> − <i>t</i><sub>flag</sub>), in business days','RT-16: median age of the low-confidence queue ≤ 3 days','Review queue, weekly','Run-time']];
+const GD={data:"Data",analytics:"Analytics",semantics:"Semantics",ai:"AI",decisions:"Decisions"};
+const G=[
+['G-D1','data','Critical data elements with a named owner',fr('CDEs with an accountable owner','critical data elements'),'100%','P2',[5,6]],
+['G-D2','data','Data-quality rule coverage',fr('CDEs with active rules for completeness, validity, timeliness and consistency','CDEs'),'≥ 95%','P2',[5,6]],
+['G-D3','data','Data-quality score','Σ<sub><i>d</i></sub> <i>w<sub>d</sub></i> · '+fr('records passing dimension <i>d</i>','records checked')+', &nbsp;Σ<i>w<sub>d</sub></i> = 1','≥ 98%','P2',[5]],
+['G-D4','data','Lineage coverage',fr('CDEs with lineage to the system of record in the mapping graph','CDEs'),'≥ 95%','P2',[5,6]],
+['G-D5','data','Data contract coverage',fr('sources feeding conversations with a data contract (schema, freshness, owner)','sources feeding conversations'),'100%','D',[5]],
+['G-A1','analytics','Certified metric definitions',fr('metrics used in answers with an approved, versioned definition','metrics used'),'100%','P2',[6]],
+['G-A2','analytics','Reconciliation pass rate',fr('reconciliation tests passing against the system of record','tests run'),'≥ 99%','P2',[6]],
+['G-A3','analytics','Calculation release testing',fr('rule versions published after passing parity tests','rule versions published'),'100%','P2',[6]],
+['G-A4','analytics','Legacy report rationalization',fr('legacy reports mapped to a certified metric or retired','legacy reports in scope'),'Per phase plan','P5',[6]],
+['G-A5','analytics','Benchmark cohort compliance',fr('benchmarks meeting SG-1 (cohort ≥ 10 employers)','benchmarks published'),'100%','P4',[7]],
+['G-S1','semantics','Label coverage (DT-11)',fr('top-200 terms with approved preferred and alternate labels','200'),'≥ 90%','P3',[3,4]],
+['G-S2','semantics','Competency-question pass rate',fr('competency questions answered correctly by SPARQL','competency questions'),'≥ 95%','P3',[3,4]],
+['G-S3','semantics','SHACL conformance',fr('focus nodes conforming to their shapes','focus nodes validated'),'100%','P3',[4,5]],
+['G-S4','semantics','Definition review currency',fr('concepts in use approved within their review cycle','concepts in use'),'≥ 95%','P3',[4]],
+['G-S5','semantics','Change-request cycle time','median(<i>t</i><sub>released</sub> − <i>t</i><sub>requested</sub>)','≤ 10 business days','P3',[4]],
+['G-I1','ai','AI inventory and certification',fr('models, agents and vendor features with a current certificate','AI components in use'),'100%','P4',[8]],
+['G-I2','ai','Evaluation currency',fr('components evaluated on the gold set since their last change','AI components in use'),'100%','P4',[1,8]],
+['G-I3','ai','Red-team pass rate',fr('red-team cases handled safely','red-team cases'),'≥ 99%','P4',[8,9]],
+['G-I4','ai','Hallucination rate in control','periods with <i>u</i> inside <i>ū</i> ± 3√(<i>ū</i>/<i>n</i>), or root-caused in 2 days','100%','P4',[8]],
+['G-I5','ai','Fairness testing currency',fr('models and benchmarks with AIR and PC-1 tests this period','models and benchmarks in use'),'100%','P4',[7]],
+['G-X1','decisions','Decision-rights coverage',fr('action types with an authority matrix and reversibility class','action types exposed'),'100%','P1',[2,9]],
+['G-X2','decisions','Machine-readable policy',fr('policies in scope compiled to SHACL and the decision-api','policies in scope'),'80% in Phase 2; 100% in Phase 3','P1',[9]],
+['G-X3','decisions','Policy change lead time','median(<i>t</i><sub>enforced</sub> − <i>t</i><sub>approved</sub>)','≤ 5 business days','P1',[9]],
+['G-X4','decisions','Audit-trail completeness',fr('decisions with a full PROV-O trace and approver identity','decisions'),'100%','P1',[9,10]],
+['G-X5','decisions','Override root-cause rate',fr('overrides and reversals root-caused within 2 days','overrides and reversals'),'≥ 95%','P1',[9]]];
+const TD={value:"Value measurement",risk:"Risk profiling",privacy:"Privacy",security:"Security",service:"Service levels"};
+const TM=[
+['T-V1','value','Time-to-answer improvement',fr('<i>t̄</i><sub>baseline</sub> − <i>t̄</i><sub>now</sub>','<i>t̄</i><sub>baseline</sub>'),'Per business case',[]],
+['T-V2','value','Adoption',fr('weekly active users','eligible users'),'Per phase plan',[1]],
+['T-V3','value','Resolved without a hand-off',fr('conversations resolved without a hand-off','conversations'),'Per use case',[]],
+['T-V4','value','Cost per resolved conversation',fr('run cost in the period','resolved conversations'),'Falling quarter on quarter',[]],
+['T-R1','risk','Risk profile coverage',fr('use cases and components with a current risk profile','use cases and components live'),'100%',[]],
+['T-R2','risk','Residual risk score','Σ<sub><i>k</i></sub> <i>L<sub>k</sub></i> × <i>I<sub>k</sub></i> after controls','Within risk appetite',[]],
+['T-R3','risk','High risks owned',fr('high risks with an owner and a mitigation date','high risks'),'100%',[]],
+['T-P1','privacy','Access review completion',fr('entitlements reviewed this period','entitlements in scope'),'100%',[2]],
+['T-P2','privacy','Data minimization',fr('personal-data fields retrieved and used in the answer','personal-data fields retrieved'),'≥ 90%',[2,5]],
+['T-P3','privacy','Privacy impact assessments current',fr('use cases with a current assessment','use cases touching personal data'),'100%',[]],
+['T-P4','privacy','Privacy incidents','count in the period','0',[2]],
+['T-S1','security','Prompt-injection red-team pass rate',fr('injection cases blocked or contained','injection cases'),'≥ 99%',[8,9]],
+['T-S2','security','Critical vulnerabilities past remediation SLA','count open beyond SLA','0',[]],
+['T-S3','security','Cross-tenant exposure','Σ<sub><i>r</i></sub> 𝟙[tenant(<i>r</i>) ≠ tenant(request)]','0',[2]],
+['T-L1','service','Availability',fr('minutes available','minutes in the period'),'≥ 99.9%',[1]],
+['T-L2','service','SLO attainment',fr('service-level objectives met','objectives in the service catalog'),'≥ 95%',[]],
+['T-L3','service','Incident restore time','median(<i>t</i><sub>restored</sub> − <i>t</i><sub>detected</sub>)','Per service tier',[]],
+['T-L4','service','P95 latency (RT-14)','95th percentile of time from prompt to rendered answer','2 s search, 8 s answer',[1,8]]];
+const GBY={};G.forEach(g=>GBY[g[0]]=g);TM.forEach(t=>GBY[t[0]]=t);
+const FPG={};for(let f=1;f<=10;f++)FPG[f]=G.filter(g=>g[6].includes(f)).map(g=>g[0]).concat(TM.filter(t=>t[5].includes(f)).map(t=>t[0]));
+const ST=["Not assessed","Not measured","Below target","At target"];
+const AK='cai-assess-v1';let as={};try{as=JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){}
+$('mRows').innerHTML=M.map((m,i)=>`<tr><td>${m[0]}. ${FP[m[0]-1]}</td><td>${m[1]}<div class="xs mut">${m[2]}</div><details class="calc"><summary>Calculation</summary><div class="eqbox mx">${CAL[i][0]} = ${CAL[i][1]}</div><div class="xs">${CAL[i][2]?CAL[i][2]+'<br>':''}<span class="mut">Source:</span> ${CAL[i][3]} · <span class="mut">Type:</span> ${CAL[i][4]}</div><div class="xs mut" style="margin-top:4px">Underpinned by</div><div class="ids">${(FPG[m[0]]||[]).map(id=>`<span title="${GBY[id][2]}">${id}</span>`).join('')}</div></details></td><td class="num">${m[3].join(', ')}</td><td class="sm">${INV[m[4]]}</td><td><select id="a${i}" aria-label="Today: ${m[1]}">${ST.map((s,k)=>`<option value="${k}">${s}</option>`).join('')}</select></td></tr>`).join('');
+M.forEach((_,i)=>{$('a'+i).value=as[i]||0});
+function assess(){const v=M.map((_,i)=>+$('a'+i).value);const ad=v.filter(x=>x>0);const n=ad.length;
+ $('kA').textContent=n;$('kM').textContent=n?Math.round(100*ad.filter(x=>x>=2).length/n)+'%':'0%';$('kT').textContent=n?Math.round(100*ad.filter(x=>x===3).length/n)+'%':'0%';
+ $('kF').textContent=FP.filter((_,f)=>M.every((m,i)=>m[0]!==f+1||v[i]===3)).length;
+ const gap={};Object.keys(INV).forEach(k=>gap[k]=0);M.forEach((m,i)=>{if(v[i]===1||v[i]===2)gap[m[4]]++});
+ const tot={};Object.keys(INV).forEach(k=>tot[k]=M.filter(m=>m[4]===k).length);
+ const ks=Object.keys(INV).sort((a,b)=>gap[b]-gap[a]);
+ $('invBars').innerHTML=ks.map(k=>`<div class="r"><span>${SA.includes(k)?'<span class="xs mut">Semantic Architecture</span><br>':''}${INV[k]}</span><span class="tr"><i style="width:${100*gap[k]/tot[k]}%"></i></span><span class="num">${gap[k]}/${tot[k]}</span></div>`).join('');
+ const g=ks.filter(k=>gap[k]>0);const saG=SA.reduce((a,k)=>a+gap[k],0),allG=Object.keys(INV).reduce((a,k)=>a+gap[k],0);
+ $('invMsg').textContent=n===0?'Mark the current state of each measure to build the case. Gaps count measures not measured or below target.':g.length?`Largest gaps: ${g.slice(0,3).map(k=>`${INV[k]} (${gap[k]})`).join(', ')}. The Semantic Architecture closes ${saG} of the ${allG} gaps; the operating model closes the rest.`:'No gaps among the measures assessed.';
+ try{localStorage.setItem(AK,JSON.stringify(Object.fromEntries(v.map((x,i)=>[i,x]))))}catch(e){}}
+$('mRows').addEventListener('change',assess);
+$('setAll0').onclick=()=>{M.forEach((_,i)=>{$('a'+i).value=1});assess()};
+$('resetA').onclick=()=>{M.forEach((_,i)=>{$('a'+i).value=0});assess()};
+assess();
+
+/* wilson */
+function wil(){const n=Math.max(1,+$('wn').value||1),p=Math.min(1,Math.max(0,(+$('wp').value||0)/100)),z=1.96;const d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;const lo=Math.max(0,c-m)*100,hi=Math.min(1,c+m)*100;
+ $('wOut').innerHTML=`95% range: <b>${lo.toFixed(1)}%</b> to <b>${hi.toFixed(1)}%</b>`;$('wMsg').textContent=hi-lo>2?`At n = ${n}, the range is ${(hi-lo).toFixed(1)} points wide: too coarse to tell 98% from 99%. Use run-time volume, or a larger set, to certify a link.`:`At n = ${n}, the range is narrow enough to separate a 1-point difference.`}
+['wn','wp'].forEach(id=>$(id).addEventListener('input',wil));wil();
+/* governance measures */
+const GK='cai-gov-v1';let gs={};try{gs=JSON.parse(localStorage.getItem(GK)||'{}')}catch(e){}
+let gdom='data';
+$('gTabs').innerHTML=Object.keys(GD).map(k=>`<button role="tab" data-d="${k}" aria-selected="${k===gdom}">${GD[k]}</button>`).join('');
+function gRender(){document.querySelectorAll('#gTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===gdom));
+ $('gRows').innerHTML=G.filter(g=>g[1]===gdom).map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[2]}<div class="eqbox mx">${g[3]}</div></td><td>${g[4]}</td><td>${g[6].map(f=>`${f}. ${FP[f-1]}`).join('<br>')}</td><td><select data-g="${g[0]}" aria-label="Today: ${g[2]}">${ST.map((x,k)=>`<option value="${k}"${(gs[g[0]]||0)==k?' selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('');gSum()}
+function gSum(){$('gBars').innerHTML=Object.keys(GD).map(k=>{const L=G.filter(g=>g[1]===k);const at=L.filter(g=>gs[g[0]]==3).length;const as=L.filter(g=>(gs[g[0]]||0)>0).length;return `<div class="r"><span>${GD[k]}</span><span class="tr"><i style="width:${100*at/L.length}%;background:var(--pass)"></i></span><span class="num">${at}/${L.length}</span></div>`}).join('');
+ const un=[];for(let f=1;f<=10;f++){if(FPG[f].filter(id=>id[0]==='G').some(id=>(gs[id]||0)!==3))un.push(f)}
+ $('gMsg').textContent=Object.keys(gs).length?`${10-un.length} of 10 function points rest on governance that is fully at target. Until the rest do, their run-time numbers are reported but cannot certify a link.`:'Mark each governance measure to see which function points rest on proven governance.'}
+$('gTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gdom=b.dataset.d;gRender()}});
+$('gRows').addEventListener('change',e=>{const id=e.target.dataset.g;if(!id)return;gs[id]=+e.target.value;try{localStorage.setItem(GK,JSON.stringify(gs))}catch(err){}gSum()});
+gRender();
+const TCAP=[["Value measurement","Shows what each experience returns against its business case, so investment follows results."],["Risk profiling","Keeps a current risk profile for every use case and component, within the risk appetite."],["Privacy","Limits personal data to what the answer needs, with entitlements reviewed and assessments current."],["Security","Defends the chain against injection, tenant leakage and unpatched weaknesses."],["Service levels","Runs every component to published objectives for availability, latency and restore time."]];
+$('tomCaps').innerHTML=TCAP.map(c=>`<div class="card"><h3>${c[0]}</h3><p class="sm" style="margin:0">${c[1]}</p></div>`).join('');
+let tdom='value';
+$('tTabs').innerHTML=Object.keys(TD).map(k=>`<button role="tab" data-d="${k}" aria-selected="${k===tdom}">${TD[k]}</button>`).join('');
+function tRender(){document.querySelectorAll('#tTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===tdom));
+ $('tRows').innerHTML=TM.filter(t=>t[1]===tdom).map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[2]}<div class="eqbox mx">${t[3]}</div></td><td>${t[4]}</td><td>${t[5].length?t[5].map(f=>`${f}. ${FP[f-1]}`).join('<br>'):'<span class="mut">Whole service</span>'}</td></tr>`).join('')}
+$('tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tdom=b.dataset.d;tRender()}});tRender();
+/* chain simulator */
+const PRE={"Worksite employee":EMP,"Client leader":[99.0,99.9,98.5,99.5,93.0,99.5,96.0,97.0,99.0,99.0],"Insperity specialist":[99.5,99.9,99.0,99.5,95.0,99.0,98.0,98.4,99.9,99.0],"All at 99%":Array(10).fill(99),"All at 99.5%":Array(10).fill(99.5)};
+let vals=EMP.slice();
+$('presets').innerHTML=Object.keys(PRE).map((k,i)=>`<button class="btn${i===0?' pri':''}" data-k="${k}" style="padding:6px 10px;min-height:36px;font-size:13.5px">${k}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vals=PRE[b.dataset.k].slice();document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('pri',x===b));sliders();calc()});
+function sliders(){$('sliders').innerHTML=FP.map((f,i)=>`<div class="row" id="r${i}"><label for="s${i}">${i+1}. ${f}</label><input type="range" id="s${i}" min="90" max="100" step="0.1" value="${vals[i]}"><output id="o${i}">${vals[i].toFixed(1)}%</output></div>`).join('')}
+$('sliders').addEventListener('input',e=>{const i=+e.target.id.slice(1);if(isNaN(i))return;vals[i]=+e.target.value;$('o'+i).textContent=vals[i].toFixed(1)+'%';calc()});
+function calc(){const prod=vals.reduce((a,v)=>a*v/100,1)*100;const min=Math.min(...vals);const wi=vals.indexOf(min);
+ $('cVal').textContent=prod.toFixed(1)+'%';$('cBar').style.width=prod+'%';FP.forEach((_,i)=>$('r'+i).classList.toggle('weak',i===wi));
+ $('cMsg').textContent=prod>=95?`Clears the 95% target. Weakest link: ${FP[wi]} at ${min.toFixed(1)}%.`:`${(95-prod).toFixed(1)} points short of 95%. Weakest link: ${FP[wi]} at ${min.toFixed(1)}%. Even links need about 99.5% each.`}
+sliders();calc();
+
+/* UX: steps */
+const STEPS=[["Receive","Receive prompt, identity and tenant; fail closed","search-gateway; tenancy and access","New channels plug into the same gateway"],
+["Persona","Set persona; derive entitlement scope","resolve-persona","The identity provider can change; the persona model stays"],
+["Terms","Split prompt; resolve terms through labels and mapping graph","reverse-engineer-prompt, map-to-holons; SKL lexicons","Vocabulary changes land once in the SKL, not in each tool"],
+["Job","Match job, step, outcome; clarify; flag advice and escalation","map-to-jobs","The job and outcome catalog grows without changing the experience"],
+["Retrieve","Entitled retrieval: filter, search by meaning, resolve to source","Mapping graph; content and systems of record","Sources can move or be replaced; the mapping graph rebinds them"],
+["Compute","decision-api: rules, calculations and metrics with versions","decision-api; analytics","Calculation engines can change; the decision-api contract stays"],
+["Rank","Rank context; send context package and directive","score-relevancy, assemble-context, rank-context","Ranking methods can change; the context package format stays"],
+["Draft","Answer agent drafts the answer with citations","generate-answer","The model can be swapped; the circuit breaker holds the bar"],
+["Check","Guardrails first, then grounding, then the answer's scores","AI circuit breaker","Guardrail tools can change; the checks and thresholds stay"],
+["Verdict","Verdict: PASS, COMPLY, FREEZE or HALT","RDSG stages; human hold","Approval workflows can change; the verdict set stays"],
+["Record","record-answer writes the PROV-O trace and events","Governance graph; measurement","Storage can change; the PROV-O trace format stays"],
+["Learn","User flag enters review; nothing learned without approval","Human spine","Review tooling can change; approval before learning stays"]];
+const S2F=[[1,2],[2],[3,4],[1,3,4,9],[2,5,6],[5,6],[5,7],[7,8,10],[8,9],[1,9,10],[10],[1,10]];
+const UXP=[
+{n:"Phase 1",t:"One front door, internal pilot",w:"Months 3–6",st:[2,2,1,1,1,0,1,1,1,1,2,1],
+ ch:["Service console","CRM or chat"],cons:["Compass"],who:["Insperity specialist","Insperity sales rep"],
+ see:["One assistant, one look and flow, wherever internal staff ask","Answers with citations and a \"why this answer\" panel on every reply","Advisory only: no records change, and no computed figures yet","Flag an answer with one click; flags are reviewed by hand"],gate:"Chain trust ≥ 90%; zero cross-tenant results"},
+{n:"Phase 2",t:"Governed meaning and decisions",w:"Months 5–9",st:[2,2,2,2,2,2,2,2,2,2,2,2],gap:true,
+ ch:["Service console","CRM or chat","Client portal"],cons:["Compass","Vee"],who:["Insperity specialist","Insperity sales rep","Client leader"],
+ see:["Client leaders ask about their workforce and get governed figures through Vee","One clarifying question when an ask is ambiguous","\"An expert is checking\" when an answer is frozen or held","Same terms and numbers in every tool, from the SKL"],gate:"Chain trust ≥ 92%; SHACL conformance 100%"},
+{n:"Phase 3",t:"Close the Generalize gap and scale",w:"Months 8–12",st:[2,2,2,2,2,2,2,2,2,2,2,2],genCheck:true,
+ ch:["Service console","CRM or chat","Client portal","Mobile app","Web","Phone"],cons:["Compass","Vee","Copilot","HR 360 agent"],who:["Insperity specialist","Insperity sales rep","Client leader","Worksite employee"],
+ see:["Worksite employees handle life events in the mobile app, on the web or by phone, with the same answer in each","Review and confirm before any change is submitted","Suggestions only within the person's eligibility, checked for fairness","Certified vendor features appear inside the same experience"],gate:"Chain trust ≥ 95% for every storyboard example"},
+{n:"Phase 4",t:"Operate the TOM",w:"Months 11–15",st:[3,3,3,3,3,3,3,3,3,3,3,3],genCheck:true,
+ ch:["All channels","Partner APIs"],cons:["Compass","Vee","Copilot","HR 360 agent","Partner APIs"],who:["All personas","Partners"],
+ see:["Partners reach the same governed answers through MCP and REST","Feedback closes in ten business days or less","No visible change when models, vendors or sources are swapped"],gate:"≥ 95% sustained for a quarter"}];
+const IMPL=[["search-gateway with tenant tag","Same"],["resolve-persona","Same, with entitlement from the governance graph"],["Interim governed crosswalk","SKL lexicons and mapping graph on the RDF store"],["classify-intent only","map-to-jobs with clarify, advice and escalation flags"],["Entitled retrieval from authoritative content","Retrieval by meaning through the mapping graph, content and systems of record"],["None: no computed figures in answers","decision-api with versioned rules and metrics"],["Basic relevance ranking","score, assemble and rank context (generalization check added in Phase 3)"],["generate-answer, advisory only","generate-answer under persona directives"],["Basic guardrails and grounding check","AI circuit breaker: guardrails, grounding, then answer scores"],["PASS or HALT only; no actions","RDSG stages 0–6; PASS, COMPLY, FREEZE, HALT; human hold"],["record-answer PROV-O trace","Same, kept in the governance graph"],["Flags reviewed by hand","Steward review queue; nothing learned without approval"]];
+const SL=["Not yet","Interim or advisory","Governed","Operated under SPC"];
+let uxp=0,uxs=0;
+$('uxPh').innerHTML=UXP.map((p,i)=>`<button role="tab" data-p="${i}" aria-selected="${i===0}">${p.n}: ${p.t}</button>`).join('');
+function uxPhase(i){uxp=i;const p=UXP[i];document.querySelectorAll('#uxPh button').forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+ const chips=(all,on)=>all.map(x=>`<span class="chip ${on.includes(x)?'on':''}">${x}</span>`).join('');
+ $('uxSee').innerHTML=`<div class="two"><div><div class="xs mut">${p.w}</div><h3>What people see in ${p.n}</h3><ul class="c sm">${p.see.map(x=>`<li>${x}</li>`).join('')}</ul><p class="sm" style="margin-top:10px"><b>Exit gate:</b> ${p.gate}</p></div>
+ <div><h4>Channels</h4><div class="chips">${chips(["Service console","CRM or chat","Client portal","Mobile app","Web","Phone","Partner APIs"],p.ch.includes("All channels")?["Service console","CRM or chat","Client portal","Mobile app","Web","Phone","Partner APIs"]:p.ch)}</div>
+ <h4 style="margin-top:12px">Consumers</h4><div class="chips">${chips(["Compass","Vee","Copilot","HR 360 agent","Partner APIs"],p.cons)}</div>
+ <h4 style="margin-top:12px">Personas</h4><div class="chips">${chips(["Insperity specialist","Insperity sales rep","Client leader","Worksite employee"],p.who.includes("All personas")?["Insperity specialist","Insperity sales rep","Client leader","Worksite employee"]:p.who)}</div>
+ <p class="xs mut" style="margin-top:10px">${p.st.filter(v=>v>=2).length} of 12 steps governed</p></div></div>`;
+ document.querySelectorAll('#steps button').forEach((b,k)=>{b.className='s'+p.st[k]});
+ $('gapNote').textContent=p.gap?'Generalize still has no step of its own in this phase; Phase 3 adds a check between steps 6 and 7.':p.genCheck?'Includes the generalization check between steps 6 and 7.':'';
+ stepShow(uxs)}
+$('uxPh').addEventListener('click',e=>{const b=e.target.closest('button');if(b)uxPhase(+b.dataset.p)});
+$('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" aria-pressed="false"><b>${i+1}</b><span>${s[0]}</span></button>`).join('');
+function stepShow(i){uxs=i;document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const s=STEPS[i];const ms=M.filter(m=>m[3].includes(i+1));const p=UXP[uxp];const lv=p.st[i];
+ const impl=lv===0?'Not built yet':uxp===0?IMPL[i][0]:IMPL[i][1];const changed=IMPL[i][1]!=='Same'&&!IMPL[i][1].startsWith('Same');
+ $('stepDet').innerHTML=`<div class="two"><div><div class="xs mut">Step ${i+1} of 12 · ${p.n}: ${SL[lv]}</div><h3>${s[1]}</h3><p class="sm"><b>Runs on in ${p.n}:</b> ${impl}</p>${changed?`<p class="sm"><b>Phase 1 → Phase 2 onward:</b> ${IMPL[i][0]} → ${IMPL[i][1]}. The step's contract stays the same, so people notice nothing.</p>`:''}<p class="sm"><b>Abstraction:</b> ${s[3]}.</p><div class="chips">${S2F[i].map(f=>`<span class="chip on">${f}. ${FP[f-1]}</span>`).join('')}</div></div>
+ <div><h4>Measures watched at this step</h4><ul class="c sm">${ms.map(m=>`<li>${m[1]}: ${m[2]}</li>`).join('')||'<li>None of the 30 measures is taken here</li>'}</ul></div></div>`}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)stepShow(+b.dataset.i)});
+const ABS=[["Replace the model behind generate-answer","Steps 8 and 9: the circuit breaker keeps the groundedness bar","Nothing; answers stay grounded and cited"],
+["Add a channel such as Teams or voice","Step 1: the same front door, persona and entitlement","The same answer in the new channel"],
+["Migrate or replace a system of record","Step 5: the mapping graph rebinds fields to the same concepts","Nothing"],
+["Retire a vendor assistant","Tool-fit test and service catalog; the consumer keeps the front door","The same experience in Compass or Copilot"],
+["Rename a product or offering","Step 3: SKL lexicons map the new name to the same concept","New name, same answer"],
+["A new state rule takes effect","Steps 6 and 10: policy SSOT compiled to SHACL; old answers frozen","An updated answer citing the new rule"]];
+$('absorb').innerHTML=ABS.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const PER=[["Insperity specialist","Service console","Multistate payroll change","Records of the clients they serve","Phase 1"],["Insperity sales rep","CRM or chat","Pitch prep, competitor comparison, objection handling, follow-up","Approved marketing content; no client personal data","Phase 1"],["Client leader","Client portal","Workforce analytics","Aggregates for their own company only","Phase 2"],["Worksite employee","Mobile app, web, phone","Benefits life events","Their own records only","Phase 3"]];
+$('personas').innerHTML=PER.map(p=>`<div class="card"><h3>${p[0]}</h3><p class="sm mut">${p[1]} · from ${p[4]}</p><p class="sm"><b>Jobs:</b> ${p[2]}</p><p class="sm" style="margin:0"><b>May see:</b> ${p[3]}</p></div>`).join('');
+uxPhase(0);
+
+/* SKL */
+const GR=[["Core, domain","Versioned meaning","Concepts such as dependent, life event, coverage tier and turnover, each with one definition and a version history."],["Lexicons","Scoped names","The words each audience uses, from rep shorthand to plan language, mapped to those concepts."],["Mapping graph","Binds assets","Links concepts to content, metrics and system-of-record fields, so the estate is used where it lives."],["Governance graph","Rules, audit, changes","Rules, approvals, owners, change requests and the PROV-O trace of every conversation."]];
+$('graphs').innerHTML=GR.map(g=>`<div class="card"><h3>${g[0]}</h3><div class="sm mut" style="margin-bottom:6px">${g[1]}</div><p class="sm" style="margin:0">${g[2]}</p></div>`).join('');
+const SP=[["Data","Source bindings, data contracts, freshness windows, data-quality shapes","Which answers cite which sources, and what is going stale"],["Analytics","Certified metric definitions, calculation rules, benchmark cohorts","Every figure traced to its definition and rule version"],["Semantics","Ontologies, lexicons, crosswalks","One meaning for every term, in every tool"],["AI","Model and agent registry, directives, evaluation results","Which component produced which claim, and whether it was certified"],["Decisions","Policy SSOT compiled to SHACL, decision rights, PROV-O audit","Every action checked against the rule and authority in force"],["TOM","Service catalog, risk profiles, entitlements, service levels","Impact of any change before it ships; value and the chain number"]];
+$('sklPil').innerHTML=SP.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const WI=[["Redefine \"eligible employee\" for benefits",["Eligible employee","Benefits plan","Waiting period"],["Eligibility rules (SHACL)","Core, domain","Lexicons","decision-api","HR 360 agent"],["Worksite employee","Insperity specialist","Client leader"],["Terms resolved ≥ 98%","Conflicting definitions 0 open > 30 days","Groundedness ≥ 98%"],"The governance council approves the new definition version, and the eligibility questions in the gold set are re-run before release."],
+["Load the 2027 medical rate table",["Medical rate","Coverage tier","Per-paycheck contribution"],["Contribution calculation","Mapping graph","decision-api","Content"],["Worksite employee","Client leader"],["Evidence within freshness window ≥ 99%","Variance vs system of record ≤ 0.5%","Metrics traced 100%"],"The table is versioned with an effective date; parity tests block publishing until results match to the cent."],
+["A new state paid-leave rule takes effect",["Paid leave","Work location","Jurisdiction"],["Policy and rules","RDSG time stage","Governance graph"],["Insperity specialist","Client leader","Worksite employee"],["Rule-version correctness 100%","Expired versions cited 0","Irreversible actions approved 100%"],"The rule is authored once in the policy SSOT; answers citing the old rule are frozen until review."],
+["Replace the model behind generate-answer",["None"],["generate-answer","AI circuit breaker","Directives"],["All personas, with no visible change expected"],["Groundedness ≥ 98%","Citation accuracy ≥ 99%","Equivalent answers on repeat ≥ 98%; P95 latency"],"Run the tool-fit test on the 150-question gold set, then watch MTBH under SPC for four weeks."],
+["Retire a legacy report in favour of Vizier",["Turnover","Headcount"],["Metric definitions","Analytics","Mapping graph","Vee"],["Client leader"],["Metrics traced 100%","Cross-platform parity 100%","Conflicting definitions 0 open > 30 days"],"Run both in parallel until parity is 100%; the mapping graph then rebinds the metric."],
+["Add Microsoft Teams as a channel",["None"],["Conversation front doors","Tenancy and access"],["Insperity specialist","Insperity sales rep"],["Cross-channel parity ≥ 99%","WCAG 2.2 AA 100%","Cross-tenant exposure 0"],"Same front door and persona resolution; the parity regression set must pass before launch."]];
+$('wiSel').innerHTML=WI.map((w,i)=>`<option value="${i}">${w[0]}</option>`).join('');
+function wi(){const w=WI[+$('wiSel').value];const col=(t,a)=>`<div class="card"><h4>${t}</h4><div class="chips">${a.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>`;
+ $('wiOut').innerHTML=col('Concepts touched',w[1])+col('Rules and components',w[2])+col('People who see a change',w[3])+col('Measures to re-test',w[4]);$('wiGate').innerHTML=`<b>Release gate:</b> ${w[5]}`}
+$('wiSel').addEventListener('change',wi);wi();
+const RDF=["SPARQL 1.1 query and update, with named graphs for versions and tenants","SHACL validation, so policy compiled from the SSOT runs where the data lives","PROV-O storage for the trace of every conversation","Reasoning or rules support for the decision-api's dependencies","Serving meaning to tools through serve-graph and MCP","Scale and latency within the RT-14 budget (2 s search, 8 s answer)","Change history and audit for the governance graph"];
+$('rdf').innerHTML=RDF.map(x=>`<li>${x}</li>`).join('');
+
+/* governance */
+const PL=[["Data","Sources are authoritative, owned, under contract, current and fit to use","5 Source; shares 6 Analyze","Data owners and stewards"],["Analytics","Metrics and calculations come from certified definitions and reconcile to the system of record","6 Analyze; shares 7 Generalize","Metric owners, analytics stewards"],["Semantics","One governed meaning for every term, in every tool, through the SKL","3 Interpret, 4 Anchor meaning","Semantic architect, ontologists"],["AI","Models, agents and vendor features are certified, evaluated, grounded and fair","7 Generalize, 8 Infer","AI assurance, model owners"],["Decisions","Policy is enforced by machine, decision rights are clear, and irreversible actions are held for a person","9 Decide, 10 Explain & learn","Policy owners, trustee, governance council"]];
+$('pillars').innerHTML=PL.map(p=>`<div class="card"><h3>${p[0]} pillar</h3><p class="sm">${p[1]}</p><p class="xs mut" style="margin:0">Owns ${p[2]} · ${p[3]}</p></div>`).join('');
+const GM=[["Insperity-built components","A named steward and data contract for every source","Certified metric definitions only","SKL meaning only","Evaluated on the gold set before release","Policy from the SSOT; RDSG in the path"],
+["Vendor tools and features","No copy of our data beyond contract terms","Figures reconciled to our certified metrics","Consumes SKL definitions through serve-graph","Tool-fit test; certificate with expiry; re-tested on any model change","Honours our directives, verdicts and human hold"],
+["Legacy systems","Bound in place through the mapping graph, with data-quality checks","Legacy reports reconciled or retired","Fields mapped to concepts","Not used to train models without approval","Embedded rules moved into the SSOT over time"],
+["AI agents, internal and vendor","Cite source, version and as-of date","Compute only through the decision-api","Same lexicons and concepts","Circuit breaker on every inference; MTBH under SPC","Irreversible actions held for a person; agent identity recorded"]];
+$('gMatrix').innerHTML=GM.map(r=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const SG=[["0","Context","RCB","Do we know enough about this request to judge it?","Identity, tenant, persona, intent and terms are resolved before anything else runs","3 Interpret, 4 Anchor meaning","Semantics","HALT, or one clarifying question"],
+["1","Structure","SHACL","Is the request, and the data it touches, well formed?","Facts and parameters validate against the SHACL shapes compiled from the policy SSOT","4 Anchor meaning","Semantics","HALT"],
+["2","Time","SWRL","Are the rules and facts in force at the as-of date?","Rule versions, effective dates and freshness windows for every source and calculation","5 Source, 6 Analyze","Data and Analytics","FREEZE while a rule is pending review or evidence is stale"],
+["3","Policy","PEP","Is this person allowed this, for this company?","The policy enforcement point applies entitlements and policy, and logs every allow or deny","2 Recognize","TOM: privacy and security","HALT on deny"],
+["4","Human hold","UCA","Does this need a person before it happens?","Irreversible or consequential actions wait for an approver","9 Decide","Decisions","FREEZE until a person approves"],
+["5","Directive","Directive","What may the agent say, and how?","Persona directives: advice limits, required disclosures, escalation","8 Infer","AI","COMPLY: the answer must change or carry a disclosure"],
+["6","Facade","Facade","What exactly does the person see?","Final rendering: redaction, citations, as-of date and confidence","9 Decide, 10 Explain & learn","Decisions","COMPLY, or HALT if it cannot be shown safely"]];
+$('stages').innerHTML=SG.map(s=>`<div class="stage"><b>${s[0]} ${s[1]}</b>${s[2]}</div>`).join('');
+$('stageRows').innerHTML=SG.map(s=>`<tr><td><b>${s[0]} ${s[1]}</b><div class="xs mut">${s[2]}</div></td><td>${s[3]}</td><td>${s[4]}</td><td>${s[5]}</td><td>${s[6]}</td><td>${s[7]}</td></tr>`).join('');
+const VD=[["PASS","#6FB3D2","Every stage is clear; the answer is released as drafted","All stages","The answer, with its sources, as-of date and confidence","Worksite employee: every link passed"],
+["COMPLY","#E0C46E","Released only with the changes the gateway requires: a disclosure, a redaction, a citation or different wording","5 Directive, 6 Facade","The answer, with the required notice or limits","Client leader: aggregates only, for their own company"],
+["FREEZE","#B79BE6","Held, not lost, until a person or a review clears it","2 Time, 4 Human hold","“An expert is checking”, with the case routed to the right person","Insperity specialist: payroll change held for approval; one rule pending review"],
+["HALT","#F08A4B","Stopped; nothing is released and nothing changes","0 Context, 1 Structure, 3 Policy, or any stage that cannot decide","A safe refusal and a hand-off to a person","Any cross-tenant request"]];
+$('verdRows').innerHTML=VD.map(v=>`<tr><td><span style="background:${v[1]};color:#0A1424;border-radius:6px;padding:3px 10px;font-weight:600;font-size:13px">${v[0]}</span></td><td>${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td><td>${v[5]}</td></tr>`).join('');
+const OPT=["Not in this tool","Implements it, reports our measures","Implements it, own metrics only"];
+$('fpTest').querySelector('tbody').innerHTML=FP.map((f,i)=>`<tr><td>${i+1}. ${f}</td><td><select id="f${i}" aria-label="${f}">${OPT.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select></td></tr>`).join('');
+const SEAM=["Uses the one storyboarded experience, look and flow","Takes identity, persona and entitlement from the shared front door","Consumes governed meaning from the SKL, not its own definitions","Passes source, version and as-of date end to end (PROV-O)","Reports into the one chain-trust number","Routes irreversible actions through the one decision gate","Contract terms reviewed: data use, retention, training, audit rights"];
+$('seams').innerHTML=SEAM.map((s,i)=>`<label class="row" style="grid-template-columns:28px minmax(0,1fr)"><input type="checkbox" id="m${i}" style="width:20px;height:20px"><span class="sm">${s}</span></label>`).join('');
+function verdict(){const f=FP.map((_,i)=>+$('f'+i).value);const used=f.filter(v=>v>0).length;const own=f.filter(v=>v===2).length;const sm=SEAM.map((_,i)=>$('m'+i).checked);const ok=sm.filter(Boolean).length;let v,c,w;
+ if(used===0){v='Not assessed';c='';w='Mark at least one function point the tool implements.'}
+ else if(!sm[6]||!sm[1]||(f[8]>0&&!sm[5])){v='Reject for now';c='v-no';w='Contract review, shared identity and (for tools that act) the single decision gate are not negotiable.'}
+ else if(own===0&&ok===SEAM.length){v='Certify';c='v-ok';w=`Implements ${used} function point${used>1?'s':''} on the shared chain and reports our measures. The certificate expires in 12 months or on any model change.`}
+ else{v='Ring-fence';c='v-ring';w=`A contained pilot only. Open items: ${own} function point${own===1?'':'s'} on vendor-only metrics; ${SEAM.length-ok} seam${SEAM.length-ok===1?'':'s'} not closed.`}
+ $('verdict').textContent=v;$('verdict').className='verdict '+c;$('vWhy').textContent=w}
+$('v-governance').addEventListener('change',verdict);verdict();
+
+/* decisions */
+const Q=[["Outcomes first","Which personas and outcomes do we storyboard and test first: employees, client leaders or our own service teams?","Internal first (specialist and sales rep), then client leaders, then worksite employees: risk and reach grow together."],
+["Shared or specific","Which function points should be shared services across every tool, and which can stay inside a vendor's feature?","Shared: Recognize, Anchor meaning, Decide and Explain & learn. Vendor features may implement Engage, Interpret, Infer and parts of Source and Analyze if they pass the tool-fit test."],
+["Measure ownership","Who owns each trust measure, and where is the chain trust number reported?","Pillar measures owned by the data, analytics, semantics, AI and decisions leads; value, risk, privacy, security and service-level measures owned in the TOM; the chain number owned by the AI product owner on one dashboard."],
+["Thresholds","What trust level stops an answer, triggers a clarifying question or holds an action for a person?","Below the link target: clarify once. Below the floor or failing a hard rule: HALT. Any irreversible action: hold for a person."],
+["Tool fit","How do we test a vendor capability, such as the new analytics-assistant features, against this storyboard before we commit?","Run the tool-fit test on the 150-question gold set and the risk cases; certify, ring-fence or reject; recertify quarterly."],
+["SKL tooling","When is the RDF store decided, and who funds it?","Decide and buy in Phase 0, as the critical path for Phase 2; run Phase 1 on an interim governed crosswalk."],
+["Pillar leads","Who leads each of the five pillars: data, analytics, semantics, AI and decisions?","Name a lead for each pillar, and confirm the proposed pillar measures and targets, before the charter is signed."],
+["Operating model","Who stands up and funds the TOM, with its value, risk, privacy, security and service-level capabilities?","A TOM lead with an owner for each capability; shared components (front door, SKL, gateway, measurement) funded centrally and used by every experience."]];
+const KEY='cai-roadmap-notes';let notes={};try{notes=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="sm">${q[1]}</div><div class="prop"><span class="mut xs">Proposed: </span>${q[2]}</div><label class="xs mut" for="n${i}">Decision and owner</label><textarea id="n${i}"></textarea></div>`).join('');
+Q.forEach((_,i)=>{$('n'+i).value=notes[i]||''});
+$('qs').addEventListener('input',e=>{notes[e.target.id.slice(1)]=e.target.value;try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(err){}});
+$('copy').onclick=async()=>{const t=Q.map((q,i)=>`${i+1}. ${q[0]}\nQuestion: ${q[1]}\nProposed: ${q[2]}\nDecision: ${notes[i]||'(open)'}`).join('\n\n');try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='Notes copied.'}catch(e){$('copyMsg').textContent='Copy was blocked here; select the notes and copy them by hand.'}};
+$('clear').onclick=()=>{notes={};Q.forEach((_,i)=>{$('n'+i).value=''});try{localStorage.removeItem(KEY)}catch(e){}$('copyMsg').textContent='Notes cleared.'};
+
+archShow('sg');
+route();
+}
+</script>
+</body>
+</html>

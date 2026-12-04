@@ -71,6 +71,8 @@ KIND_GROUPS = {
     "Virtual Team": ("prompt.version", "prompt.activate", "prompt.adopt", "agent.model"),
     "Semantic Services": ("entry.create", "entry.update", "entry.status", "entry.version", "entry.current"),
     "Documents": ("doc.create", "doc.version", "doc.update"),
+    "Design intake & SSOT": ("intake.extract", "intake.approve", "intake.reject", "intake.reopen", "intake.seed",
+                             "ssot.publish", "ssot.uninstall"),
     "Settings": ("settings.update",),
 }
 

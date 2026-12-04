@@ -98,6 +98,44 @@ def import_document(home: Path, path: Path, title: str, category: str, summary: 
     return {"created": doc["id"]}
 
 
+def _doc_id(res: dict) -> str:
+    return res.get("created") or res.get("updated") or res.get("skipped")
+
+
+def import_designs(home: Path, folder: Path) -> list[dict]:
+    """Add the December 2026 design PDFs to the library and queue their extractions for review."""
+    from .intake import IntakeStore
+    from .seed.design_intake_2026_12 import DOCS
+
+    home, folder = Path(home), Path(folder)
+    log = ChangeLog(home / "registry" / "changelog.jsonl")
+    AgentRegistry(home / "registry")
+    catalog = CatalogRegistry(home / "registry", on_change=log.add)
+    lib = DocLibrary(home / "docs", on_change=log.add)
+    intake = IntakeStore(home / "intake", catalog, on_change=log.add)
+    out = []
+    pdfs = sorted(folder.glob("*.pdf"))
+    for frag, title, summary, extraction in DOCS:
+        pdf = next((p for p in pdfs if frag.lower() in p.name.lower()), None)
+        if pdf is None:
+            out.append({"title": title, "error": f"no PDF with {frag!r} in its name in {folder}"})
+            continue
+        did = _doc_id(import_document(home, pdf, title, "Design", summary, "KE Architecture", "draft",
+                                      "Design document of 3 Dec 2026"))
+        doc = lib.get(did)
+        version = next(v["version"] for v in doc["versions"]
+                       if v["sha256"] == hashlib.sha256(pdf.read_bytes()).hexdigest())
+        if any(x["doc_id"] == did and x["doc_version"] == version and x["status"] == "done" for x in intake.list()):
+            out.append({"title": title, "doc_id": did, "skipped": "already extracted"})
+            continue
+        xid = intake.begin(doc, version, lib.path(did, version)[1]["filename"], "claude-chat")
+        result = extraction()
+        x = intake.finish(xid, {**result, "model": "claude (chat review of the PDF)"})
+        out.append({"title": title, "doc_id": did, "extraction": xid, "items": len(x["items"]),
+                    "problems": x["error"]})
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ke_fabric.importer")
     ap.add_argument("--home", type=Path, default=Path("."), help="the KE Virtual Team folder")
@@ -110,7 +148,13 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--summary", default="")
     d.add_argument("--owner", default="")
     d.add_argument("--status", default="draft", choices=["draft", "approved", "superseded"])
+    g = sub.add_parser("designs", help="add the Dec 2026 design PDFs and queue their extractions for review")
+    g.add_argument("folder", type=Path, help="folder holding the four PDFs")
     args = ap.parse_args(argv)
+    if args.cmd == "designs":
+        for r in import_designs(args.home, args.folder):
+            print(r)
+        return 0
     if args.cmd == "semantic-services":
         from .seed.semantic_services import BUILD_CONVENTIONS, ENTRIES
 

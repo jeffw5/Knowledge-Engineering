@@ -2,7 +2,7 @@
    Same shape as the KE Workbench's ke-registry.js, so these tools can also be
    listed in the Workbench's "Agents & operations" group. */
 window.VT_REGISTRY = {
-  version: '1.0.0',   // replaced at runtime by the latest release from the Releases tool
+  version: '2.0.0',   // replaced at runtime by the latest release from the Releases tool
   groups: [
     {
       id: 'operate', label: 'Operate', eyebrow: 'Run the fabric',
@@ -22,7 +22,10 @@ window.VT_REGISTRY = {
       tools: [
         { id: 'agent-registry', code: 'AR', file: 'tools/agent-registry.html', title: 'Agent Registry', live: true,
           desc: 'Virtual Team agents with versioned prompts, and the Semantic Services catalog — inbound, processing and outbound agents and microservices — with specs, contracts, guardrails, dependencies and every approved build. Build, re-test or extend any entry.',
-          functions: ['Artifact versioning', 'Governance workflow', 'Impact visualization'] }
+          functions: ['Artifact versioning', 'Governance workflow', 'Impact visualization'] },
+        { id: 'design-intake', code: 'DI', file: 'tools/design-intake.html', title: 'Design Intake', live: true,
+          desc: 'Extract the agents, microservices, calculations, rules and constraints a design document specifies; review and approve each one; load components into the Agent Registry and publish the SSOT items and their links as a pre-load for the KE Workbench’s SSOT Rules & Standards Map.',
+          functions: ['Governance workflow', 'Artifact versioning', 'Impact visualization'] }
       ]
     },
     {

@@ -21,6 +21,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from ..history import ChangeLog, Git
+from ..intake import KINDS as INTAKE_KINDS
+from ..intake import STAGES as INTAKE_STAGES
+from ..intake import ClaudeExtractor, IntakeError, IntakeStore, demo_extractor, extraction_context
+from ..ssot import CALC_DOMAINS, FUNCTIONS, LIFECYCLES, RULE_TYPES, Workbench, WorkbenchError, find_workbenches
 from ..library import CATEGORIES, DOC_STATUSES, DocLibrary
 from ..registry import GROUPS, SLUG_TO_AGENT, STATUSES, TYPES, AgentRegistry, CatalogRegistry, RegistryError
 from ..releases import NOTES_DOC, ReleaseManager
@@ -41,7 +45,7 @@ MAX_CONTEXT_BYTES = 2 * 1024 * 1024
 class App:
     """Everything the handlers need, wired once."""
 
-    def __init__(self, home: Path, runner_factory=None, demo: bool = False) -> None:
+    def __init__(self, home: Path, runner_factory=None, demo: bool = False, extractor_factory=None) -> None:
         self.home = Path(home).resolve()
         self.demo = demo
         self.runs_dir = self.home / "runs"
@@ -52,6 +56,13 @@ class App:
         self.settings = Settings(self.home / "registry" / "settings.json")
         self.releases = ReleaseManager(self.home, self.agents, self.components, self.library, self.log)
         self.git = Git(self.home)
+        self._workbench: Workbench | None = None
+        self._extracting: set[str] = set()
+        self.intake = IntakeStore(self.home / "intake", self.components, on_change=self.log.add,
+                                  ssot_index=self._ssot_index)
+        self.components.ssot_lookup = self.intake.ssot_for_entry
+        self.releases.intake = self.intake
+        self.extractor_factory = extractor_factory
         self._seed()
         self.manager = RunManager(self.runs_dir, self.agents, self.settings, runner_factory,
                                   on_finish=self._on_finish)
@@ -213,6 +224,102 @@ class App:
                 out["git_error"] = str(exc)
         return out
 
+    # ------------------------------------------------- design intake
+    def workbench(self) -> Workbench | None:
+        folder = self.settings.get().get("ke_workbench_dir") or ""
+        if not folder:
+            self._workbench = None
+            return None
+        if self._workbench is None or str(self._workbench.folder) != str(Path(folder).expanduser().resolve()):
+            try:
+                self._workbench = Workbench(folder)
+            except WorkbenchError:
+                self._workbench = None
+        return self._workbench
+
+    def _ssot_index(self) -> dict | None:
+        wb = self.workbench()
+        try:
+            return wb.index() if wb else None
+        except (OSError, ValueError):
+            return None
+
+    def workbench_view(self) -> dict:
+        folder = self.settings.get().get("ke_workbench_dir") or ""
+        out = {"configured": folder, "candidates": [], "status": None, "error": None}
+        if folder:
+            try:
+                out["status"] = Workbench(folder).status()
+            except (WorkbenchError, OSError, ValueError) as exc:
+                out["error"] = str(exc)
+        else:
+            out["candidates"] = find_workbenches(self.home)
+        return out
+
+    def set_workbench(self, folder: str) -> dict:
+        folder = str(folder or "").strip()
+        if folder:
+            Workbench(folder)   # raises WorkbenchError if the Rules Map is not there
+        before = self.settings.get().get("ke_workbench_dir")
+        self.settings.update({"ke_workbench_dir": folder})
+        if before != folder:
+            self.log.add("settings.update", "settings", f"KE Workbench folder set to {folder or '(none)'}")
+        return self.workbench_view()
+
+    def intake_view(self) -> dict:
+        ov = self.intake.overlay()
+        return {"extractions": self.intake.list(), "kinds": INTAKE_KINDS, "stages": INTAKE_STAGES,
+                "rule_types": RULE_TYPES, "lifecycles": LIFECYCLES, "functions": FUNCTIONS,
+                "calc_domains": CALC_DOMAINS,
+                "overlay": {k: len(ov[k]) for k in ("rules", "econs", "ecalcs", "consumers", "rows")},
+                "workbench": self.workbench_view(), "running": sorted(self._extracting)}
+
+    def start_extraction(self, body: dict) -> dict:
+        did = str(body.get("doc_id") or "")
+        doc = self.library.get(did)
+        version = int(body.get("version") or doc["current_version"])
+        path, ver = self.library.path(did, version)
+        if self.extractor_factory is not None:
+            extractor, by = self.extractor_factory(self.settings.get()), "custom"
+        elif self.demo:
+            extractor, by = demo_extractor, "demo"
+        else:
+            env = environment_status()
+            if not (env["anthropic_sdk"] and env["api_key_set"]):
+                raise RegistryError("extraction calls Claude: " + " ".join(
+                    p for p in env["problems"] if "anthropic" in p or "API" in p))
+            st = self.settings.get()
+            extractor, by = ClaudeExtractor(st["model"], int(st["max_tokens"])), "claude"
+        xid = self.intake.begin(doc, version, ver["filename"], by)
+        ctx = extraction_context(self.components.list(), self._ssot_index(), self.intake.approved_refs())
+        kwargs = {"filename": ver["filename"], "media_type": ver.get("media_type") or "", "data": path.read_bytes(),
+                  "title": doc["title"], "context": ctx, "instructions": str(body.get("instructions") or "")}
+        self._extracting.add(xid)
+
+        def work():
+            try:
+                self.intake.run(xid, extractor, **kwargs)
+            finally:
+                self._extracting.discard(xid)
+
+        if body.get("wait"):
+            work()
+        else:
+            threading.Thread(target=work, name=f"extract-{xid}", daemon=True).start()
+        return {"extraction_id": xid}
+
+    def publish_overlay(self) -> dict:
+        wb = self.workbench()
+        if wb is None:
+            raise RegistryError("set the KE Workbench folder first")
+        ov = self.intake.overlay()
+        out = wb.publish(ov)
+        self.log.add("ssot.publish", "ssot-preload",
+                     f"Published the SSOT pre-load to the KE Workbench Rules Map: {len(ov['rules'])} rules, "
+                     f"{len(ov['econs'])} constraints, {len(ov['ecalcs'])} calcs, {len(ov['consumers'])} consumers, "
+                     f"{len(ov['rows'])} links" + (" (loader installed)" if out["loader_installed_now"] else ""))
+        return out
+
     def status(self) -> dict:
         env = environment_status()
         if self.demo:
@@ -353,12 +460,31 @@ def make_handler(app: App):
                     return self._json(app.releases.manifest(api[1]))
                 if api == ["git"]:
                     return self._json(app.git.status())
+                if api == ["intake"]:
+                    return self._json(app.intake_view())
+                if len(api) == 2 and api[0] == "intake":
+                    return self._json(app.intake.get(api[1]))
+                if api == ["ssot", "overlay"]:
+                    return self._json(app.intake.overlay())
+                if api == ["ssot", "overlay.js"]:
+                    ov = json.dumps(app.intake.overlay(), ensure_ascii=False).replace("</", "<\\/")
+                    body = f"window.SSOT_PRELOAD = {ov};\n".encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header("Content-Disposition", 'attachment; filename="ssot-preload.js"')
+                    self.end_headers()
+                    return self.wfile.write(body)
+                if api == ["ssot", "workbench"]:
+                    return self._json(app.workbench_view())
                 if api == ["components"]:
                     return self._json(app.components.list())
                 if api == ["catalog"]:
                     return self._json({"groups": GROUPS, "types": TYPES, "statuses": STATUSES})
                 if len(api) == 2 and api[0] == "components":
-                    return self._json(app.store.component_detail(api[1]))
+                    detail = app.store.component_detail(api[1])
+                    detail["ssot"] = app.intake.ssot_for_entry(api[1])
+                    return self._json(detail)
                 if len(api) == 3 and api[0] == "components" and api[2] == "files":
                     v = int((q.get("version") or ["0"])[0]) or None
                     path = (q.get("path") or [""])[0]
@@ -368,7 +494,7 @@ def make_handler(app: App):
                         return self._json(f) if f else self._error(404, "no such file")
                     return self._json([{k: f[k] for k in ("file_path", "language")} for f in files])
                 return self._error(404, "not found")
-            except (RegistryError, ValueError) as exc:
+            except (RegistryError, IntakeError, WorkbenchError, ValueError) as exc:
                 return self._error(400, str(exc))
             except Exception as exc:
                 return self._error(500, f"{type(exc).__name__}: {exc}")
@@ -428,6 +554,39 @@ def make_handler(app: App):
                         return self._json({"active_version": int(body["version"])})
                     if method == "POST" and api[2:] == ["adopt"]:
                         return self._json(app.adopt_patch(agent, str(body.get("run_id", ""))), 201)
+                if method == "POST" and api == ["intake"]:
+                    return self._json(app.start_extraction(body), 201)
+                if len(api) >= 2 and api[0] == "intake":
+                    xid = api[1]
+                    if method == "POST" and api[2:] == ["approve-all"]:
+                        kinds = [k for k in body.get("kinds") or [] if k in INTAKE_KINDS]
+                        return self._json(app.intake.approve_all(xid, kinds or None))
+                    if method == "POST" and api[2:] == ["rematch"]:
+                        app.intake.rematch(xid)
+                        return self._json(app.intake.get(xid))
+                    if len(api) == 4 and api[2] == "items":
+                        if method == "PUT":
+                            return self._json(app.intake.edit(xid, api[3], body.get("fields") or {}))
+                    if len(api) == 5 and api[2] == "items" and method == "POST":
+                        act = api[4]
+                        if act == "approve":
+                            return self._json(app.intake.approve(xid, api[3], str(body.get("mode") or "auto")))
+                        if act == "reject":
+                            return self._json(app.intake.reject(xid, api[3], str(body.get("note") or "")))
+                        if act == "reopen":
+                            return self._json(app.intake.reopen(xid, api[3]))
+                if method == "PUT" and api == ["ssot", "workbench"]:
+                    return self._json(app.set_workbench(str(body.get("folder") or "")))
+                if method == "POST" and api == ["ssot", "publish"]:
+                    return self._json(app.publish_overlay(), 201)
+                if method == "POST" and api == ["ssot", "uninstall"]:
+                    wb = app.workbench()
+                    if wb is None:
+                        raise RegistryError("set the KE Workbench folder first")
+                    changed = wb.uninstall()
+                    if changed:
+                        app.log.add("ssot.uninstall", "ssot-preload", "Removed the SSOT pre-load loader from the Rules Map")
+                    return self._json(app.workbench_view())
                 if method == "POST" and api == ["components"]:
                     return self._json(app.register_component(body), 201)
                 if len(api) >= 2 and api[0] == "components":
@@ -439,7 +598,7 @@ def make_handler(app: App):
                     if method == "POST" and api[2:] == ["run"]:
                         return self._json(app.run_component(api[1], body), 201)
                 return self._error(404, "not found")
-            except (RegistryError, UnsafeArtifactPath, ValueError, KeyError) as exc:
+            except (RegistryError, IntakeError, WorkbenchError, UnsafeArtifactPath, ValueError, KeyError) as exc:
                 return self._error(400, str(exc).strip("'"))
             except Exception as exc:
                 return self._error(500, f"{type(exc).__name__}: {exc}")
@@ -448,8 +607,8 @@ def make_handler(app: App):
 
 
 def serve(home: Path, host: str = "127.0.0.1", port: int = 8765, runner_factory=None,
-          demo: bool = False) -> ThreadingHTTPServer:
-    app = App(home, runner_factory, demo)
+          demo: bool = False, extractor_factory=None) -> ThreadingHTTPServer:
+    app = App(home, runner_factory, demo, extractor_factory)
     httpd = ThreadingHTTPServer((host, port), make_handler(app))
     httpd.app = app  # type: ignore[attr-defined]
     return httpd

@@ -50,7 +50,7 @@ function renderBand() {
   const cell = (k, v, s, cls) => h('div', { class: 'cellx' }, h('div', { class: 'k', text: k }), h('div', { class: `v ${cls || ''}`, text: v }), h('div', { class: 's', text: s }));
   $('#band').replaceChildren(
     cell('Virtual Team', ui.team.length, patches ? `${patches} prompt patch${patches > 1 ? 'es' : ''} to review` : 'agents'),
-    cell('Semantic Services', ui.entries.length, `${ui.entries.filter(e => e.type === 'agent').length} agents · ${ui.entries.filter(e => e.type === 'microservice').length} microservices · ${ui.entries.filter(e => e.type === 'foundation').length} foundations`),
+    cell('Semantic Services', ui.entries.length, `${ui.entries.filter(e => e.type === 'agent').length} agents · ${ui.entries.filter(e => e.type === 'microservice').length} microservices · ${ui.entries.filter(e => e.type === 'foundation').length} foundations · ${ui.entries.filter(e => e.type === 'calculation').length} calcs`),
     cell('Planned', by('planned'), 'specified, not built yet', by('planned') ? 'acc' : ''),
     cell('Approved', by('approved'), 'built and verified', 'ok'),
     cell('Deployed', by('deployed'), 'in service', 'ok'),
@@ -84,7 +84,7 @@ function entryRow(e) {
 function section(group, type, list) {
   const items = list.filter(e => e.group === group && e.type === type);
   return h('div', { class: 'ssec' },
-    h('div', { class: 'ssec-h' }, h('span', { class: 'lbl', text: { agent: 'Agents', microservice: 'Microservices', foundation: 'Platform foundations' }[type] }),
+    h('div', { class: 'ssec-h' }, h('span', { class: 'lbl', text: { agent: 'Agents', microservice: 'Microservices', foundation: 'Platform foundations', calculation: 'Calculations' }[type] }),
       h('span', { class: 'faint', text: items.length }), h('span', { class: 'spacer' }),
       h('button', { class: 'lnk add', text: '+ Add', onclick: () => addEntry(group, type) })),
     items.length ? items.map(entryRow) : h('div', { class: 'none', text: 'None yet' }));
@@ -99,10 +99,37 @@ function renderCatalog() {
   const hasFound = ui.entries.some(e => e.group === COMMON && e.type === 'foundation');
   $('#common').replaceChildren(h('div', { class: 'card stage common-band' },
     h('div', { class: 'stage-h' }, h('div', { class: 'eyebrow', text: 'shared by all three stages' }), h('b', { text: 'Common services' }),
-      h('span', { class: 'sub', text: `${list.filter(e => e.group === COMMON).length} entries` })),
+      h('span', { class: 'sub', text: `${list.filter(e => e.group === COMMON && e.type !== 'calculation').length} entries` })),
     h('div', { class: 'common-grid' + (hasFound ? ' three' : '') }, hasFound ? section(COMMON, 'foundation', list) : null,
       section(COMMON, 'agent', list), section(COMMON, 'microservice', list))));
-  renderPlan(list);
+  renderCalcs(list);
+  renderPlan(list.filter(e => e.type !== 'calculation'));
+}
+
+// ── SSOT calculations ────────────────────────────────────
+const CALC_FAMILIES = [
+  ['SSOT calculations', e => /^(DAT|ANA|SEM|AI|DEC)-\d/.test(e.name)],
+  ['Pillar measures', e => /^G-[DASIX]\d/.test(e.name)],
+  ['TOM measures', e => /^T-[VRPSL]\d/.test(e.name)],
+  ['Chain-trust and other measures', () => true],
+];
+function renderCalcs(list) {
+  const calcs = list.filter(e => e.type === 'calculation');
+  const all = ui.entries.filter(e => e.type === 'calculation');
+  if (!all.length) {
+    $('#calcs').replaceChildren(h('div', { class: 'empty' }, h('b', { text: 'No calculations yet' }),
+      'Approve calculations in Design Intake, or add one here.'));
+    return;
+  }
+  const left = new Set(calcs.map(e => e.id));
+  const fams = CALC_FAMILIES.map(([label, test]) => {
+    const items = calcs.filter(e => left.has(e.id) && test(e));
+    items.forEach(e => left.delete(e.id));
+    return [label, items];
+  }).filter(([, items]) => items.length);
+  $('#calcs').replaceChildren(h('div', { class: 'calc-grid' }, fams.map(([label, items]) => h('div', { class: 'ssec' },
+    h('div', { class: 'ssec-h' }, h('span', { class: 'lbl', text: label }), h('span', { class: 'faint', text: items.length })),
+    items.map(entryRow)))));
 }
 
 // ── build plan by phase ──────────────────────────────────
@@ -119,9 +146,10 @@ function buildOrder() {
   [...ui.entries].sort((a, b) => a.name.localeCompare(b.name)).forEach(e => visit(e.id));
   return Object.fromEntries(out.map((id, i) => [id, i]));
 }
+$('#addCalc').addEventListener('click', () => addEntry(COMMON, 'calculation'));
 function renderPlan(list) {
   const rank = buildOrder();
-  const phases = [...new Set(ui.entries.map(e => e.phase || 'Unphased'))].sort((a, b) => (a.startsWith('Phase') ? a : 'Z' + a).localeCompare(b.startsWith('Phase') ? b : 'Z' + b));
+  const phases = [...new Set(ui.entries.filter(e => e.type !== 'calculation').map(e => e.phase || 'Unphased'))].sort((a, b) => (a.startsWith('Phase') ? a : 'Z' + a).localeCompare(b.startsWith('Phase') ? b : 'Z' + b));
   const sel = $('#phaseF');
   if (sel.options.length - 1 !== phases.length) {
     const cur = sel.value;
@@ -137,7 +165,7 @@ function renderPlan(list) {
         h('div', { class: 'pbar' }, (() => { const f = h('span'); f.style.width = `${Math.round(100 * built / items.length)}%`; return f; })())),
       h('div', { class: 'pchips' }, items.map((e, i) => h('button', { class: `pchip s-${e.status}${e.id === ui.entry ? ' on' : ''}`, title: `${i + 1}. ${e.name} · ${ui.cat.groups[e.group]} · ${e.status}${e.depends_on.length ? ' · needs ' + e.depends_on.join(', ') : ''}`, onclick: () => selectEntry(e.id) },
         h('span', { class: 'pn', text: i + 1 }), h('span', { class: `code t-${e.type}`, text: e.code }), e.name))));
-  }) : [h('div', { class: 'empty', text: 'No entries yet.' })]));
+  }).filter(Boolean) : [h('div', { class: 'empty', text: 'No entries yet.' })]));
 }
 
 // ── add / edit an entry ──────────────────────────────────
@@ -179,7 +207,7 @@ function formBody(form) {
   return out;
 }
 async function addEntry(group, type) {
-  const res = await VT.modal(`New ${type === 'agent' ? 'agent' : 'microservice'}`, specFields(null, group, type), 'Add to registry',
+  const res = await VT.modal(`New ${({ agent: 'agent', microservice: 'microservice', calculation: 'calculation', foundation: 'platform foundation' })[type] || type}`, specFields(null, group, type), 'Add to registry',
     form => VT.post('components', formBody(form)));
   if (res) { VT.toast(`${res.name} added as planned`); VT.changed('registry'); selectEntry(res.id); }
 }
@@ -241,6 +269,11 @@ function specView(e, ver) {
     h('div', { class: 'form2' }, block('Inputs', e.inputs), block('Outputs', e.outputs)),
     block('Guardrails', e.guardrails),
     e.type === 'agent' ? block('System prompt', e.system_prompt, true) : null,
+    (e.ssot || []).length ? h('div', {}, h('h3', { text: `SSOT items (${e.ssot.length})` }),
+      h('p', { class: 'hint', text: 'Linked by Design Intake; included in the build request so the team implements and tests each one.' }),
+      h('div', { class: 'tw' }, h('table', {}, h('tbody', {}, e.ssot.map(x => h('tr', {},
+        h('td', { class: 'mono nowrap', text: x.id }), h('td', { class: 'nowrap', text: `${x.kind} · ${x.mode.toLowerCase()}` }),
+        h('td', {}, h('b', { text: x.name }), x.logic ? h('div', { class: 'small muted', text: x.logic }) : null))))))) : null,
     ver ? h('div', {}, h('h3', { text: `Acceptance criteria proven in v${ver.version}` }),
       ver.acceptance_criteria.length ? h('ol', { class: 'crit' }, ver.acceptance_criteria.map(x => h('li', { text: x }))) : h('p', { class: 'muted', text: 'None recorded.' }))
       : h('div', { class: 'callout' }, 'Not built yet. ', h('b', { text: 'Build' }), ' sends this specification to the Virtual Team; when the Tester approves, save the run to this entry from the Operations Dashboard.'));

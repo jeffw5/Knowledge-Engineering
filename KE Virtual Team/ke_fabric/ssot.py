@@ -1,0 +1,284 @@
+"""Pre-loading items into the KE Workbench's SSOT Rules & Standards Map.
+
+The Rules Map (tools/ssot-rules-map.html in the KE Workbench) keeps its data embedded in the page as
+`const DATA = {...}` with no loader. Rather than rewriting that data, the Virtual Team adds a small
+overlay next to it:
+
+  tools/ssot-preload.js      window.SSOT_PRELOAD = {...}   written by the Virtual Team
+  tools/ssot-preload.json    the same overlay as plain JSON, for other tools and for review
+
+and inserts two short scripts into the page, right after the embedded data, that read the overlay
+and merge it into DATA before the page renders. The embedded data is never changed: an item whose
+ID is already in the page is skipped, and removing ssot-preload.js leaves the page exactly as it was.
+A copy of the original page is kept as tools/ssot-rules-map.html.pre-ke-vt the first time.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+RULES_MAP = Path("tools") / "ssot-rules-map.html"
+PRELOAD_JS = Path("tools") / "ssot-preload.js"
+PRELOAD_JSON = Path("tools") / "ssot-preload.json"
+BACKUP_SUFFIX = ".pre-ke-vt"
+PRELOAD_STATUS = "Pre-loaded (Semantic Services)"
+LOADER_VERSION = 1
+
+# Vocabulary of the Rules Map, so extracted items render and filter like the embedded ones.
+FUNCTIONS = {
+    "GOD": "Governance on demand", "CTL": "Policy conformance per controls", "DEC": "Decisions",
+    "EVT": "Orchestration via events", "KNW": "Served knowledge",
+}
+RULE_TYPES = ["Obligation", "Structural Invariant", "Business Logic", "Threshold", "Reporting Deadline",
+              "Prohibition", "Permission"]
+LIFECYCLES = ["Discover", "Define", "Design", "Design-Time", "Develop", "Deliver", "Run", "Run-Time"]
+# Published calculations are named <prefix>.<metric>; the page only knows these domains' prefixes.
+CALC_DOMAINS = ["Knowledge pipeline quality", "Governance and control conformance", "Answer quality and AI integrity",
+                "Persona job-step measure", "Value gap and opportunity", "Program delivery", "Existing metric card"]
+
+START = "<!-- ke-vt:ssot-preload start -->"
+END = "<!-- ke-vt:ssot-preload end -->"
+
+# Runs after `const DATA = {...}` and before the page's main script. Plain ES5-safe JavaScript.
+MERGE_JS = r"""(function () {
+  var P = window.SSOT_PRELOAD;
+  if (!P || typeof DATA === 'undefined') return;
+  var STATUS = %(status)s, PFX = %(pfx)s;
+  function ids(list, key) { var s = {}; (list || []).forEach(function (x) { s[key ? x[key] : x[0]] = 1; }); return s; }
+  var have = {
+    rule: ids(DATA.rules, 'id'), con: ids(DATA.econs, 'id'), calc: ids(DATA.ecalcs, 'id'),
+    consumer: ids(DATA.consumers, 'id')
+  };
+  var added = { rules: 0, cons: 0, calcs: 0, consumers: 0, rows: 0, skipped: [] };
+  function str(v) { return v == null ? '' : String(v); }
+  function base(x) {
+    var o = {};
+    ['id','kind','name','dom','sub','type','src','jur','trig','logic','prec','life','holon','doc','notes','comps','rel','use']
+      .forEach(function (k) { o[k] = str(x[k]); });
+    o.fn = (x.fn || []).filter(function (f) { return /^(GOD|CTL|DEC|EVT|KNW)$/.test(f); });
+    o.st = STATUS;
+    return o;
+  }
+  (P.rules || []).forEach(function (x) {
+    if (!x || !x.id || have.rule[x.id] || have.con[x.id] || have.calc[x.id]) { added.skipped.push(x && x.id); return; }
+    var o = base(x); o.kind = 'rule'; DATA.rules.push(o); have.rule[o.id] = 1; added.rules++;
+  });
+  (P.econs || []).forEach(function (x) {
+    if (!x || !/^CON-/.test(x.id) || have.con[x.id]) { added.skipped.push(x && x.id); return; }
+    var o = base(x); o.kind = 'con';
+    ['applies','ep','form','onv','srcRules'].forEach(function (k) { o[k] = str(x[k]); });
+    DATA.econs.push(o);
+    DATA.cons.push([o.id, o.name, o.applies, o.logic, o.ep, o.form, o.onv, o.srcRules]);
+    have.con[o.id] = 1; added.cons++;
+  });
+  var owner = P.owner || {};
+  (P.consumers || []).forEach(function (c) {
+    if (!c || !c.id || have.consumer[c.id]) return;
+    DATA.consumers.push({ id: c.id, name: str(c.name), kind: c.kind === 'Agent' ? 'Agent' : 'Microservice',
+      grp: str(c.grp), purpose: str(c.purpose), rules: c.rules || [], cons: c.cons || [], calcs: c.calcs || [] });
+    have.consumer[c.id] = 1; added.consumers++;
+  });
+  (P.ecalcs || []).forEach(function (x) {
+    if (!x || !/^CALC-/.test(x.id) || have.calc[x.id]) { added.skipped.push(x && x.id); return; }
+    var o = base(x); o.kind = 'calc';
+    ['inputs','grain','excl','unit','srcRules','by','down','refresh'].forEach(function (k) { o[k] = str(x[k]); });
+    // The page names published metrics by domain prefix and looks up their owner: publish only when both exist.
+    o.pub = (x.pub === 'Y' && PFX.indexOf(o.dom) >= 0 && owner[o.id] && have.consumer[owner[o.id]]) ? 'Y' : 'N';
+    DATA.ecalcs.push(o);
+    DATA.calcs.push([o.id, o.name, o.dom, o.logic, o.inputs, o.grain, o.excl, o.unit, o.srcRules, o.by, o.pub, o.down, o.refresh]);
+    if (owner[o.id] && have.consumer[owner[o.id]]) DATA.owner[o.id] = owner[o.id];
+    have.calc[o.id] = 1; added.calcs++;
+  });
+  var KIND = { Rule: 'rule', Constraint: 'con', Calculation: 'calc' };
+  (P.rows || []).forEach(function (r) {
+    if (!r || !have.consumer[r[0]] || !KIND[r[4]] || !have[KIND[r[4]]][r[3]]) return;
+    DATA.rows.push([r[0], str(r[1]), r[2], r[3], r[4], str(r[5])]); added.rows++;
+  });
+  window.SSOT_PRELOAD_RESULT = added;
+  if (window.console) console.info('SSOT pre-load from the KE Virtual Team:', added);
+})();"""
+
+
+def merge_script() -> str:
+    return MERGE_JS % {"status": json.dumps(PRELOAD_STATUS), "pfx": json.dumps(CALC_DOMAINS)}
+
+
+def loader_block() -> str:
+    return (f"{START}\n<script src=\"ssot-preload.js\" data-ke-vt=\"ssot-preload\"></script>\n"
+            f"<script data-ke-vt=\"ssot-merge\" data-version=\"{LOADER_VERSION}\">\n{merge_script()}\n</script>\n{END}\n")
+
+
+class WorkbenchError(ValueError):
+    pass
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def parse_rules_map(html: str) -> tuple[dict, int, int]:
+    """Return (DATA, start, end) where html[start:end] is the JSON literal of the embedded data."""
+    i = html.find("const DATA = ")
+    if i < 0:
+        raise WorkbenchError("this page has no embedded `const DATA = {...}`; is it the SSOT Rules & Standards Map?")
+    start = i + len("const DATA = ")
+    data, n = json.JSONDecoder().raw_decode(html[start:])
+    for key in ("rules", "econs", "ecalcs", "cons", "calcs", "consumers", "rows", "owner"):
+        if key not in data:
+            raise WorkbenchError(f"the embedded data has no {key!r}; this version of the Rules Map is not supported")
+    return data, start, start + n
+
+
+def strip_loader(html: str) -> str:
+    while START in html:
+        a = html.index(START)
+        b = html.index(END, a) + len(END)
+        if html[b:b + 1] == "\n":
+            b += 1
+        html = html[:a] + html[b:]
+    return html
+
+
+def install_loader(html: str) -> str:
+    """Insert (or refresh) the loader right after the <script> that holds the embedded data."""
+    html = strip_loader(html)
+    _, _, end = parse_rules_map(html)
+    close = html.find("</script>", end)
+    if close < 0:
+        raise WorkbenchError("could not find the end of the data script")
+    at = close + len("</script>")
+    if html[at:at + 1] == "\n":
+        at += 1
+    return html[:at] + loader_block() + html[at:]
+
+
+def find_workbenches(start: Path, depth: int = 3, limit: int = 8) -> list[str]:
+    """Folders near this one that contain tools/ssot-rules-map.html (the KE Workbench)."""
+    seen, out = set(), []
+    roots = [p for p in [Path(start).resolve().parent, Path(start).resolve().parent.parent] if p.exists()]
+    for root in roots:
+        stack = [(root, 0)]
+        while stack and len(out) < limit:
+            d, lvl = stack.pop()
+            if d in seen:
+                continue
+            seen.add(d)
+            if (d / RULES_MAP).is_file():
+                out.append(str(d))
+                continue
+            if lvl >= depth:
+                continue
+            try:
+                kids = sorted((k for k in d.iterdir() if k.is_dir() and not k.name.startswith((".", "node_modules", "__"))),
+                              reverse=True)
+            except OSError:
+                continue
+            stack += [(k, lvl + 1) for k in kids]
+    return out
+
+
+class Workbench:
+    """The KE Workbench folder on this computer, and its SSOT Rules Map."""
+
+    def __init__(self, folder: str | Path) -> None:
+        self.folder = Path(folder).expanduser().resolve()
+        self.page = self.folder / RULES_MAP
+        if not self.page.is_file():
+            raise WorkbenchError(f"{self.folder} has no {RULES_MAP}; choose the KE Workbench folder")
+        self._cache: tuple[float, dict] | None = None
+
+    def data(self) -> dict:
+        """The Rules Map's embedded data (without the overlay), cached until the page changes."""
+        mtime = self.page.stat().st_mtime
+        if self._cache is None or self._cache[0] != mtime:
+            self._cache = (mtime, parse_rules_map(self.page.read_text(encoding="utf-8"))[0])
+        return self._cache[1]
+
+    def index(self) -> dict:
+        d = self.data()
+        return {
+            "rules": {r["id"]: r["name"] for r in d["rules"]},
+            "cons": {r["id"]: r["name"] for r in d["econs"]},
+            "calcs": {r["id"]: r["name"] for r in d["ecalcs"]},
+            "consumers": {c["id"]: c["name"] for c in d["consumers"]},
+        }
+
+    def lookup(self, rid: str) -> dict | None:
+        d = self.data()
+        for key, kind in (("rules", "rule"), ("econs", "constraint"), ("ecalcs", "calculation")):
+            for r in d[key]:
+                if r["id"] == rid:
+                    return {"id": rid, "kind": kind, "name": r["name"], "logic": r.get("logic", "")}
+        return None
+
+    def loader_installed(self) -> bool:
+        return START in self.page.read_text(encoding="utf-8")
+
+    def status(self) -> dict:
+        idx = self.index()
+        pre = self.folder / PRELOAD_JSON
+        published = None
+        if pre.is_file():
+            try:
+                p = json.loads(pre.read_text(encoding="utf-8"))
+                published = {"at": p.get("generated_at"), "rules": len(p.get("rules", [])),
+                             "constraints": len(p.get("econs", [])), "calcs": len(p.get("ecalcs", [])),
+                             "consumers": len(p.get("consumers", [])), "links": len(p.get("rows", []))}
+            except (OSError, ValueError):
+                published = {"at": None, "error": "ssot-preload.json is not readable"}
+        return {"folder": str(self.folder), "page": str(self.page), "loader_installed": self.loader_installed(),
+                "backup": (self.page.with_name(self.page.name + BACKUP_SUFFIX)).is_file(),
+                "embedded": {k: len(v) for k, v in idx.items()}, "published": published}
+
+    def install(self) -> bool:
+        """Add or refresh the loader. Returns True if the page changed."""
+        html = self.page.read_text(encoding="utf-8")
+        new = install_loader(html)
+        if new == html:
+            return False
+        backup = self.page.with_name(self.page.name + BACKUP_SUFFIX)
+        if not backup.exists():
+            backup.write_text(strip_loader(html), encoding="utf-8")
+        _atomic(self.page, new)
+        return True
+
+    def uninstall(self) -> bool:
+        html = self.page.read_text(encoding="utf-8")
+        new = strip_loader(html)
+        if new == html:
+            return False
+        _atomic(self.page, new)
+        return True
+
+    def publish(self, overlay: dict) -> dict:
+        """Write the overlay next to the Rules Map, installing the loader if it is missing."""
+        text = json.dumps(overlay, indent=1, ensure_ascii=False)
+        _atomic(self.folder / PRELOAD_JSON, text + "\n")
+        # </script> inside a string would end the script element early on file:// loads of the page.
+        js = json.dumps(overlay, ensure_ascii=False).replace("</", "<\\/")
+        _atomic(self.folder / PRELOAD_JS,
+                "/* Written by the KE Virtual Team (Design Intake). Do not edit; publish again instead. */\n"
+                f"window.SSOT_PRELOAD = {js};\n")
+        installed = self.install()
+        return {"written": [str(PRELOAD_JS), str(PRELOAD_JSON)], "loader_installed_now": installed,
+                **self.status()}
+
+
+def empty_overlay() -> dict:
+    return {"format": "ke-vt-ssot-preload", "format_version": 1, "generated_at": _now(),
+            "status": PRELOAD_STATUS, "rules": [], "econs": [], "ecalcs": [], "consumers": [], "rows": [],
+            "owner": {}, "sources": []}
+
+
+ID_PATTERNS = {"rule": re.compile(r"^[A-Z]{2,5}-\d{3}$"), "constraint": re.compile(r"^CON-\d{3}$"),
+               "calculation": re.compile(r"^CALC-\d{3}$")}

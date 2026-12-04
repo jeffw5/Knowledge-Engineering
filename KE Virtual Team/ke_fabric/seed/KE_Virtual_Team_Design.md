@@ -110,10 +110,15 @@ The interface follows the KE Workbench: a grouped sidebar, tools opening in tabs
 | Overview | Readiness, counts, the lifecycle, the working loop |
 | Run Console | Start a request, follow it handoff by handoff, stop it |
 | Operations Dashboard | Run history, team load, timelines, artifacts, run records; run again; save to the registry |
-| Agent Registry | Virtual Team prompts; the Semantic Services catalog with build, re-test and extend |
+| Agent Registry | Virtual Team prompts; the Semantic Services catalog with build, re-test and extend; SSOT calculations |
+| Design Intake | Extract components and SSOT items from design documents, review them, publish the SSOT pre-load to the KE Workbench Rules Map |
 | Document Library | Reference documents and their versions |
 | Releases | Unreleased changes, release history and manifests, Git |
 | Fabric Reference | Routing matrix, allowed handoffs, guardrails, schema |
+
+### Design intake and the SSOT pre-load
+
+Design documents are read by Claude through one forced tool call that returns typed proposals (agent, microservice, calculation, rule, constraint) and the links between them. Proposals are never applied without a person's approval. Approved components join the catalog, or link to an existing entry and fill only what it lacks; calculations become `calculation` entries. Approved SSOT items, the consumers that use them and the links form an overlay in the SSOT Rules & Standards Map's own data shape. The Virtual Team writes it next to the Rules Map as `tools/ssot-preload.js`; a loader inserted once after the page's embedded data merges it at load time, skipping any ID the page already holds. The embedded data stays the system of record for everything that was there before.
 
 ## 7. Storage
 
@@ -125,6 +130,7 @@ KE Virtual Team/
   registry/                       agents.json, prompts/, catalog.json, catalog/, settings.json, changelog.jsonl
   docs/                           library.json and every document version
   releases/                       releases.json and one manifest per release
+  intake/intake.json              design intake extractions and review decisions
   RELEASE_NOTES.md                generated at each release
   runs/                           one folder per run (not committed)
 ```

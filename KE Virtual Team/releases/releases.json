@@ -39,6 +39,191 @@
       "content_changes": [],
       "manifest": "releases/1.0.0/manifest.json",
       "log_seq": 2
+    },
+    {
+      "version": "2.0.0",
+      "title": "Design Intake and SSOT Rules Map pre-load",
+      "date": "2026-12-04",
+      "at": "2026-12-04T15:42:25+00:00",
+      "notes": "Major release: design documents now flow into the Agent Registry and the KE Workbench's SSOT Rules & Standards Map, with a person approving every item. Design: *Design Intake and SSOT Pre-load — Design* in the Document Library.\n\n- **Design Intake** (new tool, Registry group): Claude reads a PDF or Markdown design document and proposes the agents, microservices, calculations, rules and constraints it specifies, with the links between them\n- **Review queue**: approve, approve as new, edit, reject and reopen each proposal; approve-all applies SSOT items before components; proposals that match an existing registry entry or SSOT item link to it instead of duplicating it\n- **Agent Registry**: new entry type *SSOT calculation* with its own section; build requests list each entry's linked SSOT items so the team implements and tests them; entries show those items on their Specification tab\n- **SSOT Rules Map pre-load**: Publish writes `tools/ssot-preload.js` and `.json` to the KE Workbench folder and installs a loader in `ssot-rules-map.html` that merges them into the page's data; embedded data untouched, existing IDs skipped, original page backed up, loader removable\n- **Version control**: `intake/intake.json` records every extraction and decision; release manifests now pin the intake decisions and the SSOT pre-load (counts and SHA-256); new change-log group *Design intake & SSOT*\n- **Initial load**: the four design documents of 3 Dec 2026 (SSOT Catalog; Outbound, Processing and AI Circuit Breaker designs) added to the library with 176 proposals queued for review\n- **Importer**: `designs FOLDER` command; **Settings**: KE Workbench folder\n- Fixes: empty build-plan phases no longer render as \"null\"; the Common band's count excludes calculations\n- 42 automated tests (8 new)",
+      "changes": [
+        {
+          "kind": "entry.create",
+          "summary": "Imported the SKL Semantic Services portfolio: 92 entries (19 agents, 6 foundations, 67 microservices); added registry/build_conventions.md"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “SKL Semantic Services: Design Frameworks and Agent Catalog” (Architecture) v1"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “Inbound Semantic Services Architecture v1.0” (Architecture) v1"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “Inbound Semantic Services Implementation Roadmap v1.0” (Roadmap & plans) v1"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “SKL Downstream Integration: Snowflake, Cortex and LangSmith” (Architecture) v1"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “Semantic Services Inbound — Ingestion Pipeline Components” (Reference) v1"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “SSOT Catalog — Rules, Constraints, Logic and Calculations” (Design) v1"
+        },
+        {
+          "kind": "intake.extract",
+          "summary": "Extracted 133 proposals from SSOT Catalog — Rules, Constraints, Logic and Calculations v1 for review"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “Outbound Semantic Services — Design” (Design) v1"
+        },
+        {
+          "kind": "intake.extract",
+          "summary": "Extracted 22 proposals from Outbound Semantic Services — Design v1 for review"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “Processing Semantic Services — Design” (Design) v1"
+        },
+        {
+          "kind": "intake.extract",
+          "summary": "Extracted 12 proposals from Processing Semantic Services — Design v1 for review"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “AI Circuit Breaker — Extension for Conversational Intelligence” (Design) v1"
+        },
+        {
+          "kind": "intake.extract",
+          "summary": "Extracted 9 proposals from AI Circuit Breaker — Extension for Conversational Intelligence v1 for review"
+        },
+        {
+          "kind": "doc.version",
+          "summary": "“KE Virtual Team — Design” v2: New version"
+        },
+        {
+          "kind": "doc.create",
+          "summary": "Added document “Design Intake and SSOT Pre-load — Design” (Design) v1"
+        }
+      ],
+      "content_changes": [
+        "New: inbound-orchestration-agent (Semantic Services · Inbound, agent)",
+        "New: mapping-agent (Semantic Services · Inbound, agent)",
+        "New: validation-agent (Semantic Services · Inbound, agent)",
+        "New: access-asset (Semantic Services · Inbound, microservice)",
+        "New: capture-session (Semantic Services · Inbound, microservice)",
+        "New: extract-asset (Semantic Services · Inbound, microservice)",
+        "New: load-graph (Semantic Services · Inbound, microservice)",
+        "New: locate-asset (Semantic Services · Inbound, microservice)",
+        "New: package-graph (Semantic Services · Inbound, microservice)",
+        "New: profile-asset (Semantic Services · Inbound, microservice)",
+        "New: receive-request (Semantic Services · Inbound, microservice)",
+        "New: register-asset (Semantic Services · Inbound, microservice)",
+        "New: screen-asset (Semantic Services · Inbound, microservice)",
+        "New: send-notification (Semantic Services · Inbound, microservice)",
+        "New: transform-asset (Semantic Services · Inbound, microservice)",
+        "New: validate-graph (Semantic Services · Inbound, microservice)",
+        "New: impact-agent (Semantic Services · Processing, agent)",
+        "New: learning-agent (Semantic Services · Processing, agent)",
+        "New: modeling-agent (Semantic Services · Processing, agent)",
+        "New: processing-orchestration-agent (Semantic Services · Processing, agent)",
+        "New: quality-agent (Semantic Services · Processing, agent)",
+        "New: release-agent (Semantic Services · Processing, agent)",
+        "New: vocabulary-agent (Semantic Services · Processing, agent)",
+        "New: check-inferred-types (Semantic Services · Processing, microservice)",
+        "New: collect-feedback (Semantic Services · Processing, microservice)",
+        "New: extract-candidates (Semantic Services · Processing, microservice)",
+        "New: map-schema (Semantic Services · Processing, microservice)",
+        "New: match-candidates (Semantic Services · Processing, microservice)",
+        "New: materialize-inferences (Semantic Services · Processing, microservice)",
+        "New: promote-feedback (Semantic Services · Processing, microservice)",
+        "New: propose-mapping (Semantic Services · Processing, microservice)",
+        "New: raise-change-request (Semantic Services · Processing, microservice)",
+        "New: register-binding (Semantic Services · Processing, microservice)",
+        "New: register-mapping (Semantic Services · Processing, microservice)",
+        "New: stage-feedback (Semantic Services · Processing, microservice)",
+        "New: submit-change-request (Semantic Services · Processing, microservice)",
+        "New: trace-feedback (Semantic Services · Processing, microservice)",
+        "New: validate-mapping (Semantic Services · Processing, microservice)",
+        "New: validate-release (Semantic Services · Processing, microservice)",
+        "New: write-labels (Semantic Services · Processing, microservice)",
+        "New: federation-agent (Semantic Services · Outbound, agent)",
+        "New: grounding-agent (Semantic Services · Outbound, agent)",
+        "New: outbound-orchestration-agent (Semantic Services · Outbound, agent)",
+        "New: query-planning-agent (Semantic Services · Outbound, agent)",
+        "New: result-explanation-agent (Semantic Services · Outbound, agent)",
+        "New: subscription-agent (Semantic Services · Outbound, agent)",
+        "New: assemble-context (Semantic Services · Outbound, microservice)",
+        "New: audit-answer (Semantic Services · Outbound, microservice)",
+        "New: classify-intent (Semantic Services · Outbound, microservice)",
+        "New: Cortex agent adapter (Semantic Services · Outbound, microservice)",
+        "New: export-release (Semantic Services · Outbound, microservice)",
+        "New: generate-answer (Semantic Services · Outbound, microservice)",
+        "New: LangSmith evaluation adapter (Semantic Services · Outbound, microservice)",
+        "New: map-to-holons (Semantic Services · Outbound, microservice)",
+        "New: map-to-jobs (Semantic Services · Outbound, microservice)",
+        "New: merge-results (Semantic Services · Outbound, microservice)",
+        "New: notify-consumers (Semantic Services · Outbound, microservice)",
+        "New: project-release (Semantic Services · Outbound, microservice)",
+        "New: publish-release (Semantic Services · Outbound, microservice)",
+        "New: query-external (Semantic Services · Outbound, microservice)",
+        "New: query-graph (Semantic Services · Outbound, microservice)",
+        "New: rank-context (Semantic Services · Outbound, microservice)",
+        "New: reconcile-target (Semantic Services · Outbound, microservice)",
+        "New: record-answer (Semantic Services · Outbound, microservice)",
+        "New: resolve-asset (Semantic Services · Outbound, microservice)",
+        "New: resolve-label (Semantic Services · Outbound, microservice)",
+        "New: resolve-persona (Semantic Services · Outbound, microservice)",
+        "New: retrieve-context (Semantic Services · Outbound, microservice)",
+        "New: reverse-engineer-prompt (Semantic Services · Outbound, microservice)",
+        "New: route-query (Semantic Services · Outbound, microservice)",
+        "New: score-relevancy (Semantic Services · Outbound, microservice)",
+        "New: search-gateway (Semantic Services · Outbound, microservice)",
+        "New: search-index (Semantic Services · Outbound, microservice)",
+        "New: search-vector (Semantic Services · Outbound, microservice)",
+        "New: serve-graph (Semantic Services · Outbound, microservice)",
+        "New: serve-tools (Semantic Services · Outbound, microservice)",
+        "New: Snowflake target adapter (Semantic Services · Outbound, microservice)",
+        "New: Vizier target adapter (Semantic Services · Outbound, microservice)",
+        "New: exception-agent (Semantic Services · Common (shared), agent)",
+        "New: governance-agent (Semantic Services · Common (shared), agent)",
+        "New: resilience-agent (Semantic Services · Common (shared), agent)",
+        "New: agent-base (Semantic Services · Common (shared), foundation)",
+        "New: event-backbone (Semantic Services · Common (shared), foundation)",
+        "New: llm-gateway (Semantic Services · Common (shared), foundation)",
+        "New: microservice-base (Semantic Services · Common (shared), foundation)",
+        "New: route-plan-registry (Semantic Services · Common (shared), foundation)",
+        "New: schema-registry (Semantic Services · Common (shared), foundation)",
+        "New: decide-access (Semantic Services · Common (shared), microservice)",
+        "New: evaluate-decision (Semantic Services · Common (shared), microservice)",
+        "New: record-evidence (Semantic Services · Common (shared), microservice)",
+        "New: record-usage (Semantic Services · Common (shared), microservice)",
+        "New: track-request (Semantic Services · Common (shared), microservice)",
+        "New document: Inbound Semantic Services Architecture v1.0",
+        "New document: SKL Downstream Integration: Snowflake, Cortex and LangSmith",
+        "New document: SKL Semantic Services: Design Frameworks and Agent Catalog",
+        "New document: AI Circuit Breaker — Extension for Conversational Intelligence",
+        "New document: Design Intake and SSOT Pre-load — Design",
+        "KE Virtual Team — Design v1 → v2",
+        "New document: Outbound Semantic Services — Design",
+        "New document: Processing Semantic Services — Design",
+        "New document: SSOT Catalog — Rules, Constraints, Logic and Calculations",
+        "New document: Inbound Semantic Services Implementation Roadmap v1.0",
+        "New document: Semantic Services Inbound — Ingestion Pipeline Components",
+        "Design intake: SSOT Catalog — Rules, Constraints, Logic and Calculations v1 — 0 approved, 0 rejected, 133 pending",
+        "Design intake: Outbound Semantic Services — Design v1 — 0 approved, 0 rejected, 22 pending",
+        "Design intake: Processing Semantic Services — Design v1 — 0 approved, 0 rejected, 12 pending",
+        "Design intake: AI Circuit Breaker — Extension for Conversational Intelligence v1 — 0 approved, 0 rejected, 9 pending",
+        "SSOT pre-load: 0 rules, 0 constraints, 0 calcs, 0 consumers, 0 links"
+      ],
+      "manifest": "releases/2.0.0/manifest.json",
+      "log_seq": 19
     }
   ]
 }

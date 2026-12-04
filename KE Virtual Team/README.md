@@ -58,6 +58,19 @@ The Agent Registry's **Build plan** lists each phase in dependency order, so you
 
 `python3 -m ke_fabric.importer doc FILE --title "…" --category Architecture` adds a reference document. A file already in the library is skipped. A file with an existing title becomes a new version of that document.
 
+### Design Intake and the SSOT Rules Map
+
+**Design Intake** (Registry group) turns design documents into registry entries and SSOT items:
+
+1. **Extract.** Pick a document in the library, or upload a PDF or Markdown file, and press **Extract**. Claude reads it and proposes the agents, microservices, calculations, rules and constraints it specifies, with links between them: which rules a component applies, which constraints it enforces, which calcs it computes or reads. Extraction needs the API key, like runs.
+2. **Review.** Every proposal waits until you approve, edit or reject it. A proposal that matches an existing registry entry or SSOT item is shown as "same as …" and approving links to it instead of duplicating it (**Approve as new** overrides that). **Approve all** does SSOT items first, then components, so links resolve.
+3. **What approval does.** Agents and microservices become Agent Registry entries (or fill gaps in the existing entry). Calculations become **SSOT calculation** entries, shown in the Agent Registry's own section. Rules, constraints and calcs join the SSOT pre-load. A build request for an entry now lists the SSOT items linked to it, so the team implements and tests each one.
+4. **Publish.** Set the KE Workbench folder (the one with `tools/ssot-rules-map.html`) and press **Publish to Rules Map**. That writes `tools/ssot-preload.js` and `tools/ssot-preload.json` there, and on first publish inserts a small loader into `ssot-rules-map.html` right after its embedded data. The original page is kept as `ssot-rules-map.html.pre-ke-vt`. The loader merges the pre-load into the page's data when it opens; the embedded data is not changed, IDs already in the page are skipped, and **Remove loader** takes it out again. Reload the Rules Map after publishing.
+
+Pre-loaded items carry the status **Pre-loaded (Semantic Services)**. Rule IDs keep the document's own ID where it is free (DAT-01, SOP-07); constraints and calcs get `CON-6nn` and `CALC-6nn`, because the Rules Map sorts them into its tabs by those prefixes, and keep the document's ID in their name. Consumers get `AG-Snn` and `MS-Snn`.
+
+`python3 -m ke_fabric.importer designs FOLDER` adds the four design documents of 3 Dec 2026 (SSOT Catalog, Outbound, Processing, AI Circuit Breaker) from a folder holding their PDFs, and queues their extractions — made by Claude in chat, no API call — for your review.
+
 ### Version control
 
 - **Virtual Team prompts.** Every edit or adopted patch is a new version. Runs record the versions they used.
@@ -78,6 +91,7 @@ Everything lives in this folder as plain files. Commit everything except `runs/`
 | `registry/` | Prompt versions, Semantic Services catalog and builds, settings, change log |
 | `docs/` | Document library and every document version |
 | `releases/` | Release history and manifests |
+| `intake/` | Design Intake extractions and every review decision |
 | `RELEASE_NOTES.md` | The generated release notes |
 | `runs/` | One folder per run (git-ignored) |
 

@@ -20,6 +20,7 @@ DEFAULT_SETTINGS = {
     "max_retries": 2,
     "execute_tests": False,
     "runtime_contract": True,
+    "ke_workbench_dir": "",
 }
 LIMITS = {"max_tokens": (1024, 128000), "max_steps": (3, 200), "max_retries": (0, 5)}
 

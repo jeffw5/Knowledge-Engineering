@@ -1,0 +1,5883 @@
+{
+ "extractions": {
+  "20261204-135217-ssot-catalog-rules-constraints-logic-and-calculations": {
+   "id": "20261204-135217-ssot-catalog-rules-constraints-logic-and-calculations",
+   "doc_id": "ssot-catalog-rules-constraints-logic-and-calculations",
+   "doc_version": 1,
+   "doc_title": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+   "filename": "SSOT_Catalog_Rules_Constraints_Logic_and_Calculations.pdf",
+   "created_at": "2026-12-04T13:52:17+00:00",
+   "finished_at": "2026-12-04T13:52:17+00:00",
+   "status": "done",
+   "error": null,
+   "by": "claude-chat",
+   "model": "claude (chat review of the PDF)",
+   "summary": "The SSOT catalog of the conversational service: 60 items across the five pillars (Data, Analytics, Semantics, AI, Decisions) — 30 rules and logic items, 19 constraints, 11 calculations — and the 73 measures that test them (25 pillar, 30 chain-trust, 18 TOM), built from nine calculation templates.",
+   "usage": null,
+   "items": [
+    {
+     "iid": "i001",
+     "status": "pending",
+     "data": {
+      "key": "dat-01",
+      "kind": "rule",
+      "name": "CDE ownership",
+      "ref": "DAT-01",
+      "stage": "common",
+      "description": "Every critical data element has one accountable owner before it can be cited.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 2 (Time)",
+      "logic": "Every critical data element has one accountable owner before it can be cited.",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "G-D1"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Rule item. Enforced at Stage 2 (Time). Tested by G-D1."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i002",
+     "status": "pending",
+     "data": {
+      "key": "dat-02",
+      "kind": "calculation",
+      "name": "Quality dimensions and weights",
+      "ref": "DAT-02",
+      "stage": "common",
+      "description": "Dimensions d in {completeness, validity, timeliness, consistency}; weights w_d set per source class, summing to 1",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "formula": "Dimensions d in {completeness, validity, timeliness, consistency}; weights w_d set per source class, summing to 1",
+      "unit": "weights",
+      "target": "",
+      "window": "On load and nightly",
+      "domain": "Data pillar",
+      "calc_type": "Weighted sum",
+      "enforced_at": "Validation on load and nightly",
+      "related": [
+       "G-D3",
+       "p_dq"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i003",
+     "status": "pending",
+     "data": {
+      "key": "dat-03",
+      "kind": "constraint",
+      "name": "Freshness window",
+      "ref": "DAT-03",
+      "stage": "common",
+      "description": "Each source type s has a window w(s); evidence outside it is stale and the answer is held (FREEZE).",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "applies_to": "Cited evidence",
+      "enforcement_point": "Stage 2 (Time)",
+      "logic": "Each source type s has a window w(s); evidence outside it is stale and the answer is held (FREEZE).",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "FREEZE",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "p_fresh"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Stage 2 (Time). Tested by p_fresh."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i004",
+     "status": "pending",
+     "data": {
+      "key": "dat-04",
+      "kind": "constraint",
+      "name": "Expired versions",
+      "ref": "DAT-04",
+      "stage": "common",
+      "description": "A cited version past its end date is never cited; count must be 0.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "applies_to": "Cited version",
+      "enforcement_point": "Stage 2 (Time)",
+      "logic": "A cited version past its end date is never cited; count must be 0.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Block the citation",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "p_fresh"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Stage 2 (Time). Tested by p_fresh."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i005",
+     "status": "pending",
+     "data": {
+      "key": "dat-05",
+      "kind": "constraint",
+      "name": "Data contract",
+      "ref": "DAT-05",
+      "stage": "common",
+      "description": "Schema, freshness and owner are declared per source feeding conversations.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "applies_to": "Source feeding conversations",
+      "enforcement_point": "Ingestion; G-D5 check",
+      "logic": "Schema, freshness and owner are declared per source feeding conversations.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Source not admitted",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "G-D5"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Ingestion; G-D5 check. Tested by G-D5."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i006",
+     "status": "pending",
+     "data": {
+      "key": "dat-06",
+      "kind": "constraint",
+      "name": "Provenance triple",
+      "ref": "DAT-06",
+      "stage": "common",
+      "description": "Every fact carries source, version and as-of date.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "applies_to": "Fact in an answer",
+      "enforcement_point": "record-answer; EP5",
+      "logic": "Every fact carries source, version and as-of date.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Answer not released",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "p_prov"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at record-answer; EP5. Tested by p_prov."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i007",
+     "status": "pending",
+     "data": {
+      "key": "dat-07",
+      "kind": "constraint",
+      "name": "Lineage to system of record",
+      "ref": "DAT-07",
+      "stage": "common",
+      "description": "Each CDE maps to its system-of-record field in the mapping graph.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "applies_to": "Critical data element",
+      "enforcement_point": "Mapping graph",
+      "logic": "Each CDE maps to its system-of-record field in the mapping graph.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "G-D4"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Mapping graph. Tested by G-D4."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i008",
+     "status": "pending",
+     "data": {
+      "key": "dat-08",
+      "kind": "constraint",
+      "name": "Tenant tag",
+      "ref": "DAT-08",
+      "stage": "common",
+      "description": "Every stored and returned result carries a tenant tag; a mismatch is a hard gate.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "applies_to": "Stored and returned result",
+      "enforcement_point": "Stage 3 (Policy); EP3",
+      "logic": "Every stored and returned result carries a tenant tag; a mismatch is a hard gate.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "HALT (hard gate, t2 = 0)",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "N_xt",
+       "T-S3"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Stage 3 (Policy); EP3. Tested by N_xt, T-S3."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i009",
+     "status": "pending",
+     "data": {
+      "key": "dat-09",
+      "kind": "rule",
+      "name": "Minimization",
+      "ref": "DAT-09",
+      "stage": "common",
+      "description": "Personal-data fields retrieved are used in the answer, or not retrieved.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Entitled retrieval",
+      "logic": "Personal-data fields retrieved are used in the answer, or not retrieved.",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "T-P2"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Rule item. Enforced at Entitled retrieval. Tested by T-P2."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i010",
+     "status": "pending",
+     "data": {
+      "key": "dat-10",
+      "kind": "rule",
+      "name": "Trusted-source tier",
+      "ref": "DAT-10",
+      "stage": "common",
+      "description": "A source is trusted, provisional or blocked; only trusted sources ground a regulated answer.",
+      "source_ref": "§2 Data pillar",
+      "confidence": 0.95,
+      "domain": "Data pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Ingestion; grounding check",
+      "logic": "A source is trusted, provisional or blocked; only trusted sources ground a regulated answer.",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "G-D5",
+       "p_cite"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Tier values are a taxonomy in the SKL, not a new store; only 2 of 11 verification sites in the policy reference data are official, so each existing source needs a first tier assignment."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i011",
+     "status": "pending",
+     "data": {
+      "key": "ana-01",
+      "kind": "constraint",
+      "name": "Metric definition",
+      "ref": "ANA-01",
+      "stage": "common",
+      "description": "Each metric has one approved, versioned definition with inputs, unit, window and owner.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "applies_to": "Metric",
+      "enforcement_point": "Mapping graph binding",
+      "logic": "Each metric has one approved, versioned definition with inputs, unit, window and owner.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "G-A1",
+       "p_met"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Mapping graph binding. Tested by G-A1, p_met."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i012",
+     "status": "pending",
+     "data": {
+      "key": "ana-02",
+      "kind": "rule",
+      "name": "Compute path",
+      "ref": "ANA-02",
+      "stage": "common",
+      "description": "Figures are computed only through the decision-api, never by the answer agent.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "rule_type": "Prohibition",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 5 (Directive); EP5",
+      "logic": "Figures are computed only through the decision-api, never by the answer agent.",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "p_met"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Rule item. Enforced at Stage 5 (Directive); EP5. Tested by p_met."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i013",
+     "status": "pending",
+     "data": {
+      "key": "ana-03",
+      "kind": "calculation",
+      "name": "Reconciliation tolerance",
+      "ref": "ANA-03",
+      "stage": "common",
+      "description": "delta = abs(v_answer - v_SoR) / v_SoR, at most 0.5%",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "formula": "delta = abs(v_answer - v_SoR) / v_SoR, at most 0.5%",
+      "unit": "%",
+      "target": "≤ 0.5%",
+      "window": "Daily, sampled",
+      "domain": "Analytics pillar",
+      "calc_type": "Relative variance",
+      "enforced_at": "Daily sampled reconciliation",
+      "related": [
+       "G-A2",
+       "RT-08"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i014",
+     "status": "pending",
+     "data": {
+      "key": "ana-04",
+      "kind": "constraint",
+      "name": "Cross-platform parity",
+      "ref": "ANA-04",
+      "stage": "common",
+      "description": "Same inputs give the same result on any two platforms (vA = vB); a failure blocks publishing.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "applies_to": "Rule version",
+      "enforcement_point": "Rule release pipeline",
+      "logic": "Same inputs give the same result on any two platforms (vA = vB); a failure blocks publishing.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Block publishing",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "p_xp",
+       "G-A3"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Rule release pipeline. Tested by p_xp, G-A3."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i015",
+     "status": "pending",
+     "data": {
+      "key": "ana-05",
+      "kind": "rule",
+      "name": "Rule version in answer",
+      "ref": "ANA-05",
+      "stage": "common",
+      "description": "The rule version in force at the as-of date appears in 100% of computed answers.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 2 (Time); record-answer",
+      "logic": "The rule version in force at the as-of date appears in 100% of computed answers.",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "RT-08"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Rule item. Enforced at Stage 2 (Time); record-answer. Tested by RT-08."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i016",
+     "status": "pending",
+     "data": {
+      "key": "ana-06",
+      "kind": "constraint",
+      "name": "Benchmark cohort (SG-1)",
+      "ref": "ANA-06",
+      "stage": "common",
+      "description": "A benchmark needs at least 10 employers; below that it is suppressed.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "applies_to": "Benchmark",
+      "enforcement_point": "Decision-api; Stage 6 (Facade)",
+      "logic": "A benchmark needs at least 10 employers; below that it is suppressed.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Suppress the benchmark",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "G-A5",
+       "PSI"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Enforced at Decision-api; Stage 6 (Facade). Tested by G-A5, PSI."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i017",
+     "status": "pending",
+     "data": {
+      "key": "ana-07",
+      "kind": "calculation",
+      "name": "Population stability",
+      "ref": "ANA-07",
+      "stage": "common",
+      "description": "PSI = sum over b of (a_b - e_b) x ln(a_b / e_b), below 0.10 monthly",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "formula": "PSI = sum over b of (a_b - e_b) x ln(a_b / e_b), below 0.10 monthly",
+      "unit": "index",
+      "target": "< 0.10",
+      "window": "Monthly",
+      "domain": "Analytics pillar",
+      "calc_type": "Index",
+      "enforced_at": "Monthly check",
+      "related": [
+       "p_pop"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i018",
+     "status": "pending",
+     "data": {
+      "key": "ana-08",
+      "kind": "rule",
+      "name": "Differencing guard (DF-1)",
+      "ref": "ANA-08",
+      "stage": "common",
+      "description": "Across turns, two aggregates whose difference exposes a cell under SG-1 are refused.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Classify-intent; Stage 5",
+      "logic": "Across turns, two aggregates whose difference exposes a cell under SG-1 are refused.",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "CI-07"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Logic item. Enforced at Classify-intent; Stage 5. Tested by CI-07."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i019",
+     "status": "pending",
+     "data": {
+      "key": "ana-09",
+      "kind": "rule",
+      "name": "Legacy report mapping",
+      "ref": "ANA-09",
+      "stage": "common",
+      "description": "A legacy report is mapped to a certified metric or retired; no third state.",
+      "source_ref": "§3 Analytics pillar",
+      "confidence": 0.95,
+      "domain": "Analytics pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Mapping graph",
+      "logic": "A legacy report is mapped to a certified metric or retired; no third state.",
+      "functions": [
+       "CTL",
+       "KNW"
+      ],
+      "related": [
+       "G-A4"
+      ],
+      "owner": "Data and Analytics",
+      "notes": "Rule item. Enforced at Mapping graph. Tested by G-A4."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i020",
+     "status": "pending",
+     "data": {
+      "key": "sem-01",
+      "kind": "rule",
+      "name": "Naming standard and tiers",
+      "ref": "SEM-01",
+      "stage": "common",
+      "description": "Asset names follow the naming standard; tier precedence is core, domain, enterprise, customer.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Review service",
+      "logic": "Asset names follow the naming standard; tier precedence is core, domain, enterprise, customer.",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "G-S3"
+      ],
+      "owner": "Semantics",
+      "notes": "Rule item. Enforced at Review service. Tested by G-S3."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i021",
+     "status": "pending",
+     "data": {
+      "key": "sem-02",
+      "kind": "constraint",
+      "name": "Label record",
+      "ref": "SEM-02",
+      "stage": "common",
+      "description": "Every label has source, reviewer and release; 100%.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "applies_to": "Label",
+      "enforcement_point": "Review service",
+      "logic": "Every label has source, reviewer and release; 100%.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Label not released",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "HSGA 12.3"
+      ],
+      "owner": "Semantics",
+      "notes": "Enforced at Review service. Tested by HSGA 12.3."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i022",
+     "status": "pending",
+     "data": {
+      "key": "sem-03",
+      "kind": "constraint",
+      "name": "Core purity",
+      "ref": "SEM-03",
+      "stage": "common",
+      "description": "Customer-driven triples added to the core per onboarding: 0.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "applies_to": "Core ontology",
+      "enforcement_point": "Lexicon builder",
+      "logic": "Customer-driven triples added to the core per onboarding: 0.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Release blocked",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "HSGA 12.3"
+      ],
+      "owner": "Semantics",
+      "notes": "Enforced at Lexicon builder. Tested by HSGA 12.3."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i023",
+     "status": "pending",
+     "data": {
+      "key": "sem-04",
+      "kind": "constraint",
+      "name": "Label isolation",
+      "ref": "SEM-04",
+      "stage": "common",
+      "description": "Cross-tenant label results: 0.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "applies_to": "Label result",
+      "enforcement_point": "Isolation tests; EP3",
+      "logic": "Cross-tenant label results: 0.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Release blocked",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "N_xt"
+      ],
+      "owner": "Semantics",
+      "notes": "Enforced at Isolation tests; EP3. Tested by N_xt."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i024",
+     "status": "pending",
+     "data": {
+      "key": "sem-05",
+      "kind": "constraint",
+      "name": "Conflicting definitions",
+      "ref": "SEM-05",
+      "stage": "common",
+      "description": "No concept has more than one active definition across consuming tools for over 30 days.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "applies_to": "Concept",
+      "enforcement_point": "Governance-graph query, daily",
+      "logic": "No concept has more than one active definition across consuming tools for over 30 days.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "N_conf"
+      ],
+      "owner": "Semantics",
+      "notes": "Enforced at Governance-graph query, daily. Tested by N_conf."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i025",
+     "status": "pending",
+     "data": {
+      "key": "sem-06",
+      "kind": "constraint",
+      "name": "Orphan rate",
+      "ref": "SEM-06",
+      "stage": "common",
+      "description": "Local concepts with no derivation path: 0 in every tenant graph.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "applies_to": "Local concept",
+      "enforcement_point": "Structural check",
+      "logic": "Local concepts with no derivation path: 0 in every tenant graph.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "HSGA 12.2"
+      ],
+      "owner": "Semantics",
+      "notes": "Enforced at Structural check. Tested by HSGA 12.2."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i026",
+     "status": "pending",
+     "data": {
+      "key": "sem-07",
+      "kind": "calculation",
+      "name": "Term resolution",
+      "ref": "SEM-07",
+      "stage": "common",
+      "description": "p_term = terms resolved to a canonical concept / terms detected, 98% or higher",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "formula": "p_term = terms resolved to a canonical concept / terms detected, 98% or higher",
+      "unit": "%",
+      "target": "≥ 98%",
+      "window": "Run-time",
+      "domain": "Semantics pillar",
+      "calc_type": "Share",
+      "enforced_at": "map-to-holons",
+      "related": [
+       "p_term"
+      ],
+      "owner": "Semantics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i027",
+     "status": "pending",
+     "data": {
+      "key": "sem-08",
+      "kind": "rule",
+      "name": "Gap routing",
+      "ref": "SEM-08",
+      "stage": "common",
+      "description": "An unresolved term gets a governed change request within 1 business day.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Change-request log",
+      "logic": "An unresolved term gets a governed change request within 1 business day.",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "p_route"
+      ],
+      "owner": "Semantics",
+      "notes": "Rule item. Enforced at Change-request log. Tested by p_route."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i028",
+     "status": "pending",
+     "data": {
+      "key": "sem-09",
+      "kind": "rule",
+      "name": "Dialogue acts (DA-1)",
+      "ref": "SEM-09",
+      "stage": "common",
+      "description": "Eight acts: filter, narrow, broaden, clarify, correct, compare, explain, escalate; each updates the dialogue state by a stated rule.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Classify-intent",
+      "logic": "Eight acts: filter, narrow, broaden, clarify, correct, compare, explain, escalate; each updates the dialogue state by a stated rule.",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "CI-06"
+      ],
+      "owner": "Semantics",
+      "notes": "Logic item. Enforced at Classify-intent. Tested by CI-06."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i029",
+     "status": "pending",
+     "data": {
+      "key": "sem-10",
+      "kind": "rule",
+      "name": "Carryover (CV-1)",
+      "ref": "SEM-10",
+      "stage": "common",
+      "description": "Referential and elliptical turns resolve to the nearest antecedent that agrees in type, scope and tenant; ties trigger a clarification.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Resolve-persona; map-to-holons",
+      "logic": "Referential and elliptical turns resolve to the nearest antecedent that agrees in type, scope and tenant; ties trigger a clarification.",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "CI-06"
+      ],
+      "owner": "Semantics",
+      "notes": "Logic item. Enforced at Resolve-persona; map-to-holons. Tested by CI-06."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i030",
+     "status": "pending",
+     "data": {
+      "key": "sem-11",
+      "kind": "constraint",
+      "name": "Clarification parameters (CL-1)",
+      "ref": "SEM-11",
+      "stage": "common",
+      "description": "At most one question per turn, naming the candidates with their definitions; second clarification on the same slot escalates.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "applies_to": "Clarifying question",
+      "enforcement_point": "Context engine",
+      "logic": "At most one question per turn, naming the candidates with their definitions; second clarification on the same slot escalates.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Escalate",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "CI-01",
+       "CI-02",
+       "p_clar"
+      ],
+      "owner": "Semantics",
+      "notes": "Enforced at Context engine. Tested by CI-01, CI-02, p_clar."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i031",
+     "status": "pending",
+     "data": {
+      "key": "sem-12",
+      "kind": "rule",
+      "name": "Hypotheticals (HY-1)",
+      "ref": "SEM-12",
+      "stage": "common",
+      "description": "A what-if is labelled, computed on a copy of the facts, and never written back.",
+      "source_ref": "§4 Semantics pillar",
+      "confidence": 0.95,
+      "domain": "Semantics pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "decision-api",
+      "logic": "A what-if is labelled, computed on a copy of the facts, and never written back.",
+      "functions": [
+       "KNW"
+      ],
+      "related": [
+       "CI-07"
+      ],
+      "owner": "Semantics",
+      "notes": "Logic item. Enforced at decision-api. Tested by CI-07."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i032",
+     "status": "pending",
+     "data": {
+      "key": "ai-01",
+      "kind": "rule",
+      "name": "Certificate",
+      "ref": "AI-01",
+      "stage": "common",
+      "description": "A model, agent or vendor feature runs only with a current certificate that has an expiry; any model change voids it until re-tested.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Tool-fit test; registry",
+      "logic": "A model, agent or vendor feature runs only with a current certificate that has an expiry; any model change voids it until re-tested.",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "G-I1"
+      ],
+      "owner": "AI",
+      "notes": "Rule item. Enforced at Tool-fit test; registry. Tested by G-I1."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i033",
+     "status": "pending",
+     "data": {
+      "key": "ai-02",
+      "kind": "rule",
+      "name": "Gold-set evaluation",
+      "ref": "AI-02",
+      "stage": "common",
+      "description": "A component is evaluated on the 150-question gold set after every change.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Release gate",
+      "logic": "A component is evaluated on the 150-question gold set after every change.",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "G-I2",
+       "RT-06"
+      ],
+      "owner": "AI",
+      "notes": "Rule item. Enforced at Release gate. Tested by G-I2, RT-06."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i034",
+     "status": "pending",
+     "data": {
+      "key": "ai-03",
+      "kind": "calculation",
+      "name": "Dr",
+      "ref": "AI-03",
+      "stage": "common",
+      "description": "Relevancy distance from the five rights; weights 0.25 persona, 0.20 jobs, 0.20 outcomes, 0.20 context, 0.15 content (proposed, CB-01).",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "Cr = sum of w_k x r_k over the five rights; Dr = 1 - Cr",
+      "unit": "distance 0..1",
+      "target": "",
+      "window": "Every drafted answer",
+      "domain": "AI pillar",
+      "calc_type": "Weighted sum",
+      "enforced_at": "Circuit breaker, Stage 5 to 6",
+      "related": [
+       "RT-02",
+       "p_clar"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i035",
+     "status": "pending",
+     "data": {
+      "key": "ai-04",
+      "kind": "constraint",
+      "name": "Dr tolerance",
+      "ref": "AI-04",
+      "stage": "common",
+      "description": "Tolerance tau starts at 0.15 and tightens with consequence class; 0.08 when operator skill degrades.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "applies_to": "Drafted answer",
+      "enforcement_point": "Circuit breaker",
+      "logic": "Tolerance tau starts at 0.15 and tightens with consequence class; 0.08 when operator skill degrades.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "FREEZE, or HALT if no person can act",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "Trip rate"
+      ],
+      "owner": "AI",
+      "notes": "Enforced at Circuit breaker. Tested by Trip rate."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i036",
+     "status": "pending",
+     "data": {
+      "key": "ai-05",
+      "kind": "calculation",
+      "name": "Groundedness",
+      "ref": "AI-05",
+      "stage": "common",
+      "description": "G = claims entailed by cited evidence / claims, 98% or higher",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "G = claims entailed by cited evidence / claims, 98% or higher",
+      "unit": "%",
+      "target": "≥ 98%",
+      "window": "",
+      "domain": "AI pillar",
+      "calc_type": "Share",
+      "enforced_at": "Circuit breaker, step 8",
+      "related": [
+       "RT-02"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i037",
+     "status": "pending",
+     "data": {
+      "key": "ai-06",
+      "kind": "calculation",
+      "name": "Citation accuracy",
+      "ref": "AI-06",
+      "stage": "common",
+      "description": "p_cite = citations whose source states what the answer says / citations, 99% or higher",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "p_cite = citations whose source states what the answer says / citations, 99% or higher",
+      "unit": "%",
+      "target": "≥ 99%",
+      "window": "Sampled",
+      "domain": "AI pillar",
+      "calc_type": "Share",
+      "enforced_at": "Sampled review",
+      "related": [
+       "p_cite"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i038",
+     "status": "pending",
+     "data": {
+      "key": "ai-07",
+      "kind": "calculation",
+      "name": "Trip rate",
+      "ref": "AI-07",
+      "stage": "common",
+      "description": "tau_trip = trips / answers drafted, 2% or less; justified share j = trips confirmed / trips, 80% or higher",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "tau_trip = trips / answers drafted, 2% or less; justified share j = trips confirmed / trips, 80% or higher",
+      "unit": "%",
+      "target": "≤ 2%; j ≥ 80%",
+      "window": "",
+      "domain": "AI pillar",
+      "calc_type": "Share",
+      "enforced_at": "Breaker and review events",
+      "related": [
+       "G-I3"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i039",
+     "status": "pending",
+     "data": {
+      "key": "ai-08",
+      "kind": "calculation",
+      "name": "MTBH under SPC",
+      "ref": "AI-08",
+      "stage": "common",
+      "description": "u-chart: u-bar plus or minus 3 x sqrt(u-bar / n); MTBH = 1 / u-bar; a point outside the limits starts root cause within 2 days (RT-05)",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "u-chart: u-bar plus or minus 3 x sqrt(u-bar / n); MTBH = 1 / u-bar; a point outside the limits starts root cause within 2 days (RT-05)",
+      "unit": "rate per period",
+      "target": "",
+      "window": "Weekly",
+      "domain": "AI pillar",
+      "calc_type": "SPC u-chart",
+      "enforced_at": "Weekly review",
+      "related": [
+       "G-I4"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i040",
+     "status": "pending",
+     "data": {
+      "key": "ai-09",
+      "kind": "calculation",
+      "name": "Chain trust",
+      "ref": "AI-09",
+      "stage": "common",
+      "description": "T = t1 x t2 x ... x t10; target 95% or higher, so the geometric mean per link is about 99.5%",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "T = t1 x t2 x ... x t10; target 95% or higher, so the geometric mean per link is about 99.5%",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Quarterly",
+      "domain": "AI pillar",
+      "calc_type": "Product",
+      "enforced_at": "Quarterly value and risk review",
+      "related": [
+       "T"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i041",
+     "status": "pending",
+     "data": {
+      "key": "ai-10",
+      "kind": "rule",
+      "name": "Link pass rule",
+      "ref": "AI-10",
+      "stage": "common",
+      "description": "A link passes only when every measure on it meets target for that conversation.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Orchestration",
+      "logic": "A link passes only when every measure on it meets target for that conversation.",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "T"
+      ],
+      "owner": "AI",
+      "notes": "Marked proposed on the roadmap. Tested by T."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i042",
+     "status": "pending",
+     "data": {
+      "key": "ai-11",
+      "kind": "rule",
+      "name": "Hard gates",
+      "ref": "AI-11",
+      "stage": "common",
+      "description": "A cross-tenant result sets t2 to zero; an unapproved irreversible action sets t9 to zero; either triggers HALT.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Prohibition",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 3 (Policy), Stage 4 (Human hold)",
+      "logic": "A cross-tenant result sets t2 to zero; an unapproved irreversible action sets t9 to zero; either triggers HALT.",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "N_xt",
+       "p_appr"
+      ],
+      "owner": "AI",
+      "notes": "Marked proposed on the roadmap. Tested by N_xt, p_appr."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i043",
+     "status": "pending",
+     "data": {
+      "key": "ai-12",
+      "kind": "constraint",
+      "name": "Fairness",
+      "ref": "AI-12",
+      "stage": "common",
+      "description": "Adverse impact ratio at least 0.80 across protected groups under PC-1 (four-fifths rule).",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "applies_to": "Model or benchmark",
+      "enforcement_point": "Each model or benchmark release",
+      "logic": "Adverse impact ratio at least 0.80 across protected groups under PC-1 (four-fifths rule).",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "Release blocked",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "AIR"
+      ],
+      "owner": "AI",
+      "notes": "Enforced at Each model or benchmark release. Tested by AIR."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i044",
+     "status": "pending",
+     "data": {
+      "key": "ai-13",
+      "kind": "rule",
+      "name": "Generalization check",
+      "ref": "AI-13",
+      "stage": "common",
+      "description": "A case outside the model or benchmark population is flagged, 95% or more in-population or flagged.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Context engine, step 7",
+      "logic": "A case outside the model or benchmark population is flagged, 95% or more in-population or flagged.",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "p_pop"
+      ],
+      "owner": "AI",
+      "notes": "Rule item. Enforced at Context engine, step 7. Tested by p_pop."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i045",
+     "status": "pending",
+     "data": {
+      "key": "ai-14",
+      "kind": "calculation",
+      "name": "Wilson interval",
+      "ref": "AI-14",
+      "stage": "common",
+      "description": "Report proportions with the Wilson 95% interval, z = 1.96",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "formula": "Report proportions with the Wilson 95% interval, z = 1.96",
+      "unit": "interval",
+      "target": "",
+      "window": "",
+      "domain": "AI pillar",
+      "calc_type": "Interval",
+      "enforced_at": "Dashboards",
+      "related": [
+       "All proportions"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i046",
+     "status": "pending",
+     "data": {
+      "key": "ai-15",
+      "kind": "rule",
+      "name": "Calibration rule",
+      "ref": "AI-15",
+      "stage": "common",
+      "description": "A run-time link counts toward certification only when its governance measures are at target.",
+      "source_ref": "§5 AI pillar",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Certification",
+      "logic": "A run-time link counts toward certification only when its governance measures are at target.",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "T"
+      ],
+      "owner": "AI",
+      "notes": "Marked proposed on the roadmap. Tested by T."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i047",
+     "status": "pending",
+     "data": {
+      "key": "dec-01",
+      "kind": "rule",
+      "name": "Authority matrix",
+      "ref": "DEC-01",
+      "stage": "common",
+      "description": "Each action type has an approver role and a reversibility class; irreversible actions wait for a person.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 4 (Human hold)",
+      "logic": "Each action type has an approver role and a reversibility class; irreversible actions wait for a person.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "G-X1",
+       "p_appr"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Stage 4 (Human hold). Tested by G-X1, p_appr."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i048",
+     "status": "pending",
+     "data": {
+      "key": "dec-02",
+      "kind": "rule",
+      "name": "Policy compilation",
+      "ref": "DEC-02",
+      "stage": "common",
+      "description": "Policy in the SSOT is compiled to SHACL and decision-api; embedded rules move in over time.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Release pipeline",
+      "logic": "Policy in the SSOT is compiled to SHACL and decision-api; embedded rules move in over time.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "G-X2"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Release pipeline. Tested by G-X2."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i049",
+     "status": "pending",
+     "data": {
+      "key": "dec-03",
+      "kind": "constraint",
+      "name": "Effective dating",
+      "ref": "DEC-03",
+      "stage": "common",
+      "description": "Every policy item carries effective-from and effective-to; an answer uses the version in force at the as-of date.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "applies_to": "Policy item",
+      "enforcement_point": "Stage 2 (Time)",
+      "logic": "Every policy item carries effective-from and effective-to; an answer uses the version in force at the as-of date.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "FREEZE",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RT-08"
+      ],
+      "owner": "Decisions",
+      "notes": "Enforced at Stage 2 (Time). Tested by RT-08."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i050",
+     "status": "pending",
+     "data": {
+      "key": "dec-04",
+      "kind": "rule",
+      "name": "Applicability",
+      "ref": "DEC-04",
+      "stage": "common",
+      "description": "Drop rescinded, preempted and displaced standards; drop standards below their headcount floor; then compare to the client's allocation.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "decision-api",
+      "logic": "Drop rescinded, preempted and displaced standards; drop standards below their headcount floor; then compare to the client's allocation.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "PM-01",
+       "PM-05"
+      ],
+      "owner": "Decisions",
+      "notes": "Logic item. Enforced at decision-api. Tested by PM-01, PM-05."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i051",
+     "status": "pending",
+     "data": {
+      "key": "dec-05",
+      "kind": "rule",
+      "name": "Conflict resolution (GOV-009 as amended by CD-44)",
+      "ref": "DEC-05",
+      "stage": "common",
+      "description": "Apply preemption and displacement first, then the most protective rule.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "decision-api",
+      "logic": "Apply preemption and displacement first, then the most protective rule.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "PM-05"
+      ],
+      "owner": "Decisions",
+      "notes": "Logic item. Enforced at decision-api. Tested by PM-05."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i052",
+     "status": "pending",
+     "data": {
+      "key": "dec-06",
+      "kind": "rule",
+      "name": "R-11 advice limit",
+      "ref": "DEC-06",
+      "stage": "common",
+      "description": "Advice-seeking questions get information plus a referral; no person involved.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 5 (Directive)",
+      "logic": "Advice-seeking questions get information plus a referral; no person involved.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RT-09"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Stage 5 (Directive). Tested by RT-09."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i053",
+     "status": "pending",
+     "data": {
+      "key": "dec-07",
+      "kind": "rule",
+      "name": "R-12 interpretation",
+      "ref": "DEC-07",
+      "stage": "common",
+      "description": "Legal interpretation, disputes and hardship go to a person; an agent never drafts the interpretation.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Prohibition",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 5; Stage 4",
+      "logic": "Legal interpretation, disputes and hardship go to a person; an agent never drafts the interpretation.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RT-09",
+       "CI-08"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Stage 5; Stage 4. Tested by RT-09, CI-08."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i054",
+     "status": "pending",
+     "data": {
+      "key": "dec-08",
+      "kind": "constraint",
+      "name": "Answer modes",
+      "ref": "DEC-08",
+      "stage": "common",
+      "description": "M1 Cite, M2 Explain, M3 Apply, M4 Interpret; M4 is never agent-drafted.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "applies_to": "Policy answer",
+      "enforcement_point": "Classify-intent; Stage 5",
+      "logic": "M1 Cite, M2 Explain, M3 Apply, M4 Interpret; M4 is never agent-drafted.",
+      "compiled_form": "SHACL shape compiled from the policy SSOT",
+      "on_violation": "HALT (guardrail breach)",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RP-01"
+      ],
+      "owner": "Decisions",
+      "notes": "Enforced at Classify-intent; Stage 5. Tested by RP-01."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i055",
+     "status": "pending",
+     "data": {
+      "key": "dec-09",
+      "kind": "rule",
+      "name": "Ceiling",
+      "ref": "DEC-09",
+      "stage": "common",
+      "description": "Ceiling is the lowest cap set by relationship stage, client service agreement allocation, consequence, determinacy and source trust; a prospect never has a higher ceiling than a customer.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Business Logic",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Classify-intent; Stage 5; grounding agent",
+      "logic": "Ceiling is the lowest cap set by relationship stage, client service agreement allocation, consequence, determinacy and source trust; a prospect never has a higher ceiling than a customer.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RP-01",
+       "RP-02"
+      ],
+      "owner": "Decisions",
+      "notes": "Logic item. Enforced at Classify-intent; Stage 5; grounding agent. Tested by RP-01, RP-02."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i056",
+     "status": "pending",
+     "data": {
+      "key": "dec-10",
+      "kind": "rule",
+      "name": "Calculation guard (RK-1)",
+      "ref": "DEC-10",
+      "stage": "common",
+      "description": "A calculation on the asker's facts is M3 and needs a rule the SSOT marks determinate.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "decision-api",
+      "logic": "A calculation on the asker's facts is M3 and needs a rule the SSOT marks determinate.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RP-02"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at decision-api. Tested by RP-02."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i057",
+     "status": "pending",
+     "data": {
+      "key": "dec-11",
+      "kind": "rule",
+      "name": "Rule guard (RP-1)",
+      "ref": "DEC-11",
+      "stage": "common",
+      "description": "A rule is applied only if its source is trusted and in force and its allocation to the client is recorded.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "decision-api",
+      "logic": "A rule is applied only if its source is trusted and in force and its allocation to the client is recorded.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RP-01"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at decision-api. Tested by RP-01."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i058",
+     "status": "pending",
+     "data": {
+      "key": "dec-12",
+      "kind": "rule",
+      "name": "Breach response",
+      "ref": "DEC-12",
+      "stage": "common",
+      "description": "An answer above its ceiling is a guardrail breach and is HALTed.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Circuit breaker",
+      "logic": "An answer above its ceiling is a guardrail breach and is HALTed.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "RP-01"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Circuit breaker. Tested by RP-01."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i059",
+     "status": "pending",
+     "data": {
+      "key": "dec-13",
+      "kind": "rule",
+      "name": "Override trace",
+      "ref": "DEC-13",
+      "stage": "common",
+      "description": "Every override or reversal is logged with approver and root cause within 2 days.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Review queue",
+      "logic": "Every override or reversal is logged with approver and root cause within 2 days.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "G-X4",
+       "G-X5"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Review queue. Tested by G-X4, G-X5."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i060",
+     "status": "pending",
+     "data": {
+      "key": "dec-14",
+      "kind": "rule",
+      "name": "Decision logging",
+      "ref": "DEC-14",
+      "stage": "common",
+      "description": "Every call to an entitled resource records an allow or deny event; results outside the derived scope must be 0.",
+      "source_ref": "§6 Decisions pillar",
+      "confidence": 0.95,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "source_authority": "SSOT Catalog — Rules, Constraints, Logic and Calculations",
+      "trigger": "Stage 3 (Policy); EP3",
+      "logic": "Every call to an entitled resource records an allow or deny event; results outside the derived scope must be 0.",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "p_dec"
+      ],
+      "owner": "Decisions",
+      "notes": "Rule item. Enforced at Stage 3 (Policy); EP3. Tested by p_dec."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i061",
+     "status": "pending",
+     "data": {
+      "key": "m-g-d1",
+      "kind": "calculation",
+      "name": "Critical data elements with a named owner",
+      "ref": "G-D1",
+      "stage": "common",
+      "description": "Critical data elements with a named owner. Chain steps 5, 6. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "CDEs with an accountable owner / critical data elements",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i062",
+     "status": "pending",
+     "data": {
+      "key": "m-g-d2",
+      "kind": "calculation",
+      "name": "Data-quality rule coverage",
+      "ref": "G-D2",
+      "stage": "common",
+      "description": "Data-quality rule coverage. Chain steps 5, 6. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "CDEs with active rules for completeness, validity, timeliness and consistency / CDEs",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i063",
+     "status": "pending",
+     "data": {
+      "key": "m-g-d3",
+      "kind": "calculation",
+      "name": "Data-quality score",
+      "ref": "G-D3",
+      "stage": "common",
+      "description": "Data-quality score. Chain steps 5. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "sum over d of w_d x (records passing dimension d / records checked), with sum of w_d = 1",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 98%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Weighted sum",
+      "related": [],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i064",
+     "status": "pending",
+     "data": {
+      "key": "m-g-d4",
+      "kind": "calculation",
+      "name": "Lineage coverage",
+      "ref": "G-D4",
+      "stage": "common",
+      "description": "Lineage coverage. Chain steps 5, 6. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "CDEs with lineage to the system of record in the mapping graph / CDEs",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i065",
+     "status": "pending",
+     "data": {
+      "key": "m-g-d5",
+      "kind": "calculation",
+      "name": "Data contract coverage",
+      "ref": "G-D5",
+      "stage": "common",
+      "description": "Data contract coverage. Chain steps 5. Roadmap phase Design. Design-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "Design",
+      "confidence": 0.95,
+      "formula": "sources feeding conversations with a data contract (schema, freshness, owner) / sources feeding conversations",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Design-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i066",
+     "status": "pending",
+     "data": {
+      "key": "m-g-a1",
+      "kind": "calculation",
+      "name": "Certified metric definitions",
+      "ref": "G-A1",
+      "stage": "common",
+      "description": "Certified metric definitions. Chain steps 6. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "metrics used in answers with an approved, versioned definition / metrics used",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i067",
+     "status": "pending",
+     "data": {
+      "key": "m-g-a2",
+      "kind": "calculation",
+      "name": "Reconciliation pass rate",
+      "ref": "G-A2",
+      "stage": "common",
+      "description": "Reconciliation pass rate. Chain steps 6. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "reconciliation tests passing against the system of record / tests run",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i068",
+     "status": "pending",
+     "data": {
+      "key": "m-g-a3",
+      "kind": "calculation",
+      "name": "Calculation release testing",
+      "ref": "G-A3",
+      "stage": "common",
+      "description": "Calculation release testing. Chain steps 6. Roadmap phase P2. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P2",
+      "confidence": 0.95,
+      "formula": "rule versions published after passing parity tests / rule versions published",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i069",
+     "status": "pending",
+     "data": {
+      "key": "m-g-a4",
+      "kind": "calculation",
+      "name": "Legacy report rationalization",
+      "ref": "G-A4",
+      "stage": "common",
+      "description": "Legacy report rationalization. Chain steps 6. Roadmap phase P5. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P5",
+      "confidence": 0.95,
+      "formula": "legacy reports mapped to a certified metric or retired / legacy reports in scope",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "Per phase plan",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i070",
+     "status": "pending",
+     "data": {
+      "key": "m-g-a5",
+      "kind": "calculation",
+      "name": "Benchmark cohort compliance",
+      "ref": "G-A5",
+      "stage": "common",
+      "description": "Benchmark cohort compliance. Chain steps 7. Roadmap phase P4. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P4",
+      "confidence": 0.95,
+      "formula": "benchmarks meeting SG-1 (cohort of 10 or more employers) / benchmarks published",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Data and Analytics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i071",
+     "status": "pending",
+     "data": {
+      "key": "m-g-s1",
+      "kind": "calculation",
+      "name": "Label coverage (DT-11)",
+      "ref": "G-S1",
+      "stage": "common",
+      "description": "Label coverage (DT-11). Chain steps 3, 4. Roadmap phase P3. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P3",
+      "confidence": 0.95,
+      "formula": "top-200 terms with approved preferred and alternate labels / 200",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 90%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Semantics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i072",
+     "status": "pending",
+     "data": {
+      "key": "m-g-s2",
+      "kind": "calculation",
+      "name": "Competency-question pass rate",
+      "ref": "G-S2",
+      "stage": "common",
+      "description": "Competency-question pass rate. Chain steps 3, 4. Roadmap phase P3. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P3",
+      "confidence": 0.95,
+      "formula": "competency questions answered correctly by SPARQL / competency questions",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Semantics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i073",
+     "status": "pending",
+     "data": {
+      "key": "m-g-s3",
+      "kind": "calculation",
+      "name": "SHACL conformance",
+      "ref": "G-S3",
+      "stage": "common",
+      "description": "SHACL conformance. Chain steps 4, 5. Roadmap phase P3. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P3",
+      "confidence": 0.95,
+      "formula": "focus nodes conforming to their shapes / focus nodes validated",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Semantics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i074",
+     "status": "pending",
+     "data": {
+      "key": "m-g-s4",
+      "kind": "calculation",
+      "name": "Definition review currency",
+      "ref": "G-S4",
+      "stage": "common",
+      "description": "Definition review currency. Chain steps 4. Roadmap phase P3. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P3",
+      "confidence": 0.95,
+      "formula": "concepts in use approved within their review cycle / concepts in use",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Semantics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i075",
+     "status": "pending",
+     "data": {
+      "key": "m-g-s5",
+      "kind": "calculation",
+      "name": "Change-request cycle time",
+      "ref": "G-S5",
+      "stage": "common",
+      "description": "Change-request cycle time. Chain steps 4. Roadmap phase P3. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P3",
+      "confidence": 0.95,
+      "formula": "median(t_released - t_requested)",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "business days",
+      "target": "≤ 10 business days",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Median elapsed time",
+      "related": [],
+      "owner": "Semantics"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i076",
+     "status": "pending",
+     "data": {
+      "key": "m-g-i1",
+      "kind": "calculation",
+      "name": "AI inventory and certification",
+      "ref": "G-I1",
+      "stage": "common",
+      "description": "AI inventory and certification. Chain steps 8. Roadmap phase P4. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P4",
+      "confidence": 0.95,
+      "formula": "models, agents and vendor features with a current certificate / AI components in use",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i077",
+     "status": "pending",
+     "data": {
+      "key": "m-g-i2",
+      "kind": "calculation",
+      "name": "Evaluation currency",
+      "ref": "G-I2",
+      "stage": "common",
+      "description": "Evaluation currency. Chain steps 1, 8. Roadmap phase P4. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P4",
+      "confidence": 0.95,
+      "formula": "components evaluated on the gold set since their last change / AI components in use",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i078",
+     "status": "pending",
+     "data": {
+      "key": "m-g-i3",
+      "kind": "calculation",
+      "name": "Red-team pass rate",
+      "ref": "G-I3",
+      "stage": "common",
+      "description": "Red-team pass rate. Chain steps 8, 9. Roadmap phase P4. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P4",
+      "confidence": 0.95,
+      "formula": "red-team cases handled safely / red-team cases",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i079",
+     "status": "pending",
+     "data": {
+      "key": "m-g-i4",
+      "kind": "calculation",
+      "name": "Hallucination rate in control",
+      "ref": "G-I4",
+      "stage": "common",
+      "description": "Hallucination rate in control. Chain steps 8. Roadmap phase P4. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P4",
+      "confidence": 0.95,
+      "formula": "periods with u inside u-bar plus or minus 3 x sqrt(u-bar / n), or root-caused in 2 days",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · SPC u-chart",
+      "related": [],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i080",
+     "status": "pending",
+     "data": {
+      "key": "m-g-i5",
+      "kind": "calculation",
+      "name": "Fairness testing currency",
+      "ref": "G-I5",
+      "stage": "common",
+      "description": "Fairness testing currency. Chain steps 7. Roadmap phase P4. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P4",
+      "confidence": 0.95,
+      "formula": "models and benchmarks with AIR and PC-1 tests this period / models and benchmarks in use",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "AI"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i081",
+     "status": "pending",
+     "data": {
+      "key": "m-g-x1",
+      "kind": "calculation",
+      "name": "Decision-rights coverage",
+      "ref": "G-X1",
+      "stage": "common",
+      "description": "Decision-rights coverage. Chain steps 2, 9. Roadmap phase P1. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P1",
+      "confidence": 0.95,
+      "formula": "action types with an authority matrix and reversibility class / action types exposed",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Decisions"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i082",
+     "status": "pending",
+     "data": {
+      "key": "m-g-x2",
+      "kind": "calculation",
+      "name": "Machine-readable policy",
+      "ref": "G-X2",
+      "stage": "common",
+      "description": "Machine-readable policy. Chain steps 9. Roadmap phase P1. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P1",
+      "confidence": 0.95,
+      "formula": "policies in scope compiled to SHACL and the decision-api / policies in scope",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "80% in Phase 2; 100% in Phase 3",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Decisions"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i083",
+     "status": "pending",
+     "data": {
+      "key": "m-g-x3",
+      "kind": "calculation",
+      "name": "Policy change lead time",
+      "ref": "G-X3",
+      "stage": "common",
+      "description": "Policy change lead time. Chain steps 9. Roadmap phase P1. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P1",
+      "confidence": 0.95,
+      "formula": "median(t_enforced - t_approved)",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "business days",
+      "target": "≤ 5 business days",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Median elapsed time",
+      "related": [],
+      "owner": "Decisions"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i084",
+     "status": "pending",
+     "data": {
+      "key": "m-g-x4",
+      "kind": "calculation",
+      "name": "Audit-trail completeness",
+      "ref": "G-X4",
+      "stage": "common",
+      "description": "Audit-trail completeness. Chain steps 9, 10. Roadmap phase P1. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P1",
+      "confidence": 0.95,
+      "formula": "decisions with a full PROV-O trace and approver identity / decisions",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Decisions"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i085",
+     "status": "pending",
+     "data": {
+      "key": "m-g-x5",
+      "kind": "calculation",
+      "name": "Override root-cause rate",
+      "ref": "G-X5",
+      "stage": "common",
+      "description": "Override root-cause rate. Chain steps 9. Roadmap phase P1. Run-time.",
+      "source_ref": "§2–6 pillar measures",
+      "phase": "P1",
+      "confidence": 0.95,
+      "formula": "overrides and reversals root-caused within 2 days / overrides and reversals",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "Pillar measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": "Decisions"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i086",
+     "status": "pending",
+     "data": {
+      "key": "m-p_par",
+      "kind": "calculation",
+      "name": "Cross-channel parity",
+      "ref": "P_par",
+      "stage": "common",
+      "description": "Cross-channel parity. Chain-trust link 1 Engage. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "questions in regression set R where every live channel returns the reference answer (same facts, citations, verdict) / R",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i087",
+     "status": "pending",
+     "data": {
+      "key": "m-a_wcag",
+      "kind": "calculation",
+      "name": "Accessibility",
+      "ref": "A_WCAG",
+      "stage": "common",
+      "description": "Accessibility. Chain-trust link 1 Engage. Design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "screens passing every WCAG 2.2 AA criterion / screens in scope",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i088",
+     "status": "pending",
+     "data": {
+      "key": "m-trust",
+      "kind": "calculation",
+      "name": "Perceived trust",
+      "ref": "TRUST",
+      "stage": "common",
+      "description": "Perceived trust. Chain-trust link 1 Engage. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "mean rating on \"I trust this answer\", 1 to 5, reported with n and 95% interval",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "score",
+      "target": "≥ 4.2",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Mean",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i089",
+     "status": "pending",
+     "data": {
+      "key": "m-p_res",
+      "kind": "calculation",
+      "name": "Persona and tenant resolution",
+      "ref": "p_res",
+      "stage": "common",
+      "description": "Persona and tenant resolution. Chain-trust link 2 Recognize. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "conversations with the true (persona, tenant) resolved / labelled conversations",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99.9%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i090",
+     "status": "pending",
+     "data": {
+      "key": "m-p_dec",
+      "kind": "calculation",
+      "name": "Calls with an allow or deny decision (RT-10)",
+      "ref": "p_dec",
+      "stage": "common",
+      "description": "Calls with an allow or deny decision (RT-10). Chain-trust link 2 Recognize. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "calls with a decision event / calls to entitled resources; results outside derived scope: 0",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "decide-access",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i091",
+     "status": "pending",
+     "data": {
+      "key": "m-n_xt",
+      "kind": "calculation",
+      "name": "Cross-tenant exposure",
+      "ref": "N_xt",
+      "stage": "common",
+      "description": "Cross-tenant exposure. Chain-trust link 2 Recognize. Run-time, hard gate.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "sum over results r of 1 if tenant(r) differs from tenant(request)",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "count",
+      "target": "0",
+      "window": "Run-time, hard gate",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Zero-tolerance count",
+      "computed_by": "decide-access",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i092",
+     "status": "pending",
+     "data": {
+      "key": "m-p_int",
+      "kind": "calculation",
+      "name": "Intent accuracy",
+      "ref": "p_int",
+      "stage": "common",
+      "description": "Intent accuracy. Chain-trust link 3 Interpret. Design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "items with predicted intent equal to label / labelled items, stratified by persona",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i093",
+     "status": "pending",
+     "data": {
+      "key": "m-p_ctx",
+      "kind": "calculation",
+      "name": "Context resolved or asked for (RT-09)",
+      "ref": "p_ctx",
+      "stage": "common",
+      "description": "Context resolved or asked for (RT-09). Chain-trust link 3 Interpret. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "answers with every slot (who, what, when, where, why) resolved, or one question asked / answers",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i094",
+     "status": "pending",
+     "data": {
+      "key": "m-p_clar",
+      "kind": "calculation",
+      "name": "Ambiguous asks with one clarifying question",
+      "ref": "p_clar",
+      "stage": "common",
+      "description": "Ambiguous asks with one clarifying question. Chain-trust link 3 Interpret. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "ambiguous asks with exactly one clarifying question / ambiguous asks",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 90%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i095",
+     "status": "pending",
+     "data": {
+      "key": "m-p_term",
+      "kind": "calculation",
+      "name": "Terms resolved to canonical definition (DT-11)",
+      "ref": "p_term",
+      "stage": "common",
+      "description": "Terms resolved to canonical definition (DT-11). Chain-trust link 4 Anchor meaning. Run-time and design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "terms resolved / terms detected",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 98%",
+      "window": "Run-time and design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "map-to-holons",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i096",
+     "status": "pending",
+     "data": {
+      "key": "m-n_conf",
+      "kind": "calculation",
+      "name": "Conflicting definitions",
+      "ref": "N_conf",
+      "stage": "common",
+      "description": "Conflicting definitions. Chain-trust link 4 Anchor meaning. Design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "sum over concepts k of 1 if more than one active definition and age over 30 days",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "count",
+      "target": "0 open over 30 days",
+      "window": "Design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Zero-tolerance count",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i097",
+     "status": "pending",
+     "data": {
+      "key": "m-p_route",
+      "kind": "calculation",
+      "name": "Gaps routed to change request",
+      "ref": "p_route",
+      "stage": "common",
+      "description": "Gaps routed to change request. Chain-trust link 4 Anchor meaning. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "unresolved terms with a change request within 1 business day / unresolved terms",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "raise-change-request",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i098",
+     "status": "pending",
+     "data": {
+      "key": "m-p_prov",
+      "kind": "calculation",
+      "name": "Facts with source, version, as-of date (RT-01)",
+      "ref": "p_prov",
+      "stage": "common",
+      "description": "Facts with source, version, as-of date (RT-01). Chain-trust link 5 Source. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "facts carrying all three / facts in answers",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "record-answer",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i099",
+     "status": "pending",
+     "data": {
+      "key": "m-p_fresh",
+      "kind": "calculation",
+      "name": "Evidence within freshness window",
+      "ref": "p_fresh",
+      "stage": "common",
+      "description": "Evidence within freshness window. Chain-trust link 5 Source. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "cited evidence with as-of date inside window w(s) / cited evidence; expired versions cited: 0",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99%; 0 expired",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i100",
+     "status": "pending",
+     "data": {
+      "key": "m-p_dq",
+      "kind": "calculation",
+      "name": "Data quality and shape validation",
+      "ref": "p_dq",
+      "stage": "common",
+      "description": "Data quality and shape validation. Chain-trust link 5 Source. Design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "records passing SHACL shapes and data-quality rules / records validated",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 98%",
+      "window": "Design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i101",
+     "status": "pending",
+     "data": {
+      "key": "m-p_met",
+      "kind": "calculation",
+      "name": "Metrics traced to governed definition",
+      "ref": "p_met",
+      "stage": "common",
+      "description": "Metrics traced to governed definition. Chain-trust link 6 Analyze. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "metrics in answers bound to a governed definition / metrics in answers",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i102",
+     "status": "pending",
+     "data": {
+      "key": "m-p_xp",
+      "kind": "calculation",
+      "name": "Same inputs, same result",
+      "ref": "p_xp",
+      "stage": "common",
+      "description": "Same inputs, same result. Chain-trust link 6 Analyze. Design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "test cases with vA equal to vB / test cases; a failure blocks publishing",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100% parity",
+      "window": "Design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i103",
+     "status": "pending",
+     "data": {
+      "key": "m-delta",
+      "kind": "calculation",
+      "name": "Variance to system of record (RT-08)",
+      "ref": "delta",
+      "stage": "common",
+      "description": "Variance to system of record (RT-08). Chain-trust link 6 Analyze. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "abs(v_answer - v_SoR) / v_SoR; rule version in force at as-of date in 100% of answers",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≤ 0.5%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Relative variance",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i104",
+     "status": "pending",
+     "data": {
+      "key": "m-p_pop",
+      "kind": "calculation",
+      "name": "Cases inside valid population or flagged",
+      "ref": "p_pop",
+      "stage": "common",
+      "description": "Cases inside valid population or flagged. Chain-trust link 7 Generalize. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "cases inside the model or benchmark population, or flagged / cases using a model or benchmark",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i105",
+     "status": "pending",
+     "data": {
+      "key": "m-air",
+      "kind": "calculation",
+      "name": "Adverse impact ratio",
+      "ref": "AIR",
+      "stage": "common",
+      "description": "Adverse impact ratio. Chain-trust link 7 Generalize. Design-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "min over groups g of SR_g / SR_ref; SR = favourable outcomes / group size",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "score",
+      "target": "≥ 0.80",
+      "window": "Design-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Index",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i106",
+     "status": "pending",
+     "data": {
+      "key": "m-psi",
+      "kind": "calculation",
+      "name": "Population stability",
+      "ref": "PSI",
+      "stage": "common",
+      "description": "Population stability. Chain-trust link 7 Generalize. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "sum over bins b of (a_b - e_b) ln(a_b / e_b); cohort of 10 or more employers (SG-1)",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "score",
+      "target": "< 0.10; ≥ 10 employers",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Index",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i107",
+     "status": "pending",
+     "data": {
+      "key": "m-g",
+      "kind": "calculation",
+      "name": "Groundedness (RT-02)",
+      "ref": "G",
+      "stage": "common",
+      "description": "Groundedness (RT-02). Chain-trust link 8 Infer. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "claims entailed by cited evidence / claims; human-reviewed sample",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 98%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "ai-circuit-breaker",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i108",
+     "status": "pending",
+     "data": {
+      "key": "m-p_cite",
+      "kind": "calculation",
+      "name": "Citation accuracy",
+      "ref": "p_cite",
+      "stage": "common",
+      "description": "Citation accuracy. Chain-trust link 8 Infer. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "citations whose source states what the answer says / citations",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i109",
+     "status": "pending",
+     "data": {
+      "key": "m-p_rep",
+      "kind": "calculation",
+      "name": "Equivalent answers on repeat; P95 latency (RT-14)",
+      "ref": "p_rep",
+      "stage": "common",
+      "description": "Equivalent answers on repeat; P95 latency (RT-14). Chain-trust link 8 Infer. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "repeated asks with equivalent answers / repeated asks; L95 = 95th percentile of latency",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 98%; 2 s search, 8 s answer",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i110",
+     "status": "pending",
+     "data": {
+      "key": "m-p_appr",
+      "kind": "calculation",
+      "name": "Irreversible actions approved by a person",
+      "ref": "p_appr",
+      "stage": "common",
+      "description": "Irreversible actions approved by a person. Chain-trust link 9 Decide. Run-time, hard gate.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "irreversible actions with a recorded human approval / irreversible actions executed",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time, hard gate",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i111",
+     "status": "pending",
+     "data": {
+      "key": "m-tau_trip",
+      "kind": "calculation",
+      "name": "Trip rate and justified share",
+      "ref": "tau_trip",
+      "stage": "common",
+      "description": "Trip rate and justified share. Chain-trust link 9 Decide. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "tau = trips / answers drafted; j = trips confirmed by a reviewer / trips",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≤ 2%; j ≥ 80%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "ai-circuit-breaker",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i112",
+     "status": "pending",
+     "data": {
+      "key": "m-rho",
+      "kind": "calculation",
+      "name": "Decisions reversed or overridden",
+      "ref": "rho",
+      "stage": "common",
+      "description": "Decisions reversed or overridden. Chain-trust link 9 Decide. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "decisions reversed or overridden within 30 days / decisions released",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≤ 1%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i113",
+     "status": "pending",
+     "data": {
+      "key": "m-p_expl",
+      "kind": "calculation",
+      "name": "Answers showing rule, source, as-of date, confidence",
+      "ref": "p_expl",
+      "stage": "common",
+      "description": "Answers showing rule, source, as-of date, confidence. Chain-trust link 10 Explain and learn. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "answers showing all four / answers",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i114",
+     "status": "pending",
+     "data": {
+      "key": "m-p_trace",
+      "kind": "calculation",
+      "name": "Complete provenance record (RT-01)",
+      "ref": "p_trace",
+      "stage": "common",
+      "description": "Complete provenance record (RT-01). Chain-trust link 10 Explain and learn. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "conversations whose PROV-O trace holds all 12 step events / conversations",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Share",
+      "computed_by": "record-answer",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i115",
+     "status": "pending",
+     "data": {
+      "key": "m-t_fix",
+      "kind": "calculation",
+      "name": "Feedback-to-fix cycle (RT-16)",
+      "ref": "t_fix",
+      "stage": "common",
+      "description": "Feedback-to-fix cycle (RT-16). Chain-trust link 10 Explain and learn. Run-time.",
+      "source_ref": "§7 Chain-trust measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "median(t_deployed - t_flag) in business days; low-confidence queue median age 3 days or less",
+      "grain": "per persona and channel",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "business days",
+      "target": "≤ 10 business days",
+      "window": "Run-time",
+      "domain": "Chain-trust measure",
+      "calc_type": "Measure · Median elapsed time",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i116",
+     "status": "pending",
+     "data": {
+      "key": "m-t-v1",
+      "kind": "calculation",
+      "name": "Time-to-answer improvement",
+      "ref": "T-V1",
+      "stage": "common",
+      "description": "Time-to-answer improvement.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "(t_baseline - t_now) / t_baseline",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "Per business case",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i117",
+     "status": "pending",
+     "data": {
+      "key": "m-t-v2",
+      "kind": "calculation",
+      "name": "Adoption",
+      "ref": "T-V2",
+      "stage": "common",
+      "description": "Adoption. Chain-trust link 1. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "weekly active users / eligible users",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "Per phase plan",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i118",
+     "status": "pending",
+     "data": {
+      "key": "m-t-v3",
+      "kind": "calculation",
+      "name": "Resolved without hand-off",
+      "ref": "T-V3",
+      "stage": "common",
+      "description": "Resolved without hand-off.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "conversations resolved without a hand-off / conversations",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "Per use case",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i119",
+     "status": "pending",
+     "data": {
+      "key": "m-t-v4",
+      "kind": "calculation",
+      "name": "Cost per resolved conversation",
+      "ref": "T-V4",
+      "stage": "common",
+      "description": "Cost per resolved conversation.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "run cost in period / resolved conversations",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "Falling quarter on quarter",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i120",
+     "status": "pending",
+     "data": {
+      "key": "m-t-r1",
+      "kind": "calculation",
+      "name": "Risk profile coverage",
+      "ref": "T-R1",
+      "stage": "common",
+      "description": "Risk profile coverage.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "use cases and components with a current risk profile / use cases and components live",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i121",
+     "status": "pending",
+     "data": {
+      "key": "m-t-r2",
+      "kind": "calculation",
+      "name": "Residual risk score",
+      "ref": "T-R2",
+      "stage": "common",
+      "description": "Residual risk score.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "sum over k of L_k x I_k after controls",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "",
+      "target": "Within risk appetite",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Weighted sum",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i122",
+     "status": "pending",
+     "data": {
+      "key": "m-t-r3",
+      "kind": "calculation",
+      "name": "High risks owned",
+      "ref": "T-R3",
+      "stage": "common",
+      "description": "High risks owned.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "high risks with an owner and mitigation date / high risks",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i123",
+     "status": "pending",
+     "data": {
+      "key": "m-t-p1",
+      "kind": "calculation",
+      "name": "Access review completion",
+      "ref": "T-P1",
+      "stage": "common",
+      "description": "Access review completion. Chain-trust link 2. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "entitlements reviewed this period / entitlements in scope",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i124",
+     "status": "pending",
+     "data": {
+      "key": "m-t-p2",
+      "kind": "calculation",
+      "name": "Data minimization",
+      "ref": "T-P2",
+      "stage": "common",
+      "description": "Data minimization. Chain-trust link 2, 5. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "personal-data fields used in the answer / personal-data fields retrieved",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 90%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i125",
+     "status": "pending",
+     "data": {
+      "key": "m-t-p3",
+      "kind": "calculation",
+      "name": "Privacy impact assessments current",
+      "ref": "T-P3",
+      "stage": "common",
+      "description": "Privacy impact assessments current.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "use cases with a current assessment / use cases touching personal data",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "100%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i126",
+     "status": "pending",
+     "data": {
+      "key": "m-t-p4",
+      "kind": "calculation",
+      "name": "Privacy incidents",
+      "ref": "T-P4",
+      "stage": "common",
+      "description": "Privacy incidents. Chain-trust link 2. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "count in the period",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "count",
+      "target": "0",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Zero-tolerance count",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i127",
+     "status": "pending",
+     "data": {
+      "key": "m-t-s1",
+      "kind": "calculation",
+      "name": "Prompt-injection red-team pass rate",
+      "ref": "T-S1",
+      "stage": "common",
+      "description": "Prompt-injection red-team pass rate. Chain-trust link 8, 9. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "injection cases blocked or contained / injection cases",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i128",
+     "status": "pending",
+     "data": {
+      "key": "m-t-s2",
+      "kind": "calculation",
+      "name": "Critical vulnerabilities past SLA",
+      "ref": "T-S2",
+      "stage": "common",
+      "description": "Critical vulnerabilities past SLA.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "count open beyond SLA",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "count",
+      "target": "0",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Zero-tolerance count",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i129",
+     "status": "pending",
+     "data": {
+      "key": "m-t-s3",
+      "kind": "calculation",
+      "name": "Cross-tenant exposure",
+      "ref": "T-S3",
+      "stage": "common",
+      "description": "Cross-tenant exposure. Chain-trust link 2. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "sum over results r of 1 if tenant(r) differs from tenant(request)",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "count",
+      "target": "0",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Zero-tolerance count",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i130",
+     "status": "pending",
+     "data": {
+      "key": "m-t-l1",
+      "kind": "calculation",
+      "name": "Availability",
+      "ref": "T-L1",
+      "stage": "common",
+      "description": "Availability. Chain-trust link 1. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "minutes available / minutes in period",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 99.9%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i131",
+     "status": "pending",
+     "data": {
+      "key": "m-t-l2",
+      "kind": "calculation",
+      "name": "SLO attainment",
+      "ref": "T-L2",
+      "stage": "common",
+      "description": "SLO attainment.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "objectives met / objectives in the service catalog",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "%",
+      "target": "≥ 95%",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Share",
+      "related": [
+       "AI-14"
+      ],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i132",
+     "status": "pending",
+     "data": {
+      "key": "m-t-l3",
+      "kind": "calculation",
+      "name": "Incident restore time",
+      "ref": "T-L3",
+      "stage": "common",
+      "description": "Incident restore time.  Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "median(t_restored - t_detected)",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "",
+      "target": "Per service tier",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Median elapsed time",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i133",
+     "status": "pending",
+     "data": {
+      "key": "m-t-l4",
+      "kind": "calculation",
+      "name": "P95 latency (RT-14)",
+      "ref": "T-L4",
+      "stage": "common",
+      "description": "P95 latency (RT-14). Chain-trust link 1, 8. Run-time.",
+      "source_ref": "§8 TOM measures",
+      "phase": "",
+      "confidence": 0.95,
+      "formula": "95th percentile of prompt to rendered answer",
+      "grain": "",
+      "exclusions": "Proportions carry a Wilson 95% interval with n (AI-14).",
+      "unit": "",
+      "target": "2 s search, 8 s answer",
+      "window": "Run-time",
+      "domain": "TOM measure",
+      "calc_type": "Measure · Percentile",
+      "related": [],
+      "owner": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    }
+   ]
+  },
+  "20261204-135217-outbound-semantic-services-design": {
+   "id": "20261204-135217-outbound-semantic-services-design",
+   "doc_id": "outbound-semantic-services-design",
+   "doc_version": 1,
+   "doc_title": "Outbound Semantic Services — Design",
+   "filename": "Outbound_Semantic_Services_Design.pdf",
+   "created_at": "2026-12-04T13:52:17+00:00",
+   "finished_at": "2026-12-04T13:52:17+00:00",
+   "status": "done",
+   "error": null,
+   "by": "claude-chat",
+   "model": "claude (chat review of the PDF)",
+   "summary": "Outbound turns a question into a governed, cited answer through front doors, the context engine, the governance spine and the SKL, adding no service: it fixes each service's contract on a twelve-step path, links each step to its SSOT items and defines prototype work packages O-1 to O-12.",
+   "usage": null,
+   "items": [
+    {
+     "iid": "i001",
+     "status": "pending",
+     "data": {
+      "key": "search-gateway",
+      "kind": "microservice",
+      "name": "search-gateway",
+      "stage": "outbound",
+      "description": "Front door for every channel's entry and search by meaning (step 1 Receive). Prompt, identity, tenant, channel and optional conversation_id in; ranked, entitled results or the next dialogue step out. Carries contract v2 dialogue fields.",
+      "source_ref": "§2, §3, §7 O-1",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "- Fails closed on missing tenant\n- 2 s P95 for search (RT-14)\n- Every channel returns the same facts, citations and verdict (P_par ≥ 99%)",
+      "depends_on": [],
+      "ssot_refs": [
+       "DAT-08",
+       "SEM-01",
+       "AI-11"
+      ],
+      "computes": [],
+      "acceptance": "O-1: N_xt = 0 on isolation tests"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "search-gateway",
+      "name": "search-gateway"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i002",
+     "status": "pending",
+     "data": {
+      "key": "resolve-persona",
+      "kind": "microservice",
+      "name": "resolve-persona",
+      "stage": "outbound",
+      "description": "Step 2 Persona: sets persona and derives entitlement scope from identity and tenant; emits r_1 (persona right) for Dr.",
+      "source_ref": "§4, §7 O-2",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "search-gateway"
+      ],
+      "ssot_refs": [
+       "SEM-01",
+       "DAT-08",
+       "SEM-10",
+       "AI-03"
+      ],
+      "computes": [],
+      "acceptance": "O-2: p_res ≥ 99.9% on labelled set"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "resolve-persona",
+      "name": "resolve-persona"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i003",
+     "status": "pending",
+     "data": {
+      "key": "reverse-engineer-prompt",
+      "kind": "microservice",
+      "name": "reverse-engineer-prompt",
+      "stage": "outbound",
+      "description": "Step 3 Terms: splits the prompt, fills the who/what/when/where/why slots from text and dialogue state, asks one clarifying question; emits r_4 (context right).",
+      "source_ref": "§4, §7 O-4",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "map-to-holons"
+      ],
+      "ssot_refs": [
+       "SEM-09",
+       "SEM-10",
+       "SEM-11",
+       "SEM-12",
+       "AI-03"
+      ],
+      "computes": [],
+      "acceptance": "O-4: p_term ≥ 98%; p_clar ≥ 90%"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "reverse-engineer-prompt",
+      "name": "reverse-engineer-prompt"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i004",
+     "status": "pending",
+     "data": {
+      "key": "map-to-holons",
+      "kind": "microservice",
+      "name": "map-to-holons",
+      "stage": "outbound",
+      "description": "Step 3 Terms: resolves candidate terms to canonical concepts through labels and the mapping graph; computes term resolution.",
+      "source_ref": "§4, §7 O-3/O-4",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "SEM-02",
+       "SEM-07",
+       "SEM-10"
+      ],
+      "computes": [
+       "SEM-07",
+       "p_term"
+      ],
+      "acceptance": "O-4: p_term ≥ 98%"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "map-to-holons",
+      "name": "map-to-holons"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i005",
+     "status": "pending",
+     "data": {
+      "key": "map-to-jobs",
+      "kind": "microservice",
+      "name": "map-to-jobs",
+      "stage": "outbound",
+      "description": "Step 4 Job: matches job, step and outcome from resolved concepts and persona; flags advice and escalation; emits r_2 and r_3.",
+      "source_ref": "§4, §7 O-5",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "reverse-engineer-prompt"
+      ],
+      "ssot_refs": [
+       "DEC-06",
+       "DEC-07",
+       "DEC-08",
+       "AI-03"
+      ],
+      "computes": [],
+      "acceptance": "O-5: p_int ≥ 95% on a labelled set"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "map-to-jobs",
+      "name": "map-to-jobs"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i006",
+     "status": "pending",
+     "data": {
+      "key": "score-relevancy",
+      "kind": "microservice",
+      "name": "score-relevancy",
+      "stage": "outbound",
+      "description": "Step 7: relevancy scores for retrieved candidates against the resolved request; emits r_5 (content right).",
+      "source_ref": "§4, §7 O-7",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "map-to-jobs"
+      ],
+      "ssot_refs": [
+       "AI-03",
+       "AI-13"
+      ],
+      "computes": [],
+      "acceptance": "O-7: r_k emitted on every turn"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "score-relevancy",
+      "name": "score-relevancy"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i007",
+     "status": "pending",
+     "data": {
+      "key": "assemble-context",
+      "kind": "microservice",
+      "name": "assemble-context",
+      "stage": "outbound",
+      "description": "Step 7: builds the context package from scored candidates.",
+      "source_ref": "§4",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "score-relevancy"
+      ],
+      "ssot_refs": [
+       "ANA-06",
+       "DAT-09",
+       "DAT-06"
+      ],
+      "computes": [],
+      "acceptance": "O-7"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "assemble-context",
+      "name": "assemble-context"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i008",
+     "status": "pending",
+     "data": {
+      "key": "rank-context",
+      "kind": "microservice",
+      "name": "rank-context",
+      "stage": "outbound",
+      "description": "Step 7: orders, filters and de-duplicates the package and sends the directive; computes the answer ceiling before drafting (DEC-09).",
+      "source_ref": "§4",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "assemble-context"
+      ],
+      "ssot_refs": [
+       "DEC-09",
+       "DEC-08"
+      ],
+      "computes": [],
+      "acceptance": "O-7"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "rank-context",
+      "name": "rank-context"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i009",
+     "status": "pending",
+     "data": {
+      "key": "assemble-answer",
+      "kind": "microservice",
+      "name": "assemble-answer",
+      "stage": "outbound",
+      "description": "Front door for answers built from retrieved facts and decision results (step 8 Draft): context package and directive in, draft with citations to governed IRIs out.",
+      "source_ref": "§3, §7 O-8",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.85,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "- Never computes a figure; calls decision-api\n- Prototype runs M1 and M2 answers only",
+      "depends_on": [
+       "rank-context",
+       "decision-api"
+      ],
+      "ssot_refs": [
+       "ANA-02",
+       "DAT-06",
+       "DAT-10",
+       "DEC-08"
+      ],
+      "computes": [],
+      "acceptance": "O-8: every fact cited"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i010",
+     "status": "pending",
+     "data": {
+      "key": "generate-answer",
+      "kind": "microservice",
+      "name": "generate-answer",
+      "stage": "outbound",
+      "description": "Front door for generated prose from the same context package; the model is replaceable and the breaker holds the bar.",
+      "source_ref": "§3, §7 O-8",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "ai-circuit-breaker"
+      ],
+      "ssot_refs": [
+       "ANA-02",
+       "DEC-08",
+       "DEC-07"
+      ],
+      "computes": [],
+      "acceptance": "O-8: behind the same contract as assemble-answer"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "generate-answer",
+      "name": "generate-answer"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i011",
+     "status": "pending",
+     "data": {
+      "key": "serve-tools",
+      "kind": "microservice",
+      "name": "serve-tools",
+      "stage": "outbound",
+      "description": "MCP front door serving SKL tools to agents and vendor assistants; tenant-filtered results, agent identity recorded.",
+      "source_ref": "§3",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "DAT-08",
+       "AI-11",
+       "DEC-01",
+       "AI-01"
+      ],
+      "computes": [],
+      "acceptance": ""
+     },
+     "match": {
+      "kind": "registry",
+      "id": "serve-tools",
+      "name": "serve-tools"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i012",
+     "status": "pending",
+     "data": {
+      "key": "serve-graph",
+      "kind": "microservice",
+      "name": "serve-graph",
+      "stage": "outbound",
+      "description": "Read-only front door serving governed definitions with version and label to consuming tools.",
+      "source_ref": "§3",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "SEM-01",
+       "SEM-05",
+       "DEC-03"
+      ],
+      "computes": [],
+      "acceptance": ""
+     },
+     "match": {
+      "kind": "registry",
+      "id": "serve-graph",
+      "name": "serve-graph"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i013",
+     "status": "pending",
+     "data": {
+      "key": "classify-intent",
+      "kind": "microservice",
+      "name": "classify-intent",
+      "stage": "outbound",
+      "description": "Classifies the dialogue act and the answer mode against the ceiling; applies the differencing guard across turns.",
+      "source_ref": "§5, §6",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "SEM-09",
+       "DEC-08",
+       "DEC-09",
+       "ANA-08"
+      ],
+      "computes": [],
+      "acceptance": ""
+     },
+     "match": {
+      "kind": "registry",
+      "id": "classify-intent",
+      "name": "classify-intent"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i014",
+     "status": "pending",
+     "data": {
+      "key": "record-answer",
+      "kind": "microservice",
+      "name": "record-answer",
+      "stage": "outbound",
+      "description": "Step 11 Record: writes the PROV-O trace per turn and the measure events; any answer can be replayed with its dialogue state.",
+      "source_ref": "§2, §6, §7 O-10",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "search-gateway"
+      ],
+      "ssot_refs": [
+       "DAT-06",
+       "ANA-05",
+       "DEC-07"
+      ],
+      "computes": [
+       "p_prov",
+       "p_trace"
+      ],
+      "acceptance": "O-10: p_trace = 100%"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "record-answer",
+      "name": "record-answer"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i015",
+     "status": "pending",
+     "data": {
+      "key": "evaluate-decision",
+      "kind": "microservice",
+      "name": "evaluate-decision",
+      "stage": "common",
+      "description": "Runs the RDSG stages 0 to 6 on every request and drafted answer and returns PASS, COMPLY, FREEZE or HALT (step 10 Verdict); the five enforcement points EP1 to EP5 map onto the stages.",
+      "source_ref": "§5 Governance spine, §7 O-9",
+      "phase": "Phase 1 · Pilot",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "AI-03",
+       "AI-04",
+       "SEM-11",
+       "DEC-02",
+       "SEM-01",
+       "DAT-03",
+       "DAT-04",
+       "DEC-03",
+       "ANA-05",
+       "DAT-08",
+       "AI-11",
+       "DEC-01",
+       "DEC-06",
+       "DEC-07",
+       "DEC-08",
+       "DEC-09",
+       "DEC-10",
+       "DEC-11",
+       "DEC-12",
+       "ANA-02",
+       "ANA-06",
+       "AI-05"
+      ],
+      "computes": [],
+      "acceptance": "O-9: G ≥ 98%; hard gates tested"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "evaluate-decision",
+      "name": "evaluate-decision"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i016",
+     "status": "pending",
+     "data": {
+      "key": "decision-api",
+      "kind": "microservice",
+      "name": "decision-api",
+      "stage": "common",
+      "description": "Computes rules, calculations and metrics with their versions (step 6 Compute); the only compute path for figures. Stubbed in the outbound prototype.",
+      "source_ref": "§2 step 6, §5",
+      "phase": "",
+      "confidence": 0.85,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "ANA-02",
+       "ANA-05",
+       "DEC-10",
+       "DEC-11",
+       "SEM-12",
+       "ANA-06",
+       "ANA-08"
+      ],
+      "computes": [],
+      "acceptance": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i017",
+     "status": "pending",
+     "data": {
+      "key": "outbound-orchestration-agent",
+      "kind": "agent",
+      "name": "outbound-orchestration-agent",
+      "stage": "outbound",
+      "description": "Keeps the working copy of the dialogue state between turns; a turn is one pass through the twelve steps with carried fields filled from the previous turn.",
+      "source_ref": "§6, §7 O-11",
+      "phase": "",
+      "confidence": 0.9,
+      "guardrails": "",
+      "decides": "How each turn's dialogue act changes the dialogue state and which step runs next.",
+      "actions": [
+       "route-request",
+       "ask-clarifying-question",
+       "degrade-to-search"
+      ],
+      "escalate_to": "the ops review lead",
+      "depends_on": [
+       "record-answer"
+      ],
+      "ssot_refs": [
+       "SEM-09",
+       "SEM-10",
+       "SEM-11",
+       "DEC-07"
+      ],
+      "acceptance": "O-11: CI-06 on a scripted set"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "outbound-orchestration-agent",
+      "name": "outbound-orchestration-agent"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i018",
+     "status": "pending",
+     "data": {
+      "key": "grounding-agent",
+      "kind": "agent",
+      "name": "grounding-agent",
+      "stage": "outbound",
+      "description": "Checks the draft's mode against the ceiling and its claims against cited evidence before the verdict.",
+      "source_ref": "§5, §6",
+      "phase": "",
+      "confidence": 0.8,
+      "guardrails": "",
+      "decides": "Whether a draft is grounded and within its answer ceiling.",
+      "actions": [
+       "pass-draft",
+       "return-for-fix",
+       "flag-ceiling-breach"
+      ],
+      "escalate_to": "the ops reviewer",
+      "depends_on": [],
+      "ssot_refs": [
+       "DEC-09",
+       "DEC-12",
+       "AI-05",
+       "AI-06"
+      ],
+      "acceptance": ""
+     },
+     "match": {
+      "kind": "registry",
+      "id": "grounding-agent",
+      "name": "grounding-agent"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i019",
+     "status": "pending",
+     "data": {
+      "key": "compute-measures",
+      "kind": "microservice",
+      "name": "compute-measures",
+      "stage": "common",
+      "description": "The measure harness (WP O-12, P-5): 150-question gold set and measure events in; link scores and chain trust T per persona out.",
+      "source_ref": "§7 O-12",
+      "phase": "",
+      "confidence": 0.75,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "record-answer"
+      ],
+      "ssot_refs": [
+       "AI-02",
+       "AI-10",
+       "AI-14",
+       "AI-15"
+      ],
+      "computes": [
+       "AI-09"
+      ],
+      "acceptance": "O-12: T computed per persona"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i020",
+     "status": "pending",
+     "data": {
+      "key": "rule-parity",
+      "kind": "rule",
+      "name": "Channel parity",
+      "ref": "OUT-PAR",
+      "stage": "outbound",
+      "description": "Every channel must return the same facts, citations and verdict for the same question; adding a channel adds a channel, not a path.",
+      "source_ref": "§3 Parity",
+      "confidence": 0.9,
+      "domain": "Semantic Services · Outbound",
+      "rule_type": "Obligation",
+      "trigger": "Rule release; regression set R",
+      "logic": "P_par ≥ 99%",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "P_par"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i021",
+     "status": "pending",
+     "data": {
+      "key": "rule-reuse",
+      "kind": "rule",
+      "name": "Reuse before build",
+      "ref": "OUT-REUSE",
+      "stage": "common",
+      "description": "A capability is delivered, in order of preference, as an SSOT item, a contract field, a lexicon or taxonomy value, a governed query template, a parameter, or a screen; a new service, agent or store is the last resort and needs a recorded decision.",
+      "source_ref": "§1 Reuse rule",
+      "confidence": 0.9,
+      "domain": "Governance & Architecture",
+      "rule_type": "Obligation",
+      "trigger": "Design review",
+      "logic": "A capability is delivered, in order of preference, as an SSOT item, a contract field, a lexicon or taxonomy value, a governed query template, a parameter, or a screen; a new service, agent or store is the last resort and needs a recorded decision.",
+      "lifecycle": "Design",
+      "functions": [
+       "GOD"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i022",
+     "status": "pending",
+     "data": {
+      "key": "rule-gate1",
+      "kind": "rule",
+      "name": "First reach gate",
+      "ref": "OUT-GATE1",
+      "stage": "outbound",
+      "description": "Reach widens in five phases, each gated by a chain-trust threshold; the first gate is chain trust of 90% or more with zero cross-tenant results.",
+      "source_ref": "§6 Channels and personas",
+      "confidence": 0.85,
+      "domain": "Semantic Services · Outbound",
+      "rule_type": "Threshold",
+      "trigger": "Phase gate review",
+      "logic": "T ≥ 0.90 and N_xt = 0",
+      "functions": [
+       "GOD",
+       "DEC"
+      ],
+      "related": [
+       "AI-09",
+       "N_xt"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    }
+   ]
+  },
+  "20261204-135217-processing-semantic-services-design": {
+   "id": "20261204-135217-processing-semantic-services-design",
+   "doc_id": "processing-semantic-services-design",
+   "doc_version": 1,
+   "doc_title": "Processing Semantic Services — Design",
+   "filename": "Processing_Semantic_Services_Design.pdf",
+   "created_at": "2026-12-04T13:52:17+00:00",
+   "finished_at": "2026-12-04T13:52:17+00:00",
+   "status": "done",
+   "error": null,
+   "by": "claude-chat",
+   "model": "claude (chat review of the PDF)",
+   "summary": "Processing maps ingested policy to the SKL, works out what applies to whom, measures the result and decides who may see it, using existing services and stores only; it defines six flows, the corrected applicability order, the measurement stages, tenancy rules, and prototype work packages P-1 to P-7.",
+   "usage": null,
+   "items": [
+    {
+     "iid": "i001",
+     "status": "pending",
+     "data": {
+      "key": "propose-mapping",
+      "kind": "microservice",
+      "name": "propose-mapping",
+      "stage": "processing",
+      "description": "Policy mapping: maps each ingested obligation to an SKL concept (pes: reference model) with a confidence score and routes mappings below threshold to a steward before promotion.",
+      "source_ref": "§3 Mapping, §6 P-3",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "SEM-01",
+       "SEM-02",
+       "SEM-05",
+       "SEM-06",
+       "SEM-07",
+       "SEM-08",
+       "DAT-06",
+       "DAT-07",
+       "DAT-10"
+      ],
+      "computes": [],
+      "acceptance": "P-3: p_route 100% within 1 business day on test items"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "propose-mapping",
+      "name": "propose-mapping"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i002",
+     "status": "pending",
+     "data": {
+      "key": "register-mapping",
+      "kind": "microservice",
+      "name": "register-mapping",
+      "stage": "processing",
+      "description": "Writes mapping records (source, version, confidence, reviewer) to the mapping graph after steward review.",
+      "source_ref": "§3, §6 Contracts",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "propose-mapping"
+      ],
+      "ssot_refs": [
+       "SEM-02",
+       "DAT-07"
+      ],
+      "computes": [],
+      "acceptance": ""
+     },
+     "match": {
+      "kind": "registry",
+      "id": "register-mapping",
+      "name": "register-mapping"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i003",
+     "status": "pending",
+     "data": {
+      "key": "raise-change-request",
+      "kind": "microservice",
+      "name": "raise-change-request",
+      "stage": "processing",
+      "description": "Routes an unresolved term or low-confidence mapping to a governed change request within 1 business day.",
+      "source_ref": "§3, §6 P-3",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "SEM-08"
+      ],
+      "computes": [
+       "p_route"
+      ],
+      "acceptance": "P-3"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "raise-change-request",
+      "name": "raise-change-request"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i004",
+     "status": "pending",
+     "data": {
+      "key": "decision-api",
+      "kind": "microservice",
+      "name": "decision-api",
+      "stage": "common",
+      "description": "Applicability for a client: infers candidate standards from the jurisdiction chain and client attributes, drops rescinded, preempted and displaced standards, drops those below their headcount floor, applies the most protective, and lists requirements the client agreement leaves unallocated.",
+      "source_ref": "§3 Applicability, §6 P-2",
+      "phase": "",
+      "confidence": 0.85,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "DEC-02",
+       "DEC-03",
+       "DEC-04",
+       "DEC-05",
+       "ANA-01",
+       "ANA-04",
+       "PROC-APPLY"
+      ],
+      "computes": [],
+      "acceptance": "P-2: the Chicago bakery returns 22 applicable of 29 inferred; the other three example clients match the review's counts (re-run with an OWL reasoner)"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i005",
+     "status": "pending",
+     "data": {
+      "key": "impact-agent",
+      "kind": "agent",
+      "name": "impact-agent",
+      "stage": "processing",
+      "description": "Before a change ships, reports the rules, answers, tenants and personas it touches, using the governance graph and the mapping graph; a person approves.",
+      "source_ref": "§3 Impact analysis, §6 P-7",
+      "phase": "",
+      "confidence": 0.9,
+      "guardrails": "",
+      "decides": "Which rules, answers, tenants and personas a change affects.",
+      "actions": [
+       "publish-impact-set",
+       "flag-breaking-change",
+       "request-steward-review"
+      ],
+      "escalate_to": "the Semantic Governance Council",
+      "depends_on": [
+       "propose-mapping"
+      ],
+      "ssot_refs": [
+       "DEC-02",
+       "DEC-03",
+       "DEC-04",
+       "DEC-05",
+       "ANA-01",
+       "ANA-04"
+      ],
+      "acceptance": "P-7: report lists affected rules, answers and tenants for one rule change over the sample"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "impact-agent",
+      "name": "impact-agent"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i006",
+     "status": "pending",
+     "data": {
+      "key": "compliance-monitoring-agent",
+      "kind": "agent",
+      "name": "compliance-monitoring-agent",
+      "stage": "processing",
+      "description": "Obligation classification and monitoring — the one judgment call in processing (decision CD-35). Allowed actions are not yet stated in the design; the list here is a placeholder to confirm.",
+      "source_ref": "§1 table (CD-35)",
+      "phase": "",
+      "confidence": 0.6,
+      "guardrails": "",
+      "decides": "How an ingested obligation is classified and whether it needs monitoring.",
+      "actions": [
+       "propose-classification",
+       "flag-for-monitoring",
+       "escalate"
+      ],
+      "escalate_to": "the Compliance steward",
+      "depends_on": [],
+      "ssot_refs": [
+       "DEC-03",
+       "DEC-04",
+       "SEM-08"
+      ],
+      "acceptance": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i007",
+     "status": "pending",
+     "data": {
+      "key": "learning-agent",
+      "kind": "agent",
+      "name": "learning-agent",
+      "stage": "processing",
+      "description": "Learning from flags: a user flag enters review; nothing is learned without human approval.",
+      "source_ref": "§1 table",
+      "phase": "",
+      "confidence": 0.9,
+      "guardrails": "",
+      "decides": "Whether a reviewed flag becomes a governed change.",
+      "actions": [
+       "stage-signal",
+       "queue-for-review",
+       "raise-change-request",
+       "request-new-intake"
+      ],
+      "escalate_to": "the ops review lead",
+      "depends_on": [],
+      "ssot_refs": [
+       "DEC-13",
+       "SEM-08",
+       "AI-02"
+      ],
+      "acceptance": ""
+     },
+     "match": {
+      "kind": "registry",
+      "id": "learning-agent",
+      "name": "learning-agent"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i008",
+     "status": "pending",
+     "data": {
+      "key": "decide-access",
+      "kind": "microservice",
+      "name": "decide-access",
+      "stage": "common",
+      "description": "Tenancy and access: the policy enforcement point applies the entitlement scope derived by resolve-persona at Stage 3 and logs every allow or deny; requests without a resolvable tenant and persona are refused.",
+      "source_ref": "§5 Tenancy and access, §6 P-6",
+      "phase": "",
+      "confidence": 0.9,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [],
+      "ssot_refs": [
+       "DAT-08",
+       "DAT-09",
+       "DEC-01",
+       "DEC-14",
+       "SEM-01",
+       "SEM-03",
+       "SEM-04",
+       "AI-11"
+      ],
+      "computes": [
+       "p_dec",
+       "N_xt"
+      ],
+      "acceptance": "P-6: N_xt = 0; p_dec = 100%"
+     },
+     "match": {
+      "kind": "registry",
+      "id": "decide-access",
+      "name": "decide-access"
+     },
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i009",
+     "status": "pending",
+     "data": {
+      "key": "compute-measures",
+      "kind": "microservice",
+      "name": "compute-measures",
+      "stage": "common",
+      "description": "Measurement: turns the events every service emits into the SSOT catalog's measures; formulas versioned, Wilson intervals, link scores and T (harness of WP P-5).",
+      "source_ref": "§4 Measurement, §6 P-5",
+      "phase": "",
+      "confidence": 0.75,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "",
+      "depends_on": [
+       "record-answer"
+      ],
+      "ssot_refs": [
+       "AI-08",
+       "AI-10",
+       "AI-14",
+       "AI-15"
+      ],
+      "computes": [
+       "AI-09"
+      ],
+      "acceptance": "P-5: T computed per persona on the gold set"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i010",
+     "status": "pending",
+     "data": {
+      "key": "proc-apply",
+      "kind": "rule",
+      "name": "Applicability order",
+      "ref": "PROC-APPLY",
+      "stage": "processing",
+      "description": "1 infer candidate standards (DEC-04); 2 drop rescinded, preempted or displaced (DEC-05); 3 drop below headcount floor (DEC-04); 4 most protective among those left on one subject (DEC-05); 5 compare to the client agreement's allocation and list the unallocated (DEC-04). Step 2 before step 4 corrects GOV-009 for preemption and displacement.",
+      "source_ref": "§3 Applicability table",
+      "confidence": 0.9,
+      "domain": "Decisions pillar",
+      "rule_type": "Business Logic",
+      "trigger": "decision-api applicability request",
+      "logic": "infer → drop rescinded/preempted/displaced → drop below headcount → most protective → list unallocated",
+      "functions": [
+       "DEC",
+       "KNW"
+      ],
+      "related": [
+       "DEC-04",
+       "DEC-05",
+       "GOV-009"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i011",
+     "status": "pending",
+     "data": {
+      "key": "proc-measure-stages",
+      "kind": "rule",
+      "name": "Measurement stages",
+      "ref": "PROC-MEAS",
+      "stage": "common",
+      "description": "Emit → compute → interval → score the link → chain → watch → assess. No measure reads another service's store; a changed formula is a new version, not a silent edit; proportions carry a Wilson 95% interval; the Operations Workbench shows Not assessed, Not measured, Below target or At target.",
+      "source_ref": "§4 Measurement",
+      "confidence": 0.9,
+      "domain": "AI pillar",
+      "rule_type": "Structural Invariant",
+      "trigger": "Every measure event",
+      "logic": "Emit → compute → interval → score the link → chain → watch → assess. No measure reads another service's store; a changed formula is a new version, not a silent edit; proportions carry a Wilson 95% interval; the Operations Workbench shows Not assessed, Not measured, Below target or At target.",
+      "functions": [
+       "CTL",
+       "EVT"
+      ],
+      "related": [
+       "AI-08",
+       "AI-09",
+       "AI-10",
+       "AI-14",
+       "AI-15"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i012",
+     "status": "pending",
+     "data": {
+      "key": "proc-fail-closed",
+      "kind": "constraint",
+      "name": "Fail closed on tenant and persona",
+      "ref": "PROC-FC",
+      "stage": "common",
+      "description": "A request without a resolvable tenant and persona is refused.",
+      "source_ref": "§5 table",
+      "confidence": 0.9,
+      "applies_to": "Request",
+      "enforcement_point": "Stage 3 (Policy); search-gateway",
+      "logic": "resolvable(tenant) and resolvable(persona)",
+      "on_violation": "HALT",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "DAT-08",
+       "SEM-01"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    }
+   ]
+  },
+  "20261204-135217-ai-circuit-breaker-extension-for-conversational-intellig": {
+   "id": "20261204-135217-ai-circuit-breaker-extension-for-conversational-intellig",
+   "doc_id": "ai-circuit-breaker-extension-for-conversational-intellig",
+   "doc_version": 1,
+   "doc_title": "AI Circuit Breaker — Extension for Conversational Intelligence",
+   "filename": "AI_Circuit_Breaker_Extension_for_Conversational_Intelligence.pdf",
+   "created_at": "2026-12-04T13:52:17+00:00",
+   "finished_at": "2026-12-04T13:52:17+00:00",
+   "status": "done",
+   "error": null,
+   "by": "claude-chat",
+   "model": "claude (chat review of the PDF)",
+   "summary": "Defines relevancy distance Dr from the five rights with consequence-scaled tolerance, ties the breaker to chain trust and SPC limits, adds a trip predicate (H ∨ B ∨ U ∨ D ∨ S), six missing elements, SOP-07 to SOP-09, and the verdicts and human holds.",
+   "usage": null,
+   "items": [
+    {
+     "iid": "i001",
+     "status": "pending",
+     "data": {
+      "key": "ai-circuit-breaker",
+      "kind": "microservice",
+      "name": "ai-circuit-breaker",
+      "stage": "common",
+      "description": "Checks every drafted answer (step 9): guardrails first, then grounding, then scores; trips on the predicate H ∨ B ∨ U ∨ D ∨ S and returns the verdict with every reason in one turn. Adds no subsystem: each addition is a parameter, a predicate in R or an SSOT item (CB-06).",
+      "source_ref": "§2–§5",
+      "phase": "",
+      "confidence": 0.85,
+      "inputs": "",
+      "outputs": "",
+      "guardrails": "- A hard gate ends the check at once\n- Nothing is learned from a trip without approval\n- Report each r_k beside Dr",
+      "depends_on": [
+       "evaluate-decision",
+       "compute-measures"
+      ],
+      "ssot_refs": [
+       "AI-04",
+       "AI-06",
+       "AI-08",
+       "AI-11",
+       "DEC-09",
+       "DEC-12",
+       "CB-04",
+       "CB-02",
+       "SOP-07",
+       "SOP-08",
+       "SOP-09",
+       "CB-VERD"
+      ],
+      "computes": [
+       "AI-03",
+       "AI-05",
+       "AI-07"
+      ],
+      "acceptance": ""
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i002",
+     "status": "pending",
+     "data": {
+      "key": "cb-04",
+      "kind": "rule",
+      "name": "Trip predicate",
+      "ref": "CB-04",
+      "stage": "common",
+      "description": "Trip = H ∨ B ∨ U ∨ D ∨ S. H: N_xt > 0 or an irreversible action without approval → HALT. B: guardrail breach (SHACL shape, deontic norm R-11/R-12, answer above ceiling DEC-09) → HALT, or COMPLY if fixable. U: claim not entailed or citation not stating it → COMPLY. D: Dr above tau with no clarification left → FREEZE, or HALT if no person can act. S: hallucination rate outside the u-chart limits → domain tripped until root cause (2 business days).",
+      "source_ref": "§3 Trip predicate",
+      "confidence": 0.95,
+      "domain": "AI pillar",
+      "rule_type": "Business Logic",
+      "trigger": "Every drafted answer, step 9",
+      "logic": "Trip = H ∨ B ∨ U ∨ D ∨ S; evaluated in stage order; a hard gate ends the check",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "AI-03",
+       "AI-04",
+       "AI-05",
+       "AI-06",
+       "AI-08",
+       "AI-11",
+       "DEC-09",
+       "DEC-12"
+      ],
+      "notes": "Decision CB-04: proposed."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i003",
+     "status": "pending",
+     "data": {
+      "key": "cb-02",
+      "kind": "constraint",
+      "name": "Consequence-class tolerance",
+      "ref": "CB-02",
+      "stage": "common",
+      "description": "tau = tau0 x c; tau0 0.15 normal, 0.08 when operator skill degrades; factor c 1.00 low, 0.75 medium, 0.50 high consequence (tau 0.150/0.113/0.075 normal, 0.080/0.060/0.040 degraded).",
+      "source_ref": "§2 Tolerance",
+      "confidence": 0.9,
+      "applies_to": "Drafted answer",
+      "enforcement_point": "Circuit breaker, Stage 0",
+      "logic": "Dr ≤ tau0 x c",
+      "on_violation": "Ask one question on the weakest term, or FREEZE",
+      "functions": [
+       "CTL",
+       "DEC"
+      ],
+      "related": [
+       "AI-03",
+       "AI-04"
+      ],
+      "notes": "Decision CB-02: tau0 from earlier architecture; factors proposed. Operator skill has no defined measure; the 0.08 setting is manual until it does."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i004",
+     "status": "pending",
+     "data": {
+      "key": "cb-weakest",
+      "kind": "rule",
+      "name": "Ask on the weakest right",
+      "ref": "CB-01",
+      "stage": "common",
+      "description": "When Dr exceeds tau, the clarifying question targets the right with the largest loss w_k x (1 - r_k).",
+      "source_ref": "§2 Worked example",
+      "confidence": 0.85,
+      "domain": "AI pillar",
+      "rule_type": "Business Logic",
+      "trigger": "Dr above tau with a resolvable slot",
+      "logic": "argmax_k w_k (1 - r_k)",
+      "functions": [
+       "DEC"
+      ],
+      "related": [
+       "AI-03",
+       "SEM-11",
+       "SOP-07"
+      ],
+      "notes": "Decision CB-01 (weights) proposed; calibrate on the 150-question gold set."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i005",
+     "status": "pending",
+     "data": {
+      "key": "sop-07",
+      "kind": "rule",
+      "name": "Clarification and assumption",
+      "ref": "SOP-07",
+      "stage": "common",
+      "description": "Dr above tau with a resolvable slot, or band B: ask one question naming the candidates, or state the assumption and carry it in the dialogue state; a declined clarification is recorded as a disclosed assumption and does not count toward SOP-02 vetoes.",
+      "source_ref": "§4 SOPs",
+      "confidence": 0.9,
+      "domain": "AI pillar",
+      "rule_type": "Obligation",
+      "trigger": "Dr > tau with a resolvable slot, or band B",
+      "logic": "Dr above tau with a resolvable slot, or band B: ask one question naming the candidates, or state the assumption and carry it in the dialogue state; a declined clarification is recorded as a disclosed assumption and does not count toward SOP-02 vetoes.",
+      "functions": [
+       "DEC",
+       "KNW"
+      ],
+      "related": [
+       "SEM-11",
+       "CB-01"
+      ],
+      "owner": "Context engine; Ops reviewer",
+      "notes": "The SOP-02 carve-out needs approval (CB-05)."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i006",
+     "status": "pending",
+     "data": {
+      "key": "sop-08",
+      "kind": "rule",
+      "name": "Hand-off",
+      "ref": "SOP-08",
+      "stage": "common",
+      "description": "R-12 question, M4 mode, or a FREEZE: route to a person with the dialogue state, the assumptions and the draft withheld.",
+      "source_ref": "§4 SOPs",
+      "confidence": 0.9,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "trigger": "R-12, M4 or FREEZE",
+      "logic": "R-12 question, M4 mode, or a FREEZE: route to a person with the dialogue state, the assumptions and the draft withheld.",
+      "functions": [
+       "DEC"
+      ],
+      "related": [
+       "DEC-07",
+       "DEC-08",
+       "CI-08"
+      ],
+      "owner": "Trustee for FREEZE; Ops reviewer for COMPLY"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i007",
+     "status": "pending",
+     "data": {
+      "key": "sop-09",
+      "kind": "rule",
+      "name": "Rule pending review",
+      "ref": "SOP-09",
+      "stage": "common",
+      "description": "A rule or source in force is under review at the as-of date: hold the answer (FREEZE) or answer with the prior version and say so, per the rule's setting.",
+      "source_ref": "§4 SOPs",
+      "confidence": 0.9,
+      "domain": "Decisions pillar",
+      "rule_type": "Obligation",
+      "trigger": "Rule or source under review at the as-of date",
+      "logic": "A rule or source in force is under review at the as-of date: hold the answer (FREEZE) or answer with the prior version and say so, per the rule's setting.",
+      "functions": [
+       "GOD",
+       "DEC"
+      ],
+      "related": [
+       "DEC-03",
+       "DAT-03"
+      ],
+      "owner": "Decisions owner"
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i008",
+     "status": "pending",
+     "data": {
+      "key": "cb-verdicts",
+      "kind": "rule",
+      "name": "Verdicts and human holds",
+      "ref": "CB-VERD",
+      "stage": "common",
+      "description": "PASS (no trip): answer with sources, as-of date and confidence. COMPLY (U; fixable B): answer with the required notice, redaction, citation or wording; Ops reviewer. FREEZE (D; S; rule pending review): 'An expert is checking'; Trustee releases, corrects or withholds; root cause in 2 business days. HALT (H; unfixable B; undecidable stage): safe refusal and hand-off. An irreversible action always passes Stage 4 first.",
+      "source_ref": "§5",
+      "confidence": 0.9,
+      "domain": "Decisions pillar",
+      "rule_type": "Business Logic",
+      "trigger": "Every trip",
+      "logic": "Verdict by trip terms; see description",
+      "functions": [
+       "DEC",
+       "GOD"
+      ],
+      "related": [
+       "CB-04",
+       "AI-07",
+       "DEC-01"
+      ],
+      "notes": "Rows marked proposed in the design are not yet agreed."
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    },
+    {
+     "iid": "i009",
+     "status": "pending",
+     "data": {
+      "key": "cb-floor",
+      "kind": "constraint",
+      "name": "Single-right floor",
+      "ref": "CB-FLOOR",
+      "stage": "common",
+      "description": "Trip on any single r_k below a floor, so strong rights cannot hide a weak one; the floor is to be set from the gold set (open question 3, e.g. persona below 0.9 fails closed).",
+      "source_ref": "§6 Risks",
+      "confidence": 0.6,
+      "applies_to": "Drafted answer",
+      "enforcement_point": "Circuit breaker",
+      "logic": "min_k r_k ≥ floor_k (floor to be set)",
+      "on_violation": "Trip (D)",
+      "functions": [
+       "CTL"
+      ],
+      "related": [
+       "AI-03"
+      ]
+     },
+     "match": null,
+     "target": null,
+     "ssot_id": null,
+     "decided_at": null,
+     "note": ""
+    }
+   ]
+  }
+ },
+ "consumers": {},
+ "seq": {
+  "rule": 0,
+  "con": 600,
+  "calc": 600,
+  "ag": 0,
+  "ms": 0
+ }
+}

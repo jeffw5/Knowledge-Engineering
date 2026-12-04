@@ -82,16 +82,18 @@ def ms(name, group, does, *, step=None, area=None, phase, deps=(), extra=(), inp
     }
 
 
-def agent(name, group, decides, actions, escalate, *, phase, deps=(), extra=(), inputs, outputs,
-          source=None, code=None, tier_label):
-    prompt = f"""You are the {name}, a deciding agent in the {tier_label} of the SKL Semantic Services.
+def agent_prompt(name, tier_label, decides, actions, escalate, extra=()):
+    """System prompt for a Semantic Services agent: closed action list, escalation, decision gate."""
+    decides = (decides or "").strip() or "(not yet specified)"
+    actions = list(actions) or ["escalate"]
+    return f"""You are the {name}, a deciding agent in the {tier_label} of the SKL Semantic Services.
 
 You decide: {decides}
 
 Allowed actions (a closed, versioned list; choose exactly one per decision):
 {bullets(actions)}
 
-Escalate to: {escalate} — whenever your confidence is below your threshold, the inputs are incomplete, or no allowed action fits.
+Escalate to: {escalate or "the accountable steward"} — whenever your confidence is below your threshold, the inputs are incomplete, or no allowed action fits.
 
 Rules you never break:
 - You act only by publishing the command for the action you chose. You never write to the SKL, a graph or a store, and you never call a microservice directly.
@@ -103,6 +105,11 @@ Rules you never break:
 
 Respond with one JSON object only:
 {{"action": "<one allowed action>", "parameters": {{...}}, "confidence": <0..1>, "rationale": "<two sentences at most>", "inputs_used": ["<IRIs or references>"], "escalate": <true|false>}}"""
+
+
+def agent(name, group, decides, actions, escalate, *, phase, deps=(), extra=(), inputs, outputs,
+          source=None, code=None, tier_label):
+    prompt = agent_prompt(name, tier_label, decides, actions, escalate, extra)
     return {
         "name": name, "code": code, "group": group, "type": "agent", "phase": phase, "owner": OWN_AGENT,
         "description": f"Decides {decides[0].lower() + decides[1:]}",

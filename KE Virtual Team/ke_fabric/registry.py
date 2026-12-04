@@ -33,7 +33,8 @@ GROUPS = {
     "ss-outbound": "Semantic Services · Outbound",
     "ss-common": "Semantic Services · Common (shared)",
 }
-TYPES = {"agent": "Agent", "microservice": "Microservice", "foundation": "Platform foundation"}
+TYPES = {"agent": "Agent", "microservice": "Microservice", "calculation": "SSOT calculation",
+         "foundation": "Platform foundation"}
 STATUSES = ["planned", "approved", "deployed", "retired"]
 
 
@@ -194,6 +195,8 @@ class CatalogRegistry:
         self.file = self.root / "catalog.json"
         self._lock = threading.RLock()
         self._emit = on_change or _noop
+        # Set by the web app: entry id → SSOT items (rules, constraints, calcs) linked to it by Design Intake.
+        self.ssot_lookup = None
 
     def _load(self) -> dict:
         if not self.file.exists():
@@ -425,6 +428,18 @@ class CatalogRegistry:
             parts.append("Depends on:\n" + "\n".join(deps))
         if e["type"] == "agent" and e.get("system_prompt"):
             parts.append(f"The agent's system prompt (implement it faithfully):\n{e['system_prompt']}")
+        if self.ssot_lookup is not None:
+            try:
+                links = self.ssot_lookup(e["id"])
+            except Exception:  # noqa: BLE001 — the SSOT section is advisory; never block a build on it
+                links = []
+            if links:
+                verb = {"Applies": "applies", "Enforces": "enforces", "Reads": "reads", "Computes": "computes",
+                        "Defines": "implements"}
+                parts.append("SSOT items (SSOT Rules & Standards Map) — implement and test each one:\n" + "\n".join(
+                    f"- {x['id']} ({x['kind'].lower()}, {verb.get(x['mode'], x['mode'].lower())}): {x['name']}"
+                    + (f" — {x['logic']}" if x.get("logic") else "") + (f" [target {x['target']}]" if x.get("target") else "")
+                    for x in links))
         if e.get("source"):
             parts.append(f"Specified in: {e['source']}")
         conventions = self.root / "build_conventions.md"

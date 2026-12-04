@@ -24,6 +24,7 @@ from ..history import ChangeLog, Git
 from ..intake import KINDS as INTAKE_KINDS
 from ..intake import STAGES as INTAKE_STAGES
 from ..intake import ClaudeExtractor, IntakeError, IntakeStore, demo_extractor, extraction_context
+from ..crosswalk import Crosswalk, CrosswalkError, make_snapshot, rules_map_snapshot, ttl_from_html
 from ..ssot import CALC_DOMAINS, FUNCTIONS, LIFECYCLES, RULE_TYPES, Workbench, WorkbenchError, find_workbenches
 from ..library import CATEGORIES, DOC_STATUSES, DocLibrary
 from ..registry import GROUPS, SLUG_TO_AGENT, STATUSES, TYPES, AgentRegistry, CatalogRegistry, RegistryError
@@ -62,6 +63,8 @@ class App:
                                   ssot_index=self._ssot_index)
         self.components.ssot_lookup = self.intake.ssot_for_entry
         self.releases.intake = self.intake
+        self.crosswalk = Crosswalk(self.home / "crosswalk", on_change=self.log.add)
+        self.releases.crosswalk = self.crosswalk
         self.extractor_factory = extractor_factory
         self._seed()
         self.manager = RunManager(self.runs_dir, self.agents, self.settings, runner_factory,
@@ -266,12 +269,43 @@ class App:
             self.log.add("settings.update", "settings", f"KE Workbench folder set to {folder or '(none)'}")
         return self.workbench_view()
 
-    def intake_view(self) -> dict:
+    def full_overlay(self) -> dict:
+        """The SSOT pre-load: approved design-intake items plus the approved crosswalk."""
         ov = self.intake.overlay()
+        if self.crosswalk.exists():
+            ov.update(self.crosswalk.contribution())
+        return ov
+
+    def find_peo_map(self) -> tuple[dict, dict, int]:
+        """The PEO Standards & Compliance Map in the library: (doc, ttl files, version)."""
+        for d in self.library.list():
+            path, ver = self.library.path(d["id"], d["current_version"])
+            if not ver["filename"].lower().endswith((".html", ".htm")):
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if 'data-file="peo-standards.ttl"' in text:
+                return d, ttl_from_html(text), ver["version"]
+        raise CrosswalkError("add the PEO Standards & Compliance Map (the .html page) to the Document Library first")
+
+    def build_crosswalk(self) -> dict:
+        doc, ttls, version = self.find_peo_map()
+        wb = self.workbench()
+        if wb is not None:
+            rm, rm_src = make_snapshot(wb.data()), f"KE Workbench Rules Map ({wb.page})"
+        else:
+            rm, rm_src = rules_map_snapshot(), "Rules Map snapshot bundled with the Virtual Team (KE Workbench folder not set)"
+        return self.crosswalk.build(ttls, rm, self.intake.overlay(), sources={
+            "peo_map": {"doc_id": doc["id"], "title": doc["title"], "version": version}, "rules_map": rm_src})
+
+    def intake_view(self) -> dict:
+        ov = self.full_overlay()
         return {"extractions": self.intake.list(), "kinds": INTAKE_KINDS, "stages": INTAKE_STAGES,
                 "rule_types": RULE_TYPES, "lifecycles": LIFECYCLES, "functions": FUNCTIONS,
                 "calc_domains": CALC_DOMAINS,
-                "overlay": {k: len(ov[k]) for k in ("rules", "econs", "ecalcs", "consumers", "rows")},
+                "overlay": {**{k: len(ov[k]) for k in ("rules", "econs", "ecalcs", "consumers", "rows")},
+                            "std": len(ov.get("std", [])),
+                            "std_links": sum(len(v) for v in ov.get("stdLinks", {}).values())
+                            + sum(len([x for x in r[5].split("; ") if x]) for r in ov.get("std", []))},
                 "workbench": self.workbench_view(), "running": sorted(self._extracting)}
 
     def start_extraction(self, body: dict) -> dict:
@@ -312,12 +346,13 @@ class App:
         wb = self.workbench()
         if wb is None:
             raise RegistryError("set the KE Workbench folder first")
-        ov = self.intake.overlay()
+        ov = self.full_overlay()
         out = wb.publish(ov)
         self.log.add("ssot.publish", "ssot-preload",
                      f"Published the SSOT pre-load to the KE Workbench Rules Map: {len(ov['rules'])} rules, "
                      f"{len(ov['econs'])} constraints, {len(ov['ecalcs'])} calcs, {len(ov['consumers'])} consumers, "
-                     f"{len(ov['rows'])} links" + (" (loader installed)" if out["loader_installed_now"] else ""))
+                     f"{len(ov['rows'])} links, {len(ov.get('std', []))} crosswalk authorities"
+                     + (" (loader installed)" if out["loader_installed_now"] else ""))
         return out
 
     def status(self) -> dict:
@@ -379,7 +414,15 @@ def make_handler(app: App):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             # Library documents are content, not part of the app: HTML and SVG never run script here.
-            if "html" in ctype or "svg" in ctype:
+            if "html" in ctype:
+                # HTML documents (interactive maps, guides) may run their own script, but only in a sandbox with an
+                # opaque origin: no access to the workbench, its storage or its API, no network calls of their own.
+                self.send_header("Content-Security-Policy",
+                                 "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; "
+                                 "script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+                                 "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+                                 "img-src 'self' data: https:; connect-src 'none'; form-action 'none'; base-uri 'none'")
+            elif "svg" in ctype:
                 self.send_header("Content-Security-Policy", "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'")
             disp = "attachment" if download or not ctype.startswith(("application/pdf", "image/", "text/")) else "inline"
             self.send_header("Content-Disposition", f'{disp}; filename="{path.name}"')
@@ -465,9 +508,9 @@ def make_handler(app: App):
                 if len(api) == 2 and api[0] == "intake":
                     return self._json(app.intake.get(api[1]))
                 if api == ["ssot", "overlay"]:
-                    return self._json(app.intake.overlay())
+                    return self._json(app.full_overlay())
                 if api == ["ssot", "overlay.js"]:
-                    ov = json.dumps(app.intake.overlay(), ensure_ascii=False).replace("</", "<\\/")
+                    ov = json.dumps(app.full_overlay(), ensure_ascii=False).replace("</", "<\\/")
                     body = f"window.SSOT_PRELOAD = {ov};\n".encode("utf-8")
                     self.send_response(200)
                     self.send_header("Content-Type", "text/javascript; charset=utf-8")
@@ -477,6 +520,20 @@ def make_handler(app: App):
                     return self.wfile.write(body)
                 if api == ["ssot", "workbench"]:
                     return self._json(app.workbench_view())
+                if api == ["crosswalk"]:
+                    if not app.crosswalk.exists():
+                        return self._json({"built_at": None})
+                    return self._json(app.crosswalk.view())
+                if len(api) == 3 and api[:2] == ["crosswalk", "authority"]:
+                    return self._json(app.crosswalk.authority(api[2]))
+                if api == ["crosswalk.ttl"]:
+                    body = app.crosswalk.turtle().encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/turtle; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header("Content-Disposition", 'attachment; filename="ssot-crosswalk.ttl"')
+                    self.end_headers()
+                    return self.wfile.write(body)
                 if api == ["components"]:
                     return self._json(app.components.list())
                 if api == ["catalog"]:
@@ -494,7 +551,7 @@ def make_handler(app: App):
                         return self._json(f) if f else self._error(404, "no such file")
                     return self._json([{k: f[k] for k in ("file_path", "language")} for f in files])
                 return self._error(404, "not found")
-            except (RegistryError, IntakeError, WorkbenchError, ValueError) as exc:
+            except (RegistryError, IntakeError, WorkbenchError, CrosswalkError, ValueError) as exc:
                 return self._error(400, str(exc))
             except Exception as exc:
                 return self._error(500, f"{type(exc).__name__}: {exc}")
@@ -575,6 +632,13 @@ def make_handler(app: App):
                             return self._json(app.intake.reject(xid, api[3], str(body.get("note") or "")))
                         if act == "reopen":
                             return self._json(app.intake.reopen(xid, api[3]))
+                if method == "POST" and api == ["crosswalk", "build"]:
+                    return self._json(app.build_crosswalk(), 201)
+                if method == "POST" and api == ["crosswalk", "approve-all"]:
+                    return self._json(app.crosswalk.approve_all(origin=body.get("origin") or None,
+                                                                key=body.get("key") or None, rule=body.get("rule") or None))
+                if method == "POST" and len(api) == 4 and api[:2] == ["crosswalk", "links"]:
+                    return self._json(app.crosswalk.decide(api[2], api[3], body.get("relation") or None))
                 if method == "PUT" and api == ["ssot", "workbench"]:
                     return self._json(app.set_workbench(str(body.get("folder") or "")))
                 if method == "POST" and api == ["ssot", "publish"]:
@@ -598,7 +662,7 @@ def make_handler(app: App):
                     if method == "POST" and api[2:] == ["run"]:
                         return self._json(app.run_component(api[1], body), 201)
                 return self._error(404, "not found")
-            except (RegistryError, IntakeError, WorkbenchError, UnsafeArtifactPath, ValueError, KeyError) as exc:
+            except (RegistryError, IntakeError, WorkbenchError, CrosswalkError, UnsafeArtifactPath, ValueError, KeyError) as exc:
                 return self._error(400, str(exc).strip("'"))
             except Exception as exc:
                 return self._error(500, f"{type(exc).__name__}: {exc}")

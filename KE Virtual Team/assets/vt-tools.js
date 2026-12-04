@@ -2,7 +2,7 @@
    Same shape as the KE Workbench's ke-registry.js, so these tools can also be
    listed in the Workbench's "Agents & operations" group. */
 window.VT_REGISTRY = {
-  version: '2.0.0',   // replaced at runtime by the latest release from the Releases tool
+  version: '2.1.1',   // replaced at runtime by the latest release from the Releases tool
   groups: [
     {
       id: 'operate', label: 'Operate', eyebrow: 'Run the fabric',
@@ -25,7 +25,10 @@ window.VT_REGISTRY = {
           functions: ['Artifact versioning', 'Governance workflow', 'Impact visualization'] },
         { id: 'design-intake', code: 'DI', file: 'tools/design-intake.html', title: 'Design Intake', live: true,
           desc: 'Extract the agents, microservices, calculations, rules and constraints a design document specifies; review and approve each one; load components into the Agent Registry and publish the SSOT items and their links as a pre-load for the KE Workbench’s SSOT Rules & Standards Map.',
-          functions: ['Governance workflow', 'Artifact versioning', 'Impact visualization'] }
+          functions: ['Governance workflow', 'Artifact versioning', 'Impact visualization'] },
+        { id: 'crosswalk', code: 'XW', file: 'tools/crosswalk.html', title: 'SSOT Crosswalk', live: true,
+          desc: 'Link every SSOT rule, constraint and calc to the federal, state, county and municipal laws and the ISO, IEEE, W3C and other standards it answers to; each authority held once; publish to the Rules Map and as Turtle.',
+          functions: ['Governance workflow', 'Impact visualization', 'Artifact versioning'] }
       ]
     },
     {

@@ -73,6 +73,7 @@ KIND_GROUPS = {
     "Documents": ("doc.create", "doc.version", "doc.update"),
     "Design intake & SSOT": ("intake.extract", "intake.approve", "intake.reject", "intake.reopen", "intake.seed",
                              "ssot.publish", "ssot.uninstall"),
+    "SSOT crosswalk": ("crosswalk.build", "crosswalk.approve", "crosswalk.reject", "crosswalk.reopen"),
     "Settings": ("settings.update",),
 }
 

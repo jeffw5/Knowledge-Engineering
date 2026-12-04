@@ -25,7 +25,7 @@ PRELOAD_JS = Path("tools") / "ssot-preload.js"
 PRELOAD_JSON = Path("tools") / "ssot-preload.json"
 BACKUP_SUFFIX = ".pre-ke-vt"
 PRELOAD_STATUS = "Pre-loaded (Semantic Services)"
-LOADER_VERSION = 1
+LOADER_VERSION = 2
 
 # Vocabulary of the Rules Map, so extracted items render and filter like the embedded ones.
 FUNCTIONS = {
@@ -50,9 +50,9 @@ MERGE_JS = r"""(function () {
   function ids(list, key) { var s = {}; (list || []).forEach(function (x) { s[key ? x[key] : x[0]] = 1; }); return s; }
   var have = {
     rule: ids(DATA.rules, 'id'), con: ids(DATA.econs, 'id'), calc: ids(DATA.ecalcs, 'id'),
-    consumer: ids(DATA.consumers, 'id')
+    consumer: ids(DATA.consumers, 'id'), std: ids(DATA.std)
   };
-  var added = { rules: 0, cons: 0, calcs: 0, consumers: 0, rows: 0, skipped: [] };
+  var added = { rules: 0, cons: 0, calcs: 0, consumers: 0, rows: 0, std: 0, stdLinks: 0, skipped: [] };
   function str(v) { return v == null ? '' : String(v); }
   function base(x) {
     var o = {};
@@ -97,6 +97,21 @@ MERGE_JS = r"""(function () {
     if (!r || !have.consumer[r[0]] || !KIND[r[4]] || !have[KIND[r[4]]][r[3]]) return;
     DATA.rows.push([r[0], str(r[1]), r[2], r[3], r[4], str(r[5])]); added.rows++;
   });
+  // Crosswalk: new Standards rows (laws, regulations, standards) and approved links on existing rows.
+  // The page shows a row under a rule's "Implements" when the rule's ID is in the row's sixth column.
+  if (DATA.std) {
+    (P.std || []).forEach(function (s) {
+      if (!s || !s[0] || have.std[s[0]]) return;
+      DATA.std.push([s[0], str(s[1]), str(s[2]), str(s[3]), str(s[4]), str(s[5])]); have.std[s[0]] = 1; added.std++;
+    });
+    var SL = P.stdLinks || {};
+    DATA.std.forEach(function (s) {
+      var more = SL[s[0]]; if (!more) return;
+      var cur = String(s[5] || '').split(/;\s*/).filter(Boolean);
+      more.forEach(function (id) { if (cur.indexOf(id) < 0) { cur.push(id); added.stdLinks++; } });
+      s[5] = cur.join('; ');
+    });
+  }
   window.SSOT_PRELOAD_RESULT = added;
   if (window.console) console.info('SSOT pre-load from the KE Virtual Team:', added);
 })();"""
@@ -232,6 +247,9 @@ class Workbench:
             try:
                 p = json.loads(pre.read_text(encoding="utf-8"))
                 published = {"at": p.get("generated_at"), "rules": len(p.get("rules", [])),
+                             "standards": len(p.get("std", [])),
+                             "standard_links": sum(len(v) for v in p.get("stdLinks", {}).values()) + sum(
+                                 len([x for x in r[5].split("; ") if x]) for r in p.get("std", [])),
                              "constraints": len(p.get("econs", [])), "calcs": len(p.get("ecalcs", [])),
                              "consumers": len(p.get("consumers", [])), "links": len(p.get("rows", []))}
             except (OSError, ValueError):
@@ -277,7 +295,7 @@ class Workbench:
 def empty_overlay() -> dict:
     return {"format": "ke-vt-ssot-preload", "format_version": 1, "generated_at": _now(),
             "status": PRELOAD_STATUS, "rules": [], "econs": [], "ecalcs": [], "consumers": [], "rows": [],
-            "owner": {}, "sources": []}
+            "owner": {}, "sources": [], "std": [], "stdLinks": {}}
 
 
 ID_PATTERNS = {"rule": re.compile(r"^[A-Z]{2,5}-\d{3}$"), "constraint": re.compile(r"^CON-\d{3}$"),

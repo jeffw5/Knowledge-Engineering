@@ -89,7 +89,9 @@ async function viewer(d, ver) {
   const mt = ver.media_type || '';
   if (mt.startsWith('application/pdf')) return h('iframe', { class: 'docframe', src: url, title: d.title });
   if (mt.startsWith('image/')) return h('div', { class: 'docimg' }, h('img', { src: url, alt: d.title }));
-  if (mt.startsWith('text/html')) return h('iframe', { class: 'docframe', src: url, title: d.title, sandbox: '' });
+  // Interactive HTML (maps, guides) runs in a sandbox with its own opaque origin: it can draw and run its own
+  // script, but cannot reach the workbench, its data or its API.
+  if (mt.startsWith('text/html')) return h('iframe', { class: 'docframe tall', src: url, title: d.title, sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox' });
   if (mt.startsWith('text/')) {
     const text = await (await fetch(url, { cache: 'no-store' })).text();
     return mt.includes('markdown') ? VT.md(text) : h('pre', { class: 'pre', text });

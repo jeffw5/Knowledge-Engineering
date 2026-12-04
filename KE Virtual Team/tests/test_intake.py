@@ -178,3 +178,77 @@ def test_web_routes(tmp_path):
             call("PUT", "ssot/workbench", {"folder": str(tmp_path)})       # no Rules Map there
     finally:
         httpd.shutdown()
+
+
+# ---------------------------------------------------------------- crosswalk
+TTL_LAWS = """@prefix pes: <https://enablingvalue.com/ontology/peo-es#> .
+@prefix esd: <https://enablingvalue.com/ontology/peo-es/data#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+esd:US a owl:NamedIndividual , pes:FederalJurisdiction ; rdfs:label "United States"@en ; pes:shortName "US" .
+esd:Chicago a pes:MunicipalJurisdiction ; rdfs:label "Chicago, IL"@en ; pes:withinJurisdiction esd:US .
+esd:FLSA a owl:NamedIndividual , pes:Statute ; rdfs:label "Fair Labor Standards Act"@en ; pes:shortName "FLSA" ;
+    pes:citation "29 U.S.C. § 201 et seq." ; pes:appliesIn esd:US ; pes:minEmployees 1 ; pes:legalStatus pes:InForce .
+esd:CHI_FWW a pes:Ordinance ; rdfs:label "Chicago Fair Workweek Ordinance"@en ; pes:appliesIn esd:Chicago ;
+    pes:minEmployees 100 ; pes:legalStatus pes:InForce ; pes:lastVerified "2026-09-30"^^xsd:date ;
+    pes:verifiedAgainst "https://example.org/x"^^xsd:anyURI .
+esd:Req_AdvanceSchedule a pes:Requirement ; rdfs:label "Give schedules in advance"@en ; pes:establishedBy esd:CHI_FWW .
+"""
+
+
+def tiny_rules_map():
+    return {"rules": [{"id": "PAY-008", "name": "Weekly overtime", "dom": "Payroll", "src": "FLSA (federal)", "jur": "Federal",
+                       "logic": "1.5x over 40", "notes": "", "doc": "", "sub": "", "trig": ""},
+                      {"id": "PAY-009", "name": "Predictive scheduling", "dom": "Payroll", "src": "Local ordinances",
+                       "jur": "Local", "logic": "Fair Workweek notice", "notes": "", "doc": "", "sub": "", "trig": ""},
+                      {"id": "GOV-001", "name": "Internal rule", "dom": "Gov", "src": "Internal", "jur": "N/A",
+                       "logic": "", "notes": "", "doc": "", "sub": "", "trig": ""}],
+            "econs": [], "ecalcs": [],
+            "std": [["S50", "Federal and state wage, tax and leave laws (FLSA, SUTA, PFML, PSL)", "Law · employment",
+                     "Statutes", "Wage rules", "PAY-008"],
+                    ["S12", "ISO/IEC 42001:2023 (AIMS)", "AI management", "Standard", "AIMS", ""]]}
+
+
+def test_turtle_reader():
+    from ke_fabric import turtle as T
+    t = T.parse(TTL_LAWS)
+    ix = T.index(t)
+    flsa = ix["https://enablingvalue.com/ontology/peo-es/data#FLSA"]
+    assert T.text(flsa["http://www.w3.org/2000/01/rdf-schema#label"]) == "Fair Labor Standards Act"
+    assert ("lit", "1", None, "http://www.w3.org/2001/XMLSchema#integer") in flsa["https://enablingvalue.com/ontology/peo-es#minEmployees"]
+
+
+def test_crosswalk_build_decide_and_publish(tmp_path):
+    from ke_fabric.crosswalk import Crosswalk, CrosswalkError
+
+    cw = Crosswalk(tmp_path / "xw")
+    s = cw.build({"peo-standards.ttl": TTL_LAWS}, tiny_rules_map())
+    links = {l["id"]: l for l in cw.view()["link_list"]}
+    assert links["PAY-008|S50"]["status"] == "existing"            # the Rules Map's own link is kept
+    assert links["PAY-008|FLSA"]["status"] == "pending"            # named in the rule's source
+    assert "PAY-008|S50" in links and not any(k.startswith("PAY-008|S50") and v["status"] == "pending" for k, v in links.items())
+    assert links["PAY-009|CHI_FWW"]["relation"] == "implements"    # curated (Req: advance schedule)
+    a = cw.authority("CHI_FWW")
+    assert a["level"] == "Municipal" and a["part_of"] == "S50" and a["requirements"] == ["Give schedules in advance"]
+    assert s["links"]["existing"] == 1
+    with pytest.raises(CrosswalkError):
+        cw.decide("PAY-008|S50", "reject")
+    cw.decide("PAY-008|FLSA", "approve")
+    cw.decide("PAY-009|CHI_FWW", "reject")
+    cw.build({"peo-standards.ttl": TTL_LAWS}, tiny_rules_map())   # decisions survive a rebuild
+    links = {l["id"]: l for l in cw.view()["link_list"]}
+    assert links["PAY-008|FLSA"]["status"] == "approved" and links["PAY-009|CHI_FWW"]["status"] == "rejected"
+    c = cw.contribution()
+    rows = {r[0]: r for r in c["std"]}
+    assert rows["XW-FLSA"][5] == "PAY-008" and rows["XW-FLSA"][2] == "Law · Federal"
+    assert "Verified 2026-09-30" in rows["XW-CHI-FWW"][4] and "Detail of S50" in rows["XW-CHI-FWW"][4]
+    assert "XW-IEEE-7003" in rows and "S50" not in rows               # existing rows are not repeated
+    assert "ssot:PAY-008 xw:implements <https://enablingvalue.com/ontology/peo-es/data#FLSA>" in cw.turtle()
+    # the loader adds the rows and the links to the page's own Standards list
+    wb_dir = tiny_map(tmp_path / "wb")
+    from ke_fabric.ssot import empty_overlay
+    out = Workbench(wb_dir).publish({**empty_overlay(), **c})
+    assert out["published"]["standards"] == len(c["std"])
+    js = (wb_dir / "tools" / "ssot-rules-map.html").read_text()
+    assert "stdLinks" in js and "data-version=\"2\"" in js

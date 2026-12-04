@@ -48,7 +48,8 @@ def parse(v: str) -> tuple[int, int, int]:
 
 
 class ReleaseManager:
-    intake = None   # set by the web app / CLI: the Design Intake store, so releases pin the SSOT pre-load
+    intake = None      # set by the web app / CLI: the Design Intake store, so releases pin the SSOT pre-load
+    crosswalk = None   # set by the web app / CLI: the SSOT crosswalk
 
     def __init__(self, home: Path, agents: AgentRegistry, catalog: CatalogRegistry, library: DocLibrary,
                  changelog: ChangeLog) -> None:
@@ -89,6 +90,7 @@ class ReleaseManager:
                                     "current_version": d["current_version"]}
                           for d in self.library.list() if d["id"] != NOTES_DOC},
             **({"design_intake": self._intake_snapshot()} if self.intake is not None else {}),
+            **({"crosswalk": self.crosswalk.fingerprint()} if self.crosswalk is not None and self.crosswalk.exists() else {}),
         }
 
     def _intake_snapshot(self) -> dict:
@@ -161,6 +163,11 @@ class ReleaseManager:
             if not op or op["sha256"] != sp["sha256"]:
                 out.append(f"SSOT pre-load: {sp['rules']} rules, {sp['constraints']} constraints, {sp['calcs']} calcs, "
                            f"{sp['consumers']} consumers, {sp['links']} links")
+        cw_new, cw_old = new.get("crosswalk"), old.get("crosswalk")
+        if cw_new and (not cw_old or cw_old["sha256"] != cw_new["sha256"] or cw_old["links"] != cw_new["links"]):
+            lk = cw_new["links"]
+            out.append(f"SSOT crosswalk: {cw_new['authorities']} authorities; {lk['existing']} existing, {lk['approved']} approved, "
+                       f"{lk['pending']} pending, {lk['rejected']} rejected links; {cw_new['rules_linked']} SSOT items linked")
         return out
 
     def cut(self, version: str, title: str, notes: str, git_info: dict | None = None) -> dict:

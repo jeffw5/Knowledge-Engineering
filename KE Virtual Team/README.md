@@ -71,6 +71,21 @@ Pre-loaded items carry the status **Pre-loaded (Semantic Services)**. Rule IDs k
 
 `python3 -m ke_fabric.importer designs FOLDER` adds the four design documents of 3 Dec 2026 (SSOT Catalog, Outbound, Processing, AI Circuit Breaker) from a folder holding their PDFs, and queues their extractions — made by Claude in chat, no API call — for your review.
 
+### SSOT Crosswalk
+
+**SSOT Crosswalk** (Registry group) links every SSOT rule, constraint and calc to the laws and standards it answers to:
+
+- **Laws:** federal, state, county and municipal statutes, regulations and ordinances, from the PEO Standards & Compliance Map in the Document Library.
+- **Standards:** ISO/IEC and W3C standards from the KE governance scheme embedded in that map, plus IEEE standards and the Rules Map's own standards list.
+
+Each authority is held once. One the Rules Map already lists keeps its row; a law inside a bundled row gets its own row marked as a detail of it.
+
+The Rules Map's existing links are kept. New links are proposed from what each rule names in its source and from a curated reading against the PEO map's requirements, and each waits for your approval.
+
+Approved links publish with the SSOT pre-load. In the Rules Map, the authorities appear on each rule's **Implements** line and on the Standards tab. The crosswalk can also be downloaded as Turtle, using the PEO graph's own IRIs.
+
+**Rebuild proposals** keeps your decisions. See *SSOT Crosswalk — Design* in the library.
+
 ### Version control
 
 - **Virtual Team prompts.** Every edit or adopted patch is a new version. Runs record the versions they used.
@@ -92,6 +107,7 @@ Everything lives in this folder as plain files. Commit everything except `runs/`
 | `docs/` | Document library and every document version |
 | `releases/` | Release history and manifests |
 | `intake/` | Design Intake extractions and every review decision |
+| `crosswalk/` | SSOT crosswalk authorities, links and decisions |
 | `RELEASE_NOTES.md` | The generated release notes |
 | `runs/` | One folder per run (git-ignored) |
 

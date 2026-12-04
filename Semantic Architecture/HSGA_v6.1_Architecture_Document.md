@@ -13,7 +13,7 @@ This is version 6.1, issued 2026-11-15, of the HSGA architecture. Version 5.0 wa
 | Supersedes | v6.0 (the 13 Nov 2026 draft, first numbered 5.1), which superseded v5.0, issued 2026-11-09 |
 | Owner | Jeffrey Wallk |
 | Status | Draft. Issued for review, not yet reviewed by the governance council |
-| Companion | [HSGA Explorer](https://claude.ai/artifact/CyyiC8nVMg3oKxdLGduZwK), an interactive walkthrough of this document (to be updated to mirror section 16) |
+| Companion | [Semantic Architecture Explorer](https://claude.ai/artifact/CyyiC8nVMg3oKxdLGduZwK) (file: Semantic Architecture Explorer.html, formerly HSGA Explorer), an interactive walkthrough of this document, including section 16; and the [Semantic Architecture Walkthrough](https://claude.ai/artifact/Q8ecGLiZZrvwHR3Q6bge63) (file: Semantic Architecture Walkthrough.html, formerly HSGA Architecture Walkthrough), a guided overview for business and technical readers |
 | Related documents | Semantic Governance Standards Guide v2.4 (6 Nov 2026), including its HR 360 statement of work; SKL as Single Source of Truth, Publishing into Vizier (29 Oct 2026) |
 | Review cadence | Proposed: at each delivery gate (G0 21 Dec 2026, G1 8 Mar 2027, G2 3 May 2027, G3 24 May 2027), at each HR 360 MVP1 gate (M1 to M4, section 16.13) and on any change class below |
 
@@ -724,7 +724,7 @@ Every change follows the same five steps, and its size decides the version numbe
 
 ### 14.3 Keep in step
 
-- The HSGA Explorer walkthrough, which mirrors sections 4 to 13 and, from version 6.0, section 16.
+- The Semantic Architecture Walkthrough (formerly HSGA Architecture Walkthrough) and the Semantic Architecture Explorer (formerly HSGA Explorer), which mirror sections 4 to 13 and, from version 6.0, section 16.
 - The graph naming standard and the Semantic Asset Metadata Standard, when a naming rule or asset type changes.
 - The Semantic Services Baseline plan, when a gate date or service contract changes.
 - The crosswalks in addendum D, when the Semantic Governance Guide, the SKL as SSOT proposal or the HR 360 statement of work changes.

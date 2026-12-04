@@ -206,6 +206,14 @@ function renderPublish() {
         try { const r = await VT.post('ssot/publish', {}); VT.toast(`Published: ${r.published.standards} authorities, ${r.published.standard_links} links to standards`); refresh(); }
         catch (x) { VT.toast(x.message, true); }
       } })),
+    h('div', { class: 'row' },
+      h('span', { class: 'lbl', text: 'PEO map in the KE Workbench' }),
+      h('span', { text: s && s.tools && s.tools['peo-standards-compliance-map'] ? 'Listed under Rules & logic (and its guide under Reference).' : 'Not yet in the KE Workbench sidebar.' }),
+      h('span', { class: 'spacer' }),
+      h('button', { class: 'btn sm', text: s && s.tools && s.tools['peo-standards-compliance-map'] ? 'Update the map in the KE Workbench' : 'Add the map to the KE Workbench', disabled: !s || null, onclick: async () => {
+        try { await VT.post('ssot/install-peo-map', {}); VT.toast('Added — reload the KE Workbench to see it under Rules & logic'); refresh(); }
+        catch (x) { VT.toast(x.message, true); }
+      } })),
     h('p', { class: 'hint', text: 'The Turtle file states each link as ssot:<rule> xw:implements | xw:conformsTo | xw:references <authority>, using the PEO graph’s and the governance scheme’s own IRIs, so the crosswalk can be loaded beside those graphs.' })));
 }
 

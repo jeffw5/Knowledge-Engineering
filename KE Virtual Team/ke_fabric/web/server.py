@@ -287,6 +287,34 @@ class App:
                 return d, ttl_from_html(text), ver["version"]
         raise CrosswalkError("add the PEO Standards & Compliance Map (the .html page) to the Document Library first")
 
+    def install_peo_map(self) -> dict:
+        """Put the PEO Standards & Compliance Map (and its guide) in the KE Workbench's sidebar."""
+        wb = self.workbench()
+        if wb is None:
+            raise RegistryError("set the KE Workbench folder first (Design Intake, 03 Publish)")
+        doc, _, version = self.find_peo_map()
+        path, _ = self.library.path(doc["id"], version)
+        out = {"map": wb.install_tool(
+            tool_id="peo-standards-compliance-map", code="PM", filename="peo-standards-compliance-map.html",
+            content=path.read_bytes(), title="PEO Standards & Compliance Map", group="rules", after="ssot-rules-map",
+            desc="Federal, state, county and municipal employment law for a PEO: which standards apply at a worksite and "
+                 "headcount, what each requires, who carries it, and how laws yield to each other. The source of the laws "
+                 "in the SSOT crosswalk.",
+            functions=["Impact visualization"], std=["3.5"])}
+        guide = next((d for d in self.library.list() if d["id"] != doc["id"] and "PEO Standards" in d["title"]
+                      and "Guide" in d["title"]), None)
+        if guide:
+            gpath, _ = self.library.path(guide["id"], guide["current_version"])
+            if gpath.suffix.lower() in (".html", ".htm"):
+                out["guide"] = wb.install_tool(
+                    tool_id="peo-standards-compliance-map-guide", code="PG", filename="peo-standards-compliance-map-guide.html",
+                    content=gpath.read_bytes(), title="PEO Standards & Compliance Map — Guide", group="reference",
+                    after="guide", desc="How executives, legal, compliance, risk and technical leaders use the PEO Standards & "
+                                        "Compliance Map.")
+        self.log.add("ssot.install-tool", doc["id"], f"Added {doc['title']} v{version}"
+                     + (" and its guide" if "guide" in out else "") + " to the KE Workbench (Rules & logic)")
+        return {**out, **self.workbench_view()}
+
     def build_crosswalk(self) -> dict:
         doc, ttls, version = self.find_peo_map()
         wb = self.workbench()
@@ -643,6 +671,8 @@ def make_handler(app: App):
                     return self._json(app.set_workbench(str(body.get("folder") or "")))
                 if method == "POST" and api == ["ssot", "publish"]:
                     return self._json(app.publish_overlay(), 201)
+                if method == "POST" and api == ["ssot", "install-peo-map"]:
+                    return self._json(app.install_peo_map(), 201)
                 if method == "POST" and api == ["ssot", "uninstall"]:
                     wb = app.workbench()
                     if wb is None:

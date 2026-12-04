@@ -2,7 +2,7 @@
    Same shape as the KE Workbench's ke-registry.js, so these tools can also be
    listed in the Workbench's "Agents & operations" group. */
 window.VT_REGISTRY = {
-  version: '2.1.1',   // replaced at runtime by the latest release from the Releases tool
+  version: '2.2.0',   // replaced at runtime by the latest release from the Releases tool
   groups: [
     {
       id: 'operate', label: 'Operate', eyebrow: 'Run the fabric',

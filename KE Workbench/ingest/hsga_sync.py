@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the HSGA pages from ../Semantic Architecture/ into the workbench.
+"""Publish the Semantic Architecture pages from ../Semantic Architecture/ into the workbench.
 
 Copies each source page to tools/, adds the workbench bridge (theme sync, tabs)
 and, for the Explorer, hides its own theme button when embedded. Before a page
@@ -14,9 +14,9 @@ from pathlib import Path
 WB = Path(__file__).resolve().parent.parent
 SRC = WB.parent / "Semantic Architecture"
 PAGES = {  # source file -> (tools/ file, extra adapter CSS)
-    "HSGA Explorer — Holonic Semantic Governance Architecture.html":
+    "Semantic Architecture Explorer.html":
         ("hsga-explorer.html", "html.ke-embedded #themebtn{display:none!important}"),
-    "HSGA Architecture Walkthrough.html": ("hsga-walkthrough.html", ""),
+    "Semantic Architecture Walkthrough.html": ("hsga-walkthrough.html", ""),
 }
 HEAD = ('<!-- ke-workbench:head -->\n<link rel="stylesheet" href="../assets/ke-theme.css">\n'
         '<script src="../assets/ke-bridge.js"></script>\n')

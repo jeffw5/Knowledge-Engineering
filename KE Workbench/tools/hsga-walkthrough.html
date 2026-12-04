@@ -7,7 +7,7 @@
 <!-- /ke-workbench:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HSGA Architecture Walkthrough</title>
+<title>Semantic Architecture Walkthrough</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -357,6 +357,8 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
 .states{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .states .p{padding:6px 12px;border-radius:999px;border:1px solid var(--purple-600);background:var(--purple-50);color:var(--purple-800);font-size:13px;font-weight:500}
 .states .ar{color:var(--faint)}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-bottom:10px}
+.pk .gd{min-height:58px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -364,7 +366,7 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
 <header class="top">
   <div class="wrap">
     <div class="top-row">
-      <div class="brand"><b>Holonic Semantic Governance</b><span>Architecture walkthrough · v4.2 reference topology</span></div>
+      <div class="brand"><b>Semantic Architecture</b><span>Walkthrough · v6.1 · Holonic Semantic Governance Architecture</span></div>
       <span class="aud-label">Read as</span>
       <div class="seg" role="group" aria-label="Audience">
         <button id="aud-biz" aria-pressed="true" data-aud="biz">Business SME</button>
@@ -385,8 +387,11 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
       <h1>A thin layer of meaning on top of the systems you already run</h1>
       <p class="lede"><b>Nothing gets ripped out.</b> The architecture adds a governed semantic scaffold between your legacy systems and vendor tools below and the people, dashboards and AI agents above. Rules are written once, compiled into each tool's own language, and checked at every layer boundary.</p>
       <p class="lede" id="ov-aud-line"></p>
+      <p class="note" style="margin-top:10px"><b>This edition follows version 6.1 of the architecture document.</b> New since the v4.2 edition: a seven-stage gateway, four governance domains, six asset types, Model M, the conversational AI path with the Context Engine, and the downstream integration of the SKL with dbt and Snowflake Cortex. See the last tab for the full list.</p>
       <div class="chips" style="margin-top:12px">
         <button class="btn pri" data-goto="inbound">See the three semantic services</button>
+        <button class="btn" data-goto="convai">Conversational AI</button>
+        <button class="btn" data-goto="down">dbt, Snowflake and Cortex</button>
         <button class="btn" data-goto="legacy">Three tiers, search and AI</button>
         <button class="btn" data-goto="map">Architecture map</button>
       </div>
@@ -553,9 +558,27 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
 
   <div class="sec">
     <h3>Governance domains</h3>
-    <p class="sub">Five domains run at the same time and converge at the governance layer. Select one.</p>
+    <p class="sub">Four domains run at the same time and converge at the governance layer (section 5.2 of the v6.1 document). Select one.</p>
     <div class="gdom" id="gdom"></div>
     <div class="card" id="gdomDetail"></div>
+    <p class="note"><b>Changed from the v4.2 edition.</b> That edition showed Decision governance as a fifth domain, with three decision tiers (operational: seconds to minutes; tactical: hours to days; strategic: weeks to quarters) and LKIF norms for financial decisions. Version 6.1 states four domains (data, semantic, analytics, and AI and trust) and does not carry decision governance as a domain. Whether the decision tiers return elsewhere is not settled in the document; confirm with the owner.</p>
+  </div>
+
+
+  <div class="sec">
+    <h3>Model M: where the rules sit</h3>
+    <p class="sub">The layers follow Model M = (X, Y, W, S, Δ, Λ, R), a Wymore-derived system model (Wallk and Wach, 2026). Wymore keeps performance requirements outside the system and checks a design against them once. Model M puts R inside the tuple, so a transition completes only if R is satisfied. The AI circuit breaker is that enforcement. Version 6.1 assigns the elements to layers; the breaker mapping is stated in the lineage note and the reading that L5 authors R and L3 enforces it is proposed.</p>
+    <div class="card scroll-x"><table class="t">
+      <tr><th>Element</th><th>Meaning</th><th>HSGA layer</th><th>In the AI circuit breaker</th><th>Measure or tolerance</th></tr>
+      <tr><td><b>X</b></td><td>Input space</td><td>L1</td><td>Sensor ground truth and AI intent vectors</td><td>Rule of Ten on sensory precision (SOP-01)</td></tr>
+      <tr><td><b>S</b></td><td>Admissible stimulus segments</td><td>L2</td><td>Stimuli admitted after the semantic handshake and relevancy filtering</td><td>Contextual Relevancy Index Cr &gt; 0.85</td></tr>
+      <tr><td><b>W</b></td><td>State space</td><td>L4</td><td>Knowledge-layer state, breaker state, operator compartments</td><td>Sd &lt; 0.02 per month, Dop &gt; 0.15</td></tr>
+      <tr><td><b>Δ</b></td><td>State transition function</td><td>L3</td><td>Transitions gated by the Veto Gate; model updates gated by the exclusion filter</td><td>Semantic Anomaly Score Sa &lt; 0.15; Ce &lt; 0.25</td></tr>
+      <tr><td><b>Λ</b></td><td>Output function</td><td>L6</td><td>Human Trustee underwriting console and trust score</td><td>K_trust</td></tr>
+      <tr><td><b>Y</b></td><td>Output space</td><td>L7</td><td>Executed actions, safe-state activations, audit records</td><td>Value-Drift Coefficient</td></tr>
+      <tr><td><b>R</b></td><td>Performance specification set</td><td>L5 authors, L3 enforces</td><td>The full tolerance set plus MTBH, held within R_obs between 0.70 and 0.85</td><td>MTBH; R_obs</td></tr>
+    </table></div>
+    <p class="note">Two further departures from the inherited theory: R is non-stationary (tolerances move, with a hidden offset the agent cannot see), and the human is in the state space (operator condition and Trustee calibration are part of W). Open items in the lineage note are still to be confirmed.</p>
   </div>
 
   <div class="sec">
@@ -633,7 +656,7 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
   <div class="sec"><h3>Roles and accountabilities</h3><div class="card scroll-x"><table class="t" id="roles"></table></div></div>
   <div class="sec">
     <h3>Operational personas and jobs</h3>
-    <p class="sub">Access is granted by persona and job, not by a list of who may touch which graph. The persona catalog is owned by Persona Models; this list is a proposal.</p>
+    <p class="sub">Access is granted by persona and job, not by a list of who may touch which graph. The persona catalog is owned by Personas &amp; Jobs; this list is a proposal.</p>
     <div class="tri"><div id="persList"></div><div class="card" id="persDetail"></div></div>
     <div class="card" style="margin-top:12px"><h4 style="font-size:16px;margin-bottom:6px">How access is decided</h4><div class="chips" id="accessIn"></div><ul class="sub" id="accessRules" style="margin:10px 0 0;padding-left:18px"></ul></div>
   </div>
@@ -644,6 +667,110 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
     <div class="card"><h3>Three environments</h3><p class="sub">Domain holons move through DEV, STG and PRD.</p><div class="grid" id="envs" style="gap:10px;margin-top:10px"></div></div>
     <div class="card"><h3>Federated governance organization</h3><p class="sub">Three tiers own different holonic levels.</p><div class="grid" id="org" style="gap:10px;margin-top:10px"></div></div>
   </div>
+</section>
+
+
+<!-- ============ CONVERSATIONAL AI ============ -->
+<section class="view" id="v-convai" role="tabpanel">
+  <div class="vhead">
+    <div class="eyebrow">Conversational AI · section 16 of the v6.1 document</div>
+    <h2>One question, twelve governed steps</h2>
+    <p>A question enters through a front door, is turned into governed context by the Context Engine, passes the gateway, and is checked by the AI circuit breaker before anyone sees the answer. The Context Engine is an outbound semantic service, not a thirteenth baseline service.</p>
+  </div>
+  <p class="note"><b>New in version 6.0, carried into 6.1.</b> This section was drafted as 5.1 and issued as 6.0. Items marked proposed are awaiting a decision; the open decisions are D17 to D31 in the document's decision register.</p>
+
+  <div class="sec"><h3>The twelve steps</h3><p class="sub">Select a step to see what happens and where it is enforced.</p>
+    <div class="pk" id="clList"></div><div class="card" id="clDetail"></div></div>
+
+  <div class="sec"><h3>The Context Engine: eight services and a coordinator</h3><p class="sub">The Contextual Relevancy family. It returns one context package per request, or a clarifying question. Targets: 95% of searches under 2 seconds and 95% of assembled answers under 8 seconds (measure RT-14).</p>
+    <div class="pk" id="ceList"></div><div class="card" id="ceDetail"></div></div>
+
+  <div class="sec"><h3>Five enforcement points</h3><p class="sub">Guardrails are rules authored once in the single source of truth, tied to the obligations that require them, compiled, and enforced at five points on every conversation.</p>
+    <div class="pk" id="epList"></div><div class="card" id="epDetail"></div></div>
+
+  <div class="sec"><h3>Four verdicts from the circuit breaker</h3><p class="sub">The breaker validates inferences made by agents that support the gateway, including the answers conversational agents draft. Who acts on COMPLY and HALT and the user-facing text are open (D30).</p>
+    <div class="pk" id="vdList"></div><div class="card" id="vdDetail"></div></div>
+
+  <div class="sec"><h3>Content, rules and analytics lanes</h3><p class="sub">A question can use more than one lane. The lanes merge into one cited answer.</p>
+    <div class="pk" id="lnList"></div><div class="card" id="lnDetail"></div></div>
+
+  <div class="sec"><h3>Front doors and the Vizier agent</h3>
+    <div class="grid g2">
+      <div class="card"><h4>Five front doors</h4><p class="sub">The only entry points to the knowledge: search-gateway, assemble-answer, generate-answer, serve-tools (MCP) and serve-graph. Compass and agents reach the services only through the MCP door.</p></div>
+      <div class="card"><h4>Three patterns for Vee</h4><p class="sub">Vizier has its own semantic layer and its own agent, Vee. Pattern A: Vee consumes SKL context (unknown whether Vee supports it, D27). Pattern B: the SKL publishes into Vizier (specified). Pattern C: a hybrid, proposed as the target, with a pre-check on the prompt and the circuit breaker on Vee's reply. Proposed order: B now, C as the target, A only if Vee supports it.</p></div>
+    </div>
+  </div>
+
+  <div class="sec"><h3>Measures and rollout</h3>
+    <p class="sub">32 measures in total: 14 at design time and 18 at run time. Targets are starting values to calibrate. A changed formula is a new version, not a silent edit.</p>
+    <div class="card scroll-x"><table class="t">
+      <tr><th>ID</th><th>Measure</th><th>Target</th></tr>
+      <tr><td>RT-01</td><td>Answer traceability: answers citing a governed IRI and a source per fact</td><td>100%</td></tr>
+      <tr><td>RT-02</td><td>Grounded claim rate</td><td>98% or higher</td></tr>
+      <tr><td>RT-03</td><td>Hallucination rate on the gold set</td><td>Below 2%</td></tr>
+      <tr><td>RT-04</td><td>MTBH = T_ops divided by N_h</td><td>Rising trend; breaker threshold set at the second gate</td></tr>
+      <tr><td>RT-06</td><td>Answer accuracy on the 150-question gold set</td><td>90% or higher at the proof gate</td></tr>
+      <tr><td>RT-10</td><td>Entitlement violations</td><td>0</td></tr>
+      <tr><td>RT-14</td><td>Answer latency, 95th percentile</td><td>2 s search; 8 s assembled answer</td></tr>
+    </table></div>
+    <div class="card" style="margin-top:12px"><b>Shadow mode (proposed).</b> Before any cutover, run the Context Engine beside the existing hard-wired answers on the gold set, adjudicate each disagreement with a subject matter expert, and cut a lane over at a gate only when agreement and the key measures meet their targets.</div>
+    <p class="sub" style="margin-top:12px">Two calendars apply: the HR 360 statement of work (2 November 2026 to 22 January 2027) and the services pilot (9 November 2026 start, pause 21 December to 3 January). The statement-of-work gates are proposed to be renamed M1 to M4 so they do not collide with the pilot gates G0 to G3 (D21). Week 9 ends on 1 January, inside the pause: either the pause excludes the first release or M3 moves.</p>
+    <div class="card scroll-x"><table class="t">
+      <tr><th>Gate</th><th>Date</th><th>Passes when</th></tr>
+      <tr><td>M1 Baseline</td><td>13 Nov 2026</td><td>Deliverables 1 to 3 approved; targets confirmed against the baseline</td></tr>
+      <tr><td>M2 Keel released</td><td>11 Dec 2026</td><td>Keel released; DT-02 at 80% or higher, DT-03, DT-05 and DT-08 at 100%</td></tr>
+      <tr><td>M3 Services live in test</td><td>1 Jan 2027</td><td>HR 360 answers gold-set questions end to end; RT-01 at 100% in test</td></tr>
+      <tr><td>M4 Proof of capability</td><td>22 Jan 2027</td><td>Five scripted scenarios pass live; the after report shows targets met or gaps explained</td></tr>
+    </table></div>
+  </div>
+  <p class="note">Source: HSGA document v6.1, sections 16.3 to 16.13 and Addendum A. Proposed items are marked as in the document.</p>
+</section>
+
+<!-- ============ DOWNSTREAM INTEGRATION ============ -->
+<section class="view" id="v-down" role="tabpanel">
+  <div class="vhead">
+    <div class="eyebrow">Downstream integration · SKL as provider, dbt, Snowflake Cortex</div>
+    <h2>Meaning is authored once and compiled for each consumer</h2>
+    <p>The integration paper settles one principle: meaning is authored in the semantic knowledge layer (SKL) and compiled for each consumer. Snowflake, Cortex, LangSmith, dbt and Vizier execute it. They never define it.</p>
+  </div>
+  <p class="note"><b>Source.</b> SKL Downstream Integration: Snowflake, Cortex and LangSmith (20 pages). Names and URIs in its examples are illustrative. Items marked open are decisions the paper leaves to the programme. dbt and Snowflake product facts come from public documentation and should be checked against the contracts in force.</p>
+
+  <div class="sec"><h3>Three paths to every consumer</h3><p class="sub">The graph is reached only through the semantic services facade, and the facade reaches consumers by exactly three paths. What consumers learn or want changed returns through the same facade as a change request or as evidence.</p>
+    <div class="pk" id="paList"></div><div class="card" id="paDetail"></div></div>
+
+  <div class="sec"><h3>The release train: eight stages</h3><p class="sub">Approved changes become compiled artifacts and are deployed, evaluated and read back.</p>
+    <div class="pk" id="rtList"></div><div class="card" id="rtDetail"></div></div>
+
+  <div class="sec"><h3>Federated orchestration: five tiers</h3><p class="sub">The SKL is not another orchestrator. It supplies every tier with the same meaning, policy and persona.</p>
+    <div class="pk" id="tiList"></div><div class="card" id="tiDetail"></div></div>
+
+  <div class="sec"><h3>dbt and its semantic layer</h3><p class="sub">dbt metric definitions are one consumer and one compile target. They do not replace the SKL, because metric-only YAML cannot hold rules or personas.</p>
+    <div class="pk" id="flList"></div><div class="card" id="flDetail"></div></div>
+
+  <div class="sec"><h3>Where each tool fits</h3>
+    <div class="card scroll-x"><table class="t">
+      <tr><th>Question</th><th>SKL (governed source)</th><th>dbt semantic layer</th><th>Snowflake semantic view</th></tr>
+      <tr><td>Vocabulary and definitions</td><td>SKOS and OWL in the graph; preferred and alternate labels; definition, URI and version; one steward per term</td><td>Names and descriptions of models and metrics; not a governed vocabulary</td><td>Names, synonyms and comments generated from the SKL</td></tr>
+      <tr><td>Metrics</td><td>An expression over term URIs, with a separate binding per platform; validation rejects any physical name</td><td>Metric YAML over measures in the MetricFlow specification, versioned with the project</td><td>Generated from the SKL release</td></tr>
+      <tr><td>Rules, norms and personas</td><td>LKIF norms, SHACL constraints, effective dates, personas and entitlements</td><td>Not held; metric-only YAML cannot hold rules or personas</td><td>Row-access and masking policies, role grants and entitlement tables, all generated</td></tr>
+      <tr><td>Serving a question</td><td>Ten services behind one facade (REST, GraphQL, MCP tool)</td><td>Semantic Layer APIs (GraphQL, JDBC, ADBC), part of the dbt platform on a paid plan</td><td>Cortex Analyst: text to SQL on semantic views</td></tr>
+      <tr><td>Open standard</td><td>OSI YAML is a neutral export, not the source</td><td>MetricFlow is Apache 2.0 licensed since v0.209.0 (October 2025), the reference implementation for the Open Semantic Interchange</td><td>OSI import is still in preview, so direct DDL compilers remain the primary path</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sec"><h3>Snowflake Cortex</h3><p class="sub">Cortex runs the agents. The SKL configures them and checks their answers.</p>
+    <div class="pk" id="cxList"></div><div class="card" id="cxDetail"></div></div>
+
+  <div class="sec"><h3>Ten services behind one facade</h3><p class="sub">No consumer, pipeline or person reaches the graph any other way. Push means the release train delivers a compiled artifact; pull means the consumer calls the facade at request time.</p>
+    <div class="card scroll-x"><table class="t" id="svcTbl"></table></div></div>
+
+  <div class="sec"><h3>Vendor independence and increments</h3>
+    <div class="grid g2">
+      <div class="card"><h4>Five controls, checked at every phase gate</h4><p class="sub">Insperity depends on vendors to execute semantics and on the SKL to define them. Regeneration test: drop the published schemas in non-production, rebuild, and pass the evaluation set. Second target: compile the same release for Vizier. Portability report: count Snowflake-only constructs. Exclusive ownership: only the deploy role writes to the published schemas. Drift detection: a nightly job reads every generated object back and opens a change request on any difference.</p></div>
+      <div class="card"><h4>Six increments, each ending in something usable</h4><ol class="sub" style="margin:6px 0 0 18px"><li>One domain, about ten terms and three metrics, compiled by hand to Snowflake</li><li>Eight CI/CD stages, event topics, the outbox and the nightly drift job</li><li>Persona model, roles, grants and generated agent instructions for one agent</li><li>API, validation, routing and automatic intake from drift</li><li>Dual trace export and the MTBH evaluation gate</li><li>Policy-answer and persona tools for Cortex agents; the same release compiled for Vizier</li></ol></div>
+    </div>
+  </div>
+  <p class="note">Source: SKL Downstream Integration paper, sections on architecture, services, vendor independence and increments; dbt and Snowflake public documentation for product facts.</p>
 </section>
 
 <!-- ============ 7 GLOSSARY ============ -->
@@ -661,10 +788,27 @@ table.t th.tz{color:var(--zt);background:var(--z);border-color:var(--zb);font-si
     <div class="card" id="sources"></div>
     <p class="note">Metrics in the console and dashboards of the source files are illustrative prototypes, not live data. Where this page shows a number, it is carried over from the sources as stated and flagged as illustrative.</p>
   </div>
+
+  <div class="sec">
+    <h3>What changed since the v4.2 edition of this walkthrough</h3>
+    <div class="card scroll-x"><table class="t">
+      <tr><th>Topic</th><th>v4.2 edition</th><th>v6.1</th></tr>
+      <tr><td>Name</td><td>HSGA Architecture Walkthrough</td><td>Semantic Architecture Walkthrough</td></tr>
+      <tr><td>Gateway</td><td>Six staged checks, with ontology resolution as a step</td><td>Seven stages, 0 to 6: RCB, SHACL, SWRL, PEP, UCA, Directive, Facade; three need a person</td></tr>
+      <tr><td>Governance domains</td><td>Five, including Decision governance</td><td>Four: data, semantic, analytics, AI and trust</td></tr>
+      <tr><td>System model</td><td>"Wymore M"</td><td>Model M, a Wymore-derived model (Wallk and Wach, 2026), with R inside the tuple</td></tr>
+      <tr><td>Asset types</td><td>Five</td><td>Six: glossary joins vocabulary, taxonomy, ontology, lexicon and mapping</td></tr>
+      <tr><td>Conversational AI</td><td>Not covered</td><td>Context Engine, twelve-step lifecycle, five enforcement points, four verdicts (section 16)</td></tr>
+      <tr><td>Downstream consumers</td><td>Vendor tools as targets</td><td>SKL as provider; dbt, Snowflake Cortex, LangSmith and Vizier as consumers on three paths</td></tr>
+      <tr><td>Vendor spelling</td><td>Visier</td><td>Vizier</td></tr>
+      <tr><td>Circuit breaker</td><td>Five-dimension score and trip</td><td>Also returns PASS, COMPLY, FREEZE or HALT and is the runtime enforcement of R in Model M</td></tr>
+    </table></div>
+    <p class="note">The services, operating model and applications tabs are carried over from the previous edition; the Visier to Vizier spelling is the only change there. Where the v6.1 document and this walkthrough could differ, the document governs.</p>
+  </div>
 </section>
 
 </main>
-<footer class="foot"><div class="wrap">Compiled from the Holonic Semantic Governance Architecture v4.2 document, the HSGA v4 governance dashboard, the HSGA reference topology, the accelerator console, the SE V-model artifact map and the SUDO Agility Blueprint. The Value Enablement Group, LLC.</div></footer>
+<footer class="foot"><div class="wrap">Compiled from the Holonic Semantic Governance Architecture v6.1 document, the SKL Downstream Integration paper (Snowflake, Cortex and LangSmith), the Model M lineage note (TB-07b rev 2) and, for the material carried forward, the v4.2 document, the HSGA v4 governance dashboard, the reference topology, the accelerator console, the SE V-model artifact map and the SUDO Agility Blueprint. The Value Enablement Group, LLC.</div></footer>
 
 <script>
 /* ===================== DATA ===================== */
@@ -678,13 +822,13 @@ const LAYERS = [
   {id:'L1', name:'Physical & operational holons', sub:'Ground truth', z:'gray', ov:'reuse'}
 ];
 const LAYER_BLURB = {
-  L7:'Your ERP, PLM, BI and compliance applications. They keep owning transactions; they consume governed outputs.',
-  L6:'Where people meet the system: workflow, approval, validation views and human performance monitoring.',
-  L5:'The canonical rulebook: ontology, SHACL shapes, SWRL rules, deontic norms, plus change governance.',
-  L4:'Governed knowledge graph, vector search, lakehouse, metric layer and catalog.',
-  L3:'The gateway holon. Every request passes six staged checks before an agent acts.',
-  L2:'Adapters, streams and pipelines that normalize signals from source systems.',
-  L1:'Equipment, sensors and operational systems of record. The ground truth the rest represents.'
+  L7:'Your ERP, PLM, BI and compliance applications. They keep owning transactions; they consume governed outputs. Model M: Y, the output space.',
+  L6:'Where people meet the system: workflow, approval, validation views and human performance monitoring. Model M: Λ, the output function.',
+  L5:'The canonical rulebook: ontology, SHACL shapes, SWRL rules, deontic norms, plus change governance. Model M: R, the performance specifications.',
+  L4:'Governed knowledge graph, vector search, lakehouse, metric layer and catalog. Model M: W, the state space.',
+  L3:'The gateway holon. Every request passes seven staged checks, stages 0 to 6, before an agent acts. Model M: Δ, the transition function.',
+  L2:'Adapters, streams and pipelines that normalize signals from source systems. Model M: S, the admissible stimuli.',
+  L1:'Equipment, sensors and operational systems of record. The ground truth the rest represents. Model M: X, the input space.'
 };
 
 const CELLS = [];
@@ -702,7 +846,7 @@ C('qcc','L7','add','Custom app','pink','Quality & compliance command center','Au
 C('orch','L6','reuse','Vendor / OOTB','green','Workflow & orchestration platform','Routes tasks and approvals','Approvals use the workflow tool you already have. Each approval leaves a signed record with a timestamp and a reason.','Triggered by L3 PEP human-in-the-loop events. Routes to the right role through ontological RBAC. Emits compliant e-signature records.',['RBAC','e-signature'],['hitlpane','pde']);
 C('agentwidget','L6','reuse','Vendor / OOTB','green','AI agent task widget','Status and trust per agent','See what each AI agent is doing and whether its trust score is healthy.','Reads breaker state, decision trees and trust scores from the Trust Circuit Breaker and model registry via REST.',['REST'],['cb','mtbh']);
 C('shaclviewer','L6','add','Custom app','green','SHACL validation viewer','Traffic-light view of rule results','A red/amber/green view of rule checks. Click to see which rule failed and on what record.','Translates raw SHACL validation reports into a traffic-light UI with drill-down to the violated constraint and affected triple.',['SHACL'],['shacl','qcc']);
-C('hitlpane','L6','add','Custom app','green','HITL intervention pane','Review before an irreversible step','Reviewers see current state beside proposed state, with the impacts highlighted, and must give a reason to override.','Side-by-side comparison with highlighted Wymore delta impacts. Receives payload from the Simplex Action Gateway and writes the approval record to the Governance Named Graph.',['Wymore M'],['simplex','orch']);
+C('hitlpane','L6','add','Custom app','green','HITL intervention pane','Review before an irreversible step','Reviewers see current state beside proposed state, with the impacts highlighted, and must give a reason to override.','Side-by-side comparison with highlighted Model M delta impacts. Receives payload from the Simplex Action Gateway and writes the approval record to the Governance Named Graph.',['Model M'],['simplex','orch']);
 C('ontoexplorer','L6','add','Custom app','green','Ontology & context explorer','See how a concept connects','Follow a business term across departments to see where it is defined and used.','Visual tree explorer. Governance personas trace a concept across domains through the mapping graph.',['OWL','SKOS'],['mapgraph','ontology']);
 C('hpm','L6','add','Custom app','green','Human performance monitor','Fatigue, trust and workload of reviewers','Protects review quality. It notices when reviewers are tired or rubber-stamping and rebalances work.','Real-time fatigue score, trust-calibration status and decision-accuracy trend per persona. Enforces mandatory breaks and workload rebalancing.',['Human-AI teaming'],['teaming']);
 
@@ -723,7 +867,7 @@ C('metric','L4','reuse','Open source / vendor','blue','Governed semantic metric 
 C('catalog','L4','reuse','Open source / vendor','blue','Metadata catalog & lineage','Where data came from','See where a number on a dashboard originally came from.','Automated discovery, business glossary linkage and provenance from source system to dashboard cell. Feeds the Lineage Ingestion Agents.',['OpenLineage'],['lineageagent','gov-data']);
 
 /* ---- L3 ---- */
-C('rdsg','L3','add','Proprietary pattern','blue','RDSG gateway engine','Six staged checks before any action','Every request is checked against context, structure, time-based rules and safety before an AI agent or system acts.','Requirements-Driven Semantic Gateway: Stage 0 context bundle, then ontology resolution, SHACL, SWRL, PEP orchestration and compiled AI directive. STPA/STAMP safety is built in as invariants.',['STPA/STAMP','SHACL','SWRL'],['shacl','swrl','pde','facade','uca']);
+C('rdsg','L3','add','Proprietary pattern','blue','RDSG gateway engine','Seven staged checks before any action','Every request is checked against context, structure, time-based rules and safety before an AI agent or system acts.','Requirements Driven Semantic Gateway: stage 0 context bundle (RCB), 1 SHACL, 2 SWRL, 3 PEP, 4 UCA hold at the Simplex gate, 5 compiled AI directive, 6 facade check with the trust score and audit record. STPA/STAMP safety is built in as invariants.',['STPA/STAMP','SHACL','SWRL'],['shacl','swrl','pde','facade','uca']);
 C('pde','L3','add','Open source','red','Policy decision engine','Attribute-based access on every call','Access decisions follow the same roles and permissions the ontology defines, on every cross-system call.','Attribute-based access control derived from ontological role definitions. Rego bundles are compiled from canonical rules.',['OPA/Rego','ABAC'],['projagents','orch']);
 C('uca','L3','add','Proprietary method','red','Safety / UCA specification','Safe states for autonomous actions','Defines what the system must never do on its own near a high-consequence step.','Formal safety invariants from STPA/STAMP: unsafe control actions, reversibility PEP and safe-state index.',['STPA','STAMP'],['rdsg','simplex']);
 C('cb','L3','add','Proprietary pattern','red','Trust circuit breaker','Trips before a bad action runs','Like an electrical breaker for AI: if trust drops, the action stops and a person is asked.','Five layers per agent: reference standard, 5D measurement under 10 ms, statistical process control, holonic immune response, PROV-O audit trail.',['SPC','PROV-O'],['mtbh','agentfabric','hitlpane']);
@@ -768,7 +912,7 @@ C('gov-data','G','add','Governance domain','purple','Data governance','Catalog, 
 C('gov-sem','G','add','Governance domain','purple','Semantic governance','DEV / STG / PRD for meaning','How the shared vocabulary is built, reconciled and published.','Ontology registry, SHACL validator, alignment map, change log. Reconciliation of top-down and bottom-up in STG via R2RML.',['R2RML'],['ontology','mapgraph']);
 C('gov-analytic','G','add','Governance domain','purple','Analytic governance','Valid, reproducible analytics','Analytics you can reproduce and defend.','Policy enforcement for statistical validity, confidence intervals and reproducibility. Model registry, semantic layer, certification.',['Model registry'],['metric','bi']);
 C('gov-ai','G','add','Governance domain','purple','AI / trust governance','Deontic norms for AI','Rules for AI aligned to regulation and your own risk appetite.','LKIF deontic norms, EU AI Act and NIST AI RMF alignment. Trust circuit breaker, model card, risk scanner, audit log.',['EU AI Act','NIST AI RMF'],['cb','deontic']);
-C('gov-decision','G','add','Governance domain','pink','Decision governance','Tiered decisions with norms','Different decisions get different speed and scrutiny.','Multi-tier decision architecture plus LKIF norms applied to FP&A and financial decisions.',['LKIF'],['deontic','mtbh']);
+
 
 /* index and helpers */
 const BY = Object.fromEntries(CELLS.map(c=>[c.id,c]));
@@ -778,7 +922,7 @@ const ZNAME = {blue:'Semantic core & gateway',amber:'Agentic fabric',red:'Trust 
 const IDEAS = [
   {z:'blue',ico:'1',t:'Insulation, not integration',p:'A persistent mapping graph sits between enterprise meaning and system reality. When a legacy system changes, one mapping changes. No point-to-point links to the upper ontology are ever created.',c:'mapgraph'},
   {z:'purple',ico:'2',t:'Define once, compile everywhere',p:'Rules live as SHACL, SWRL and deontic norms. Projection agents compile them into SQL, Rego, vector filters and agent guardrails, so enforcement is fast and tool-native.',c:'projagents'},
-  {z:'red',ico:'3',t:'Governance at every boundary',p:'Each layer boundary is a checkpoint run by the gateway holon, not a plain data hop. Six staged checks run before an AI agent or system acts.',c:'rdsg'},
+  {z:'red',ico:'3',t:'Governance at every boundary',p:'Each layer boundary is a checkpoint run by the gateway holon, not a plain data hop. Seven staged checks run before an AI agent or system acts.',c:'rdsg'},
   {z:'green',ico:'4',t:'People stay in the loop',p:'One cycle (observe, reason, propose, human review, adapt) is applied at six points. The humans doing the review are monitored for fatigue and over-trust.',c:'hitlpane'},
   {z:'amber',ico:'5',t:'Trust is measured',p:'Each agent has a five-dimension trust score. When it dips, a circuit breaker trips and the action routes to a person. Irreversible actions need explicit authorization.',c:'cb'}
 ];
@@ -804,13 +948,13 @@ const HOLON3 = [
 const HOLARCHY = [
   ['L1','Knowledge holon','Vocabulary, taxonomy, ontology, schema, vector DB, governed by SHACL/SWRL and ORSD/KGCL.'],
   ['L2','Domain holon','Component ontology plus its agent, vector DB and policy enforcement points.'],
-  ['L3','Gateway holon','The RDSG gateway: six stages of requirement-grounded, safety-governed traversal.'],
+  ['L3','Gateway holon','The RDSG gateway: seven stages (0 to 6) of requirement-grounded, safety-governed traversal.'],
   ['L4','Enterprise holarchy','Federated governance, service portfolio and the continuous engineering loop.'],
   ['MED','Mediation holon (lateral)','Not a fifth rung. It threads across all levels to insulate top-down from bottom-up.']
 ];
 
 /* ===================== WALKTHROUGH ===================== */
-const STAGE_PIPE = ['Request','Stage 0 · Context','Step 1 · Ontology','Step 2 · SHACL','Step 3 · SWRL','Step 4 · PEPs','Step 5 · Directive','Agent acts','Gate & learn'];
+const STAGE_PIPE = ['Request','Stage 0 · RCB','Stage 1 · SHACL','Stage 2 · SWRL','Stage 3 · PEP','Stage 4 · UCA','Stage 5 · Directive','Agent acts','Stage 6 · Facade','Learn'];
 const STEPS = [
   {k:'Request arrives', tag:'L7 → L6', pipe:[0], z:'gray',
    lead:'A user in a workflow tool asks the AI assistant: "Publish the revised eligibility rule to the downstream systems."',
@@ -818,55 +962,55 @@ const STEPS = [
    tech:'Event admitted only after binding to an authorized persona via ontological RBAC. Unauthenticated events are rejected at L6. Workflow platform emits the task.',
    legacy:'Your workflow and BI tools are unchanged. The scaffold attaches identity and role through the ontology.',
    lit:{L7:['bi','intelapp'],L6:['orch','agentwidget'],L3:['pde']}},
-  {k:'Context bundle assembled', tag:'Stage 0 · RCB', pipe:[1], z:'purple',
-   lead:'The request is broken into who, what, when, where and why.',
-   biz:'The system works out the full situation behind the question: who is asking, for what purpose, in which region and by when. It activates the right departmental areas of knowledge.',
-   tech:'Requirement Context Bundle assembly with WHO/WHAT/WHEN/WHERE/WHY relevancy dimensions, UCA profile and safe-state index. Domain holons activated. Context instantiation, not input transformation.',
-   legacy:'No call is made to legacy systems yet. Context comes from the knowledge layer.',
-   lit:{L3:['rdsg','uca'],X:['virt'],L4:['namedgraphs']}},
-  {k:'Entities are grounded', tag:'Step 1 · Ontology resolution', pipe:[2], z:'blue',
-   lead:'"Eligibility rule" and "downstream systems" are resolved to real, specific things.',
-   biz:'The system pins down exactly which rule and which systems you mean, even though each system calls them something different.',
-   tech:'Entity grounding through the mapping graph and Identity & URI Resolution Registry. Mappings below the confidence threshold stay in draft and are not eligible for RCB assembly. Retrieved chunks are anchored via the RAG Anchor Index.',
-   legacy:'This is where legacy vocabulary is translated. Each system keeps its own names; the mapping graph holds the correspondences.',
-   lit:{MED:['mapgraph','uriregistry','ragindex','corr6'],L4:['triplestore','vector'],L5:['ontology'],L1:['srcsys']}},
-  {k:'Structure is validated', tag:'Step 2 · SHACL', pipe:[3], z:'blue',
+  {k:'Context is assembled and terms are grounded', tag:'Stage 0 · RCB', pipe:[1], z:'purple',
+   lead:'The request is broken into who, what, when, where and why, and its terms are tied to real things.',
+   biz:'The system works out the full situation behind the question: who is asking, for what purpose, in which region and by when. "Eligibility rule" and "downstream systems" are pinned to the specific rule and systems meant, even though each system names them differently.',
+   tech:'Requirement Context Bundle assembly with WHO, WHAT, WHEN, WHERE and WHY relevancy dimensions; domain holons activated. Entities are grounded through the mapping graph and the Identity and URI Resolution Registry; mappings below the confidence threshold stay in draft and are not eligible. For a conversational request the Context Engine supplies what stage 0 needs (proposed, D17).',
+   legacy:'No call is made to legacy systems yet. Context comes from the knowledge layer; legacy vocabulary is translated through the mapping graph, which holds the correspondences.',
+   lit:{L3:['rdsg','uca'],MED:['mapgraph','uriregistry','ragindex','corr6'],L4:['namedgraphs','triplestore','vector'],L5:['ontology'],X:['virt'],L1:['srcsys']}},
+  {k:'Structure is validated', tag:'Stage 1 · SHACL', pipe:[2], z:'blue',
    lead:'The proposed change is checked against the structural rules of every domain it touches.',
    biz:'Does the new rule have all required parts and fit the allowed shape? Critical problems stop the change here and go to the owning team.',
-   tech:'SHACL shapes of all activated domain holons are evaluated against the proposed state transition. Compliance-critical violations halt and route to the Domain Governance Team. Canonical shapes were compiled outward, so evaluation avoids graph reasoning.',
+   tech:'SHACL shapes of all activated domain holons (212+ shapes in the reference set) are evaluated against the proposed state transition. Compliance-critical violations halt and route to the Domain Governance Team. Canonical shapes were compiled outward, so evaluation avoids graph reasoning.',
    legacy:'The same canonical rule is also enforced inside legacy tools as compiled checks, such as dbt tests or SQL constraints.',
    lit:{L5:['shacl'],L3:['rdsg','projruntime'],MED:['projagents'],L6:['shaclviewer']}},
-  {k:'Time-aware rules run', tag:'Step 3 · SWRL', pipe:[4], z:'blue',
+  {k:'Time-aware rules run', tag:'Stage 2 · SWRL', pipe:[3], z:'blue',
    lead:'Is the change valid at this moment?',
-   biz:'Some rules depend on dates: effective periods, approval windows, expiry. This step checks that the change is valid now, not only valid in form.',
-   tech:'SWRL temporal rules, classed as requirement, temporal and unsafe-control-action rules. Qualification windows, specification expiration and retest intervals applied during traversal.',
+   biz:'Some rules depend on dates: effective periods, approval windows, expiry. This step checks that the change is valid now, not only valid in form, so expired constraints are never applied.',
+   tech:'SWRL temporal rules (96+ in the reference set), classed as requirement, temporal and unsafe-control-action rules. Qualification windows, specification expiration and retest intervals applied during traversal; rule and parameter versions are resolved for the question date.',
    legacy:'Time rules live once in the rulebook instead of being re-implemented in each system.',
    lit:{L5:['swrl','deontic'],L3:['rdsg','uca']}},
-  {k:'Policy points decide', tag:'Step 4 · PEP orchestration', pipe:[5], z:'red',
-   lead:'Compliance, risk, legal, security, data and AI-governance policy points all weigh in.',
-   biz:'Policy owners\' rules are applied together. A reversibility check asks whether the action can be undone. If not, extra approval is required later.',
-   tech:'PEP orchestration across compliance, risk, legal, security, data governance and AI governance, plus a reversibility PEP. Rule content is authored and harmonized in the governance repository. Policy Decision Engine applies attribute-based access.',
+  {k:'Policy points decide', tag:'Stage 3 · PEP', pipe:[4], z:'red',
+   lead:'The four governance domains are checked to confirm they permit this for this person and purpose.',
+   biz:'Policy owners\' rules are applied together. A person is involved where jurisdictions conflict: those cases go to the Enterprise Governance Council.',
+   tech:'PEP orchestration across the four governance domains for this person and purpose, plus the reversibility check. Rule content is authored and harmonized in the governance repository; the Policy Decision Engine applies attribute-based access. Cross-jurisdiction conflicts route to the Enterprise Governance Council (human part).',
    legacy:'Policy decisions are made centrally and enforced where the data sits.',
    lit:{L3:['pde','rdsg'],MED:['govrepo','harmonize'],L5:['deontic']}},
-  {k:'Directive is compiled', tag:'Step 5 · CAD', pipe:[6], z:'purple',
+  {k:'Unsafe or irreversible action is held', tag:'Stage 4 · UCA', pipe:[5], z:'red',
+   lead:'Publishing to systems of record cannot be silently undone, so a person must authorize it.',
+   biz:'A named reviewer sees the current state beside the proposed change, confirms with a reason, and only then does it continue. Everything is logged permanently.',
+   tech:'Unsafe and irreversible actions are held at the Simplex Action Gateway for human authorization (human part). Five-step handshake: block and characterize, route to an authorized role, confirm with attestation, validate the token (identity, scope, freshness), execute and log immutably. The Safety Reviewer decides.',
+   legacy:'The only write into a legacy system is this governed, audited one, through the system\'s own API.',
+   lit:{L3:['simplex','uca'],L6:['hitlpane','orch','hpm'],L7:['erp','plm'],X:['virt']}},
+  {k:'Directive is compiled', tag:'Stage 5 · Directive', pipe:[6], z:'purple',
    lead:'Everything the agent may and may not do is condensed into one bounded instruction.',
-   biz:'The agent receives a clear brief with the guardrails already applied. The delivery gate checks the result against the acceptance criteria and sends it back if it falls short.',
-   tech:'Compiled AI Directive synthesized from governance outputs. Service facade (Zone 4) evaluates acceptance criteria. On failure the loop returns to Step 1.',
-   legacy:'Agents never receive raw access to legacy systems. They receive a bounded, compiled directive.',
+   biz:'The agent receives a clear brief with the guardrails already applied.',
+   tech:'A compiled AI Directive carrying guardrails is synthesized from the governance outputs. Agents never receive raw access to legacy systems; they receive a bounded, compiled directive.',
+   legacy:'Agents never get raw access to legacy systems. They receive a bounded, compiled directive.',
    lit:{L3:['facade','rdsg'],X:['virt','agentfabric']}},
   {k:'Agent acts with a trust score', tag:'Agent zone', pipe:[7], z:'amber',
    lead:'The agent reasons inside its guardrails while the breaker watches.',
    biz:'The assistant prepares the change. Its response carries a trust score. If trust drops, the system pauses and asks a person.',
-   tech:'Domain reasoning and RAG grounding agents run against domain vector DBs. The circuit breaker scores five dimensions in under 10 ms, with SPC charts. MTBH attached to every response. Quarantined outputs are excluded from training data.',
+   tech:'Domain reasoning and RAG grounding agents run against domain vector stores. The circuit breaker validates the agent\'s inferences and drafted answers and returns PASS, COMPLY, FREEZE or HALT; trust is scored on five dimensions. MTBH is attached to every response. Quarantined outputs are excluded from training data.',
    legacy:'Agents read through the governed query path, not directly from source tables.',
    lit:{X:['agentfabric','mtbh','aegis'],L3:['cb'],L4:['vector','triplestore'],L6:['agentwidget']}},
-  {k:'Irreversible step is gated', tag:'Simplex action gate', pipe:[8], z:'red',
-   lead:'Publishing to systems of record cannot be silently undone, so a person must authorize it.',
-   biz:'A named reviewer sees the current state beside the proposed change, confirms with a reason, and only then does it go live. Everything is logged permanently.',
-   tech:'Five-step handshake: block and characterize, route to authorized role, confirm with attestation, validate token (identity, scope, freshness), execute and log immutably. Write-back to ERP/PLM only through the Virtualization Layer.',
-   legacy:'The only write into a legacy system is this governed, audited one, through the system\'s own API.',
-   lit:{L3:['simplex','uca'],L6:['hitlpane','orch','hpm'],L7:['erp','plm'],X:['virt']}},
-  {k:'The system learns', tag:'Observe · Reason · Adapt', pipe:[8], z:'green',
+  {k:'Result is checked and recorded', tag:'Stage 6 · Facade', pipe:[8], z:'red',
+   lead:'The delivery gate checks the result against the acceptance criteria before anyone sees it.',
+   biz:'The result is checked against what was asked for and sent back if it falls short. A passing result is released; a failing one is held and a person is told. Every decision is written to the audit record.',
+   tech:'The facade checks acceptance criteria, applies the five-dimension trust score, commits the audit record to the Governance Named Graph and quarantines tripped outputs (human part: low-trust outputs go to the Domain Governance Team). On failure the loop returns to stage 1.',
+   legacy:'Nothing reaches a legacy system until this gate passes.',
+   lit:{L3:['facade','cb','rdsg'],L4:['namedgraphs'],L6:['hitlpane']}},
+  {k:'The system learns', tag:'Observe · Reason · Adapt', pipe:[9], z:'green',
    lead:'Outcomes feed back so the scaffold adapts without a manual re-mapping project.',
    biz:'What happened is observed, drift is flagged, and proposed improvements go to the owning team for approval. Nothing changes silently.',
    tech:'Lineage ingestion agents detect schema drift and update the mapping graph. Proposed changes pass HITL review and are recorded as KGCL versions. Trip events and human decisions feed trust calibration and competency maintenance.',
@@ -880,7 +1024,6 @@ const GDOM = {
   'gov-sem':{t:'Semantic governance',z:'purple',caps:[['DEV: construction','Domain holons built and tested; vendor tool management; agent development'],['STG: reconciliation','Top-down and bottom-up reconciled; R2RML generation; closed-loop knowledge extension'],['PRD: production','Composed holons published; semantic search, conversational search, agent federation'],['Ontology registry','Versioned, with deprecation without deletion'],['Alignment map','Correspondences to third-party ontologies'],['Change log','KGCL records for every change']]},
   'gov-analytic':{t:'Analytic governance',z:'purple',caps:[['Statistical validity','Policy enforcement for analytic quality'],['Confidence intervals','Reported with every analytic output'],['Reproducibility','Analyses can be re-run and defended'],['Model registry','Registered, versioned, certified models'],['Semantic layer','Metrics defined once'],['Certification','Dashboards certified before use']]},
   'gov-ai':{t:'AI / trust governance',z:'purple',caps:[['Deontic norms','Obligation, permission, prohibition, violation, sanction'],['Regulatory alignment','EU AI Act and NIST AI RMF'],['Trust circuit breaker','Measured trust with automatic suspension'],['Model card','Documented purpose, limits and lineage'],['Risk scanner','Proactive risk detection'],['Audit log','Append-only, provenance-complete']]},
-  'gov-decision':{t:'Decision governance',z:'pink',caps:[['Tier 1: operational','Seconds to minutes; engages L1 and L2 holons; cached domain rules, no full mapping traversal'],['Tier 2: tactical','Hours to days; engages L2 and L3 holons'],['Tier 3: strategic','Weeks to quarters; engages the enterprise holarchy; full federated traversal'],['LKIF norms','Applied to FP&A and financial decisions, for example SOX obligations and permitted variance ranges']]}
 };
 const COMPILE_PIPE = [
   {z:'purple',t:'Canonical rule',d:'SHACL, SWRL, deontic norm, version-controlled by domain teams'},
@@ -1033,7 +1176,7 @@ const GLOSS = [
  ['Holarchy','','A nested structure of holons. Local self-governance plus global interoperability through shared protocols.'],
  ['Mediation holon (SAML)','','A lateral holon holding the persistent mapping graph. It insulates the top-down ontology from bottom-up systems.'],
  ['Mapping graph','','Governed correspondence assertions with confidence and provenance. Covers, but is not confined to: ontologies to RDF schemas, ontologies to third-party ontologies, core to customer vocabularies, taxonomies and ontologies, and operational ontologies to domain-specific ontologies.'],
- ['RDSG','Requirements-Driven Semantic Gateway','The six-stage, safety-governed pipeline every request traverses.'],
+ ['RDSG','Requirements Driven Semantic Gateway','The seven-stage (0 to 6), safety-governed pipeline every request traverses.'],
  ['RCB','Requirement Context Bundle','The assembled WHO, WHAT, WHEN, WHERE and WHY context for a request.'],
  ['CAD','Compiled AI Directive','The bounded instruction the agent receives after governance is applied.'],
  ['PEP','Policy Enforcement Point','A control point where a policy decision is applied.'],
@@ -1052,10 +1195,32 @@ const GLOSS = [
  ['SSOT','Single source of truth','Here: the canonical rule registry.'],
  ['SUDO','Sense, Understand, Decide, Observe/Act','A biomimetic decision loop built on a governed knowledge layer.'],
  ['Digital thread','','Traceable link from requirement to asset, spanning ALM and PLM.'],
- ['Wymore M','','System model M = (X, Y, W, S, D, L, R) used to describe each layer\'s inputs, outputs, state and rules.']
+ ["Semantic Architecture", "HSGA", "The name used for the Holonic Semantic Governance Architecture in titles. The acronym HSGA remains in the document and in file names."],
+ ["SKL", "Semantic knowledge layer", "The governed source of meaning that publishes to downstream consumers. Meaning is authored here and compiled for each consumer."],
+ ["Context Engine", "", "The outbound semantic service for conversations: eight services and a coordinator that turn a question into governed context. Not a thirteenth baseline service."],
+ ["Front door", "", "One of the five entry points to the knowledge: search-gateway, assemble-answer, generate-answer, serve-tools (MCP) and serve-graph."],
+ ["Dr, Ds, Db", "Distances", "Measures of how far a drafted answer is from tolerance on relevancy, structure and grounding, checked before release."],
+ ["PASS, COMPLY, FREEZE, HALT", "Circuit breaker verdicts", "Released; held for correction; held for the human trustee; blocked."],
+ ["Six asset types", "", "Vocabulary, taxonomy, ontology, lexicon, mapping and glossary."],
+ ["Lexicon", "", "A scoped graph of labels and customer terms, held beside the core rather than in it."],
+ ["Digital Asset", "", "A description of a document or content item: owner, classification, source system, access URL and the concepts it is about."],
+ ["Vizier", "", "The people-analytics platform and the first publishing target. Replaces the earlier spelling Visier."],
+ ["Vee", "", "The agent inside Vizier. Three patterns govern how it relates to the SKL."],
+ ["MetricFlow", "", "dbt's engine that generates SQL for a metric request. Apache 2.0 licensed since v0.209.0 (October 2025)."],
+ ["OSI", "Open Semantic Interchange", "A neutral YAML format for semantic definitions. Here it is an export from the SKL, not the source."],
+ ["Semantic view", "", "A Snowflake object that describes business entities, metrics and relationships for text-to-SQL. Generated from the SKL release."],
+ ["Cortex", "Snowflake Cortex", "Snowflake's agent and search services. Cortex Agents execute questions; the SKL configures them and checks their answers."],
+ ["Release train", "", "The eight-stage pipeline that compiles, deploys, evaluates, promotes and reads back approved changes."],
+ ["Notify then pull", "", "Events carry only a URI and a version; the consumer then fetches the content from the facade under access control."],
+ ["D17 to D31", "Decision register", "The decisions the document leaves open or proposes, including the Context Engine interface (D17) and Model M lineage (D31)."],
+
+ ['Model M','Wallk and Wach, 2026','System model M = (X, Y, W, S, Δ, Λ, R), a Wymore-derived model. R, the performance specification set, is inside the tuple: a transition completes only if R is satisfied. L5 authors R, L3 enforces it, and the AI circuit breaker is the runtime enforcement.']
 ];
 const SOURCES = [
- ['Holonic Semantic Governance Architecture v4.2 (PDF)','Full theory and reference diagram set: holonic levels, mediation holon, compiled governance, RDSG, governance model, standards, Section 13 diagrams.'],
+ ["HSGA v6.1 Architecture Document (15 November 2026)", "The current architecture: seven layers, four governance domains, six asset types, the seven-stage gateway, Model M, conversational AI support (section 16) and the addenda."],
+ ["SKL Downstream Integration: Snowflake, Cortex and LangSmith (PDF)", "The SKL as provider: three paths, ten services behind one facade, five orchestration tiers, the release train, vendor independence and six increments."],
+ ["TB-07b rev 2: Wymore / Control Theory (draft, November 2026)", "Model M lineage, R inside the tuple, and the mapping to the AI Circuit Breaker."],
+ ['Holonic Semantic Governance Architecture v4.2 (PDF, earlier edition)','Full theory and reference diagram set: holonic levels, mediation holon, compiled governance, RDSG, governance model, standards, Section 13 diagrams.'],
  ['Holonic Semantic Architecture v4 (HTML dashboard)','Seven-layer holarchy with components typed as OOTB, custom or open standard, governance domains, human-in-the-loop checkpoints, personas.'],
  ['HSGA Reference Architecture (HTML)','Reference topology poster: zones, pipelines, circuit breaker, AEGIS, human-AI teaming, PLM assessment.'],
  ['Accelerator console (HTML)','Six accelerators on one governance spine, prototyped for a PEO scenario. All data illustrative.'],
@@ -1091,8 +1256,8 @@ const SVCMETA = {
   map:['mapgraph','shacl','kgcl','harmonize','govrepo','uriregistry']},
  outbound:{z:'coral',title:'Outbound services',tag:'Serve',
   lead:'Makes approved terminology usable at run time and in downstream tools, without making the core carry it. One contract, one adapter per target.',
-  biz:'One approved term behaves the same way in Compass, in the agents built with Copilot and other LLMs, in search, in partner APIs and in Visier. Downstream tools consume what is published and never edit it. If a copy ever differs from the source, that is a defect to fix, not a competing opinion.',
-  tech:'Label resolution answers from a derived index rebuilt on each release, never from the ontology graphs on the hot path. Publishing runs publish, validate, reconcile, status and rollback, with a Visier adapter that stamps the SKL ID and version on every published object.',
+  biz:'One approved term behaves the same way in Compass, in the agents built with Copilot and other LLMs, in search, in partner APIs and in Vizier. Downstream tools consume what is published and never edit it. If a copy ever differs from the source, that is a defect to fix, not a competing opinion.',
+  tech:'Label resolution answers from a derived index rebuilt on each release, never from the ontology graphs on the hot path. Publishing runs publish, validate, reconcile, status and rollback, with a Vizier adapter that stamps the SKL ID and version on every published object.',
   map:['projagents','projruntime','virt','erp','bi']},
  common:{z:'red',title:'Common services',tag:'Shared by all three',
   lead:'Two services every other service calls, so access and observability are uniform.',
@@ -1229,7 +1394,7 @@ const ROLES = [
  ['Semantic architect','SKL structure, modeling standards, the publishing contract, label architecture, triage rules, naming and ID conventions, the multi-parent rule'],
  ['Domain stewards (HR, benefits, compliance)','Meaning and correctness of terms, rules, calculations and definitions; match relations; core change requests'],
  ['Semantic engineers','The SKL platform, lexicon builder, resolution service, review service, publishing services and per-target adapters'],
- ['Visier model developer','Applying published releases in Visier and blocking local edits to published objects'],
+ ['Vizier model developer','Applying published releases in Vizier and blocking local edits to published objects'],
  ['Governance council','Approving releases, label promotion, cross-domain conflicts, and customer terms that map to nothing'],
  ['Ops review lead','Reviewer capacity, service levels, calibration and training'],
  ['Ops reviewers','Deciding candidates within their scope in the review screens'],
@@ -1268,12 +1433,12 @@ const MEASURES = [
  'P95 label lookup time; cross-tenant results (target 0)',
  'Share of labels with full provenance (target 100%)',
  'Drift incidents per release; parity-test failures caught before publish',
- 'Share of Visier semantic objects sourced from the SKL; lead time from approved change to live in Visier'
+ 'Share of Vizier semantic objects sourced from the SKL; lead time from approved change to live in Vizier'
 ];
 const GATES = [
  ['G0','21 Dec 2026','Label architecture decided on benchmark evidence; council seated; naming, ID and multi-parent rules agreed; inbound, processing and publishing contracts published; pilot customer and data permission confirmed'],
  ['G1','8 Mar 2027','All four source types ingested with provenance; no personal-data leaks in the red team; candidates triaged into scoped lexicons; zero customer-driven triples in the core; zero cross-tenant results'],
- ['G2','3 May 2027','Pilot vocabularies live in Visier in one version with parity and reconcile checks clean; pilot lexicon reviewed and published for its tenant'],
+ ['G2','3 May 2027','Pilot vocabularies live in Vizier in one version with parity and reconcile checks clean; pilot lexicon reviewed and published for its tenant'],
  ['G3','24 May 2027','Scale test passed; a second customer onboarded from the playbook with no change to the core; a second target live; runbooks drilled']
 ];
 GLOSS.push(
@@ -1293,7 +1458,7 @@ GLOSS.push(
 );
 SOURCES.push(
  ['Architecture Proposal: Alternate Labels and Customer Terminology (PDF, 31 Oct 2026)','Semantic services baseline, lexicon layer, five-function model, personas and provisioning, operational extensions, operating model, pilot gates.'],
- ['DRAFT Proposal: SKL as Single Source of Truth, Publishing into Visier (PDF, 29 Oct 2026)','SSOT recommendation, authored versus published elements, outbound publishing, target operating model principles and lifecycle.']
+ ['DRAFT Proposal: SKL as Single Source of Truth, Publishing into Vizier (PDF, 29 Oct 2026)','SSOT recommendation, authored versus published elements, outbound publishing, target operating model principles and lifecycle.']
 );
 
 C('lexicon','MED','add','Lexicon layer','blue','Lexicons and resolution index','Customer terms, scoped per tenant','Each customer\'s own words are kept beside the core, never inside it, so search and assistants understand the customer without changing the shared vocabulary.','Scoped lexicon graphs (one per tenant plus a house lexicon) hold SKOS-XL-style label records pointing at core concepts by ID. A derived resolution index answers lookups without querying the ontology graphs.',['SKOS-XL','PROV-O'],['mapgraph','ontology']);
@@ -1416,7 +1581,7 @@ GLOSS.push(
  ['Copilot','','LLM tooling used to build agents.'],
  ['HRScale','','A consumer of governed terms named in the SKL proposal.'],
  ['SAP / Salesforce / SharePoint / Workday','','The ERP, CRM, CMS and HCM systems reached through the API layer.'],
- ['Visier','','People-analytics platform; the first publishing target in the SKL proposal.'],
+ ['Vizier','','People-analytics platform; the first publishing target in the SKL proposal.'],
  // specialist terms
  ['Adapter','','The per-system or per-target component that translates a service contract into that system\'s API.'],
  ['Agentic fabric','','The set of governed agent roles that all follow the observe, reason, propose, review, adapt loop.'],
@@ -1488,6 +1653,8 @@ const NAV=[
  {id:'map',l:'Architecture map'},
  {id:'walkthrough',l:'Walkthrough'},
  {id:'gov',l:'Governance & trust'},
+ {id:'convai',l:'Conversational AI'},
+ {id:'down',l:'Downstream integration'},
  {id:'apps',l:'Applications'},
  {id:'opmodel',l:'Operating model'},
  {id:'gloss',l:'Glossary & sources'}
@@ -1524,7 +1691,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); i
 function setAud(a){
   S.aud=a; try{localStorage.setItem('hsga-aud',a);}catch(e){}
   $$('[data-aud]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aud===a));
-  renderOverviewAud(); renderDetail(); renderWalk(); renderServices(); renderGdom();
+  renderOverviewAud(); renderDetail(); renderWalk(); renderServices(); renderGdom(); if(typeof renderNew==='function') renderNew();
 }
 $$('[data-aud]').forEach(b=>b.onclick=()=>setAud(b.dataset.aud));
 
@@ -1540,7 +1707,7 @@ function scaffoldSVG(){
   <path d="M280 56 V70" stroke="var(--faint)" stroke-width="1.5" marker-end="url(#ah)"/>
   <rect x="24" y="72" width="512" height="152" rx="14" fill="none" stroke="var(--blue-600)" stroke-width="1.6"/>
   ${t(40,90,'THE SCAFFOLD (what you add)','var(--blue-600)',10.5,600,'start')}
-  <g data-open="rdsg" style="cursor:pointer">${box(40,100,152,112,'blue',false)}${t(116,122,'Gateway','var(--blue-800)',13,700)}${t(116,140,'Six staged checks','var(--blue-600)',10.5)}${t(116,155,'before any agent','var(--blue-600)',10.5)}${t(116,170,'or system acts','var(--blue-600)',10.5)}</g>
+  <g data-open="rdsg" style="cursor:pointer">${box(40,100,152,112,'blue',false)}${t(116,122,'Gateway','var(--blue-800)',13,700)}${t(116,140,'Seven staged checks','var(--blue-600)',10.5)}${t(116,155,'before any agent','var(--blue-600)',10.5)}${t(116,170,'or system acts','var(--blue-600)',10.5)}</g>
   <g data-open="shacl" style="cursor:pointer">${box(204,100,152,112,'purple',false)}${t(280,122,'Rulebook','var(--purple-800)',13,700)}${t(280,140,'Rules written once:','var(--purple-600)',10.5)}${t(280,155,'SHACL, SWRL, norms','var(--purple-600)',10.5)}${t(280,170,'compiled to each tool','var(--purple-600)',10.5)}</g>
   <g data-open="cb" style="cursor:pointer">${box(368,100,152,112,'red',false)}${t(444,122,'Trust & humans','var(--red-800)',13,700)}${t(444,140,'Circuit breaker,','var(--red-600)',10.5)}${t(444,155,'approvals, audit','var(--red-600)',10.5)}${t(444,170,'for risky actions','var(--red-600)',10.5)}</g>
   <path d="M280 226 V240" stroke="var(--faint)" stroke-width="1.5" marker-end="url(#ah)"/>
@@ -1815,7 +1982,7 @@ function svcFlowSVG(){
   ${svArrow(612,95,638,95)}
   ${box('outbound',640,190,SV_LINES.outbound)}
   ${svArrow(832,95,858,95)}
-  ${svR(860,20,92,150,'gray',true)}${svT(906,44,'Targets','var(--gray-800)',12,600)}${['Compass','Agents','Visier','SAP · Workday','Partner APIs'].map((s,i)=>svT(906,70+i*20,s,'var(--gray-600)',10.5)).join('')}
+  ${svR(860,20,92,150,'gray',true)}${svT(906,44,'Targets','var(--gray-800)',12,600)}${['Compass','Agents','Vizier','SAP · Workday','Partner APIs'].map((s,i)=>svT(906,70+i*20,s,'var(--gray-600)',10.5)).join('')}
   ${svT(906,188,'status only back','var(--muted)',9.5)}
   ${svR(160,186,670,52,'blue')}${svT(495,206,'Shared warehouse','var(--blue-800)',13,700)}${svT(495,222,'raw landing · candidates · lexicons · customer extensions · resolution index · change records','var(--blue-600)',10.5)}${svT(495,234,'Core and domain graphs are read only','var(--blue-600)',9.5)}
   <g data-svc="common">${svR(160,248,670,38,'red')}${svT(495,265,'Common services','var(--red-800)',12,700)}${svT(495,279,'policy decision before every read or write · telemetry from every service','var(--red-600)',10.5)}</g>
@@ -1868,8 +2035,8 @@ function renderServices(){
     <div class="sec"><h3>The warehouse: each kind of content in its own store</h3><div class="card scroll-x"><table class="t"><tr><th>Store</th><th>Holds</th><th>Written by</th><th>Release behavior</th></tr>${STORES.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</table></div></div>`;
   } else if(k==='outbound'){
     h+=`<div class="sec"><h3>Label resolution</h3>${resolverHtml()}</div>
-    <div class="sec"><h3>Publishing: one contract, one adapter per target</h3>${pipeHtml(PUB_STEPS,'coral')}<p class="note">Targets consume and never edit. Any difference found on read-back is drift and is corrected in the SKL. For Visier, each member shows the tenant's approved label where one exists and the preferred label otherwise (proposed rule, to be confirmed). The full set of alternate labels never leaves the SKL.</p></div>
-    <div class="sec"><h3>What is authored and what is published</h3><div class="card scroll-x"><table class="t"><tr><th>Element</th><th>Authored in the SKL as</th><th>Published to Visier as</th><th>Note</th></tr>${AUTHPUB.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</table></div></div>`;
+    <div class="sec"><h3>Publishing: one contract, one adapter per target</h3>${pipeHtml(PUB_STEPS,'coral')}<p class="note">Targets consume and never edit. Any difference found on read-back is drift and is corrected in the SKL. For Vizier, each member shows the tenant's approved label where one exists and the preferred label otherwise (proposed rule, to be confirmed). The full set of alternate labels never leaves the SKL.</p></div>
+    <div class="sec"><h3>What is authored and what is published</h3><div class="card scroll-x"><table class="t"><tr><th>Element</th><th>Authored in the SKL as</th><th>Published to Vizier as</th><th>Note</th></tr>${AUTHPUB.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</table></div></div>`;
   } else {
     h+=`<div class="grid g2 sec"><div class="card"><h4 style="font-size:16px;margin-bottom:6px">Rules every service shares</h4><ul class="sub" style="margin:0;padding-left:18px">${SHARED_RULES.map(r=>`<li style="margin-bottom:4px">${esc(r)}</li>`).join('')}</ul></div>
     <div class="card"><h4 style="font-size:16px;margin-bottom:6px">Four inputs to every access decision</h4><div class="chips">${ACCESS_INPUTS.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div><p class="note">The decision is made from rules authored in the SKL and logged with the persona, job and step that authorized it. See <a href="#opmodel" data-goto="opmodel">Operating model</a> for personas.</p></div></div>`;
@@ -2096,9 +2263,38 @@ $('#gates').innerHTML=GATES.map(g=>`<div class="card"><div class="eyebrow">${g[0
 $('#envs').innerHTML=ENVS.map(r=>`<div class="gl"><b>${r[0]} · ${esc(r[1])}</b><p>${esc(r[2])}</p></div>`).join('');
 $('#org').innerHTML=ORG.map(r=>`<div class="gl"><b>${esc(r[0])} <em>${esc(r[1])}</em></b><p>${esc(r[2])}</p></div>`).join('');
 
+/* ===================== v6.1 ADDITIONS: CONVERSATIONAL AI AND DOWNSTREAM ===================== */
+const PK_CL=[["1 Front door", "fail closed", "purple", "The question reaches the system only through a front door, and only if the system knows who is asking and for which client. Otherwise it stops.", "Front door plus the policy decision service; fails closed. Enforcement point EP1."], ["2 Persona", "from the role", "purple", "What you may see depends on who you are signed in as, not on what you type. A prompt that claims a role changes nothing.", "resolve-persona sets the persona IRI from the authenticated role; the policy decision derives entitlement scope from persona, job step, resource and context, and logs it."], ["3 Terms", "resolve", "blue", "The system works out which of the customer's own words map to which agreed concepts, and notes anything it could not map.", "reverse-engineer-prompt, then map-to-holons through label resolution (customer, Insperity, domain, core) and the mapping graph."], ["4 Job and Dr", "clarify", "blue", "If the question could mean two things, the system asks which, naming the candidates and their definitions, instead of guessing. It also flags advice-seeking and escalation.", "map-to-jobs, score-relevancy (Dr) and classify-intent applying R-11 and R-12. Enforcement point EP2. Clarification limits are a parameter."], ["5 Retrieve", "filter first", "teal", "Nothing is searched until what the person may see has been decided. Content, rules and analytics are all reached through the mapping graph.", "assemble-context through search-gateway: entitlement filter, then search by meaning, then resolve to source. Enforcement point EP3."], ["6 Rules", "versions", "amber", "Eligibility, limits and amounts come from governed rules with a version and a citation, not from the model's memory.", "decision-api returns result, version and citation. Enforcement point EP4. Also RDSG stage 2."], ["7 Rank and direct", "directive", "teal", "The agent receives a clean, ordered package plus the rules it must stay inside.", "rank-context orders and de-duplicates; RDSG stage 5 issues the directive carrying guardrails."], ["8 Draft", "cited", "green", "The answer is assembled from what was found, and every fact carries its source.", "generate-answer and assemble-answer front doors; every claim cites a governed IRI."], ["9 Check", "3 layers", "red", "Before anyone sees the answer, it is checked against hard rules, then against its own citations, then measured for drift.", "Circuit breaker with the grounding agent: SHACL guardrails and deontic norms, then grounding of every claim to a cited IRI, then Ds, Db and Dr against consequence-weighted tolerances. Enforcement point EP5."], ["10 Verdict", "4 outcomes", "red", "Four outcomes: released, held for correction, held for a human trustee, or blocked with a fallback message.", "PASS, COMPLY (a distance above tolerance), FREEZE (a distance at 1.5 times tolerance or more) or HALT (a guardrail breached). Who acts and the user-facing text are open (D30)."], ["11 Record", "PROV-O", "gray", "Every answer leaves a trail: who asked, what was retrieved, which rule versions applied, which source, which model.", "record-answer writes persona, intent, template, retrieved IRIs, rule versions, sources and model as PROV-O triples; telemetry events feed the measures."], ["12 Learn", "approved only", "purple", "If the user says the answer is wrong, it goes to review. The system never changes itself on its own.", "Run-time issue queue and feedback validation in the review service and change control; nothing is learned without approval."]];
+const PK_CE=[["Coordinator", "outbound-orchestration-agent", "gray", "One agent runs the sequence and serves requests only from released knowledge.", "Coordinates the eight services; reads released knowledge only. Decision D18 proposes adopting the Contextual Relevancy family as the engine."], ["resolve-persona", "from the role", "purple", "Sets who is asking from the sign-in, never from the words typed.", "Output: persona IRI."], ["classify-intent", "informational, eligibility, how-to", "blue", "Decides what kind of question it is and whether it seeks advice or needs a person.", "Classifies against the question intent taxonomy and applies R-11 (answer policy) and R-12 (escalation). Output: intent class, advice and escalation flags."], ["reverse-engineer-prompt", "split the prompt", "blue", "Breaks the question into what is wanted, which things, which terms, which limits.", "Output: term spans and constraints."], ["map-to-holons", "terms to concepts", "blue", "Finds the agreed concept behind each word and which domain owns it.", "Resolves through customer, Insperity, domain and core lexicons. Output: concepts with scope and match relation."], ["map-to-jobs", "intent to the job", "teal", "Connects the question to the job being done and the outcome wanted.", "Matches intent to job, job map, step and desired outcome."], ["score-relevancy", "Dr", "teal", "Measures how well the question is understood and what is still unclear.", "Computes Dr, the relevancy distance, across five dimensions weighted by persona and outcome. The dimensions and tolerance values are open."], ["assemble-context", "build within budget", "amber", "Collects only the relevant knowledge, within a size limit.", "Builds context from the narrowed holons and job inside the token budget."], ["rank-context", "score and de-duplicate", "amber", "Removes noise so the best material comes first.", "Scores by similarity and policy; output is an ordered context."]];
+const PK_EP=[["EP1 Front door", "identity, tenant", "purple", "Who is asking and for which client is checked first. An employee sees only their own elections; a client administrator only their worksite. If the system cannot tell, it stops.", "search-gateway and resolve-persona: identity, tenant and entitlement scope (R-13). On failure: refuse, fail closed."], ["EP2 Intent policy", "R-11, R-12", "blue", "Advice-seeking questions get information plus a referral. Legal interpretation, disputes and personal hardship go to a person.", "classify-intent applies R-11 (answer policy) and R-12 (escalation)."], ["EP3 Retrieval", "filter first", "teal", "Sensitive material is filtered before ranking, and results from very small groups are suppressed.", "search-gateway: entitlement filters, sensitivity class, small-group suppression (SG-1, proposed). Filter before ranking; suppress the result."], ["EP4 Generation", "rule results", "amber", "The agent gets guardrails and governed rule results with their versions. If two sources disagree, the winning source is used and the conflict logged as a defect.", "assemble-answer and decision-api: directive guardrails, rule and calculation results with versions, source precedence R-14, conflict logged as L-05."], ["EP5 Release", "verdict", "red", "Nothing is released unless its claims are cited and it is within tolerance.", "grounding-agent and circuit breaker: C-11 citation constraint and Ds, Db, Dr tolerances. Verdict: PASS, COMPLY, FREEZE or HALT."]];
+const PK_VD=[["PASS", "within tolerance", "green", "The cited answer is released. No one needs to act.", "Ds, Db and Dr are all within tolerance."], ["COMPLY", "above tolerance", "amber", "The answer is held, then corrected or reviewed before release.", "A distance is above tolerance. Acts: the ops reviewer or the agent, then re-check. Consumer-facing text is open (D30)."], ["FREEZE", "1.5 times tolerance", "coral", "The answer is held for the human trustee, with a manual fallback.", "A distance is at 1.5 times tolerance or more. Acts: the trustee."], ["HALT", "guardrail breached", "red", "Blocked. This is deterministic: it cannot be approved. The consumer gets a fallback message.", "Triggered by a SHACL or deontic norm breach. Acts: the Domain Governance Team, where v5.0 routes critical violations."]];
+const PK_LN=[["Content lane", "Digital Assets", "teal", "Questions about documents and guidance go through descriptions of the documents: owner, classification, source system, access URL and the concepts they are about.", "Concept to Digital Asset description; passages in the domain vector partition (C-08). Nexus, Premier and Sales Coach content must first be described as Digital Assets (D28)."], ["Rules lane", "decision-api", "amber", "Eligibility, limits and amounts come from governed rules with a version and a citation.", "Concept to decision-api items with versions and citations."], ["Analytics lane", "metric definitions", "blue", "Numbers come from one governed definition per metric, executed in the analytics platform and tested against it.", "Concept to report, field or metric implementation record. This needs a new allowed edge pair under invariant 4 (D28). The SKL holds a tool-neutral expression over concept IDs; Vizier holds an executable implementation; parity tests run on every release."], ["One cited answer", "entitled and traced", "green", "The lanes merge into one answer that cites its definitions and releases.", "A question can use more than one lane; the answer carries the citations from each."]];
+const PK_PA=[["CI/CD release train", "push, compiled artifacts", "purple", "Static meaning is pushed. Approved changes become generated objects in each platform: views named in business terms, access policies, roles. Nobody writes them by hand.", "Approved KGCL changes form a release candidate that the eight-stage train validates, compiles, tests, deploys and reads back. Targets: Snowflake semantic views and policies, Cortex agent specifications and search metadata, LangSmith datasets and prompts, and the second-target compile for Vizier."], ["Broker events", "notify, then pull", "amber", "When something changes, interested parties are told, and then fetch the real content under access control. Agents stop using a stale definition as soon as it changes.", "CloudEvents on every topic; notify then pull; a transactional outbox; consumers idempotent on URI plus version. skl term, metric, rule and persona changed events carry URI, version and effective date, never the definition. Test results return as skl.evaluation.completed events."], ["Facade pull", "at request time", "blue", "Questions that depend on who is asking and when are answered live, with the version that is effective for that context.", "Policy-answer and persona-resolve calls through the facade; custom tools are stored procedures that call it. This needs outbound network from Snowflake to the SKL, an open decision. If Snowflake cannot call out, a published read-only copy is read locally. Every call is traced to the governed release and rule."]];
+const PK_RT=[["1 Tag", "manifest", "gray", "Approved changes are bundled into a release candidate with a list of everything that changed.", "Approved KGCL changes form a release candidate with a manifest of every URI and version that changed."], ["2 Validate", "SHACL, bindings", "blue", "The release is checked for completeness before anything is built.", "SHACL shapes, metric-to-term references, and binding completeness for each target."], ["3 Compile", "all artifacts", "teal", "Every target gets its own generated copy of the same meaning.", "OSI YAML, semantic view DDL, row-access and masking policies, role grants, entitlement tables, agent specifications, Cortex Search metadata, LangSmith datasets and prompts."], ["4 Contract-test", "ANSI lint", "teal", "The generated objects are tested against what the platform accepts.", "ANSI SQL lint, dialect exceptions listed, projection size within platform limits."], ["5 Deploy non-prod", "deploy role", "amber", "The release goes to a safe environment first. Only one role may write the published objects.", "A dedicated deploy role owns the published schemas. No other role can create or alter objects there."], ["6 Evaluate", "MTBH gate", "red", "The agent is asked a set of golden questions. Promotion happens only if trust holds.", "Golden questions run through the Cortex agent. MTBH thresholds gate promotion, and the run is recorded as a LangSmith experiment and in the Evidence service."], ["7 Promote, verify", "read-back", "amber", "The release goes live and every object is read back to confirm it matches.", "Deploy to production, read back every generated object, and fail on any difference."], ["8 Announce", "events", "purple", "Interested parties are told a release happened.", "Publish the release and deployment events. A nightly drift job repeats the read-back; a difference opens a change request."]];
+const PK_TI=[["Channel", "Copilot, Teams", "gray", "Owns the user session and intent routing. The SKL tells it who the signed-in person is and what each agent is for, so routing matches governed scope.", "The SKL supplies the signed-in user's persona and generated agent descriptions."], ["Governance", "SKL facade", "purple", "Owns meaning, policy answers, persona resolution and evidence. It is the provider for every other tier.", "The ten services behind one facade."], ["Model gateway", "LLM mesh", "blue", "Owns which model is used, credentials, prompt-level guardrails and cost tracking. Which product does this is an open decision.", "The SKL projects persona-to-model entitlements and redaction rules compiled from sensitivity tags. The mesh is a natural place to attach MTBH scoring to every response. Cortex Agents call their own orchestration model inside Snowflake, so the mesh governs only model calls made outside Cortex."], ["Execution", "Cortex Agents", "teal", "Owns answering questions over the data: text to SQL, search and tool calls.", "Semantic views, access policies, agent specifications and run-time tools, all generated from the SKL release."], ["Sub-orchestration", "LangGraph", "amber", "One multi-step workflow that sits outside Snowflake. It is never the top-level router.", "SKL tools appear as explicit steps; the policy call, MTBH scoring and the Simplex hold are explicit steps in the graph."]];
+const PK_FL=[["dbt models", "transform", "gray", "The tables your analytics are built from, written as SQL and tested.", "dbt models and tests. In HSGA, dbt models are bound to concepts by RDF anchors (no data movement), and dbt tests are one of the compile targets of governance rules."], ["Semantic models", "entities, measures", "blue", "A description, on top of a model, of what things it contains and how they join.", "Defined in YAML in the dbt project using the MetricFlow specification."], ["Metrics", "defined once", "blue", "A business measure named once, calculated the same way everywhere.", "Metric definitions in YAML over measures; versioned with the project in source control."], ["MetricFlow", "compiles to SQL", "teal", "The engine that works out the right SQL for a metric request, including joins.", "Reads semantic models and metrics and generates SQL for the target dialect at query time. Apache 2.0 licensed since v0.209.0 (October 2025) and the reference implementation for the Open Semantic Interchange."], ["Semantic APIs", "GraphQL, JDBC", "amber", "The service that lets BI tools and AI agents ask for a metric by name.", "The Semantic Layer APIs (GraphQL, JDBC and ADBC) and their service layer are part of the dbt platform and need a Starter, Enterprise or Enterprise+ plan; MetricFlow alone defines metrics but does not serve the APIs. Check against the contract."], ["Consumers", "BI and AI agents", "green", "Dashboards, notebooks and assistants that ask for metrics.", "Any tool that can call the APIs. A governed answer still needs rules and personas, which this layer does not hold."]];
+const PK_CX=[["Semantic views", "Cortex Analyst", "blue", "Business questions are answered over views named in the customer's own terms, generated from the governed vocabulary.", "Semantic view DDL in dedicated published schemas: preferred label to name, alternate labels to SYNONYMS, definition, URI and version to COMMENT. OSI import is still in preview, so direct DDL compilers are the primary path."], ["Cortex Search", "metadata", "teal", "Search results respect the same labels and access rules as everything else.", "Cortex Search metadata and USAGE grants on search services are generated from the release."], ["Cortex Agents", "specifications", "purple", "The agents are configured from the same release, so their scope and tone match governed meaning.", "Generated agent specifications (instructions and PROFILE) and USAGE grants on agents. A Snowflake role and an agent's instructions are two generated projections of the SKL persona; neither is a place to author it."], ["Roles and policies", "persona projected", "red", "Who a person is, and what they may see, is defined once and projected into Snowflake.", "Row-access and masking policies, role grants and entitlement tables generated from personas and entitlements; calls carry the role in a request header."], ["Custom tools", "call the facade", "amber", "Agents can ask the SKL for a policy answer or a persona at the moment of the question.", "Custom tools are stored procedures that call the facade. Needs outbound network from Snowflake to the SKL, an open decision."], ["Traces", "OpenTelemetry", "gray", "Every answer can be traced to the governed release and the rule behind it.", "Spans carry the release, rule URI, persona and a hashed tenant id (OTLP, PROV-O); a second exporter feeds the Evidence service."]];
+const SVC10=[["Admission", "Inbound", "Customer documentation, handbooks, content and data feeds; vocabulary extensions for ops review. Existing inbound baseline."], ["Change request", "Inbound", "Proposals from consumers and from the ops screens. JSON schema; KGCL change record."], ["Evidence", "Inbound", "Traces, decisions, evaluation scores, drift reports. OpenTelemetry and PROV-O."], ["Binding", "Processing", "Semantic term to physical column, one binding set per platform. Mapping graph."], ["Projection", "Processing", "Compilers per target and the signed release manifest. Semantic view DDL, OSI YAML, policy DDL, agent specs, datasets."], ["Definition", "Outbound", "Terms, preferred and alternate labels, definitions, hierarchies, all by URI. REST, GraphQL, MCP tool; SKOS as JSON-LD."], ["Metric and calculation", "Outbound", "Metric expressions over term URIs, grain, filters, version. Neutral metric spec; OSI export."], ["Rule and policy", "Outbound", "LKIF norms, SHACL constraints, effective dates; policy answers for a context. REST, MCP tool; compiled Rego and SQL policies."], ["Persona and entitlement", "Outbound", "Personas, jobs, entitlements, autonomy level, assignments."], ["Evaluation", "Both ways", "MTBH dimensions, thresholds and golden question sets out; scores back. Dataset export; score events."]];
+
+const PK={cl:PK_CL,ce:PK_CE,ep:PK_EP,vd:PK_VD,ln:PK_LN,pa:PK_PA,rt:PK_RT,ti:PK_TI,fl:PK_FL,cx:PK_CX};
+const PKSEL={cl:0,ce:0,ep:0,vd:0,ln:0,pa:0,rt:0,ti:0,fl:0,cx:0};
+function renderPick(id){
+  const items=PK[id], i=PKSEL[id], x=items[i];
+  const list=$('#'+id+'List'); if(!list) return;
+  list.innerHTML=items.map((it,n)=>`<button class="gd z-${it[2]}" data-pk="${id}" data-n="${n}" aria-pressed="${n===i}"><b>${esc(it[0])}</b><span>${esc(it[1])}</span></button>`).join('');
+  const b=['Business view',x[3]], t=['Technical view',x[4]];
+  const pair=S.aud==='biz'?[[...b,true],[...t,false]]:[[...t,true],[...b,false]];
+  $('#'+id+'Detail').innerHTML=`<h3 style="font-size:17px;margin-bottom:8px">${esc(x[0])}</h3><div class="two">${pair.map(p=>`<div class="card ${p[2]?'pick':''}"><h5>${p[0]}</h5>${esc(p[1])}</div>`).join('')}</div>`;
+}
+function renderNew(){
+  Object.keys(PK).forEach(renderPick);
+  const t=$('#svcTbl'); if(t) t.innerHTML='<tr><th>Service</th><th>Group</th><th>What it carries</th></tr>'+SVC10.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]'); if(b){PKSEL[b.dataset.pk]=+b.dataset.n; renderPick(b.dataset.pk);}});
+
 /* ---------- boot ---------- */
 renderMap(); applyMapState(); renderDetail();
-renderOverviewAud(); renderWalk(); renderGdom(); renderRules(); renderCB(); renderTeam(); renderApps(); renderGloss(); renderServices(); renderWW(); renderTier(); renderScope(); renderAtt(); renderLC(); renderPers();
+renderOverviewAud(); renderWalk(); renderGdom(); renderRules(); renderCB(); renderTeam(); renderApps(); renderGloss(); renderServices(); renderWW(); renderTier(); renderScope(); renderAtt(); renderLC(); renderPers(); renderNew();
 $$('[data-aud]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aud===S.aud));
 showTab((location.hash||'').slice(1)||'overview',{keepScroll:true});
 

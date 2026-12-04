@@ -202,6 +202,29 @@ def find_workbenches(start: Path, depth: int = 3, limit: int = 8) -> list[str]:
     return out
 
 
+def _object_end(text: str, start: int) -> int:
+    """Index just past the JavaScript object literal that starts at text[start] == '{'."""
+    depth, i, quote = 0, start, None
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c in "'\"":
+            quote = c
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    raise WorkbenchError("could not read the KE Workbench registry")
+
+
 class Workbench:
     """The KE Workbench folder on this computer, and its SSOT Rules Map."""
 
@@ -255,6 +278,7 @@ class Workbench:
             except (OSError, ValueError):
                 published = {"at": None, "error": "ssot-preload.json is not readable"}
         return {"folder": str(self.folder), "page": str(self.page), "loader_installed": self.loader_installed(),
+                "tools": {t: self.has_tool(t) for t in ("peo-standards-compliance-map", "peo-standards-compliance-map-guide")},
                 "backup": (self.page.with_name(self.page.name + BACKUP_SUFFIX)).is_file(),
                 "embedded": {k: len(v) for k, v in idx.items()}, "published": published}
 
@@ -277,6 +301,50 @@ class Workbench:
             return False
         _atomic(self.page, new)
         return True
+
+    # ------------------------------------------------------------ tools in the KE Workbench's sidebar
+    def registry_file(self) -> Path:
+        return self.folder / "assets" / "ke-registry.js"
+
+    def has_tool(self, tool_id: str) -> bool:
+        reg = self.registry_file()
+        return reg.is_file() and f"id: '{tool_id}'" in reg.read_text(encoding="utf-8")
+
+    def install_tool(self, *, tool_id: str, code: str, filename: str, content: bytes, title: str, desc: str,
+                     group: str, after: str | None = None, functions=(), std=()) -> dict:
+        """Copy a page into tools/ and list it in a group of the KE Workbench's tool registry (once)."""
+        reg = self.registry_file()
+        if not reg.is_file():
+            raise WorkbenchError(f"{self.folder} has no assets/ke-registry.js; is this the KE Workbench?")
+        if not re.fullmatch(r"[a-z0-9-]+\.html", filename):
+            raise WorkbenchError("the page name must be lower-case letters, digits and dashes, ending in .html")
+        page = self.folder / "tools" / filename
+        tmp = page.with_name(page.name + ".tmp")
+        tmp.write_bytes(content)
+        os.replace(tmp, page)
+        text = reg.read_text(encoding="utf-8")
+        if f"id: '{tool_id}'" in text:
+            return {"page": str(page), "registered": False}
+        g = text.find(f"id: '{group}'")
+        if g < 0:
+            raise WorkbenchError(f"the KE Workbench registry has no group {group!r}")
+        js = lambda v: json.dumps(v, ensure_ascii=False).replace('"', "'") if isinstance(v, (list, tuple)) else \
+            "'" + str(v).replace("\\", "\\\\").replace("'", "\\'") + "'"
+        entry = (f"{{ id: '{tool_id}', code: '{code}', file: 'tools/{filename}', title: {js(title)},  /* ke-vt */\n"
+                 f"          desc: {js(desc)},\n          functions: {js(list(functions))}, std: {js(list(std))} }}")
+        tools_at = text.find("tools: [", g)
+        at = text.find(f"{{ id: '{after}'", g) if after else -1
+        if after and at >= 0 and (text.find("tools: [", tools_at + 8) < 0 or at < text.find("tools: [", tools_at + 8)):
+            end = _object_end(text, at)
+            text_new = text[:end] + ",\n        " + entry + text[end:]
+        else:
+            first = text.find("{", tools_at + 8)
+            text_new = text[:first] + entry + ",\n        " + text[first:]
+        backup = reg.with_name(reg.name + BACKUP_SUFFIX)
+        if not backup.exists():
+            backup.write_text(text, encoding="utf-8")
+        _atomic(reg, text_new)
+        return {"page": str(page), "registered": True}
 
     def publish(self, overlay: dict) -> dict:
         """Write the overlay next to the Rules Map, installing the loader if it is missing."""

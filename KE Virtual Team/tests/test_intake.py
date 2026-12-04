@@ -252,3 +252,23 @@ def test_crosswalk_build_decide_and_publish(tmp_path):
     assert out["published"]["standards"] == len(c["std"])
     js = (wb_dir / "tools" / "ssot-rules-map.html").read_text()
     assert "stdLinks" in js and "data-version=\"2\"" in js
+
+
+def test_install_tool_in_workbench_registry(tmp_path):
+    wb_dir = tiny_map(tmp_path / "wb")
+    (wb_dir / "assets").mkdir()
+    (wb_dir / "assets" / "ke-registry.js").write_text("""window.KE_REGISTRY = { groups: [
+    { id: 'rules', label: 'Rules & logic', tools: [
+        { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'Map', functions: ['A'], std: ['3.5'] },
+        { id: 'ssot-editor', code: 'SE', file: 'tools/ssot-editor.html', title: 'Editor', functions: [], std: [] }
+    ] } ] };""")
+    wb = Workbench(wb_dir)
+    r = wb.install_tool(tool_id="peo-map", code="PM", filename="peo-map.html", content=b"<html></html>", title="PEO's map",
+                        desc="d", group="rules", after="ssot-rules-map")
+    assert r["registered"] and (wb_dir / "tools" / "peo-map.html").exists()
+    text = (wb_dir / "assets" / "ke-registry.js").read_text()
+    assert text.index("ssot-rules-map") < text.index("peo-map") < text.index("ssot-editor")
+    assert "title: 'PEO\\'s map'" in text
+    assert wb.install_tool(tool_id="peo-map", code="PM", filename="peo-map.html", content=b"x", title="t", desc="d",
+                           group="rules")["registered"] is False
+    assert wb.status()["tools"]["peo-standards-compliance-map"] is False

@@ -2,6 +2,30 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.8.3', date: '2026-12-04', title: 'Semantic Architecture Walkthrough, brought to v6.1',
+    groups: [
+      { kind: 'new', items: [
+        'Reference now lists the Semantic Architecture Walkthrough (renamed from HSGA Architecture Walkthrough) at version 6.1: a seven-stage gateway, four governance domains, six asset types, Model M with the layer mapping, the Vizier spelling, and two new tabs, Conversational AI (the Context Engine, twelve-step lifecycle, five enforcement points, four verdicts) and Downstream integration (the SKL as provider, the release train, the five orchestration tiers, dbt and Snowflake Cortex). The last tab lists what changed since the v4.2 edition.'
+      ] },
+      { kind: 'improved', items: [
+        'The Semantic Architecture Explorer now describes the Walkthrough as aligned with v6.1 and uses its new name. ingest/hsga_sync.py reads Semantic Architecture Walkthrough.html and publishes it to tools/hsga-walkthrough.html (same address, so open tabs and links keep working).',
+        'Open item: the earlier fifth governance domain (Decision governance) is not in v6.1; the Walkthrough notes it and the owner decides whether the decision tiers return.'
+      ] }
+    ]
+  },
+  {
+    version: '4.8.2', date: '2026-12-04', title: 'Semantic Architecture Explorer and a resizable navigation',
+    groups: [
+      { kind: 'new', items: [
+        'Reference now lists the Semantic Architecture Explorer (renamed from HSGA Explorer) and carries the current v6.1 build: business and technical views, system architecture, data flows, sequence and interface diagrams, conversational AI, the dbt semantic layer and Snowflake Cortex integration, the operating model and a glossary. It replaces the earlier HSGA Explorer page.',
+        'The left-hand navigation can be resized: drag its right edge (200 to 640 px), use the arrow keys on the handle, or double-click to reset. The width is remembered.'
+      ] },
+      { kind: 'improved', items: [
+        'ingest/hsga_sync.py now reads Semantic Architecture/Semantic Architecture Explorer.html and publishes it to tools/hsga-explorer.html (same address, so open tabs and links keep working).'
+      ] }
+    ]
+  },
+  {
     version: '4.8.1', date: '2026-11-07', title: 'HSGA Explorer and Architecture Walkthrough in Reference',
     groups: [
       { kind: 'new', items: [

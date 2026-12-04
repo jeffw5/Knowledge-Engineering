@@ -25,6 +25,13 @@ input,select,textarea{font:inherit;color:inherit}
 
 .app{display:grid;grid-template-columns:var(--sb-w,252px) 1fr;height:100vh;height:100dvh}
 .app.collapsed{--sb-w:56px}
+.sb{position:relative}
+.sb-grip{position:absolute;top:0;right:-3px;bottom:0;width:8px;cursor:col-resize;z-index:6;touch-action:none}
+.sb-grip::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .12s}
+.sb-grip:hover::after,.sb-grip.drag::after{background:var(--ke-accent)}
+.collapsed .sb-grip{display:none}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing .stage iframe{pointer-events:none}
 
 /* ── Sidebar ─────────────────────────────────────────── */
 .sb{background:var(--ke-surface);border-right:1px solid var(--ke-line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
@@ -149,6 +156,7 @@ input,select,textarea{font:inherit;color:inherit}
       </div>
     </div>
     <nav class="nav" id="nav"></nav>
+    <div class="sb-grip" id="sbGrip" role="separator" aria-orientation="vertical" aria-label="Resize navigation" title="Drag to resize · double-click to reset" tabindex="0"></div>
     <div class="sb-foot">
       Standards: <a data-open="guide" id="guideName">Semantic Governance v2.1</a> <span class="draft" id="guideStatus">DRAFT</span><br>
       Part III · Knowledge Engineering
@@ -433,10 +441,33 @@ input,select,textarea{font:inherit;color:inherit}
   $('#sbToggle').addEventListener('click', () => {
     const app = $('#app');
     if (matchMedia('(max-width:860px)').matches) app.classList.toggle('drawer');
-    else { app.classList.toggle('collapsed'); ls.set('ke-sb-collapsed', app.classList.contains('collapsed') ? '1' : '0'); }
+    else { app.classList.toggle('collapsed'); ls.set('ke-sb-collapsed', app.classList.contains('collapsed') ? '1' : '0'); applyW(); }
   });
+  // Resizable navigation: drag the right edge, arrow keys nudge, double-click resets
+  const SB_MIN = 200, SB_MAX = 640, SB_DEF = 252;
+  let sbW = parseInt(ls.get('ke-sb-w', String(SB_DEF)), 10) || SB_DEF;
+  function clampW(w){ return Math.max(SB_MIN, Math.min(SB_MAX, Math.min(w, Math.round(window.innerWidth * 0.6)))); }
+  function applyW(){
+    const app = $('#app');
+    if (app.classList.contains('collapsed')) app.style.removeProperty('--sb-w');
+    else app.style.setProperty('--sb-w', clampW(sbW) + 'px');
+  }
+  (function(){
+    const g = $('#sbGrip');
+    g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag'); document.body.classList.add('resizing'); });
+    g.addEventListener('pointermove', e => { if (!g.hasPointerCapture(e.pointerId)) return; sbW = clampW(e.clientX); applyW(); });
+    const end = e => { if (g.hasPointerCapture(e.pointerId)) g.releasePointerCapture(e.pointerId); g.classList.remove('drag'); document.body.classList.remove('resizing'); ls.set('ke-sb-w', String(clampW(sbW))); };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+    g.addEventListener('dblclick', () => { sbW = SB_DEF; applyW(); ls.set('ke-sb-w', String(SB_DEF)); });
+    g.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); sbW = clampW(sbW + (e.key === 'ArrowRight' ? 16 : -16)); applyW(); ls.set('ke-sb-w', String(sbW));
+    });
+    window.addEventListener('resize', applyW);
+  })();
   $('#drawerScrim').addEventListener('click', () => $('#app').classList.remove('drawer'));
   if (ls.get('ke-sb-collapsed', '0') === '1') $('#app').classList.add('collapsed');
+  applyW();
 
   // ── GraphDB status & settings ────────────────────────
   const gdb = { ok:false, repos:[], checked:false };

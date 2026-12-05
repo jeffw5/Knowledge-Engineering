@@ -1,0 +1,378 @@
+<!doctype html><html><head>
+<!-- ke-workbench:head -->
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<!-- /ke-workbench:head -->
+
+
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SSOT Rules &amp; Standards Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* PEO Sales Advisor system: schematic grid, Big Shoulders + IBM Plex, deontic colors. One color per SSOT function. */
+:root{
+  --ink:#16202B; --ink-soft:#2A3846; --muted:#56697C; --paper:#EEF2F6; --surface:#FFFFFF; --sunk:#F3F6F9; --line:#C9D5E0; --line-soft:#DCE4EC;
+  --accent:#2A78D6; --keel:#1F6E8C; --star:#B07A12;
+  --f-god:#4A3AA7; --f-ctl:#1F6E8C; --f-dec:#B07A12; --f-evt:#C2255C; --f-knw:#1B8F5F;
+  --new:#C98500; --new-soft:#FAEED6;
+  --font-display:'Big Shoulders','Arial Narrow',sans-serif; --font-body:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ink:#EAF0F6; --ink-soft:#C9D5E0; --muted:#93A3B4; --paper:#0E141B; --surface:#161F29; --sunk:#1B2632; --line:#2A3644; --line-soft:#212C38;
+  --accent:#5B9CE6; --keel:#5FB3D2; --star:#E2B44E; --f-god:#9085E9; --f-ctl:#5FB3D2; --f-dec:#E2B44E; --f-evt:#F06595; --f-knw:#2FC98D; --new:#E3A93B; --new-soft:#36290F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --ink:#EAF0F6; --ink-soft:#C9D5E0; --muted:#93A3B4; --paper:#0E141B; --surface:#161F29; --sunk:#1B2632; --line:#2A3644; --line-soft:#212C38;
+  --accent:#5B9CE6; --keel:#5FB3D2; --star:#E2B44E; --f-god:#9085E9; --f-ctl:#5FB3D2; --f-dec:#E2B44E; --f-evt:#F06595; --f-knw:#2FC98D; --new:#E3A93B; --new-soft:#36290F; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;margin:0;padding-inline:16px;padding-block:0;
+  background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;text-wrap:balance;margin:0;letter-spacing:.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1280px;margin:0 auto;padding-block:24px 56px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1;margin:6px 0 8px}
+.dek{color:var(--muted);max-width:84ch}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:9px;flex-wrap:wrap;align-self:flex-start;margin:14px 0 18px;width:max-content;max-width:100%}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 13.5px var(--font-body);padding:8px 12px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.view{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.card h2{font-size:24px;margin-bottom:6px}
+.hint{font-size:13px;color:var(--muted);max-width:92ch}
+.fns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.fns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.fns{grid-template-columns:minmax(0,1fr)}}
+.fn{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;text-align:left}
+.fn:hover{border-color:var(--c)}
+.fn h3{font-size:19px}
+.fn .n{font:700 30px var(--font-display);line-height:1;font-variant-numeric:tabular-nums}
+.fn .n small{font:500 12px var(--font-mono);color:var(--new);margin-left:6px}
+.fn p{margin:0;font-size:12.5px;color:var(--ink-soft)}
+.flow{overflow-x:auto}
+.flow svg{display:block;min-width:860px;width:100%;height:auto}
+.flow text{font-family:var(--font-mono)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar{display:grid;grid-template-columns:200px minmax(0,1fr) 48px;gap:10px;align-items:center}
+@media (max-width:520px){.bar{grid-template-columns:120px minmax(0,1fr) 40px}}
+.bar .t{height:12px;background:var(--sunk);border-radius:3px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;top:0;bottom:0;left:0;background:var(--c,var(--keel))}
+.bar .t i.nw{background:var(--new)}
+.bar .v{font:600 12px var(--font-mono);text-align:right}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 10px;font:500 11.5px var(--font-mono);color:var(--muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+input[type=search],select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);max-width:100%}
+input[type=search]{flex:1 1 240px;min-width:0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface)}
+th{text-align:left;font:500 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px;background:var(--sunk);white-space:nowrap;border-bottom:1px solid var(--line);position:sticky;top:0}
+td{padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+td.id{font:600 12px var(--font-mono);white-space:nowrap}
+tr.rule{cursor:pointer}
+tr.rule:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+tr.det td{background:var(--sunk);font-size:12.5px}
+.dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 12px}
+@media (max-width:620px){.dl{grid-template-columns:minmax(0,1fr)}}
+.dl b{font:500 10.5px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:3px;vertical-align:-1px}
+.st{font:600 10px var(--font-mono);text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.st.reg{background:var(--sunk);color:var(--muted)} .st.demo{background:color-mix(in srgb,var(--keel) 14%,var(--surface));color:var(--keel)} .st.new{background:var(--new-soft);color:var(--new)}
+.rid{display:inline-block;white-space:nowrap;font:500 11px var(--font-mono);padding:1px 5px;margin:0 3px 3px 0;border:1px solid var(--line);border-radius:4px;cursor:pointer;background:var(--surface)}
+.rid.new{border-color:var(--new);color:var(--new)}
+.fam{margin-top:6px}
+.fam h3{font-size:19px;margin:10px 0 6px}
+.count{font:500 12px var(--font-mono);color:var(--muted)}
+.edbtn{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--font-body);padding:5px 10px;border-radius:6px;background:var(--accent);color:#fff;text-decoration:none;border:1px solid var(--accent);cursor:pointer;white-space:nowrap}
+.edbtn:hover{filter:brightness(1.08)}
+.edbtn.ghost{background:var(--surface);color:var(--accent)}
+.det-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mono{font-family:var(--font-mono);font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:100ch}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">PEO Sales Advisor · SSOT · Keel &amp; North Star</div>
+    <h1>SSOT Rules &amp; Standards Map</h1>
+    <p class="dek">The logic, rules and constraints the SSOT must hold to build the Sales Advisor: governance on demand, policy conformance per control, decisions, and orchestration through events, plus 51 executable constraints, 50 analytics calculations, the agents and microservices that consume each, and the calcs published downstream. Existing register rules are reused where they fit; the gaps are filled by 94 proposed rules in the register’s own 14-field format. Every rule is mapped to the standards and policies it implements, including the ISO/IEC 27000 family.</p>
+    <p style="margin:10px 0 0"><a class="edbtn" href="ssot-editor.html" target="_blank" rel="noopener">Open the SSOT Editor ↗</a> <span class="hint">Rules, constraints and calcs are edited there, under Draft → Candidate → Approved → Released governance.</span></p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-v="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-v="rules" aria-selected="false">Rules</button>
+    <button role="tab" data-v="standards" aria-selected="false">Standards &amp; policies</button>
+    <button role="tab" data-v="annexa" aria-selected="false">ISO/IEC 27001 Annex A</button>
+    <button role="tab" data-v="cons" aria-selected="false">Constraints</button>
+    <button role="tab" data-v="calcs" aria-selected="false">Calculations</button>
+    <button role="tab" data-v="consumers" aria-selected="false">Consumers</button>
+    <button role="tab" data-v="published" aria-selected="false">Published calcs</button>
+  </nav>
+
+  <section class="view" id="v-overview">
+    <div class="fns" id="fnCards"></div>
+    <div class="card flow"><h2>How the four functions work together at run time</h2><p class="hint" style="margin-bottom:8px">A persona question or agent action calls the SSOT as a service, controls produce evidence on every step, decisions are gated and recorded, and events carry the result onward and trigger the next rule.</p><div id="flowSvg"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Proposed rules by domain</h2><div class="bars" id="domBars"></div></div>
+      <div class="card"><h2>What changes in the SSOT</h2>
+        <ul style="margin:6px 0 0;padding-left:1.1em;font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+          <li><b>Rules become a service.</b> GOD rules make every Released rule callable at run time with its version, effective date, explanation and any waiver.</li>
+          <li><b>Every obligation gets a control.</b> CTL rules map obligations to ISO/IEC 27001 Annex A, SOC 2 and NIST 800-53 controls with automated tests and evidence.</li>
+          <li><b>Decisions are governed objects.</b> DEC rules set decision rights, option completeness, human confirmation, neutrality and immutable records.</li>
+          <li><b>Triggers become events.</b> EVT rules turn each register rule’s Trigger_Condition into an event pattern and define the envelope, ordering, retries and privacy of events.</li>
+          <li><b>Agents are governed like controls.</b> AIG rules register all 38 agents and give each an MTBH circuit breaker, probes and an owner.</li>
+          <li><b>Sales conduct is covered.</b> SAL rules handle licensed producers, savings claims, outreach consent, PEO licence disclosure and accessibility.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-rules" hidden></section>
+
+  <section class="view" id="v-standards" hidden>
+    <div class="card">
+      <p class="hint">Each standard, law, framework, specification or internal policy, what it requires of the Sales Advisor, and the rules that implement it. Orange IDs are proposed rules; click any ID to open it.</p>
+      <div class="toolbar" style="margin-top:8px"><div class="chips" id="famChips"></div></div>
+      <div id="stdList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-annexa" hidden>
+    <div class="card">
+      <h2>ISO/IEC 27001:2022 Annex A controls the advisor touches</h2>
+      <p class="hint" style="margin-bottom:10px">The Statement of Applicability (CTL-004) records all 93 Annex A controls; these are the ones the Sales Advisor directly exercises.</p>
+      <div class="tw"><table id="atbl"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-cons" hidden></section>
+
+  <section class="view" id="v-calcs" hidden></section>
+
+  <section class="view" id="v-consumers" hidden>
+    <div class="card">
+      <h2>Which agents and microservices consume what</h2>
+      <p class="hint" style="margin-bottom:10px">Pick a consumer to see the rules it applies, the constraints it enforces and the calcs it computes or reads. Or pick a rule, constraint or calc ID to see every consumer. Served-knowledge rules (PAY, BEN, CMP, TAL) reach agents through the Rule Binding Agent and the Policy Decision Service whenever a claim or question binds to them.</p>
+      <div class="toolbar"><select id="consSel" aria-label="Consumer"></select><input type="search" id="artQ" placeholder="Or type a rule, constraint or calc ID (e.g. CON-019)" aria-label="Find consumers of an artifact"></div>
+    </div>
+    <div id="consOut"></div>
+    <div class="card"><h2>Consumers at a glance</h2><div class="tw"><table id="consTbl"></table></div></div>
+  </section>
+
+  <section class="view" id="v-published" hidden>
+    <div class="card">
+      <h2>Calcs published for downstream analytics</h2>
+      <p class="hint" style="margin-bottom:10px">Published to the semantic layer under a stable metric name. Each needs a Released Metric Definition Card (MET-014) before publication, carries pinned SSOT rule versions, and applies small-cut suppression (k ≥ 5) where people could be identified.</p>
+    </div>
+    <div class="tw"><table id="pubTbl"></table></div>
+  </section>
+
+  <footer>Built from the SSOT HR Policy Rules Register (156 rules), the metrics SSOT (MET-001 to MET-014), the PEO Standards &amp; Compliance Map governance scheme and the Sales Advisor design. The 94 Sales Advisor rules are proposals for Semantic Governance Council review; standards applicability (for example insurance producer licensing and state AI laws) needs counsel confirmation. Not legal advice. Prepared by Jeffrey Wallk, The Value Enablement Group, LLC.</footer>
+</div>
+<script type="text/plain" data-ke-deferred>
+const DATA = KeSsot.value("DATA");
+</script>
+<script type="text/plain" data-ke-deferred>
+(function(){
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RULES = DATA.rules, BY = {}; RULES.forEach(r=>BY[r.id]=r);
+const FN = {
+ GOD:{n:'Governance on demand', c:'--f-god', d:'Rules served at run time as a policy decision: versioned, effective-dated, explained, waivable, promotion-gated.'},
+ CTL:{n:'Policy conformance per controls', c:'--f-ctl', d:'Obligations mapped to control objectives and tested continuously, with evidence retained.'},
+ DEC:{n:'Decisions', c:'--f-dec', d:'Options, decision rights, human confirmation, outcome binding, records and circuit breakers.'},
+ EVT:{n:'Orchestration via events', c:'--f-evt', d:'Event envelope, registry, ordering, sagas, deadlines and rule triggers as event patterns.'},
+ KNW:{n:'Served knowledge', c:'--f-knw', d:'Employment, benefits, tax and PEO rules cited in persona answers once claims bind to them.'},
+};
+const isNew = r => r.st==='Proposed (Sales Advisor)';
+const stCls = s => s==='Register'?'reg':s==='Proposed (demo)'?'demo':'new';
+
+// overview
+$('fnCards').innerHTML = Object.entries(FN).map(([k,f])=>{
+  const all = RULES.filter(r=>r.fn.includes(k)), nw = all.filter(isNew).length;
+  return `<button class="fn" style="--c:var(${f.c})" data-fn="${k}"><div class="eyebrow">${k}</div><h3>${esc(f.n)}</h3><div class="n">${all.length}${nw?`<small>${nw} new</small>`:''}</div><p>${esc(f.d)}</p></button>`;
+}).join('');
+$('fnCards').querySelectorAll('.fn').forEach(b=>b.addEventListener('click',()=>{ KST.rule.fnSel = new Set([b.dataset.fn]); renderFnChipsFor('rule'); renderReg('rule'); show('rules'); }));
+(function(){
+  const W=1000,H=272;
+  const box=(x,y,w,h,col,t,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" style="fill:color-mix(in srgb, ${col} 10%, var(--surface));stroke:${col};stroke-width:1.6"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="13" font-weight="600" fill="${col}">${t}</text>${s.map((l,i)=>`<text x="${x+w/2}" y="${y+40+i*14}" text-anchor="middle" font-size="10.5" fill="var(--ink-soft)">${l}</text>`).join('')}`;
+  const ar=(d)=>`<path d="${d}" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a)"/>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Request flows to governance on demand, controls, decisions and events, and events trigger the next rule"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`;
+  s+=box(10,80,150,80,'var(--ink-soft)','Request',['persona question,','agent action or','scheduled trigger']);
+  s+=box(200,80,170,80,'var(--f-god)','Governance on demand',['policy decision service','Released rule versions','explanation · waivers']);
+  s+=box(410,10,170,80,'var(--f-ctl)','Controls',['enforcement points','control tests · evidence','breakers · logging']);
+  s+=box(410,150,170,80,'var(--f-dec)','Decisions',['options · rights','human gate · record','bound outcome']);
+  s+=box(620,80,170,80,'var(--f-evt)','Events',['CloudEvents envelope','sagas · deadlines','change events']);
+  s+=box(830,80,160,80,'var(--f-knw)','Answer and action',['cited brief,','orchestrated task,','measured outcome']);
+  s+=ar('M160 120 H198')+ar('M370 110 L408 60')+ar('M370 130 L408 180')+ar('M580 50 L618 105')+ar('M580 190 L618 135')+ar('M790 120 H828');
+  s+=`<path d="M705 160 V262 H285 V162" fill="none" stroke="var(--f-evt)" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a)"/><text x="495" y="254" text-anchor="middle" font-size="10.5" fill="var(--f-evt)">event patterns trigger the next rule evaluation (EVT-014)</text>`;
+  $('flowSvg').innerHTML = s+'</svg>';
+})();
+const doms = [...new Set(RULES.filter(isNew).map(r=>r.dom))];
+const maxD = Math.max(...doms.map(d=>RULES.filter(r=>r.dom===d).length));
+$('domBars').innerHTML = doms.map(d=>{ const n = RULES.filter(r=>r.dom===d).length, px = RULES.find(r=>r.dom===d).id.slice(0,3);
+  return `<div class="bar"><span>${esc(d)} <span class="count">${px}</span></span><span class="t"><i class="nw" style="width:${100*n/maxD}%"></i></span><span class="v">${n}</span></div>`; }).join('')
+  + `<p class="hint" style="margin-top:8px">${RULES.filter(isNew).length} proposed rules join the ${RULES.length-RULES.filter(isNew).length} already in the register, for ${RULES.length} in total.</p>`;
+
+// ---------- rules, constraints and calcs: one register view ----------
+const CONS = DATA.cons, CALCS = DATA.calcs, CONSUMERS = DATA.consumers, ROWS = DATA.rows, OWNER = DATA.owner;
+const ECON = DATA.econs, ECALC = DATA.ecalcs, ED_URL = DATA.editorUrl;
+const CBYID = {}; CONSUMERS.forEach(c=>CBYID[c.id]=c);
+const CONBY = {}; CONS.forEach(c=>CONBY[c[0]]=c); const CALCBY = {}; CALCS.forEach(c=>CALCBY[c[0]]=c);
+const ALL = {}; RULES.concat(ECON, ECALC).forEach(r=>ALL[r.id]=r);
+function consumersOf(id){ return [...new Set(ROWS.filter(r=>r[3]===id).map(r=>r[1]))]; }
+const metricName = c => PFX[c.dom]+'.'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const KINDS = {
+  rule:{ view:'rules', list:RULES, noun:'rules', one:'rule', newHash:'new-rule',
+    labels:{trig:'Trigger', logic:'Logic / threshold', sub:'Sub-category', doc:'Source document', rel:'Related rules'}, extra:()=>[] },
+  con:{ view:'cons', list:ECON, noun:'constraints', one:'constraint', newHash:'new-constraint',
+    h2:'Constraints to apply', hint:'The rules state the obligation; the constraints are the executable checks that enforce it. Listed in the same 14-field form as the rules: the enforcement point is the trigger, the predicate is the logic, and the compiled artifact is the source document. Open any constraint for its compiled form, action on violation, the standards it implements and the agents and services that enforce it.',
+    labels:{trig:'Enforcement point', logic:'Constraint (predicate)', sub:'Applies to', doc:'Compiled artifact', rel:'Source rules'},
+    extra:r=>[['Compiled form', esc(r.form)], ['On violation', esc(r.onv)]] },
+  calc:{ view:'calcs', list:ECALC, noun:'calculations', one:'calc', newHash:'new-calc',
+    h2:'Calculation logic for analytics', hint:'Every calculation the advisor, its dashboards and its governance rely on, in the same 14-field form as the rules: the grain is the sub-category, the formula is the logic and the dbt model or metric card is the source document. Open any calc for its inputs, exclusions, unit, computing service, publication and downstream consumers.',
+    labels:{trig:'Recompute trigger', logic:'Formula', sub:'Grain', doc:'Model / metric card', rel:'Source rules'},
+    extra:r=>[['Inputs', esc(r.inputs)], ['Exclusions and treatment', esc(r.excl)], ['Unit', esc(r.unit)], ['Computed by', esc(r.by)],
+      ['Published', r.pub==='Y' ? 'Yes, as <span class="mono">'+esc(metricName(r))+'</span>' : 'No, internal only'], ['Downstream consumers', esc(r.down)], ['Refresh', esc(r.refresh)]] },
+};
+const KST = {}; Object.keys(KINDS).forEach(k=>KST[k]={fnSel:new Set(), q:'', dom:'', type:'', st:'', open:null});
+const kindOfId = id => /^CON-/.test(id)?'con':/^CALC-/.test(id)?'calc':'rule';
+const edHref = id => ED_URL + '#' + id;
+const ridLink = id => ALL[id] ? `<span class="rid ${isNew(ALL[id])?'new':''}" data-r="${id}" role="button" tabindex="0" title="${esc(ALL[id].name)}">${id}</span>` : `<span class="rid">${esc(id)}</span>`;
+function linkify(s){ return esc(s).replace(/\b([A-Z]{3,4}-\d{3})\b/g, m=>ALL[m]?ridLink(m):m); }
+function stdsOf(r, kind){
+  const ids = kind==='rule' ? [r.id] : [r.id].concat(String(r.rel||'').split(/;\s*/).filter(Boolean));
+  return [...new Set(DATA.std.filter(s=>s[5].split(/;\s*/).some(x=>ids.includes(x))).map(s=>s[1]))];
+}
+function regSkeleton(kind){
+  const K = KINDS[kind], el = $('v-'+K.view), L = K.list;
+  el.innerHTML = `<div class="card">${K.h2?`<h2>${esc(K.h2)}</h2><p class="hint" style="margin-bottom:10px">${esc(K.hint)}</p>`:''}
+    <div class="toolbar">
+      <input type="search" data-k="q" placeholder="Search IDs, names, sources, logic…" aria-label="Search ${K.noun}">
+      <select data-k="dom" aria-label="Domain"><option value="">All domains</option>${[...new Set(L.map(r=>r.dom))].map(d=>`<option>${esc(d)}</option>`).join('')}</select>
+      <select data-k="type" aria-label="Type"><option value="">All types</option>${[...new Set(L.map(r=>r.type))].sort().map(d=>`<option>${esc(d)}</option>`).join('')}</select>
+      <select data-k="st" aria-label="Status"><option value="">All statuses</option>${[...new Set(L.map(r=>r.st))].map(d=>`<option>${esc(d)}</option>`).join('')}</select>
+      <a class="edbtn ghost" href="${edHref(K.newHash)}" target="_blank" rel="noopener">+ New ${K.one} in SSOT Editor</a>
+    </div>
+    <div class="toolbar" style="margin-top:8px"><div class="chips" data-k="fn"></div><span class="count" data-k="count"></span></div></div>
+    <div class="tw" style="max-height:70vh"><table data-k="tbl"></table></div>`;
+  const S = KST[kind];
+  el.querySelector('[data-k="q"]').addEventListener('input', e=>{ S.q = e.target.value.toLowerCase(); renderReg(kind); });
+  ['dom','type','st'].forEach(f=>el.querySelector(`[data-k="${f}"]`).addEventListener('change', e=>{ S[f] = e.target.value; renderReg(kind); }));
+}
+function renderFnChipsFor(kind){
+  const S = KST[kind], box = $('v-'+KINDS[kind].view).querySelector('[data-k="fn"]');
+  box.innerHTML = Object.entries(FN).map(([k,f])=>`<button type="button" class="chip" data-f="${k}" style="--c:var(${f.c})" aria-pressed="${S.fnSel.has(k)}"><i></i>${esc(f.n)}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.f; S.fnSel.has(k)?S.fnSel.delete(k):S.fnSel.add(k); renderFnChipsFor(kind); renderReg(kind); }));
+}
+function renderReg(kind){
+  const K = KINDS[kind], S = KST[kind], el = $('v-'+K.view), Lb = K.labels;
+  const rows = K.list.filter(r=> (!S.fnSel.size || [...S.fnSel].every(k=>r.fn.includes(k))) && (!S.dom || r.dom===S.dom) && (!S.type || r.type===S.type) && (!S.st || r.st===S.st)
+    && (!S.q || [r.id,r.name,r.dom,r.sub,r.src,r.logic,r.trig,r.use,r.form,r.inputs,r.rel].join(' ').toLowerCase().includes(S.q)));
+  el.querySelector('[data-k="count"]').textContent = rows.length + ' of ' + K.list.length + ' ' + K.noun;
+  const tbl = el.querySelector('[data-k="tbl"]');
+  tbl.innerHTML = `<thead><tr><th>ID</th><th>Name</th><th>Domain</th><th>Type</th><th>Functions</th><th>Status</th><th>Source</th><th><span class="sr">Edit</span></th></tr></thead><tbody>`
+   + rows.map(r=>`<tr class="rule" data-id="${r.id}"><td class="id">${r.id}</td><td>${esc(r.name)}</td><td>${esc(r.dom)}</td><td>${esc(r.type)}</td>
+      <td style="white-space:nowrap">${r.fn.map(k=>`<span class="dot" style="--c:var(${FN[k].c})" title="${esc(FN[k].n)}"></span>`).join('')}</td>
+      <td><span class="st ${stCls(r.st)}">${esc(r.st.replace('Proposed ','').replace(/[()]/g,''))}</span></td><td style="font-size:12px;color:var(--muted)">${esc(r.src)}</td>
+      <td><a class="edbtn" href="${edHref(r.id)}" target="_blank" rel="noopener" aria-label="Edit ${r.id} in SSOT Editor">Edit</a></td></tr>
+      ${S.open===r.id?`<tr class="det"><td></td><td colspan="7"><div class="dl">
+        <b>${Lb.trig}</b><span>${linkify(r.trig)}</span><b>${Lb.logic}</b><span class="${kind==='rule'?'':'mono'}">${linkify(r.logic)}</span>
+        <b>Precedence</b><span>${linkify(r.prec)}</span><b>Jurisdiction</b><span>${esc(r.jur)}</span>
+        <b>${Lb.sub}</b><span>${esc(r.sub)}</span>${K.extra(r).map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('')}
+        <b>Lifecycle</b><span>${esc(r.life)}</span><b>Holon</b><span>${esc(r.holon)}</span>
+        <b>Functions</b><span>${r.fn.map(k=>esc(FN[k].n)).join(' · ')||'—'}</span><b>Advisor components</b><span>${esc(r.comps)||'—'}</span>
+        ${kind==='rule'?`<b>Advisor use</b><span>${linkify(r.use)}</span>`:''}${r.rel?`<b>${Lb.rel}</b><span>${String(r.rel).split(/;\s*/).filter(Boolean).map(ridLink).join('')}</span>`:''}
+        ${r.notes?`<b>Notes</b><span>${linkify(r.notes)}</span>`:''}<b>${Lb.doc}</b><span>${esc(r.doc)}</span>
+        <b>Implements</b><span>${stdsOf(r,kind).map(esc).join(' · ')||'—'}</span>
+        <b>Consumed by</b><span>${consumersOf(r.id).map(esc).join(' · ')||'Through the Rule Binding Agent and Policy Decision Service when a claim or question binds to it'}</span>
+      </div><div class="det-acts"><a class="edbtn" href="${edHref(r.id)}" target="_blank" rel="noopener">Edit in SSOT Editor</a><button type="button" class="edbtn ghost" data-cons="${r.id}">Show consumers</button></div></td></tr>`:''}`).join('') + '</tbody>';
+  tbl.querySelectorAll('tr.rule').forEach(t=>t.addEventListener('click',ev=>{ if(ev.target.closest('a')) return; S.open = S.open===t.dataset.id ? null : t.dataset.id; renderReg(kind); }));
+  tbl.querySelectorAll('[data-cons]').forEach(b=>b.addEventListener('click',ev=>{ ev.stopPropagation(); $('artQ').value=b.dataset.cons; consSel=''; $('consSel').value=''; renderConsumers(); show('consumers'); }));
+  bindRid(tbl);
+}
+function goArt(id){
+  const kind = kindOfId(id), K = KINDS[kind], S = KST[kind], el = $('v-'+K.view);
+  S.fnSel.clear(); S.dom=''; S.type=''; S.st=''; S.q=id.toLowerCase(); S.open=id;
+  el.querySelector('[data-k="q"]').value=id; ['dom','type','st'].forEach(f=>el.querySelector(`[data-k="${f}"]`).value='');
+  renderFnChipsFor(kind); renderReg(kind); show(K.view);
+}
+const goRule = goArt;
+function bindRid(root){ root.querySelectorAll('.rid[data-r]').forEach(e=>{ const go=ev=>{ ev.stopPropagation(); goArt(e.dataset.r); }; e.addEventListener('click',go); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter') go(ev); }); }); }
+Object.keys(KINDS).forEach(k=>{ regSkeleton(k); renderFnChipsFor(k); renderReg(k); });
+const artLink = id => ridLink(id);
+function bindArt(root){ bindRid(root); }
+
+// standards
+const FAMS = [...new Set(DATA.std.map(s=>s[2]))];
+let famSel = 'all';
+function renderStd(){
+  $('famChips').innerHTML = [['all','All']].concat(FAMS.map(f=>[f,f])).map(([k,l])=>`<button type="button" class="chip" data-f="${esc(k)}" aria-pressed="${famSel===k}">${esc(l)}</button>`).join('');
+  $('famChips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ famSel = b.dataset.f; renderStd(); }));
+  $('stdList').innerHTML = FAMS.filter(f=>famSel==='all'||f===famSel).map(f=>`<div class="fam"><h3>${esc(f)} <span class="count">${DATA.std.filter(s=>s[2]===f).length}</span></h3>
+    <div class="tw"><table><thead><tr><th>ID</th><th>Standard or policy</th><th>Kind</th><th>What it requires of the advisor</th><th>Implementing rules</th></tr></thead><tbody>
+    ${DATA.std.filter(s=>s[2]===f).map(s=>`<tr><td class="id">${s[0]}</td><td><b>${esc(s[1])}</b></td><td style="font-size:12px">${esc(s[3])}</td><td>${esc(s[4])}</td><td>${s[5].split(/;\s*/).map(ridLink).join('')}</td></tr>`).join('')}
+    </tbody></table></div></div>`).join('');
+  bindRid($('stdList'));
+}
+$('atbl').innerHTML = `<thead><tr><th>Control</th><th>Title</th><th>How the advisor meets it</th><th>Rules</th></tr></thead><tbody>`
+  + DATA.annexa.map(a=>`<tr><td class="id">${a[0]}</td><td><b>${esc(a[1])}</b></td><td>${esc(a[2])}</td><td>${a[3].split(/;\s*/).map(ridLink).join('')}</td></tr>`).join('') + '</tbody>';
+bindRid($('atbl'));
+
+let consSel = 'AG-21';
+$('consSel').innerHTML = '<option value="">Choose a consumer…</option>' + ['Microservice','Agent'].map(k=>`<optgroup label="${k}s">`+CONSUMERS.filter(c=>c.kind===k).map(c=>`<option value="${c.id}" ${c.id===consSel?'selected':''}>${c.id} · ${esc(c.name)}</option>`).join('')+'</optgroup>').join('');
+$('consSel').addEventListener('change',e=>{ consSel=e.target.value; $('artQ').value=''; renderConsumers(); });
+$('artQ').addEventListener('input',()=>{ consSel=''; $('consSel').value=''; renderConsumers(); });
+function artName(id){ return BY[id]?BY[id].name:CONBY[id]?CONBY[id][1]:CALCBY[id]?CALCBY[id][1]:''; }
+function renderConsumers(){
+  const aq = $('artQ').value.trim().toUpperCase();
+  let html = '';
+  if(aq){
+    const hits = ROWS.filter(r=>r[3]===aq);
+    html = `<div class="card"><div class="eyebrow">${esc(aq)}</div><h2>${esc(artName(aq)||'No such ID')}</h2><p class="hint">${hits.length} consumers</p><div class="tw" style="margin-top:8px"><table><thead><tr><th>Consumer</th><th>Type</th><th>Mode</th></tr></thead><tbody>${hits.map(r=>`<tr><td class="id">${r[0]}</td><td>${esc(r[1])} <span class="count">${r[2]}</span></td><td>${r[5]}</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else if(consSel){
+    const c = CBYID[consSel], mine = ROWS.filter(r=>r[0]===consSel);
+    const grp = (t,label)=>{ const xs = mine.filter(r=>r[4]===t); return `<div><div class="eyebrow" style="margin:10px 0 6px">${label} · ${xs.length}</div><div class="tw"><table><tbody>${xs.map(r=>`<tr><td style="width:110px">${artLink(r[3])}</td><td>${esc(artName(r[3]))}</td><td style="width:90px" class="count">${r[5]}</td></tr>`).join('')||'<tr><td class="hint">None</td></tr>'}</tbody></table></div></div>`; };
+    html = `<div class="card"><div class="eyebrow">${c.id} · ${c.kind} · ${esc(c.grp)}</div><h2>${esc(c.name)}</h2>${c.purpose?`<p class="hint">${esc(c.purpose)}</p>`:''}
+      <div class="grid2" style="margin-top:6px">${grp('Rule','Rules it applies')}${grp('Constraint','Constraints it enforces')}</div>${grp('Calculation','Calcs it computes or reads')}</div>`;
+  }
+  $('consOut').innerHTML = html; bindArt($('consOut'));
+}
+function renderConsTable(){
+  const cnt = (id,t,m)=>ROWS.filter(r=>r[0]===id && r[4]===t && (!m||r[5]===m)).length;
+  $('consTbl').innerHTML = `<thead><tr><th>ID</th><th>Consumer</th><th>Type</th><th>Component / family</th><th>Rules</th><th>Constraints</th><th>Calcs computed</th><th>Calcs read</th></tr></thead><tbody>`
+   + CONSUMERS.map(c=>`<tr style="cursor:pointer" data-c="${c.id}"><td class="id">${c.id}</td><td>${esc(c.name)}</td><td>${c.kind}</td><td style="font-size:12px">${esc(c.grp)}</td><td class="count">${cnt(c.id,'Rule')}</td><td class="count">${cnt(c.id,'Constraint')}</td><td class="count">${cnt(c.id,'Calculation','Computes')}</td><td class="count">${cnt(c.id,'Calculation')-cnt(c.id,'Calculation','Computes')}</td></tr>`).join('') + '</tbody>';
+  $('consTbl').querySelectorAll('tr[data-c]').forEach(t=>t.addEventListener('click',()=>{ consSel=t.dataset.c; $('consSel').value=consSel; $('artQ').value=''; renderConsumers(); window.scrollTo({top:0,behavior:'smooth'}); }));
+}
+renderConsTable();
+const PFX = {'Persona job-step measure':'advisor.persona','Value gap and opportunity':'advisor.value','Answer quality and AI integrity':'advisor.integrity','Knowledge pipeline quality':'keel.quality','Governance and control conformance':'governance','Program delivery':'program','Existing metric card':'enterprise'};
+function renderPublished(){
+  const pub = CALCS.filter(c=>c[10]==='Y');
+  $('pubTbl').innerHTML = `<thead><tr><th>Published metric</th><th>Calc</th><th>Definition</th><th>Grain</th><th>Unit</th><th>Refresh</th><th>Owner</th><th>Downstream consumers</th></tr></thead><tbody>`
+   + pub.map(c=>`<tr><td class="id" style="white-space:normal;min-width:200px">${PFX[c[2]]}.${c[1].toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')}</td><td>${artLink(c[0])}</td><td style="min-width:240px">${esc(c[3])}</td><td style="font-size:12px">${esc(c[5])}</td><td style="font-size:12px">${esc(c[7])}</td><td style="font-size:12px">${esc(c[12])}</td><td style="font-size:12px">${esc(CBYID[OWNER[c[0]]].name)}</td><td style="font-size:12px">${esc(c[11])}</td></tr>`).join('') + '</tbody>';
+  bindArt($('pubTbl'));
+}
+
+// tabs
+const VIEWS = ['overview','rules','standards','annexa','cons','calcs','consumers','published'];
+function show(v){ VIEWS.forEach(k=>$('v-'+k).hidden = k!==v); document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.v===v)));
+  try{ history.replaceState(null,'','#'+v); }catch(e){} try{ localStorage.setItem('ssot-tab', v); }catch(e){} }
+document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+renderStd(); renderConsumers(); renderPublished();
+let st = 'overview'; try{ const s = localStorage.getItem('ssot-tab'); if(VIEWS.includes(s)) st = s; }catch(e){}
+const h = (location.hash||'').slice(1); if(VIEWS.includes(h)) st = h; show(st);
+})();
+</script>
+
+<script src="../assets/ke-ssot-store.js"></script>
+<script>KeSsot.boot({"tool":"rules-map","title":"the SSOT rules map","consts":["DATA"],"optional":[]});</script>
+</body></html>

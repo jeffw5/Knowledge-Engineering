@@ -9,7 +9,7 @@ of standards, requirements, wage rates, policies, business rules, calculations,
 logic rules and SHACL shapes match the files, and that every SKL core concept
 the SSOT aligns to exists in the repository.
 
-GraphDB is the only source: the PEO Standards & Compliance Map reads these
+GraphDB is the only source: the Standards & Compliance Map reads these
 graphs through the workbench proxy and carries no copy of its own.
 
 Usage (from the KE Workbench folder, with GraphDB running):

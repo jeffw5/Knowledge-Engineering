@@ -63,10 +63,10 @@ window.KE_REGISTRY = {
         { id: 'decision-question-baseline', code: 'DQ', file: 'tools/decision-question-baseline.html', title: 'Decision Question Baseline', live: true,
           desc: 'Baseline of the decision and competency questions the knowledge must answer, with obligations, permissions and prohibitions.',
           functions: ['Governance workflow'], std: ['A.4'] },
-        { id: 'peo-compliance-map', code: 'PC', file: 'tools/peo-compliance-map.html', title: 'PEO Standards & Compliance Map', live: true, isNew: true,
+        { id: 'compliance-map', code: 'CM', file: 'tools/compliance-map.html', title: 'Standards & Compliance Map', live: true, isNew: true,
           desc: 'Policies, regulations, standards, rules, constraints, calculations and logic in one graph: applicability check with a logic-gate trace, live calculations read from the SSOT, and in-page SHACL validation.',
           functions: ['Impact visualization', 'Governance workflow'], std: ['3.5'] },
-        { id: 'peo-compliance-map-guide', code: 'PG', file: 'tools/peo-compliance-map-guide.html', title: 'Compliance Map Guide', isNew: true,
+        { id: 'compliance-map-guide', code: 'CG', file: 'tools/compliance-map-guide.html', title: 'Standards & Compliance Guide', live: true, isNew: true,
           desc: 'Role-based guide to the compliance map for executives, legal, compliance, risk and technical leaders.',
           functions: [], std: ['3.5'] }
       ]

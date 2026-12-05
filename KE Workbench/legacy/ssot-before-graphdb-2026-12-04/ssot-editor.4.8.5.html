@@ -1,0 +1,2429 @@
+<!doctype html><html><head>
+<!-- ke-workbench:head -->
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<!-- /ke-workbench:head -->
+
+
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SSOT Editor</title>
+<style>
+  :root{
+    --navy:#1F3A5F; --navy-bg:#EAF2FB;
+    --gold:#B8860B; --gold-bg:#FBF3E3;
+    --green:#2E7D4F; --green-bg:#E8F5EC;
+    --orange:#C0622D; --orange-bg:#FBEFE9;
+    --red:#B03A2E; --red-bg:#FBEAEA;
+    --gray:#6B7280; --gray-bg:#F2F4F7;
+    --purple:#6B4FA0; --purple-bg:#F1ECFA;
+    --border:#E2E5EA; --bg:#F7F8FA; --card:#FFFFFF; --text:#1F2937; --muted:#6B7280;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;}
+  .app{display:flex;min-height:100vh;}
+  /* Sidebar */
+  .sidebar{width:230px;flex-shrink:0;background:var(--navy);color:#fff;padding:20px 0;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;}
+  .sidebar h1{font-size:15px;font-weight:700;padding:0 20px 4px;margin:0;}
+  .sidebar .sub{font-size:11px;color:#A9BEDA;padding:0 20px 18px;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:10px;}
+  .navitem{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:#D6E1F0;font-size:13px;border-left:3px solid transparent;}
+  .navitem:hover{background:rgba(255,255,255,0.06);color:#fff;}
+  .navitem.active{background:rgba(255,255,255,0.12);color:#fff;border-left:3px solid var(--gold);font-weight:600;}
+  .navicon{width:16px;text-align:center;opacity:0.85;}
+  .sidebar-foot{position:absolute;bottom:0;left:0;right:0;padding:14px 20px;font-size:10.5px;color:#8CA3C4;border-top:1px solid rgba(255,255,255,0.12);}
+  /* Main */
+  .main{margin-left:230px;flex:1;padding:26px 32px 60px;max-width:1400px;}
+  .topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;}
+  .topbar h2{margin:0;font-size:22px;color:var(--navy);}
+  .topbar p{margin:4px 0 0;color:var(--muted);font-size:13px;}
+  .section{display:none;}
+  .section.active{display:block;}
+  /* Cards */
+  .cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px;}
+  .metric-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
+  .metric-card .val{font-size:26px;font-weight:700;color:var(--navy);}
+  .metric-card .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;}
+  .card h3{margin:0 0 12px;font-size:15px;color:var(--navy);}
+  .card h4{margin:18px 0 8px;font-size:13px;color:var(--navy);}
+  /* Badges */
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .b-constraint{background:var(--navy-bg);color:#2E5C8A;}
+  .b-rule{background:var(--gold-bg);color:var(--gold);}
+  .b-logic{background:var(--green-bg);color:var(--green);}
+  .b-draft{background:var(--gray-bg);color:var(--gray);}
+  .b-candidate{background:var(--gold-bg);color:var(--gold);}
+  .b-released{background:var(--navy);color:#fff;}
+  .b-deprecated{background:var(--orange-bg);color:var(--orange);}
+  .b-retired{background:var(--red-bg);color:var(--red);}
+  .ci-pass{color:var(--green);font-weight:700;}
+  .ci-fail{color:var(--red);font-weight:700;}
+  .ci-na{color:#B7BEC7;}
+  .sev-MAJOR{background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+  .sev-MINOR{background:var(--gold-bg);color:var(--gold);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+  .sev-PATCH{background:var(--gray-bg);color:var(--gray);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+  .b-math{background:var(--navy-bg);color:#2E5C8A;}
+  .b-structural{background:var(--navy);color:#fff;}
+  .b-temporal{background:var(--gray-bg);color:var(--gray);}
+  .b-association{background:var(--green-bg);color:var(--green);}
+  .b-endorsed{background:var(--green-bg);color:var(--green);}
+  .b-warned{background:var(--gold-bg);color:var(--gold);}
+  .b-deprecatedcert{background:var(--red-bg);color:var(--red);}
+  .b-svc-benefits{background:var(--navy-bg);color:#2E5C8A;}
+  .b-svc-payrolltax{background:var(--gold-bg);color:var(--gold);}
+  .b-svc-compliancerisk{background:var(--orange-bg);color:var(--orange);}
+  .b-svc-talent{background:var(--green-bg);color:var(--green);}
+  .b-svc-hrtech{background:var(--purple-bg);color:var(--purple);}
+  .b-svc-peo{background:var(--gray-bg);color:var(--gray);}
+  .b-svc-gov{background:var(--red-bg);color:var(--red);}
+  /* Service Domains */
+  .svc-block{margin-bottom:30px;}
+  .svc-block h3{margin:0 0 4px;font-size:15.5px;color:var(--navy);}
+  .svc-block .svc-desc{color:var(--muted);font-size:12.5px;margin:0 0 12px;}
+  .svc-phase-table td{font-size:12px;}
+  .svc-phase-table td.phase-cell{font-weight:700;color:var(--navy);white-space:nowrap;}
+  .svc-linked{margin-top:10px;}
+  .peo-standards-table td{font-size:12.3px;}
+  .codebox{background:#0F2A44;color:#CFE3FF;font-family:"SF Mono",Consolas,Monaco,monospace;font-size:12.5px;padding:10px 12px;border-radius:8px;margin:8px 0;overflow-x:auto;white-space:pre;}
+  .alation-id{font-family:"SF Mono",Consolas,Monaco,monospace;font-size:11.5px;color:var(--muted);background:var(--gray-bg);padding:2px 7px;border-radius:5px;}
+  .lineage-row td{vertical-align:middle;}
+  .clickable-term{color:var(--navy);font-weight:600;cursor:pointer;text-decoration:underline dotted;}
+  .clickable-term:hover{color:var(--gold);}
+  .used-in-list{font-size:12px;color:var(--muted);margin-top:10px;}
+  .used-in-list a{color:var(--navy);cursor:pointer;text-decoration:underline dotted;}
+  /* Explorer layout */
+  .explorer-grid{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start;}
+  .tree{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;}
+  .tree-node{padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+  .tree-node:hover{background:var(--gray-bg);}
+  .tree-node.active{background:var(--navy-bg);color:var(--navy);font-weight:700;}
+  .tree-sub{padding-left:20px;}
+  .tree-count{font-size:10.5px;color:var(--muted);background:var(--gray-bg);border-radius:10px;padding:1px 7px;}
+  .filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .chip{border:1px solid var(--border);background:#fff;padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;color:var(--muted);}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .artifact-list{display:flex;flex-direction:column;gap:8px;}
+  .artifact-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .artifact-item:hover{border-color:var(--navy);}
+  .artifact-item .left strong{font-size:13.5px;}
+  .artifact-item .meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .artifact-item .right{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  th{background:var(--navy);color:#fff;text-align:left;padding:9px 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tr:nth-child(even) td{background:#FAFBFC;}
+  .ci-row{cursor:pointer;}
+  .ci-row:hover td{background:var(--navy-bg)!important;}
+  /* Stepper */
+  .stepper{display:flex;justify-content:space-between;margin:20px 0 26px;position:relative;}
+  .stepper:before{content:"";position:absolute;top:17px;left:5%;right:5%;height:2px;background:var(--border);z-index:0;}
+  .step{flex:1;text-align:center;position:relative;z-index:1;}
+  .step .dot{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:700;font-size:13px;}
+  .step.done .dot{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .step.current .dot{background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:0 0 0 4px var(--gold-bg);}
+  .step .label{font-size:12px;font-weight:600;color:var(--text);}
+  .gov-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px;}
+  .gov-cell{background:var(--gray-bg);border-radius:8px;padding:12px;font-size:11.5px;color:var(--text);}
+  .gov-cell strong{display:block;color:var(--navy);font-size:12px;margin-bottom:4px;}
+  .timeline{border-left:2px solid var(--border);margin-left:8px;padding-left:18px;}
+  .tl-item{position:relative;padding-bottom:16px;}
+  .tl-item:before{content:"";position:absolute;left:-23px;top:3px;width:9px;height:9px;border-radius:50%;background:var(--navy);}
+  .tl-item .tdate{font-size:11px;color:var(--muted);}
+  .tl-item .tevent{font-size:13px;font-weight:600;}
+  .tl-item .tactor{font-size:11.5px;color:var(--muted);}
+  /* select / controls */
+  select, input[type=text]{padding:7px 10px;border-radius:6px;border:1px solid var(--border);font-size:13px;background:#fff;color:var(--text);}
+  .controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+  .subtabs{display:flex;gap:6px;margin-bottom:16px;}
+  .subtab{padding:7px 16px;border-radius:8px 8px 0 0;background:var(--gray-bg);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--border);border-bottom:none;}
+  .subtab.active{background:#fff;color:var(--navy);}
+  .subpanel{display:none;}
+  .subpanel.active{display:block;}
+  /* mapping viz */
+  .map-flow{display:flex;align-items:center;gap:16px;padding:20px;background:var(--gray-bg);border-radius:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .map-box{background:#fff;border:2px solid var(--gold);border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;}
+  .map-box.core{border-color:var(--navy);background:var(--navy);color:#fff;}
+  .map-rel{font-size:12px;color:var(--muted);text-align:center;}
+  .map-rel .arrow{font-size:20px;color:var(--gray);}
+  /* bars */
+  .barchart{display:flex;align-items:flex-end;gap:14px;height:210px;padding:10px 6px 0;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .bar{width:100%;border-radius:6px 6px 0 0;background:var(--navy);position:relative;}
+  .bar-val{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+  .bar-lbl{font-size:11px;color:var(--muted);margin-top:6px;text-align:center;line-height:1.3;max-width:80px;}
+  .diff-added{background:var(--green-bg);}
+  .diff-removed{background:var(--red-bg);text-decoration:line-through;color:#8a4a44;}
+  .diff-modified{background:var(--gold-bg);}
+  .banner{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;display:flex;gap:10px;align-items:center;}
+  .banner.ok{background:var(--green-bg);color:var(--green);border:1px solid #BFE3CC;}
+  .banner.warn{background:var(--red-bg);color:var(--red);border:1px solid #F0C6C1;}
+  .legend-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+  .swatch{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;align-items:center;justify-content:center;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:#fff;border-radius:12px;width:560px;max-width:92vw;max-height:86vh;overflow-y:auto;padding:24px;}
+  .modal h3{margin:0 0 4px;color:var(--navy);}
+  .modal .close{float:right;cursor:pointer;color:var(--muted);font-size:18px;}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:12.8px;margin:14px 0;}
+  .kv .k{color:var(--muted);}
+  .linkbtn{display:inline-block;margin-top:4px;margin-right:8px;padding:6px 12px;border-radius:6px;background:var(--navy);color:#fff;font-size:12px;cursor:pointer;border:none;}
+  .linkbtn.secondary{background:#fff;color:var(--navy);border:1px solid var(--navy);}
+  .linkbtn.sm{padding:5px 10px;font-size:11.5px;margin-top:0;}
+  .search-box{flex:1;min-width:180px;}
+  /* Policy Rules Register (load & browse) */
+  .pr-loadbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--gray-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:18px;}
+  .pr-loadbar .pr-loadfield{display:flex;flex-direction:column;gap:4px;}
+  .pr-loadbar label.pr-filelabel{font-size:12px;font-weight:600;color:var(--navy);}
+  .pr-loadbar input[type=file]{font-size:12px;color:var(--muted);max-width:260px;}
+  .pr-meta{font-size:12px;color:var(--muted);}
+  .pr-meta strong{color:var(--navy);}
+  .pr-detail-cell{max-width:340px;font-size:12.3px;color:var(--text);}
+  .pr-notes{font-size:11.5px;color:var(--muted);margin-top:4px;}
+  /* Dependency map */
+  .depmap-grid{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;}
+  .depmap-panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;}
+  .depmap-panel h4{margin:0 0 8px;font-size:12.5px;color:var(--navy);text-transform:uppercase;letter-spacing:.03em;}
+  .depmap-check{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:4px 0;cursor:pointer;}
+  .depmap-check input{cursor:pointer;}
+  .legend-swatch{width:22px;height:3px;display:inline-block;border-radius:2px;}
+  .depmap-canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;overflow:hidden;cursor:grab;}
+  .depmap-canvas-wrap.panning{cursor:grabbing;}
+  .depmap-canvas-wrap svg{display:block;width:100%;height:auto;}
+  .depmap-cluster-label{font-size:11px;font-weight:700;fill:#1F3A5F;pointer-events:none;}
+  .depmap-tier-label{font-size:10px;font-weight:700;fill:#1F3A5F;pointer-events:none;text-anchor:middle;}
+  #dm-list-wrap table{font-size:12.5px;}
+  #dm-list-wrap tr{cursor:pointer;}
+  .depmap-node-label{font-size:10.5px;fill:#1F2937;font-family:-apple-system,Helvetica,Arial,sans-serif;pointer-events:none;}
+  .depmap-node-sublabel{font-size:8.5px;fill:#8b93a1;font-family:-apple-system,Helvetica,Arial,sans-serif;pointer-events:none;}
+  .depmap-node{cursor:pointer;stroke-width:1.5;}
+  .depmap-node.dim{opacity:.18;}
+  .depmap-edge{fill:none;stroke-width:1.6;opacity:.65;}
+  .depmap-edge.dim{opacity:.07;}
+  .depmap-edge.hi{opacity:1;stroke-width:2.6;}
+  .depmap-sel-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;}
+  .depmap-sel-box .k{color:var(--muted);}
+  /* SKOS */
+  .skos-grid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;}
+  .skos-tree{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;max-height:640px;overflow-y:auto;}
+  .skos-scheme-title{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;padding:8px 8px 4px;}
+  .skos-node{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;}
+  .skos-node:hover{background:var(--gray-bg);}
+  .skos-node.active{background:var(--navy-bg);color:var(--navy);font-weight:700;}
+  .skos-node .notation{font-size:9.5px;color:#B7BEC7;font-family:monospace;}
+  .skos-children{padding-left:16px;border-left:1px dashed var(--border);margin-left:9px;}
+  .skos-detail{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;}
+  .skos-prop{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px;padding:9px 0;border-bottom:1px solid #F1F2F4;}
+  .skos-prop .p{color:var(--gold);font-family:monospace;font-size:11.5px;font-weight:700;}
+  .skos-prop .v a{color:var(--navy);cursor:pointer;text-decoration:underline dotted;margin-right:8px;}
+  .skos-chip{display:inline-block;background:var(--gray-bg);color:var(--text);border-radius:5px;padding:1px 7px;font-size:11px;margin-right:5px;}
+  /* Testing detail */
+  .test-case-row td{font-size:12px;}
+  .lint-item{padding:8px 10px;border-radius:7px;margin-bottom:6px;font-size:12.5px;}
+  .lint-item.pass{background:var(--green-bg);}
+  .lint-item.fail{background:var(--red-bg);}
+  /* ===== SSOT Editor additions ===== */
+  :root{ color-scheme:light; }
+  .sidebar .edtag{display:inline-block;margin:0 20px 6px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:#D9A521;border-radius:4px;padding:2px 7px;}
+  .kchip{display:inline-flex;align-items:center;gap:6px;}
+  .kchip i{width:9px;height:9px;border-radius:2px;display:inline-block;background:var(--c);}
+  .chip.active .kchip i{outline:1.5px solid #fff;}
+  .pr-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  .pr-toolbar .spacer{flex:1;}
+  .pr-count{font-size:12px;color:var(--muted);}
+  .rid{font-family:"SF Mono",Consolas,Monaco,monospace;font-size:12px;font-weight:700;white-space:nowrap;color:var(--navy);}
+  .editbtn{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .editbtn:hover{background:var(--navy);color:#fff;}
+  .st-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:700;white-space:nowrap;}
+  .st-Draft{background:var(--gray-bg);color:var(--gray);} .st-Candidate{background:var(--gold-bg);color:var(--gold);}
+  .st-Approved{background:var(--green-bg);color:var(--green);} .st-Released{background:var(--navy);color:#fff;}
+  .st-Rejected{background:var(--red-bg);color:var(--red);}
+  .stat-tag{font-size:10.5px;color:var(--muted);}
+  .stat-tag.new{color:#A15C00;font-weight:600;}
+  .linkbtn[disabled]{opacity:.45;cursor:not-allowed;}
+  .linkbtn.danger{background:var(--red);}
+  .linkbtn.ok{background:var(--green);}
+  .main{min-width:0;}
+  .main .card{overflow-x:auto;}
+  /* Editor overlay */
+  .ed-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:60;display:flex;justify-content:flex-end;}
+  .ed-panel{background:var(--bg);width:min(1040px,100%);height:100%;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(15,23,42,.25);}
+  .ed-head{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 22px 0;}
+  .ed-head .eb{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#A9BEDA;font-weight:700;}
+  .ed-head h2{margin:4px 0 6px;font-size:19px;line-height:1.25;text-wrap:balance;}
+  .ed-head .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:#D6E1F0;margin-bottom:10px;}
+  .ed-head .x{float:right;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;}
+  .ed-tabs{display:flex;gap:2px;overflow-x:auto;}
+  .ed-tabs button{background:transparent;border:0;color:#A9BEDA;padding:9px 14px;font-size:12.5px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+  .ed-tabs button[aria-selected="true"]{color:#fff;border-bottom-color:#D9A521;}
+  .ed-tabs button .n{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:8px;background:rgba(255,255,255,.18);font-size:10.5px;}
+  .ed-tabs button .n.err{background:var(--red);}
+  .ed-body{flex:1;overflow-y:auto;padding:18px 22px;}
+  .ed-foot{border-top:1px solid var(--border);background:#fff;padding:12px 22px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;}
+  .ed-foot .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .ed-foot input[type=text]{flex:1 1 280px;min-width:0;}
+  .ed-msg{font-size:12px;color:var(--muted);}
+  .ed-msg.err{color:var(--red);} .ed-msg.ok{color:var(--green);}
+  .ed-banner{padding:10px 14px;border-radius:8px;font-size:12.8px;margin-bottom:14px;background:var(--gold-bg);color:#7A5A06;border:1px solid #EBD39A;}
+  .ed-banner.info{background:var(--navy-bg);color:var(--navy);border-color:#C5D8EE;}
+  .ed-banner.bad{background:var(--red-bg);color:var(--red);border-color:#F0C6C1;}
+  .fgroup{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+  .fgroup h4{margin:0 0 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);}
+  .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;}
+  .fgrid .wide{grid-column:1 / -1;}
+  .fld{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .fld label{font-size:11px;font-weight:700;color:var(--text);display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .fld label .k{font-family:"SF Mono",Consolas,monospace;font-weight:400;color:#9AA3AF;font-size:10px;}
+  .fld label .sv{font-size:9.5px;font-weight:700;padding:0 5px;border-radius:6px;}
+  .fld input[type=text],.fld textarea,.fld select{width:100%;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);}
+  .fld textarea{min-height:62px;resize:vertical;line-height:1.45;}
+  .fld textarea.code{font-family:"SF Mono",Consolas,Monaco,monospace;font-size:12.3px;min-height:86px;}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,58,95,.12);}
+  .fld.changed input,.fld.changed textarea,.fld.changed select{background:var(--gold-bg);border-color:#D9B860;}
+  .fld.bad input,.fld.bad textarea,.fld.bad select{border-color:var(--red);}
+  .fld .was{font-size:11px;color:var(--muted);}
+  .fld .was s{color:#8a4a44;}
+  .fns{display:flex;gap:6px;flex-wrap:wrap;}
+  .fns label{font-weight:500;font-size:12px;border:1px solid var(--border);border-radius:14px;padding:3px 10px;cursor:pointer;background:#fff;}
+  .fns input{margin:0 4px 0 0;vertical-align:-1px;}
+  .chk{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;}
+  .chk li{padding:8px 10px;border-radius:7px;font-size:12.6px;display:flex;gap:8px;}
+  .chk li.e{background:var(--red-bg);} .chk li.w{background:var(--gold-bg);} .chk li.p{background:var(--green-bg);}
+  .chk li b{flex-shrink:0;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding-top:1px;}
+  .ci-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+  .ci-cell{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;}
+  .ci-cell strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--navy);margin-bottom:4px;}
+  .pre{background:#0F2A44;color:#CFE3FF;font-family:"SF Mono",Consolas,Monaco,monospace;font-size:12px;padding:12px 14px;border-radius:8px;overflow-x:auto;white-space:pre;line-height:1.55;margin:6px 0 14px;}
+  .ed-body table{background:#fff;}
+  .ed-body .tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:14px;}
+  .imp-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+  .imp-sum .metric-card .val{font-size:22px;}
+  .hist{display:flex;flex-direction:column;gap:10px;}
+  .hist .h{background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px 14px;}
+  .hist .h .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;}
+  .hist .h .why{font-size:12.5px;margin-top:6px;}
+  .hist .h .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+  .tests{font-size:12px;display:flex;gap:6px;align-items:center;}
+  .cr-reason{max-width:320px;font-size:12px;color:var(--muted);}
+  .pr-detail-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;}
+  .modal .kv{grid-template-columns:150px minmax(0,1fr);}
+  @media (max-width:860px){
+    .app{display:block;}
+    .sidebar{position:static;width:auto;padding:14px 0 6px;}
+    .sidebar .sub{padding-bottom:10px;margin-bottom:4px;}
+    .sidebar .navs{display:flex;overflow-x:auto;}
+    .navitem{white-space:nowrap;padding:8px 14px;border-left:0;border-bottom:3px solid transparent;}
+    .navitem.active{border-left:0;border-bottom:3px solid var(--gold);}
+    .sidebar-foot{display:none;}
+    .main{margin-left:0;padding:18px 16px 48px;}
+    .explorer-grid,.depmap-grid,.skos-grid{grid-template-columns:minmax(0,1fr);}
+    .gov-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .main table{display:block;overflow-x:auto;}
+    .fgrid{grid-template-columns:minmax(0,1fr);}
+    .ci-grid,.imp-sum{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .ed-body{padding:14px 16px;} .ed-head{padding-inline:16px;} .ed-foot{padding-inline:16px;}
+    .modal .kv{grid-template-columns:minmax(0,1fr);}
+    .barchart{overflow-x:auto;}
+  }
+</style>
+<div class="app">
+  <div class="sidebar">
+    <h1>Insperity HR Compliance SSOT</h1>
+    <span class="edtag">SSOT Editor</span>
+    <div class="sub">Rules, constraints &amp; logic — governed editing</div>
+    <div class="navs">
+    <div class="navitem active" data-section="overview"><span class="navicon">&#9673;</span> Overview</div>
+    <div class="navitem" data-section="policyrules"><span class="navicon">&#128203;</span> Rules, Constraints &amp; Logic</div>
+    <div class="navitem" data-section="changes"><span class="navicon">&#9998;</span> Change Requests</div>
+    <div class="navitem" data-section="svcdomains"><span class="navicon">&#9873;</span> Service Domains</div>
+    <div class="navitem" data-section="explorer"><span class="navicon">&#9776;</span> Explorer</div>
+    <div class="navitem" data-section="depmap"><span class="navicon">&#9737;</span> Dependency Map</div>
+    <div class="navitem" data-section="lifecycle"><span class="navicon">&#8635;</span> Lifecycle &amp; Governance</div>
+    <div class="navitem" data-section="diffmap"><span class="navicon">&#8646;</span> Diff &amp; Mapping</div>
+    <div class="navitem" data-section="testing"><span class="navicon">&#10003;</span> Testing &amp; Measures</div>
+    <div class="navitem" data-section="skos"><span class="navicon">&#10022;</span> SKOS Vocabulary</div>
+    <div class="navitem" data-section="components"><span class="navicon">&#9638;</span> Components</div>
+    </div>
+    <div class="sidebar-foot">Illustrates a Single Source of Truth architecture for multi-jurisdiction HR compliance (federal, state &amp; local). Sample artifacts are synthetic; the register holds the SSOT rules, constraints and calcs for the PEO Sales Advisor.</div>
+  </div>
+
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="section active" id="sec-overview">
+      <div class="topbar"><div><h2>Overview</h2><p>Enterprise-wide view across Federal (Core) and every state / local jurisdiction.</p></div></div>
+      <div class="cards-row" id="ov-cards"></div>
+      <div class="card">
+        <h3>Logic classification legend</h3>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:-4px;">Every artifact below is routed to the tool built for its paradigm — mixing these is the #1 driver of legacy bloat.</p>
+        <div class="legend-row">
+          <div class="legend-item"><span class="swatch" style="background:#2E5C8A"></span> Constraints — schemas / ontology (structural)</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--gold)"></span> Business Rules — DMN decision tables (policy)</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--green)"></span> Computational Logic — code, not SME-editable</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Recent activity</h3>
+        <div class="timeline" id="ov-activity"></div>
+      </div>
+    </div>
+
+    <!-- RULES, CONSTRAINTS & LOGIC REGISTER (SSOT Editor) -->
+    <div class="section" id="sec-policyrules">
+      <div class="topbar"><div><h2>Rules, Constraints &amp; Logic Register</h2><p>Every business rule, constraint and calculation in the SSOT, in one 14-field register. Open any item to edit it: changes go Draft → Candidate → Approved → Released, and only released changes alter the register.</p></div></div>
+
+      <div class="pr-loadbar">
+        <div class="pr-loadfield">
+          <label class="pr-filelabel" for="pr-file-input">Load rules register (.json or .csv)</label>
+          <input type="file" id="pr-file-input" accept=".json,.csv">
+        </div>
+        <div class="pr-meta" id="pr-meta"></div>
+        <button class="linkbtn secondary" onclick="resetPolicyRules()">Reset to the SSOT register</button>
+      </div>
+
+      <div class="cards-row" id="pr-cards"></div>
+
+      <div class="card">
+        <h3>Register by domain</h3>
+        <div class="barchart" id="pr-chart-domain"></div>
+      </div>
+
+      <div class="card">
+        <div class="filter-row" id="pr-kind-filter"></div>
+        <div class="filter-row" id="pr-domain-filter"></div>
+        <div class="filter-row" id="pr-type-filter"></div>
+        <div class="pr-toolbar">
+          <select id="pr-lifecycle-filter"><option value="">All lifecycle phases</option></select>
+          <select id="pr-status-filter"><option value="">All statuses</option><option>Register</option><option>Proposed (demo)</option><option>Proposed (Sales Advisor)</option><option value="__open">Has an open change</option></select>
+          <input type="text" id="pr-search" class="search-box" placeholder="Search ID, name, source or logic…">
+          <span class="pr-count" id="pr-count"></span>
+          <span class="spacer"></span>
+          <button class="linkbtn sm" onclick="edNew('Rule')">+ New rule</button>
+          <button class="linkbtn sm secondary" onclick="edNew('Constraint')">+ New constraint</button>
+          <button class="linkbtn sm secondary" onclick="edNew('Logic')">+ New calc</button>
+        </div>
+        <table id="pr-table"><thead><tr><th>ID</th><th>Kind</th><th>Domain</th><th>Name</th><th>Type</th><th>Jurisdiction</th><th>Lifecycle</th><th>Status</th><th>Change</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- CHANGE REQUESTS -->
+    <div class="section" id="sec-changes">
+      <div class="topbar"><div><h2>Change Requests</h2><p>Every edit made in the SSOT Editor, with its KGCL record. Authors submit; a different person approves and releases (CTL-013). Releasing requires the compiled-policy scenario tests to pass (GOD-006).</p></div></div>
+      <div id="cr-store" class="ed-banner info" hidden></div>
+      <div class="cards-row" id="cr-cards"></div>
+      <div class="card">
+        <div class="filter-row" id="cr-filter"></div>
+        <div class="pr-toolbar">
+          <span class="pr-count" id="cr-count"></span><span class="spacer"></span>
+          <button class="linkbtn sm secondary" id="dl-json" onclick="downloadRegister('json')" hidden>Download register (.json)</button>
+          <button class="linkbtn sm secondary" id="dl-csv" onclick="downloadRegister('csv')" hidden>Download register (.csv)</button>
+          <button class="linkbtn sm secondary" id="dl-kgcl" onclick="downloadKgcl()" hidden>Download released KGCL</button>
+        </div>
+        <table id="cr-table"><thead><tr><th>Item</th><th>Kind</th><th>Fields changed</th><th>Severity</th><th>Status</th><th>Author</th><th>Updated</th><th>Reason</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- SERVICE DOMAINS -->
+    <div class="section" id="sec-svcdomains">
+      <div class="topbar"><div><h2>Service Domains</h2><p>Insperity's five PEO service domains, each walked through the Discover → Define → Design → Develop → Deliver → Run capability lifecycle, plus the accreditation layer every domain operates under.</p></div></div>
+      <div class="card">
+        <h3>PEO-specific operational &amp; technical standards</h3>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:-4px;">Cross-cutting accreditation and audit obligations that sit above every service domain below.</p>
+        <table class="peo-standards-table" id="peo-standards-table"><thead><tr><th>Standard / Framework</th><th>Regulatory Body / Sponsor</th><th>Core Operational Purpose</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div id="svc-domain-blocks"></div>
+    </div>
+
+    <!-- EXPLORER -->
+    <div class="section" id="sec-explorer">
+      <div class="topbar"><div><h2>Explorer</h2><p>Browse constraints, rules, and logic across Federal, state, and local jurisdictions — down to the concepts, relations, and calculations each one is built from.</p></div></div>
+      <div class="subtabs">
+        <div class="subtab active" data-sub="exp-artifacts">Artifacts</div>
+        <div class="subtab" data-sub="exp-vocab">Vocabulary (Concepts)</div>
+        <div class="subtab" data-sub="exp-relations">Upper Ontology (Relations)</div>
+        <div class="subtab" data-sub="exp-calc">Calc Library (Alation)</div>
+      </div>
+
+      <div class="subpanel active" id="sub-exp-artifacts">
+        <div class="explorer-grid">
+          <div class="tree" id="exp-tree"></div>
+          <div>
+            <div class="filter-row" id="exp-cat-filter"></div>
+            <div class="filter-row" id="exp-svc-filter"></div>
+            <div class="controls">
+              <select id="exp-lifecycle-filter">
+                <option value="">All lifecycle stages</option>
+                <option>Draft</option><option>Candidate</option><option>Released</option><option>Deprecated</option><option>Retired</option>
+              </select>
+              <input type="text" id="exp-search" class="search-box" placeholder="Search by name…">
+            </div>
+            <div class="artifact-list" id="exp-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpanel" id="sub-exp-vocab">
+        <div class="card">
+          <h3>Domain vocabulary <span style="font-weight:400;color:var(--muted);font-size:12px;">— subjects &amp; objects used across constraints, rules, and logic</span></h3>
+          <div class="filter-row" id="vocab-kind-filter"></div>
+          <table id="vocab-table"><thead><tr><th>Term</th><th>Kind</th><th>Namespace</th><th>Definition</th><th>Value constraint</th><th>Maps to Core</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="subpanel" id="sub-exp-relations">
+        <div class="card">
+          <h3>Upper ontology relations <span style="font-weight:400;color:var(--muted);font-size:12px;">— predicates every rule/constraint's subject-predicate-object triples draw from</span></h3>
+          <div class="filter-row" id="rel-type-filter"></div>
+          <table id="rel-table"><thead><tr><th>Relation</th><th>Symbol</th><th>Type</th><th>Definition</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="subpanel" id="sub-exp-calc">
+        <div class="card">
+          <h3>Calculation library <span style="font-weight:400;color:var(--muted);font-size:12px;">— governed in Alation; rules reference these instead of embedding formulas inline</span></h3>
+          <div class="filter-row" id="calc-cert-filter"></div>
+          <table id="calc-table"><thead><tr><th>Calculation</th><th>Formula</th><th>Version</th><th>Owner</th><th>Certification</th><th>Alation ID</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPENDENCY MAP -->
+    <div class="section" id="sec-depmap">
+      <div class="topbar"><div><h2>Dependency Map</h2><p>Directional, color-coded causal relationships between constraints, rules, and logic across Federal and every jurisdiction — rendered as a knowledge graph with four interchangeable views.</p></div></div>
+      <div class="filter-row" id="dm-view-selector" style="margin-bottom:14px;"></div>
+      <div class="depmap-grid">
+        <div>
+          <div class="depmap-panel">
+            <h4>Node type</h4>
+            <div id="dm-type-filter"></div>
+          </div>
+          <div class="depmap-panel" style="margin-top:14px;">
+            <h4>Domain</h4>
+            <div id="dm-domain-filter"></div>
+          </div>
+          <div class="depmap-panel" style="margin-top:14px;">
+            <h4>Relation legend</h4>
+            <div id="dm-legend"></div>
+          </div>
+          <div class="depmap-panel" style="margin-top:14px;">
+            <h4>Selected node</h4>
+            <div class="depmap-sel-box" id="dm-selection">Click any node to see its upstream and downstream dependencies.</div>
+          </div>
+        </div>
+        <div>
+          <div class="depmap-canvas-wrap" id="dm-canvas-wrap">
+            <svg id="dm-svg" width="900" height="720" viewBox="0 0 900 720">
+              <defs id="dm-defs"></defs>
+              <g id="dm-zoom-g"></g>
+            </svg>
+          </div>
+          <div class="card" id="dm-list-wrap" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIFECYCLE -->
+    <div class="section" id="sec-lifecycle">
+      <div class="topbar"><div><h2>Lifecycle &amp; Governance</h2><p>Draft → Candidate → Released → Deprecated → Retired, gated by CI and CODEOWNERS review at each step.</p></div></div>
+      <div class="card">
+        <div class="controls"><label style="font-size:13px;color:var(--muted);">Artifact:</label>
+          <select id="lc-select"></select>
+        </div>
+        <div class="stepper" id="lc-stepper"></div>
+        <div class="gov-grid" id="lc-gov"></div>
+      </div>
+      <div class="card">
+        <h3>Audit trail</h3>
+        <div class="timeline" id="lc-history"></div>
+      </div>
+    </div>
+
+    <!-- DIFF & MAPPING -->
+    <div class="section" id="sec-diffmap">
+      <div class="topbar"><div><h2>Diff &amp; Mapping</h2><p>Automated severity classification on every spec change, and the SKOS bridge that relates domain terms back to Core.</p></div></div>
+      <div class="subtabs">
+        <div class="subtab active" data-sub="diff">Diff Viewer</div>
+        <div class="subtab" data-sub="mapping">Mapping Viewer</div>
+      </div>
+      <div class="subpanel active" id="sub-diff">
+        <div class="card">
+          <div class="controls"><label style="font-size:13px;color:var(--muted);">Artifact:</label>
+            <select id="diff-select"></select>
+          </div>
+          <div id="diff-banner"></div>
+          <table id="diff-table"><thead><tr><th>Field</th><th>Before</th><th>After</th><th>Change</th><th>Severity</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="subpanel" id="sub-mapping">
+        <div class="card">
+          <div class="controls"><label style="font-size:13px;color:var(--muted);">Domain term:</label>
+            <select id="map-select"></select>
+          </div>
+          <div class="map-flow" id="map-flow"></div>
+          <div class="kv" id="map-provenance"></div>
+        </div>
+        <div class="card">
+          <h3>Published mapping registry <span style="font-weight:400;color:var(--muted);font-size:12px;">— searchable, prevents duplicate concepts across domains</span></h3>
+          <table id="map-registry"><thead><tr><th>Domain term</th><th>Relation</th><th>Core term</th><th>Owner</th><th>Review status</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTING & MEASURES -->
+    <div class="section" id="sec-testing">
+      <div class="topbar"><div><h2>Testing &amp; Measures</h2><p>CI results per artifact, plus rollup metrics on governance health.</p></div></div>
+      <div class="cards-row" id="tm-cards"></div>
+      <div class="card">
+        <h3>Artifacts by lifecycle stage</h3>
+        <div class="barchart" id="tm-chart-stage"></div>
+      </div>
+      <div class="card">
+        <h3>Artifacts by domain</h3>
+        <div class="barchart" id="tm-chart-domain"></div>
+      </div>
+      <div class="card">
+        <h3>CI checks by artifact</h3>
+        <div class="controls">
+          <select id="tm-filter">
+            <option value="">All namespaces</option>
+          </select>
+        </div>
+        <table id="tm-table"><thead><tr><th>Artifact</th><th>Namespace</th><th>Category</th><th>Lint</th><th>Test</th><th>Diff classifier</th><th>Closure</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- SKOS VOCABULARY -->
+    <div class="section" id="sec-skos">
+      <div class="topbar"><div><h2>SKOS Vocabulary</h2><p>The same governed concepts, presented as a standards-based SKOS concept scheme — prefLabel, broader/narrower, related, and cross-scheme matches.</p></div></div>
+      <div class="skos-grid">
+        <div class="skos-tree" id="skos-tree"></div>
+        <div class="skos-detail" id="skos-detail"></div>
+      </div>
+    </div>
+
+    <!-- COMPONENTS -->
+    <div class="section" id="sec-components">
+      <div class="topbar"><div><h2>Component Inventory</h2><p>Design-time and run-time components that implement this architecture.</p></div></div>
+      <div class="filter-row" id="comp-type-filter"></div>
+      <div class="filter-row" id="comp-phase-filter"></div>
+      <table id="comp-table"><thead><tr><th>Component</th><th>Type</th><th>Phase</th><th>Description</th></tr></thead><tbody></tbody></table>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script type="text/plain" data-ke-deferred>
+/* ============================= MOCK DATA ============================= */
+
+const DOMAINS = KeSsot.value("DOMAINS");
+
+function nsLabel(ns){
+  for(const d of DOMAINS){
+    if(d.id===ns) return d.name;
+    for(const s of d.subdomains) if(s.id===ns) return d.name+' / '+s.name;
+  }
+  return ns;
+}
+function nsOwner(ns){
+  for(const d of DOMAINS){
+    if(d.id===ns) return d.owner;
+    for(const s of d.subdomains) if(s.id===ns) return d.owner;
+  }
+  return '—';
+}
+
+const ARTIFACTS = KeSsot.value("ARTIFACTS");
+
+const SERVICE_DOMAIN_BY_ARTIFACT = KeSsot.value("SERVICE_DOMAIN_BY_ARTIFACT");
+ARTIFACTS.forEach(a=>{ if(!a.serviceDomain) a.serviceDomain = SERVICE_DOMAIN_BY_ARTIFACT[a.id] || 'compliancerisk'; });
+
+const SERVICE_DOMAINS = KeSsot.value("SERVICE_DOMAINS");
+function svcLabel(id){ const s = SERVICE_DOMAINS.find(x=>x.id===id); return s ? s.name : id; }
+function svcBadge(id){ return '<span class="badge b-svc-'+id+'">'+svcLabel(id)+'</span>'; }
+
+const PEO_STANDARDS = KeSsot.value("PEO_STANDARDS");
+
+const DOC3_PHASES = KeSsot.value("DOC3_PHASES");
+const SERVICE_DOMAIN_MATRIX = KeSsot.value("SERVICE_DOMAIN_MATRIX");
+
+const LIFECYCLE_STAGES = KeSsot.value("LIFECYCLE_STAGES");
+
+const GOVERNANCE_INFO = KeSsot.value("GOVERNANCE_INFO");
+
+const MAPPING_REGISTRY = ARTIFACTS.filter(a=>a.mapping).map(a=>({
+  term: nsLabel(a.namespace)+' : '+a.name,
+  relation: a.mapping.relation,
+  target: a.mapping.target,
+  owner: a.mapping.owner,
+  status: a.mapping.status
+}));
+
+const COMPONENTS = KeSsot.value("COMPONENTS");
+
+/* ===== Vocabulary (concepts), Upper Ontology (relations), and Calc Library (Alation) =====
+   Every constraint/rule/logic artifact decomposes into subject–predicate–object triples.
+   Subjects & objects resolve to CONCEPTS (domain vocabulary terms). Predicates resolve to
+   RELATIONS defined in the upper ontology (typed — math / structural / temporal / association).
+   Where an object is a computed value rather than a literal, it resolves to a governed
+   formula in CALC_LIBRARY (the system of record for which is Alation). */
+
+const CONCEPTS = KeSsot.value("CONCEPTS");
+
+const RELATIONS = KeSsot.value("RELATIONS");
+
+const CALC_LIBRARY = KeSsot.value("CALC_LIBRARY");
+
+/* ===== Policy Rules Register (loadable dataset) =====
+   Bundled default = the exhaustive rules/constraints/business-logic register extracted from
+   Insperity Policies.pdf, Policy CrossReference.pdf, and Insperity Policy Rules Management.pdf.
+   Use the file loader in the "Policy Rules Register" section to replace this with a refreshed
+   export (same schema) at any time — nothing here is fetched from a server. */
+const POLICY_RULES_DEFAULT = KeSsot.value("POLICY_RULES_DEFAULT");
+
+/* Sales Advisor additions to the SSOT register: proposed rules, metric rules, constraints and calcs, plus consumers and standards */
+const SA_BUNDLE = KeSsot.value("SA_BUNDLE");
+
+
+
+/* ===== Dependency (causal) map — directed edges between ARTIFACTS =====
+   type: 'references' (existence dependency) · 'extends' (domain composes/extends core)
+         'constrains' (a rule/logic reads a constraint's fields) · 'invokes' (a rule/logic calls another logic/computation) */
+const DEP_TYPES = KeSsot.value("DEP_TYPES");
+const DEPENDENCIES = KeSsot.value("DEPENDENCIES");
+
+/* ===== Lint check detail & scenario test case detail, keyed by artifact id ===== */
+const LINT_RESULTS = KeSsot.value("LINT_RESULTS");
+
+const TEST_CASES = KeSsot.value("TEST_CASES");
+
+function findConcept(id){ return CONCEPTS.find(c=>c.id===id); }
+function findRelation(id){ return RELATIONS.find(r=>r.id===id); }
+function findCalc(id){ return CALC_LIBRARY.find(c=>c.id===id); }
+function artifactsUsing(kind, id){
+  // kind: 'subject' | 'predicate' | 'calc' — returns artifacts whose triples reference this id
+  return ARTIFACTS.filter(a=> (a.triples||[]).some(t=>{
+    if(kind==='subject') return t.subject===id || (t.object && t.object.type==='concept' && t.object.ref===id);
+    if(kind==='predicate') return t.predicate===id;
+    if(kind==='calc') return t.object && t.object.type==='calc' && t.object.ref===id;
+  }));
+}
+function formatConstraint(vc){
+  if(!vc) return '<span class="ci-na">—</span>';
+  const parts = [];
+  if(vc.datatype) parts.push(vc.datatype);
+  if(vc.enum) parts.push('['+vc.enum.join(', ')+']');
+  if(vc.min!==undefined) parts.push('min '+vc.min);
+  if(vc.max!==undefined) parts.push('max '+vc.max);
+  if(vc.unit) parts.push(vc.unit);
+  if(vc.cardinality) parts.push('cardinality '+vc.cardinality);
+  if(vc.pattern) parts.push('pattern '+vc.pattern);
+  if(vc.required) parts.push('required');
+  return parts.join(' · ');
+}
+
+/* ============================= HELPERS ============================= */
+
+function catBadge(c){ return '<span class="badge b-'+c+'">'+c.charAt(0).toUpperCase()+c.slice(1)+'</span>'; }
+function lcBadge(l){ return '<span class="badge b-'+l.toLowerCase()+'">'+l+'</span>'; }
+function ciMark(v){
+  if(v==='pass') return '<span class="ci-pass">&#10003; pass</span>';
+  if(v==='fail') return '<span class="ci-fail">&#10007; fail</span>';
+  return '<span class="ci-na">n/a</span>';
+}
+function fmtDate(d){ return d; }
+
+let state = { namespace:null, category:'all', lifecycle:'', search:'', svcDomain:'all' };
+const DEP_COLUMNS = KeSsot.value("DEP_COLUMNS");
+let dmState = { types: new Set(['constraint','rule','logic']), domains: new Set(DEP_COLUMNS), selected: null, view: 'force' };
+let dmView = { scale:1, tx:0, ty:0 };
+let dmPositions = {}, dmClusters = null, dmLayerInfo = null, dmVisibleIds = [];
+let dmDragState = null, dmPanState = null;
+let skosSelected = 'c-employee';
+
+/* ============================= NAV ============================= */
+function goSection(name){
+  const el = document.querySelector('.navitem[data-section="'+name+'"]'); if(!el) return;
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sec-'+name).classList.add('active');
+  if(name==='changes') renderChanges();
+}
+document.querySelectorAll('.navitem').forEach(el=>{
+  el.addEventListener('click', ()=>{ goSection(el.dataset.section); window.scrollTo(0,0); });
+});
+function activateSubtab(el){
+  const scope = el.closest('.section') || document;
+  scope.querySelectorAll('.subtab').forEach(n=>n.classList.remove('active'));
+  scope.querySelectorAll('.subpanel').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sub-'+el.dataset.sub).classList.add('active');
+}
+document.querySelectorAll('.subtab').forEach(el=>{
+  el.addEventListener('click', ()=> activateSubtab(el));
+});
+
+/* ============================= OVERVIEW ============================= */
+function renderOverview(){
+  const total = ARTIFACTS.length;
+  const released = ARTIFACTS.filter(a=>a.lifecycle==='Released').length;
+  const domainsCount = DOMAINS.length;
+  const subCount = DOMAINS.reduce((n,d)=>n+d.subdomains.length,0);
+  const constraintsWithMapping = ARTIFACTS.filter(a=>a.category==='constraint' && a.namespace!=='core');
+  const mapped = constraintsWithMapping.filter(a=>a.mapping).length;
+  const mappingCoverage = constraintsWithMapping.length ? Math.round(100*mapped/constraintsWithMapping.length) : 100;
+  const ciFailures = ARTIFACTS.filter(a=>Object.values(a.ci).includes('fail')).length;
+
+  const cards = [
+    {val:total, lbl:'Total artifacts'},
+    {val:domainsCount+' / '+subCount, lbl:'Domains / sub-domains'},
+    {val:released+' ('+Math.round(100*released/total)+'%)', lbl:'Released'},
+    {val:mappingCoverage+'%', lbl:'Domain mapping coverage'},
+    {val:ciFailures, lbl:'Open CI failures'}
+  ];
+  document.getElementById('ov-cards').innerHTML = cards.map(c=>
+    '<div class="metric-card"><div class="val">'+c.val+'</div><div class="lbl">'+c.lbl+'</div></div>').join('');
+
+  const events = [];
+  ARTIFACTS.forEach(a=>a.history.forEach(h=>events.push({...h, art:a.name, ns:nsLabel(a.namespace)})));
+  events.sort((a,b)=> new Date(b.date) - new Date(a.date));
+  document.getElementById('ov-activity').innerHTML = events.slice(0,8).map(e=>
+    '<div class="tl-item"><div class="tdate">'+e.date+' · '+e.ns+'</div><div class="tevent">'+e.art+' — '+e.event+'</div><div class="tactor">'+e.actor+'</div></div>'
+  ).join('');
+}
+
+/* ============================= EXPLORER ============================= */
+function renderTree(){
+  let html = '<div class="tree-node'+(state.namespace===null?' active':'')+'" data-ns="">All namespaces <span class="tree-count">'+ARTIFACTS.length+'</span></div>';
+  DOMAINS.forEach(d=>{
+    const count = ARTIFACTS.filter(a=>a.namespace===d.id).length;
+    html += '<div class="tree-node'+(state.namespace===d.id?' active':'')+'" data-ns="'+d.id+'">'+d.name+' <span class="tree-count">'+count+'</span></div>';
+    d.subdomains.forEach(s=>{
+      const sc = ARTIFACTS.filter(a=>a.namespace===s.id).length;
+      html += '<div class="tree-node tree-sub'+(state.namespace===s.id?' active':'')+'" data-ns="'+s.id+'">'+s.name+' <span class="tree-count">'+sc+'</span></div>';
+    });
+  });
+  document.getElementById('exp-tree').innerHTML = html;
+  document.querySelectorAll('#exp-tree .tree-node').forEach(el=>{
+    el.addEventListener('click', ()=>{ state.namespace = el.dataset.ns || null; renderTree(); renderExplorerList(); });
+  });
+}
+function renderCatFilter(){
+  const cats = [['all','All'],['constraint','Constraints'],['rule','Rules'],['logic','Logic']];
+  document.getElementById('exp-cat-filter').innerHTML = cats.map(c=>
+    '<div class="chip'+(state.category===c[0]?' active':'')+'" data-cat="'+c[0]+'">'+c[1]+'</div>').join('');
+  document.querySelectorAll('#exp-cat-filter .chip').forEach(el=>{
+    el.addEventListener('click', ()=>{ state.category = el.dataset.cat; renderCatFilter(); renderExplorerList(); });
+  });
+}
+function renderSvcFilter(){
+  const opts = [['all','All service domains']].concat(SERVICE_DOMAINS.map(d=>[d.id,d.name]));
+  document.getElementById('exp-svc-filter').innerHTML = opts.map(o=>
+    '<div class="chip'+(state.svcDomain===o[0]?' active':'')+'" data-svc="'+o[0]+'">'+o[1]+'</div>').join('');
+  document.querySelectorAll('#exp-svc-filter .chip').forEach(el=>{
+    el.addEventListener('click', ()=>{ state.svcDomain = el.dataset.svc; renderSvcFilter(); renderExplorerList(); });
+  });
+}
+function renderExplorerList(){
+  let list = ARTIFACTS.filter(a=>{
+    if(state.namespace && a.namespace!==state.namespace) return false;
+    if(state.category!=='all' && a.category!==state.category) return false;
+    if(state.svcDomain && state.svcDomain!=='all' && a.serviceDomain!==state.svcDomain) return false;
+    const lf = document.getElementById('exp-lifecycle-filter').value;
+    if(lf && a.lifecycle!==lf) return false;
+    const q = document.getElementById('exp-search').value.trim().toLowerCase();
+    if(q && !a.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('exp-list').innerHTML = list.map(a=>
+    '<div class="artifact-item" data-id="'+a.id+'"><div class="left"><strong>'+a.name+'</strong><div class="meta">'+nsLabel(a.namespace)+' · v'+a.version+' · '+a.owner+'</div></div>'+
+    '<div class="right">'+svcBadge(a.serviceDomain)+catBadge(a.category)+lcBadge(a.lifecycle)+'</div></div>'
+  ).join('') || '<p style="color:var(--muted);">No artifacts match the current filters.</p>';
+  document.querySelectorAll('#exp-list .artifact-item').forEach(el=>{
+    el.addEventListener('click', ()=> openDetail(el.dataset.id));
+  });
+}
+
+function openDetail(id){
+  const a = ARTIFACTS.find(x=>x.id===id);
+  if(!a) return;
+  let html = '<h3>'+a.name+'</h3><p style="color:var(--muted);margin-top:0;">'+nsLabel(a.namespace)+' · owned by '+a.owner+'</p>';
+  html += '<div>'+catBadge(a.category)+' '+lcBadge(a.lifecycle)+' '+svcBadge(a.serviceDomain)+'</div>';
+  html += '<div class="kv">'+
+    '<div class="k">Version</div><div>'+a.version+'</div>'+
+    '<div class="k">Last updated</div><div>'+a.updated+'</div>'+
+    '<div class="k">Description</div><div>'+a.description+'</div>';
+  if(a.mapping){
+    html += '<div class="k">Mapping</div><div>'+a.mapping.relation+' &rarr; '+a.mapping.target+' <br><span style="color:var(--muted);font-size:11.5px;">'+a.mapping.status+'</span></div>';
+  }
+  html += '<div class="k">CI checks</div><div>Lint: '+ciMark(a.ci.lint)+' &nbsp; Test: '+ciMark(a.ci.test)+' &nbsp; Diff: '+ciMark(a.ci.diff)+' &nbsp; Closure: '+ciMark(a.ci.closure)+'</div>';
+  html += '</div>';
+  html += '<h4>Lineage — subjects, predicates &amp; objects</h4>';
+  if(a.triples && a.triples.length){
+    html += '<table class="lineage-table"><thead><tr><th>Subject</th><th>Predicate</th><th>Object</th></tr></thead><tbody>';
+    a.triples.forEach(t=>{ html += tripleRow(t, a.id); });
+    html += '</tbody></table>';
+    html += '<p style="color:var(--muted);font-size:11.5px;margin-top:8px;">Click any term to see its full definition, value constraint, or — for calculations — its governing entry in Alation.</p>';
+  } else {
+    html += '<p style="color:var(--muted);font-size:12.5px;">No subject/predicate/object lineage recorded yet for this artifact.</p>';
+  }
+  html += '<button class="linkbtn" onclick="closeModal();jumpTo(\'lifecycle\',\''+a.id+'\')">View lifecycle</button>';
+  if(a.diff) html += '<button class="linkbtn secondary" onclick="closeModal();jumpTo(\'diffmap\',\''+a.id+'\',\'diff\')">View diff</button>';
+  if(a.mapping) html += '<button class="linkbtn secondary" onclick="closeModal();jumpTo(\'diffmap\',\''+a.id+'\',\'mapping\')">View mapping</button>';
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+function tripleRow(t, backId){
+  const subj = findConcept(t.subject);
+  const pred = findRelation(t.predicate);
+  const subjHtml = subj ? '<span class="clickable-term" onclick="openConceptDetail(\''+subj.id+'\',\''+backId+'\')">'+subj.term+'</span>' : t.subject;
+  const predHtml = pred ? '<span class="clickable-term" onclick="openRelationDetail(\''+pred.id+'\',\''+backId+'\')">'+pred.name+' ('+pred.symbol+')</span> <span class="badge b-'+pred.type+'">'+pred.type+'</span>' : t.predicate;
+  let objHtml = '';
+  if(t.object.type==='literal'){
+    objHtml = '<strong>'+t.object.value+'</strong>' + (t.object.constraint ? '<br><span style="color:var(--muted);font-size:11px;">constraint: '+formatConstraint(t.object.constraint)+'</span>' : '');
+  } else if(t.object.type==='concept'){
+    const oc = findConcept(t.object.ref);
+    objHtml = oc ? '<span class="clickable-term" onclick="openConceptDetail(\''+oc.id+'\',\''+backId+'\')">'+oc.term+'</span>' : t.object.ref;
+    if(t.object.note) objHtml += '<br><span style="color:var(--muted);font-size:11px;">'+t.object.note+'</span>';
+  } else if(t.object.type==='calc'){
+    const cc = findCalc(t.object.ref);
+    objHtml = cc ? '<span class="clickable-term" onclick="openCalcDetail(\''+cc.id+'\',\''+backId+'\')">'+cc.name+'</span> <span class="badge b-'+(cc.certification==='Endorsed'?'endorsed':(cc.certification==='Warned'?'warned':'deprecatedcert'))+'">'+cc.certification+'</span>' : t.object.ref;
+  }
+  return '<tr class="lineage-row"><td>'+subjHtml+'</td><td>'+predHtml+'</td><td>'+objHtml+'</td></tr>';
+}
+
+function usedInList(list){
+  if(!list.length) return '<div class="used-in-list">Not referenced by any artifact’s lineage yet.</div>';
+  return '<div class="used-in-list">Used by: '+list.map(a=>'<a onclick="openDetail(\''+a.id+'\')">'+a.name+'</a>').join(', ')+'</div>';
+}
+
+function openConceptDetail(id, backId){
+  const c = findConcept(id);
+  if(!c) return;
+  let html = '<h3>'+c.term+'</h3><p style="color:var(--muted);margin-top:0;">'+(c.kind==='entity'?'Entity concept':'Property concept')+' · '+nsLabel(c.namespace)+' · owned by '+c.owner+'</p>';
+  html += '<div class="kv"><div class="k">Definition</div><div>'+c.definition+'</div>';
+  if(c.parent){ const p = findConcept(c.parent); html += '<div class="k">Parent entity</div><div><span class="clickable-term" onclick="openConceptDetail(\''+p.id+'\',\''+(backId||'')+'\')">'+p.term+'</span></div>'; }
+  if(c.valueConstraint){ html += '<div class="k">Value constraint</div><div>'+formatConstraint(c.valueConstraint)+'</div>'; }
+  if(c.mapsTo){ html += '<div class="k">Maps to Core</div><div>'+c.mapsTo.relation+' &rarr; '+c.mapsTo.target+'</div>'; }
+  if(c.artifactRef){ html += '<div class="k">Defined by</div><div><a style="color:var(--navy);cursor:pointer;" onclick="closeModal();openDetail(\''+c.artifactRef+'\')">'+ARTIFACTS.find(a=>a.id===c.artifactRef).name+'</a></div>'; }
+  html += '</div>';
+  html += usedInList(artifactsUsing('subject', c.id));
+  if(backId) html += '<button class="linkbtn secondary" onclick="openDetail(\''+backId+'\')">&larr; Back to artifact</button>';
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+function openRelationDetail(id, backId){
+  const r = findRelation(id);
+  if(!r) return;
+  let html = '<h3>'+r.name+' <span style="color:var(--muted);">('+r.symbol+')</span></h3>';
+  html += '<div><span class="badge b-'+r.type+'">'+r.type+'</span></div>';
+  html += '<div class="kv"><div class="k">Definition</div><div>'+r.definition+'</div></div>';
+  html += usedInList(artifactsUsing('predicate', r.id));
+  if(backId) html += '<button class="linkbtn secondary" onclick="openDetail(\''+backId+'\')">&larr; Back to artifact</button>';
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+function openCalcDetail(id, backId){
+  const c = findCalc(id);
+  if(!c) return;
+  let html = '<h3>'+c.name+'</h3><p style="color:var(--muted);margin-top:0;">Governed in Alation — not embedded inline in application code.</p>';
+  html += '<div class="codebox">'+c.formula+'</div>';
+  html += '<div class="kv">'+
+    '<div class="k">Version</div><div>'+c.version+'</div>'+
+    '<div class="k">Owner</div><div>'+c.owner+'</div>'+
+    '<div class="k">Certification</div><div><span class="badge b-'+(c.certification==='Endorsed'?'endorsed':(c.certification==='Warned'?'warned':'deprecatedcert'))+'">'+c.certification+'</span></div>'+
+    '<div class="k">Last reviewed</div><div>'+c.lastReviewed+'</div>'+
+    '<div class="k">Alation ID</div><div><span class="alation-id">'+c.alationId+'</span></div>'+
+    '</div>';
+  html += usedInList(artifactsUsing('calc', c.id));
+  if(backId) html += '<button class="linkbtn secondary" onclick="openDetail(\''+backId+'\')">&larr; Back to artifact</button>';
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+/* ---- Vocabulary / Upper Ontology / Calc Library catalog panels ---- */
+let vocabFilter = '';
+function renderVocabulary(){
+  document.getElementById('vocab-kind-filter').innerHTML = ['', 'entity','property'].map(k=>
+    '<div class="chip'+(vocabFilter===k?' active':'')+'" data-k="'+k+'">'+(k||'All kinds')+'</div>').join('');
+  document.querySelectorAll('#vocab-kind-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ vocabFilter = el.dataset.k; renderVocabulary(); }));
+  const rows = CONCEPTS.filter(c=> !vocabFilter || c.kind===vocabFilter);
+  document.querySelector('#vocab-table tbody').innerHTML = rows.map(c=>
+    '<tr><td><span class="clickable-term" onclick="openConceptDetail(\''+c.id+'\')">'+c.term+'</span></td>'+
+    '<td>'+c.kind+'</td><td>'+nsLabel(c.namespace)+'</td><td>'+c.definition+'</td>'+
+    '<td>'+(c.valueConstraint?formatConstraint(c.valueConstraint):'<span class="ci-na">—</span>')+'</td>'+
+    '<td>'+(c.mapsTo?c.mapsTo.relation+' &rarr; '+c.mapsTo.target:'<span class="ci-na">—</span>')+'</td></tr>'
+  ).join('');
+}
+
+let relFilter = '';
+function renderRelations(){
+  document.getElementById('rel-type-filter').innerHTML = ['','math','structural','temporal','association'].map(t=>
+    '<div class="chip'+(relFilter===t?' active':'')+'" data-t="'+t+'">'+(t||'All types')+'</div>').join('');
+  document.querySelectorAll('#rel-type-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ relFilter = el.dataset.t; renderRelations(); }));
+  const rows = RELATIONS.filter(r=> !relFilter || r.type===relFilter);
+  document.querySelector('#rel-table tbody').innerHTML = rows.map(r=>
+    '<tr><td><span class="clickable-term" onclick="openRelationDetail(\''+r.id+'\')">'+r.name+'</span></td>'+
+    '<td style="font-size:16px;">'+r.symbol+'</td><td><span class="badge b-'+r.type+'">'+r.type+'</span></td><td>'+r.definition+'</td></tr>'
+  ).join('');
+}
+
+let calcFilter = '';
+function renderCalcLibrary(){
+  document.getElementById('calc-cert-filter').innerHTML = ['','Endorsed','Warned','Deprecated'].map(c=>
+    '<div class="chip'+(calcFilter===c?' active':'')+'" data-c="'+c+'">'+(c||'All certifications')+'</div>').join('');
+  document.querySelectorAll('#calc-cert-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ calcFilter = el.dataset.c; renderCalcLibrary(); }));
+  const rows = CALC_LIBRARY.filter(c=> !calcFilter || c.certification===calcFilter);
+  document.querySelector('#calc-table tbody').innerHTML = rows.map(c=>
+    '<tr><td><span class="clickable-term" onclick="openCalcDetail(\''+c.id+'\')">'+c.name+'</span></td>'+
+    '<td><code style="font-size:11.5px;">'+c.formula+'</code></td><td>v'+c.version+'</td><td>'+c.owner+'</td>'+
+    '<td><span class="badge b-'+(c.certification==='Endorsed'?'endorsed':(c.certification==='Warned'?'warned':'deprecatedcert'))+'">'+c.certification+'</span></td>'+
+    '<td><span class="alation-id">'+c.alationId+'</span></td></tr>'
+  ).join('');
+}
+/* ---- Service Domains (Discover -> Run lifecycle, per Policy_CrossReference.pdf) ---- */
+function renderServiceDomains(){
+  document.querySelector('#peo-standards-table tbody').innerHTML = PEO_STANDARDS.map(s=>
+    '<tr><td><strong>'+s.name+'</strong></td><td>'+s.body+'</td><td>'+s.purpose+'</td></tr>'
+  ).join('');
+
+  document.getElementById('svc-domain-blocks').innerHTML = SERVICE_DOMAINS.map(d=>{
+    const phases = SERVICE_DOMAIN_MATRIX[d.id] || [];
+    const phaseRows = DOC3_PHASES.map((p,i)=>{
+      const row = phases[i] || {scope:'—', activity:'—'};
+      return '<tr><td class="phase-cell">'+p+'</td><td>'+row.scope+'</td><td>'+row.activity+'</td></tr>';
+    }).join('');
+    const linked = ARTIFACTS.filter(a=>a.serviceDomain===d.id);
+    const linkedHtml = linked.length
+      ? linked.map(a=>'<a onclick="openDetail(\''+a.id+'\')">'+a.name+'</a>').join(', ')
+      : 'No linked artifacts yet.';
+    return '<div class="svc-block">'+
+      '<h3>'+svcBadge(d.id)+' '+d.name+'</h3>'+
+      '<p class="svc-desc">Capability lifecycle: Discover &rarr; Define &rarr; Design &rarr; Develop &rarr; Deliver &rarr; Run.</p>'+
+      '<table class="svc-phase-table"><thead><tr><th style="width:90px;">Phase</th><th>Scope / Standards</th><th>Activity</th></tr></thead><tbody>'+phaseRows+'</tbody></table>'+
+      '<div class="svc-linked"><strong style="font-size:12.5px;color:var(--navy);">Linked SSOT artifacts (jurisdiction view): </strong><span class="used-in-list" style="display:inline;">'+linkedHtml+'</span></div>'+
+      '</div>';
+  }).join('');
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('active'); }
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+
+function jumpTo(section, artId, subtab){
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.navitem[data-section="'+section+'"]').classList.add('active');
+  document.getElementById('sec-'+section).classList.add('active');
+  if(section==='lifecycle'){ document.getElementById('lc-select').value = artId; renderLifecycle(); }
+  if(section==='diffmap'){
+    if(subtab==='mapping'){
+      activateSubtab(document.querySelector('#sec-diffmap .subtab[data-sub="mapping"]'));
+      document.getElementById('map-select').value = artId; renderMapping();
+    } else {
+      activateSubtab(document.querySelector('#sec-diffmap .subtab[data-sub="diff"]'));
+      document.getElementById('diff-select').value = artId; renderDiff();
+    }
+  }
+  if(section==='explorer' && subtab){
+    activateSubtab(document.querySelector('#sec-explorer .subtab[data-sub="'+subtab+'"]'));
+  }
+}
+
+/* ============================= LIFECYCLE ============================= */
+function populateLcSelect(){
+  const sel = document.getElementById('lc-select');
+  sel.innerHTML = ARTIFACTS.map(a=>'<option value="'+a.id+'">'+a.name+' ('+nsLabel(a.namespace)+')</option>').join('');
+  sel.addEventListener('change', renderLifecycle);
+}
+function renderLifecycle(){
+  const a = ARTIFACTS.find(x=>x.id===document.getElementById('lc-select').value) || ARTIFACTS[0];
+  const curIdx = LIFECYCLE_STAGES.indexOf(a.lifecycle);
+  document.getElementById('lc-stepper').innerHTML = LIFECYCLE_STAGES.map((s,i)=>{
+    let cls = i<curIdx ? 'done' : (i===curIdx ? 'current' : '');
+    return '<div class="step '+cls+'"><div class="dot">'+(i+1)+'</div><div class="label">'+s+'</div></div>';
+  }).join('');
+  document.getElementById('lc-gov').innerHTML = LIFECYCLE_STAGES.map(s=>{
+    const g = GOVERNANCE_INFO[s];
+    return '<div class="gov-cell"><strong>'+s+'</strong>Reviewer: '+g.who+'<br>'+g.what+'<br><em>CI: '+g.ci+'</em></div>';
+  }).join('');
+  document.getElementById('lc-history').innerHTML = a.history.map(h=>
+    '<div class="tl-item"><div class="tdate">'+h.date+'</div><div class="tevent">'+h.event+'</div><div class="tactor">'+h.actor+'</div></div>'
+  ).join('') || '<p style="color:var(--muted);">No history recorded.</p>';
+}
+
+/* ============================= DIFF ============================= */
+function populateDiffSelect(){
+  const withDiff = ARTIFACTS.filter(a=>a.diff);
+  const sel = document.getElementById('diff-select');
+  sel.innerHTML = withDiff.map(a=>'<option value="'+a.id+'">'+a.name+' ('+nsLabel(a.namespace)+')</option>').join('');
+  sel.addEventListener('change', renderDiff);
+}
+function renderDiff(){
+  const withDiff = ARTIFACTS.filter(a=>a.diff);
+  const a = withDiff.find(x=>x.id===document.getElementById('diff-select').value) || withDiff[0];
+  const worst = a.diff.changes.reduce((w,c)=>{
+    const rank = {MAJOR:3,MINOR:2,PATCH:1};
+    return rank[c.severity]>rank[w] ? c.severity : w;
+  }, 'PATCH');
+  const declared = a.version.split('.')[0] !== a.diff.from.split('.')[0] ? 'MAJOR' :
+                   (a.version.split('.')[1] !== a.diff.from.split('.')[1] ? 'MINOR' : 'PATCH');
+  const match = declared===worst;
+  document.getElementById('diff-banner').innerHTML =
+    '<div class="banner '+(match?'ok':'warn')+'">'+(match ? '&#10003; Diff classifier: declared bump ('+declared+') matches detected severity ('+worst+').' :
+    '&#10007; Diff classifier: declared bump ('+declared+') does not match detected severity ('+worst+') — CI blocked until fixed.')+'</div>';
+  document.querySelector('#diff-table tbody').innerHTML = a.diff.changes.map(c=>
+    '<tr><td>'+c.field+'</td><td class="diff-'+(c.type==='removed'?'removed':'')+'">'+c.before+'</td><td class="diff-'+(c.type==='added'?'added':(c.type==='modified'?'modified':''))+'">'+c.after+'</td>'+
+    '<td>'+c.type+'</td><td><span class="sev-'+c.severity+'">'+c.severity+'</span></td></tr>'
+  ).join('');
+}
+
+/* ============================= MAPPING ============================= */
+function populateMapSelect(){
+  const withMap = ARTIFACTS.filter(a=>a.mapping);
+  const sel = document.getElementById('map-select');
+  sel.innerHTML = withMap.map(a=>'<option value="'+a.id+'">'+nsLabel(a.namespace)+' : '+a.name+'</option>').join('');
+  sel.addEventListener('change', renderMapping);
+}
+function renderMapping(){
+  const withMap = ARTIFACTS.filter(a=>a.mapping);
+  const a = withMap.find(x=>x.id===document.getElementById('map-select').value) || withMap[0];
+  document.getElementById('map-flow').innerHTML =
+    '<div class="map-box">'+nsLabel(a.namespace)+' : '+a.name+'</div>'+
+    '<div class="map-rel"><div class="arrow">&#8594;</div>'+a.mapping.relation+'</div>'+
+    '<div class="map-box core">'+a.mapping.target+'</div>';
+  document.getElementById('map-provenance').innerHTML =
+    '<div class="k">Owner</div><div>'+a.mapping.owner+'</div>'+
+    '<div class="k">Review status</div><div>'+a.mapping.status+'</div>'+
+    '<div class="k">Relation type</div><div>'+a.mapping.relation+' (SKOS)</div>';
+  document.querySelector('#map-registry tbody').innerHTML = MAPPING_REGISTRY.map(m=>
+    '<tr><td>'+m.term+'</td><td>'+m.relation+'</td><td>'+m.target+'</td><td>'+m.owner+'</td><td>'+m.status+'</td></tr>'
+  ).join('');
+}
+
+/* ============================= TESTING & MEASURES ============================= */
+function renderTesting(){
+  const total = ARTIFACTS.length;
+  const released = ARTIFACTS.filter(a=>a.lifecycle==='Released').length;
+  const passRate = Math.round(100*ARTIFACTS.filter(a=>!Object.values(a.ci).includes('fail')).length/total);
+  const constraintsDomain = ARTIFACTS.filter(a=>a.category==='constraint' && a.namespace!=='core');
+  const mappingCoverage = Math.round(100*constraintsDomain.filter(a=>a.mapping).length/constraintsDomain.length);
+  const deprecatedStillConsumed = ARTIFACTS.filter(a=>a.lifecycle==='Deprecated').length;
+  const failing = ARTIFACTS.filter(a=>Object.values(a.ci).includes('fail')).length;
+  const lineageCoverage = Math.round(100*ARTIFACTS.filter(a=>a.triples&&a.triples.length).length/total);
+
+  document.getElementById('tm-cards').innerHTML = [
+    {val:released, lbl:'Released specs'},
+    {val:passRate+'%', lbl:'Overall CI pass rate'},
+    {val:mappingCoverage+'%', lbl:'Mapping coverage (domain constraints)'},
+    {val:lineageCoverage+'%', lbl:'Lineage coverage (subject/predicate/object)'},
+    {val:deprecatedStillConsumed, lbl:'Deprecated, still served'},
+    {val:failing, lbl:'Artifacts with a failing check'}
+  ].map(c=>'<div class="metric-card"><div class="val">'+c.val+'</div><div class="lbl">'+c.lbl+'</div></div>').join('');
+
+  // stage chart
+  const stageCounts = LIFECYCLE_STAGES.map(s=>ARTIFACTS.filter(a=>a.lifecycle===s).length);
+  const maxStage = Math.max(...stageCounts,1);
+  document.getElementById('tm-chart-stage').innerHTML = LIFECYCLE_STAGES.map((s,i)=>{
+    const h = Math.round(130*stageCounts[i]/maxStage);
+    return '<div class="bar-col"><div class="bar-val">'+stageCounts[i]+'</div><div class="bar" style="height:'+Math.max(h,4)+'px;background:var(--navy)"></div><div class="bar-lbl">'+s+'</div></div>';
+  }).join('');
+
+  // domain chart
+  const domainKeys = DOMAINS.map(d=>d.id).concat(DOMAINS.flatMap(d=>d.subdomains.map(s=>s.id)));
+  const domainLabels = DOMAINS.map(d=>d.name).concat(DOMAINS.flatMap(d=>d.subdomains.map(s=>s.name)));
+  const domainCounts = domainKeys.map(k=>ARTIFACTS.filter(a=>a.namespace===k).length);
+  const maxDom = Math.max(...domainCounts,1);
+  document.getElementById('tm-chart-domain').innerHTML = domainKeys.map((k,i)=>{
+    const h = Math.round(130*domainCounts[i]/maxDom);
+    return '<div class="bar-col"><div class="bar-val">'+domainCounts[i]+'</div><div class="bar" style="height:'+Math.max(h,4)+'px;background:var(--gold)"></div><div class="bar-lbl">'+domainLabels[i]+'</div></div>';
+  }).join('');
+
+  // filter dropdown
+  const filterSel = document.getElementById('tm-filter');
+  if(filterSel.options.length<=1){
+    const opts = [['','All namespaces']].concat(domainKeys.map((k,i)=>[k,domainLabels[i]]));
+    filterSel.innerHTML = opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
+    filterSel.addEventListener('change', renderCiTable);
+  }
+  renderCiTable();
+}
+function renderCiTable(){
+  const ns = document.getElementById('tm-filter').value;
+  const rows = ARTIFACTS.filter(a=> !ns || a.namespace===ns);
+  document.querySelector('#tm-table tbody').innerHTML = rows.map(a=>
+    '<tr class="ci-row" onclick="openCiDetail(\''+a.id+'\')"><td>'+a.name+'</td><td>'+nsLabel(a.namespace)+'</td><td>'+catBadge(a.category)+'</td>'+
+    '<td>'+ciMark(a.ci.lint)+'</td><td>'+ciMark(a.ci.test)+'</td><td>'+ciMark(a.ci.diff)+'</td><td>'+ciMark(a.ci.closure)+'</td></tr>'
+  ).join('');
+}
+
+/* ============================= CI / TEST DETAIL MODAL ============================= */
+function openCiDetail(id){
+  const a = ARTIFACTS.find(x=>x.id===id);
+  if(!a) return;
+  let html = '<h3>'+a.name+'</h3><p style="color:var(--muted);margin-top:0;">'+nsLabel(a.namespace)+' · '+catBadge(a.category)+' '+lcBadge(a.lifecycle)+'</p>';
+
+  html += '<h4>Lint — '+ciMark(a.ci.lint)+'</h4>';
+  const lint = LINT_RESULTS[id];
+  if(lint){
+    html += lint.checks.map(c=> '<div class="lint-item '+c.status+'">'+(c.status==='pass'?'&#10003;':'&#10007;')+' <strong>'+c.rule+'</strong><br>'+c.message+'</div>').join('');
+  } else if(a.ci.lint==='n/a'){
+    html += '<p style="color:var(--muted);font-size:12.5px;">Not applicable — computational logic is reviewed via standard code review, not spec linting.</p>';
+  } else {
+    html += '<p style="color:var(--muted);font-size:12.5px;">'+(a.ci.lint==='pass' ? 'All lint rules passed (detailed check log not yet cataloged for this artifact).' : 'Lint failed (detailed check log not yet cataloged for this artifact).')+'</p>';
+  }
+
+  html += '<h4>Scenario tests — '+ciMark(a.ci.test)+'</h4>';
+  const cases = TEST_CASES[id];
+  if(cases){
+    html += '<table><thead><tr><th>Test case</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody>'+
+      cases.map(t=>'<tr class="test-case-row"><td>'+t.name+'</td><td>'+t.input+'</td><td>'+t.expected+'</td><td>'+t.actual+'</td><td>'+(t.result==='pass'?'<span class="ci-pass">&#10003; pass</span>':'<span class="ci-fail">&#10007; fail</span>')+'</td></tr>').join('')+
+      '</tbody></table>';
+  } else if(a.ci.test==='n/a'){
+    html += '<p style="color:var(--muted);font-size:12.5px;">Covered by standard unit tests in the owning service, not scenario-based rule tests.</p>';
+  } else {
+    html += '<p style="color:var(--muted);font-size:12.5px;">'+(a.ci.test==='pass' ? 'All scenario tests passed (individual cases not yet cataloged for this artifact).' : 'Scenario tests failed (individual cases not yet cataloged for this artifact).')+'</p>';
+  }
+
+  html += '<h4>Diff classifier — '+ciMark(a.ci.diff)+'</h4>';
+  if(a.diff){
+    const worst = a.diff.changes.reduce((w,c)=>{ const rank={MAJOR:3,MINOR:2,PATCH:1}; return rank[c.severity]>rank[w]?c.severity:w; }, 'PATCH');
+    const declared = a.version.split('.')[0]!==a.diff.from.split('.')[0] ? 'MAJOR' : (a.version.split('.')[1]!==a.diff.from.split('.')[1] ? 'MINOR' : 'PATCH');
+    html += '<p style="font-size:12.5px;">v'+a.diff.from+' &rarr; v'+a.version+' — declared <span class="sev-'+declared+'">'+declared+'</span>, detected <span class="sev-'+worst+'">'+worst+'</span> '+(declared===worst?'&#10003; match':'&#10007; mismatch')+'</p>';
+  } else {
+    html += '<p style="color:var(--muted);font-size:12.5px;">No diff on file for the current version of this artifact.</p>';
+  }
+
+  html += '<button class="linkbtn secondary" onclick="closeModal();openDetail(\''+a.id+'\')">View full artifact</button>';
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+/* ============================= DEPENDENCY MAP (knowledge-graph views) ============================= */
+function truncate(s,n){ return s.length>n ? s.slice(0,n-1)+'…' : s; }
+
+/* ---- shared helpers ---- */
+function depDegreeMap(){
+  const degree = {};
+  DEPENDENCIES.forEach(d=>{ degree[d.from]=(degree[d.from]||0)+1; degree[d.to]=(degree[d.to]||0)+1; });
+  return degree;
+}
+function dmNodeRadius(id, degreeMap){ return Math.max(7, Math.min(15, 6 + (degreeMap[id]||0)*1.4)); }
+function dmClusterColor(ns){
+  const palette = ['#1F3A5F','#B8860B','#2E7D4F','#C0622D','#6B4FA0','#2E5C8A','#B03A2E'];
+  let hash = 0;
+  for(let i=0;i<ns.length;i++) hash = (hash*31 + ns.charCodeAt(i)) >>> 0;
+  return palette[hash % palette.length];
+}
+
+/* ---- layout algorithms ---- */
+function computeForceLayout(nodeIds, clustered){
+  const W=900, H=720;
+  const nodes = nodeIds.map((id,i)=>{
+    const a = ARTIFACTS.find(x=>x.id===id);
+    const angle = (i/Math.max(nodeIds.length,1))*Math.PI*2;
+    const rad = Math.min(W,H)/2.6;
+    return { id, x: W/2+Math.cos(angle)*rad, y:H/2+Math.sin(angle)*rad, vx:0, vy:0, namespace:a.namespace };
+  });
+  const idx = {}; nodes.forEach((n,i)=>{ idx[n.id]=i; });
+  const links = DEPENDENCIES.filter(d=> idx[d.from]!==undefined && idx[d.to]!==undefined).map(d=>({a:idx[d.from], b:idx[d.to]}));
+
+  let clusterCenters = {};
+  if(clustered){
+    const clusterKeys = Array.from(new Set(nodes.map(n=>n.namespace)));
+    const ringR = Math.min(W,H)/2.7;
+    clusterKeys.forEach((k,i)=>{
+      const angle = (i/clusterKeys.length)*Math.PI*2 - Math.PI/2;
+      clusterCenters[k] = { x: W/2+Math.cos(angle)*ringR, y:H/2+Math.sin(angle)*ringR };
+    });
+  }
+
+  const iterations = 260;
+  for(let iter=0; iter<iterations; iter++){
+    const alpha = Math.max(0.02, 1 - iter/iterations);
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        let dx=nodes[j].x-nodes[i].x, dy=nodes[j].y-nodes[i].y;
+        let d2=dx*dx+dy*dy; if(d2<0.02) d2=0.02;
+        let d=Math.sqrt(d2);
+        let force=2200/d2;
+        let fx=dx/d*force, fy=dy/d*force;
+        nodes[i].vx-=fx*alpha; nodes[i].vy-=fy*alpha;
+        nodes[j].vx+=fx*alpha; nodes[j].vy+=fy*alpha;
+      }
+    }
+    links.forEach(l=>{
+      const A=nodes[l.a], B=nodes[l.b];
+      let dx=B.x-A.x, dy=B.y-A.y;
+      let d=Math.sqrt(dx*dx+dy*dy)||0.02;
+      let force=(d-95)*0.03;
+      let fx=dx/d*force, fy=dy/d*force;
+      A.vx+=fx*alpha; A.vy+=fy*alpha;
+      B.vx-=fx*alpha; B.vy-=fy*alpha;
+    });
+    nodes.forEach(n=>{
+      if(clustered && clusterCenters[n.namespace]){
+        const c = clusterCenters[n.namespace];
+        n.vx += (c.x-n.x)*0.06*alpha;
+        n.vy += (c.y-n.y)*0.06*alpha;
+      } else if(!clustered){
+        n.vx += (W/2-n.x)*0.004*alpha;
+        n.vy += (H/2-n.y)*0.004*alpha;
+      }
+      n.vx*=0.82; n.vy*=0.82;
+      n.x+=n.vx; n.y+=n.vy;
+      n.x = Math.max(24, Math.min(W-24, n.x));
+      n.y = Math.max(24, Math.min(H-24, n.y));
+    });
+  }
+  const pos = {};
+  nodes.forEach(n=>{ pos[n.id] = { x:n.x, y:n.y }; });
+  return { pos, clusterCenters };
+}
+
+function computeHierarchicalLayout(nodeIds){
+  const W=900, marginX=70, marginTop=50, rowGap=42;
+  const idSet = new Set(nodeIds);
+  const relevantDeps = DEPENDENCIES.filter(d=> idSet.has(d.from) && idSet.has(d.to));
+  const depthCache = {};
+  function depthOf(id, seen){
+    if(depthCache[id]!==undefined) return depthCache[id];
+    seen = seen || new Set();
+    if(seen.has(id)) return 0;
+    seen.add(id);
+    const incoming = relevantDeps.filter(d=>d.to===id);
+    if(!incoming.length){ depthCache[id]=0; return 0; }
+    const d = 1 + Math.max.apply(null, incoming.map(dep=>depthOf(dep.from, seen)));
+    depthCache[id] = d;
+    return d;
+  }
+  nodeIds.forEach(id=>depthOf(id));
+  const layers = {};
+  nodeIds.forEach(id=>{ const d=depthCache[id]||0; (layers[d]=layers[d]||[]).push(id); });
+  const layerKeys = Object.keys(layers).map(Number).sort((a,b)=>a-b);
+  const colGap = layerKeys.length>1 ? (W - marginX*2)/(layerKeys.length-1) : 0;
+  const pos = {};
+  layerKeys.forEach((layerIdx,ci)=>{
+    const ids = layers[layerIdx].slice().sort((a,b)=>{
+      const A=ARTIFACTS.find(x=>x.id===a), B=ARTIFACTS.find(x=>x.id===b);
+      return A.namespace.localeCompare(B.namespace) || A.name.localeCompare(B.name);
+    });
+    const x = layerKeys.length>1 ? marginX+ci*colGap : W/2;
+    ids.forEach((id,ri)=>{ pos[id] = { x, y: marginTop+ri*rowGap }; });
+  });
+  return { pos, layers, layerKeys };
+}
+
+function ensureDepLayout(){
+  const visibleIds = ARTIFACTS.filter(a=> dmState.types.has(a.category) && dmState.domains.has(a.namespace)).map(a=>a.id);
+  dmVisibleIds = visibleIds;
+  dmView = { scale:1, tx:0, ty:0 };
+  dmClusters = null; dmLayerInfo = null; dmPositions = {};
+  if(dmState.view==='force'){
+    const r = computeForceLayout(visibleIds, false);
+    dmPositions = r.pos;
+  } else if(dmState.view==='cluster'){
+    const r = computeForceLayout(visibleIds, true);
+    dmPositions = r.pos; dmClusters = r.clusterCenters;
+  } else if(dmState.view==='hierarchical'){
+    const r = computeHierarchicalLayout(visibleIds);
+    dmPositions = r.pos; dmLayerInfo = r;
+  }
+}
+
+/* ---- pan / zoom / drag ---- */
+function dmSvgPoint(evt){
+  const svg = document.getElementById('dm-svg');
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  const scaleX = vb.width/rect.width, scaleY = vb.height/rect.height;
+  return { x:(evt.clientX-rect.left)*scaleX, y:(evt.clientY-rect.top)*scaleY };
+}
+function applyDmTransform(){
+  const g = document.getElementById('dm-zoom-g');
+  if(g) g.setAttribute('transform', 'translate('+dmView.tx+','+dmView.ty+') scale('+dmView.scale+')');
+}
+function dmZoomBy(factor){
+  const vb = document.getElementById('dm-svg').viewBox.baseVal;
+  const cx = vb.width/2, cy = vb.height/2;
+  const wx = (cx-dmView.tx)/dmView.scale, wy = (cy-dmView.ty)/dmView.scale;
+  dmView.scale = Math.max(0.4, Math.min(2.5, dmView.scale*factor));
+  dmView.tx = cx - wx*dmView.scale; dmView.ty = cy - wy*dmView.scale;
+  applyDmTransform();
+}
+function dmResetView(){ dmView = {scale:1, tx:0, ty:0}; applyDmTransform(); }
+
+function initDepMapInteractions(){
+  const svg = document.getElementById('dm-svg');
+  const wrap = document.getElementById('dm-canvas-wrap');
+  if(!svg || svg.dataset.wired) return;
+  svg.dataset.wired = '1';
+
+  svg.addEventListener('wheel', function(e){
+    if(dmState.view==='list') return;
+    e.preventDefault();
+    dmZoomBy(e.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive:false });
+
+  svg.addEventListener('mousedown', function(e){
+    if(dmState.view==='list') return;
+    const target = e.target.closest && e.target.closest('[data-id]');
+    if(target && (dmState.view==='force' || dmState.view==='cluster')){
+      dmDragState = { id: target.dataset.id, moved:false };
+      e.preventDefault();
+    } else if(target){
+      dmDragState = { id: target.dataset.id, moved:false, fixed:true };
+    } else {
+      const p = dmSvgPoint(e);
+      dmPanState = { startX:p.x, startY:p.y, tx0:dmView.tx, ty0:dmView.ty };
+      if(wrap) wrap.classList.add('panning');
+    }
+  });
+
+  window.addEventListener('mousemove', function(e){
+    if(dmDragState && !dmDragState.fixed){
+      const p = dmSvgPoint(e);
+      const worldX = (p.x-dmView.tx)/dmView.scale, worldY = (p.y-dmView.ty)/dmView.scale;
+      dmPositions[dmDragState.id] = { x:worldX, y:worldY };
+      dmDragState.moved = true;
+      renderDepGraphSVG();
+    } else if(dmPanState){
+      const p = dmSvgPoint(e);
+      dmView.tx = dmPanState.tx0 + (p.x-dmPanState.startX);
+      dmView.ty = dmPanState.ty0 + (p.y-dmPanState.startY);
+      applyDmTransform();
+    }
+  });
+
+  window.addEventListener('mouseup', function(){
+    if(dmDragState){
+      if(!dmDragState.moved) selectDepNode(dmDragState.id);
+      dmDragState = null;
+    }
+    if(dmPanState){ dmPanState = null; if(wrap) wrap.classList.remove('panning'); }
+  });
+}
+
+/* ---- selection ---- */
+function selectDepNode(id){
+  dmState.selected = (dmState.selected===id) ? null : id;
+  renderDepView();
+  renderDepSelection();
+}
+
+function renderDepSelection(){
+  const box = document.getElementById('dm-selection');
+  if(!dmState.selected){ box.innerHTML = 'Click any node to see its upstream and downstream dependencies.'; return; }
+  const a = ARTIFACTS.find(x=>x.id===dmState.selected);
+  if(!a){ box.innerHTML = ''; return; }
+  const upstream = DEPENDENCIES.filter(d=>d.to===dmState.selected);
+  const downstream = DEPENDENCIES.filter(d=>d.from===dmState.selected);
+  const depLine = d=>{
+    const other = ARTIFACTS.find(x=>x.id===(d.to===dmState.selected?d.from:d.to));
+    return '<div style="padding:4px 0;"><a onclick="selectDepNode(\''+other.id+'\')" style="color:var(--navy);cursor:pointer;">'+other.name+'</a> '+
+      '<span class="badge" style="background:'+DEP_TYPES[d.type].color+'22;color:'+DEP_TYPES[d.type].color+';">'+d.type+'</span></div>';
+  };
+  let html = '<div style="font-weight:700;margin-bottom:4px;">'+a.name+'</div>';
+  html += catBadge(a.category)+' '+lcBadge(a.lifecycle)+'<br><br>';
+  html += '<div class="k">Depends on ('+upstream.length+')</div>' + (upstream.length ? upstream.map(depLine).join('') : '<div style="color:var(--muted);">None</div>');
+  html += '<div class="k" style="margin-top:8px;">Feeds into ('+downstream.length+')</div>' + (downstream.length ? downstream.map(depLine).join('') : '<div style="color:var(--muted);">None</div>');
+  html += '<button class="linkbtn secondary" style="margin-top:10px;" onclick="dmState.selected=null;renderDepView();renderDepSelection();">Clear selection</button>';
+  html += '<button class="linkbtn" style="margin-top:10px;" onclick="openDetail(\''+a.id+'\')">Open artifact</button>';
+  box.innerHTML = html;
+}
+
+/* ---- graph (SVG) rendering ---- */
+function renderDepGraphSVG(){
+  applyDmTransform();
+  const defs = document.getElementById('dm-defs');
+  const g = document.getElementById('dm-zoom-g');
+  const catColor = { constraint:'#2E5C8A', rule:'#B8860B', logic:'#2E7D4F' };
+  const sel = dmState.selected;
+  const visibleSet = new Set(dmVisibleIds);
+  const degree = depDegreeMap();
+
+  let defsHtml = '';
+  Object.entries(DEP_TYPES).forEach(([k,v])=>{
+    defsHtml += '<marker id="arrow-'+k+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="'+v.color+'"></path></marker>';
+  });
+  defs.innerHTML = defsHtml;
+
+  let html = '';
+
+  if(dmState.view==='cluster' && dmClusters){
+    Object.entries(dmClusters).forEach(([ns,c])=>{
+      const inCluster = dmVisibleIds.filter(id=>{ const a=ARTIFACTS.find(x=>x.id===id); return a && a.namespace===ns; });
+      if(!inCluster.length) return;
+      let maxR = 40;
+      inCluster.forEach(id=>{ const p=dmPositions[id]; if(!p) return; const d=Math.hypot(p.x-c.x,p.y-c.y); if(d+26>maxR) maxR=d+26; });
+      const col = dmClusterColor(ns);
+      html += '<circle cx="'+c.x+'" cy="'+c.y+'" r="'+maxR+'" fill="'+col+'" opacity="0.08" stroke="'+col+'" stroke-opacity="0.4" stroke-width="1.5"></circle>';
+      html += '<text class="depmap-cluster-label" x="'+c.x+'" y="'+(c.y-maxR+16)+'" text-anchor="middle">'+nsLabel(ns)+'</text>';
+    });
+  }
+
+  if(dmState.view==='hierarchical' && dmLayerInfo){
+    dmLayerInfo.layerKeys.forEach(layerIdx=>{
+      const ids = dmLayerInfo.layers[layerIdx].filter(id=>visibleSet.has(id));
+      if(!ids.length || !dmPositions[ids[0]]) return;
+      const x = dmPositions[ids[0]].x;
+      html += '<text class="depmap-tier-label" x="'+x+'" y="22">'+(layerIdx===0?'Foundation':'Tier '+(layerIdx+1))+'</text>';
+    });
+  }
+
+  DEPENDENCIES.forEach(dep=>{
+    const a = dmPositions[dep.from], b = dmPositions[dep.to];
+    if(!a || !b) return;
+    const connectedToSel = sel && (dep.from===sel || dep.to===sel);
+    let cls = 'depmap-edge';
+    if(sel && !connectedToSel) cls += ' dim';
+    else if(sel && connectedToSel) cls += ' hi';
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+    const ra = dmNodeRadius(dep.from, degree), rb = dmNodeRadius(dep.to, degree);
+    const sx=a.x+ux*ra, sy=a.y+uy*ra, ex=b.x-ux*(rb+6), ey=b.y-uy*(rb+6);
+    html += '<path class="'+cls+'" d="M'+sx+','+sy+' L'+ex+','+ey+'" stroke="'+DEP_TYPES[dep.type].color+'" marker-end="url(#arrow-'+dep.type+')"></path>';
+  });
+
+  dmVisibleIds.forEach(id=>{
+    const p = dmPositions[id]; if(!p) return;
+    const a = ARTIFACTS.find(x=>x.id===id); if(!a) return;
+    const isSel = id===sel;
+    const connected = sel && DEPENDENCIES.some(d=> (d.from===sel&&d.to===id) || (d.to===sel&&d.from===id));
+    let cls = 'depmap-node';
+    if(sel && !isSel && !connected) cls += ' dim';
+    const strokeColor = isSel ? '#111827' : '#fff';
+    const dashAttr = (a.lifecycle==='Deprecated'||a.lifecycle==='Retired') ? ' stroke-dasharray="3,2"' : '';
+    const r = dmNodeRadius(id, degree);
+    html += '<circle class="'+cls+'" data-id="'+id+'" cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+catColor[a.category]+'" stroke="'+strokeColor+'"'+dashAttr+'></circle>';
+    html += '<text class="depmap-node-label" x="'+(p.x+r+4)+'" y="'+(p.y+3)+'">'+truncate(a.name,15)+'</text>';
+  });
+
+  g.innerHTML = html;
+}
+
+/* ---- list view ---- */
+function dmRelTag(d, selfId){
+  const otherId = d.from===selfId ? d.to : d.from;
+  const other = ARTIFACTS.find(x=>x.id===otherId);
+  return '<a onclick="event.stopPropagation();selectDepNode(\''+otherId+'\')" style="color:var(--navy);cursor:pointer;font-size:11.5px;text-decoration:underline dotted;margin-right:8px;display:inline-block;margin-bottom:2px;">'+(other?other.name:otherId)+'</a>';
+}
+function renderDepList(){
+  const listWrap = document.getElementById('dm-list-wrap');
+  const existingSearch = document.getElementById('dm-list-search');
+  const q = existingSearch ? existingSearch.value.trim().toLowerCase() : '';
+  const visibleSet = new Set(dmVisibleIds);
+  const items = ARTIFACTS.filter(a=> visibleSet.has(a.id) && (!q || a.name.toLowerCase().includes(q)))
+    .sort((a,b)=> a.name.localeCompare(b.name));
+
+  let html = '<div class="controls" style="margin-bottom:12px;"><input type="text" id="dm-list-search" class="search-box" placeholder="Search artifacts…" value="'+q.replace(/"/g,'&quot;')+'"></div>';
+  html += '<table><thead><tr><th>Artifact</th><th>Domain</th><th>Category</th><th>Lifecycle</th><th>Depends on</th><th>Feeds into</th></tr></thead><tbody>';
+  items.forEach(a=>{
+    const upstream = DEPENDENCIES.filter(d=>d.to===a.id && visibleSet.has(d.from));
+    const downstream = DEPENDENCIES.filter(d=>d.from===a.id && visibleSet.has(d.to));
+    const isSel = dmState.selected===a.id;
+    html += '<tr onclick="selectDepNode(\''+a.id+'\')" style="'+(isSel?'background:var(--navy-bg);':'')+'">'+
+      '<td><strong>'+a.name+'</strong></td><td>'+nsLabel(a.namespace)+'</td><td>'+catBadge(a.category)+'</td><td>'+lcBadge(a.lifecycle)+'</td>'+
+      '<td>'+(upstream.length ? upstream.map(d=>dmRelTag(d,a.id)).join('') : '<span class="ci-na">none</span>')+'</td>'+
+      '<td>'+(downstream.length ? downstream.map(d=>dmRelTag(d,a.id)).join('') : '<span class="ci-na">none</span>')+'</td>'+
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  if(!items.length) html += '<p style="color:var(--muted);margin-top:10px;">No artifacts match the current filters/search.</p>';
+  listWrap.innerHTML = html;
+
+  const searchEl = document.getElementById('dm-list-search');
+  if(searchEl){
+    searchEl.addEventListener('input', renderDepList);
+    if(document.activeElement !== searchEl){
+      const hadFocus = existingSearch && document.activeElement === existingSearch;
+    }
+  }
+}
+
+/* ---- dispatcher ---- */
+function renderDepView(){
+  const canvasWrap = document.getElementById('dm-canvas-wrap');
+  const listWrap = document.getElementById('dm-list-wrap');
+  if(dmState.view==='list'){
+    canvasWrap.style.display = 'none';
+    listWrap.style.display = 'block';
+    renderDepList();
+  } else {
+    listWrap.style.display = 'none';
+    canvasWrap.style.display = 'block';
+    renderDepGraphSVG();
+  }
+}
+
+function depViewHint(){
+  if(dmState.view==='list') return 'Click any row to see its upstream and downstream dependencies.';
+  if(dmState.view==='cluster') return 'Nodes are pulled toward their jurisdiction cluster. Drag a node to reposition it; scroll or use the zoom buttons to zoom, drag the background to pan.';
+  if(dmState.view==='hierarchical') return 'Left → right shows dependency depth, from foundational constraints to the logic built on them.';
+  return 'Drag a node to reposition it; scroll or use the zoom buttons to zoom, and drag the background to pan.';
+}
+
+function renderDepViewSelector(){
+  const views = [['force','Force'],['cluster','Cluster'],['hierarchical','Hierarchical'],['list','List']];
+  let html = views.map(([k,l])=> '<div class="chip'+(dmState.view===k?' active':'')+'" data-v="'+k+'">'+l+'</div>').join('');
+  if(dmState.view!=='list'){
+    html += '<div style="flex:1;min-width:8px;"></div>'+
+      '<button class="linkbtn secondary sm" onclick="dmZoomBy(1.25)">Zoom in</button>'+
+      '<button class="linkbtn secondary sm" onclick="dmZoomBy(0.8)">Zoom out</button>'+
+      '<button class="linkbtn secondary sm" onclick="dmResetView()">Reset view</button>';
+  }
+  document.getElementById('dm-view-selector').innerHTML = html;
+  document.querySelectorAll('#dm-view-selector .chip').forEach(el=>{
+    el.addEventListener('click', ()=>{ dmState.view = el.dataset.v; renderDependencyMap(); });
+  });
+}
+
+function renderDependencyMap(){
+  renderDepViewSelector();
+
+  const typeOpts = [['constraint','Constraints'],['rule','Rules'],['logic','Logic']];
+  document.getElementById('dm-type-filter').innerHTML = typeOpts.map(([k,l])=>
+    '<label class="depmap-check"><input type="checkbox" data-k="'+k+'" '+(dmState.types.has(k)?'checked':'')+'> '+l+'</label>').join('');
+  document.querySelectorAll('#dm-type-filter input').forEach(el=>el.addEventListener('change', ()=>{
+    if(el.checked) dmState.types.add(el.dataset.k); else dmState.types.delete(el.dataset.k);
+    renderDependencyMap();
+  }));
+
+  document.getElementById('dm-domain-filter').innerHTML = DEP_COLUMNS.map(k=>
+    '<label class="depmap-check"><input type="checkbox" data-k="'+k+'" '+(dmState.domains.has(k)?'checked':'')+'> '+nsLabel(k)+'</label>').join('');
+  document.querySelectorAll('#dm-domain-filter input').forEach(el=>el.addEventListener('change', ()=>{
+    if(el.checked) dmState.domains.add(el.dataset.k); else dmState.domains.delete(el.dataset.k);
+    renderDependencyMap();
+  }));
+
+  document.getElementById('dm-legend').innerHTML = Object.entries(DEP_TYPES).map(([k,v])=>
+    '<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12px;"><span class="legend-swatch" style="background:'+v.color+'"></span>'+v.label+'</div>').join('') +
+    '<div style="margin-top:10px;font-size:11px;color:var(--muted);">Node fill = category (blue constraint, gold rule, green logic). Node size = number of connections. Dashed outline = deprecated/retired.<br><br>'+depViewHint()+'</div>';
+
+  ensureDepLayout();
+  initDepMapInteractions();
+  renderDepView();
+  renderDepSelection();
+}
+
+/* ============================= SKOS VOCABULARY ============================= */
+function resolveCoreTerm(targetStr){
+  const name = (targetStr||'').replace(/^core:/,'');
+  return CONCEPTS.find(c=>c.namespace==='core' && c.term===name);
+}
+function selectSkos(id){ skosSelected = id; renderSkosTree(); renderSkosDetail(); }
+
+function renderSkosTree(){
+  const schemes = {};
+  CONCEPTS.forEach(c=>{ (schemes[c.namespace] = schemes[c.namespace]||[]).push(c); });
+  let html = '';
+  Object.keys(schemes).forEach(ns=>{
+    html += '<div class="skos-scheme-title">Scheme: '+nsLabel(ns)+'</div>';
+    const list = schemes[ns];
+    const tops = list.filter(c=>c.kind==='entity');
+    tops.forEach(t=>{
+      html += '<div class="skos-node'+(skosSelected===t.id?' active':'')+'" onclick="selectSkos(\''+t.id+'\')">'+t.term+' <span class="notation">'+(t.notation||'')+'</span></div>';
+      const children = list.filter(c=>c.parent===t.id);
+      if(children.length){
+        html += '<div class="skos-children">';
+        children.forEach(ch=>{
+          html += '<div class="skos-node'+(skosSelected===ch.id?' active':'')+'" onclick="selectSkos(\''+ch.id+'\')">'+ch.term+' <span class="notation">'+(ch.notation||'')+'</span></div>';
+        });
+        html += '</div>';
+      }
+    });
+  });
+  document.getElementById('skos-tree').innerHTML = html;
+}
+
+function skosLinkList(ids){
+  if(!ids || !ids.length) return '<span class="ci-na">—</span>';
+  return ids.map(id=>{ const c=findConcept(id); return c ? '<a onclick="selectSkos(\''+id+'\')">'+c.term+'</a>' : id; }).join(' ');
+}
+
+function renderSkosDetail(){
+  const c = findConcept(skosSelected);
+  const box = document.getElementById('skos-detail');
+  if(!c){ box.innerHTML = '<p style="color:var(--muted);">Select a concept from the tree.</p>'; return; }
+  const children = CONCEPTS.filter(x=>x.parent===c.id).map(x=>x.id);
+  let html = '<h3 style="margin-top:0;color:var(--navy);">'+c.term+'</h3>';
+  html += '<div class="skos-prop"><div class="p">skos:prefLabel</div><div class="v">'+c.term+'</div></div>';
+  if(c.altLabels && c.altLabels.length) html += '<div class="skos-prop"><div class="p">skos:altLabel</div><div class="v">'+c.altLabels.map(l=>'<span class="skos-chip">'+l+'</span>').join('')+'</div></div>';
+  html += '<div class="skos-prop"><div class="p">skos:notation</div><div class="v">'+(c.notation||'—')+'</div></div>';
+  html += '<div class="skos-prop"><div class="p">skos:definition</div><div class="v">'+c.definition+'</div></div>';
+  if(c.scopeNote) html += '<div class="skos-prop"><div class="p">skos:scopeNote</div><div class="v">'+c.scopeNote+'</div></div>';
+  html += '<div class="skos-prop"><div class="p">skos:inScheme</div><div class="v">'+nsLabel(c.namespace)+'</div></div>';
+  if(c.kind==='entity'){
+    html += '<div class="skos-prop"><div class="p">skos:topConceptOf</div><div class="v">'+nsLabel(c.namespace)+'</div></div>';
+  }
+  if(c.parent){
+    const p = findConcept(c.parent);
+    html += '<div class="skos-prop"><div class="p">skos:broader</div><div class="v"><a onclick="selectSkos(\''+p.id+'\')">'+p.term+'</a></div></div>';
+  }
+  if(c.mapsTo){
+    const target = resolveCoreTerm(c.mapsTo.target);
+    html += '<div class="skos-prop"><div class="p">'+c.mapsTo.relation+'</div><div class="v">'+(target ? '<a onclick="selectSkos(\''+target.id+'\')">'+c.mapsTo.target+'</a>' : c.mapsTo.target)+' <span style="color:var(--muted);font-size:11px;">(cross-scheme match)</span></div></div>';
+  }
+  if(children.length) html += '<div class="skos-prop"><div class="p">skos:narrower</div><div class="v">'+skosLinkList(children)+'</div></div>';
+  if(c.related && c.related.length) html += '<div class="skos-prop"><div class="p">skos:related</div><div class="v">'+skosLinkList(c.related)+'</div></div>';
+  if(c.valueConstraint) html += '<div class="skos-prop"><div class="p">ex:valueConstraint</div><div class="v">'+formatConstraint(c.valueConstraint)+'</div></div>';
+  html += '<div class="skos-prop"><div class="p">ex:governedBy</div><div class="v">'+c.owner+'</div></div>';
+  if(c.artifactRef){
+    const art = ARTIFACTS.find(a=>a.id===c.artifactRef);
+    if(art) html += '<div class="skos-prop"><div class="p">ex:definedIn</div><div class="v"><a onclick="openDetail(\''+art.id+'\')">'+art.name+'</a></div></div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ============================= COMPONENTS ============================= */
+let compFilter = { type:'', phase:'' };
+function renderComponents(){
+  const types = ['','Microservice','Agent','Ontology','Mapping Service','Monitoring'];
+  document.getElementById('comp-type-filter').innerHTML = types.map(t=>
+    '<div class="chip'+(compFilter.type===t?' active':'')+'" data-t="'+t+'">'+(t||'All types')+'</div>').join('');
+  const phases = ['','Design-time','Run-time'];
+  document.getElementById('comp-phase-filter').innerHTML = phases.map(p=>
+    '<div class="chip'+(compFilter.phase===p?' active':'')+'" data-p="'+p+'">'+(p||'All phases')+'</div>').join('');
+  document.querySelectorAll('#comp-type-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ compFilter.type=el.dataset.t; renderComponents(); }));
+  document.querySelectorAll('#comp-phase-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ compFilter.phase=el.dataset.p; renderComponents(); }));
+
+  const rows = COMPONENTS.filter(c=> (!compFilter.type||c.type===compFilter.type) && (!compFilter.phase||c.phase===compFilter.phase) );
+  document.querySelector('#comp-table tbody').innerHTML = rows.map(c=>
+    '<tr><td><strong>'+c.name+'</strong></td><td>'+c.type+'</td><td>'+(c.phase==='Design-time'?'<span class="badge b-rule">Design-time</span>':'<span class="badge b-logic">Run-time</span>')+'</td><td>'+c.desc+'</td></tr>'
+  ).join('');
+}
+
+/* ============================= RULES, CONSTRAINTS & LOGIC REGISTER + SSOT EDITOR ============================= */
+const PR_DOMAIN_BADGE_MAP = {
+  'Payroll & Tax':'payrolltax', 'Benefits':'benefits', 'Compliance & Risk':'compliancerisk',
+  'Talent Management':'talent', 'HR Technology':'hrtech',
+  'PEO Operational Standards':'peo', 'Governance & Architecture':'gov'
+};
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function prDomainBadge(d){
+  const key = PR_DOMAIN_BADGE_MAP[d];
+  return '<span class="badge '+(key ? 'b-svc-'+key : 'b-draft')+'">'+esc(d||'—')+'</span>';
+}
+const PR_TYPE_COLORS = {
+  'Obligation':'#2E5C8A','Prohibition':'#B03A2E','Permission':'#2E7D4F','Threshold':'#B8860B',
+  'Reporting Deadline':'#6B4FA0','Business Logic':'#2E7D4F','Structural Invariant':'#1F3A5F'
+};
+function prTypeBadge(t){
+  const c = PR_TYPE_COLORS[t] || '#6B7280';
+  return '<span class="badge" style="background:'+c+'22;color:'+c+';">'+esc(t||'—')+'</span>';
+}
+const KIND = {
+  Rule:      { badge:'b-rule',       chip:'var(--gold)', label:'Business rule',     short:'Rule',       logic:'Business logic / threshold', sub:'Sub-category', trig:'Trigger condition', doc:'Source document',     idre:/^[A-Z]{3}-\d{3}$/,  idhint:'three letters, a dash and three digits, e.g. SAL-012' },
+  Constraint:{ badge:'b-constraint', chip:'#2E5C8A',     label:'Constraint',        short:'Constraint', logic:'Constraint (predicate)',     sub:'Applies to',   trig:'Enforcement point', doc:'Compiled artifact',   idre:/^CON-\d{3}$/,       idhint:'CON- and three digits, e.g. CON-052' },
+  Logic:     { badge:'b-logic',      chip:'var(--green)',label:'Computational logic', short:'Calc',     logic:'Formula',                    sub:'Grain',        trig:'Recompute trigger', doc:'Model / metric card', idre:/^CALC-\d{3}$/,      idhint:'CALC- and three digits, e.g. CALC-051' }
+};
+const RULE_TYPES = KeSsot.value("RULE_TYPES");
+const FN = KeSsot.value("FN");
+const kindOf = r => r.Artifact_Kind || 'Rule';
+
+/* Field schema: key, label (or function of kind), kinds, input, group, severity when changed */
+const FIELDS = [
+  ['Rule_ID',                      'ID',                                    '*',          'id',    'Identity',    'MAJOR'],
+  ['Rule_Name',                    'Name',                                  '*',          'text',  'Identity',    'PATCH'],
+  ['Domain',                       'Domain',                                '*',          'combo', 'Identity',    'PATCH'],
+  ['Sub_Category',                 k=>KIND[k].sub,                          '*',          'text',  'Identity',    'MAJOR'],
+  ['Rule_Type',                    'Type',                                  '*',          'type',  'Identity',    'MAJOR'],
+  ['Regulatory_Standards_Source',  'Regulatory / standards source',         '*',          'text',  'Authority',   'PATCH'],
+  ['Jurisdiction_Scope',           'Jurisdiction',                          '*',          'combo', 'Authority',   'MINOR'],
+  ['Owning_System_Domain_Holon',   'Owning system / holon',                 '*',          'combo', 'Authority',   'MINOR'],
+  ['Source_Document',              k=>KIND[k].doc,                          '*',          'text',  'Authority',   'PATCH'],
+  ['Trigger_Condition',            k=>KIND[k].trig,                         '*',          'area',  'Logic',       'MINOR'],
+  ['Business_Logic_Threshold',     k=>KIND[k].logic,                        '*',          'code',  'Logic',       'MAJOR'],
+  ['Precedence_Conflict_Resolution','Precedence / conflict resolution',     '*',          'area',  'Logic',       'MINOR'],
+  ['Compiled_Form',                'Compiled form',                         'Constraint', 'combo', 'Logic',       'MAJOR'],
+  ['On_Violation',                 'On violation',                          'Constraint', 'combo', 'Logic',       'MINOR'],
+  ['Inputs',                       'Inputs',                                'Logic',      'text',  'Logic',       'MINOR'],
+  ['Exclusions',                   'Exclusions and treatment',              'Logic',      'area',  'Logic',       'MINOR'],
+  ['Unit',                         'Unit',                                  'Logic',      'combo', 'Logic',       'MAJOR'],
+  ['Computed_By',                  'Computed by',                           'Logic',      'combo', 'Logic',       'MINOR'],
+  ['Published',                    'Published downstream',                  'Logic',      'yn',    'Logic',       'MINOR'],
+  ['Downstream_Consumers',         'Downstream consumers',                  'Logic',      'text',  'Logic',       'MINOR'],
+  ['Refresh',                      'Refresh',                               'Logic',      'combo', 'Logic',       'MINOR'],
+  ['Lifecycle_Phase',              'Lifecycle phase',                       '*',          'combo', 'Governance',  'MINOR'],
+  ['SSOT_Functions',               'SSOT functions',                        '*',          'fns',   'Governance',  'MINOR'],
+  ['Related_Rules',                k=>k==='Rule'?'Related rules':'Source rules', '*',     'text',  'Governance',  'MINOR'],
+  ['Advisor_Components',           'Advisor components',                    '*',          'text',  'Governance',  'PATCH'],
+  ['Notes',                        'Notes',                                 '*',          'area',  'Governance',  'PATCH'],
+];
+const fieldsFor = k => FIELDS.filter(f=>f[2]==='*'||f[2]===k);
+const flabel = (f,k) => typeof f[1]==='function' ? f[1](k) : f[1];
+const SEV_RANK = {PATCH:1, MINOR:2, MAJOR:3};
+const QBD_SEV = {PATCH:'Benign', MINOR:'Material', MAJOR:'Breaking'};
+
+/* ---- register data: bundled register + Sales Advisor rules, constraints and calcs ---- */
+function bundledRegister(){
+  return POLICY_RULES_DEFAULT.map(r=>Object.assign({}, r, SA_BUNDLE.extras[r.Rule_ID]||{Artifact_Kind:'Rule', Status:'Register'}))
+    .concat(SA_BUNDLE.records.map(r=>Object.assign({}, r)));
+}
+let POLICY_RULES = bundledRegister();
+let prMeta = { source:'SSOT register in GraphDB — 142 policy rules (DOC1–DOC3), 14 metric rules, 94 Sales Advisor rules, 51 constraints, 50 calcs', loadedAt:'—' };
+if(KeSsot.has('REGISTER_LOADED')){ const L = KeSsot.value('REGISTER_LOADED'); POLICY_RULES = L.rules; prMeta = L.meta; }
+let prState = { kind:'all', domain:'all', ruleType:'all' };
+
+/* ---- shared change log (db) ---- */
+let DB=null, USER=null, ME=null, CAN_REVIEW=false, CAN_WRITE=null, DL=null, STORE_STATE='connecting';
+let CHANGES={}, REVIEWS={}, NAMES={};
+const DEFAULT_VER = '1.0.0';
+
+function chStatus(cid){
+  const c = CHANGES[cid]; if(!c) return null;
+  if(c.status==='draft') return 'Draft';
+  const r = REVIEWS[cid];
+  if(r && r.forSubmission===c.submittedAt) return {approved:'Approved', rejected:'Rejected', released:'Released'}[r.decision] || 'Candidate';
+  return 'Candidate';
+}
+const OPEN_ST = ['Draft','Candidate','Approved','Rejected'];
+function changesFor(id){ return Object.entries(CHANGES).filter(([,c])=>c.artId===id).sort((a,b)=>(a[1].createdAt||'')<(b[1].createdAt||'')?-1:1); }
+function openChange(id){ const xs = changesFor(id).filter(([cid])=>OPEN_ST.includes(chStatus(cid))); return xs.length ? xs[xs.length-1] : null; }
+function releasedFor(id){
+  return changesFor(id).filter(([cid])=>chStatus(cid)==='Released')
+    .sort((a,b)=>(REVIEWS[a[0]].releasedAt||'')<(REVIEWS[b[0]].releasedAt||'')?-1:1);
+}
+function bump(v, sev){ const p = v.split('.').map(Number); if(sev==='MAJOR') return (p[0]+1)+'.0.0'; if(sev==='MINOR') return p[0]+'.'+(p[1]+1)+'.0'; return p[0]+'.'+p[1]+'.'+(p[2]+1); }
+function versionOf(id){ return releasedFor(id).reduce((v,[,c])=>bump(v,c.severity||'PATCH'), DEFAULT_VER); }
+/* Effective register = loaded register with every released change applied, in release order */
+function effective(){
+  const out = POLICY_RULES.map(r=>Object.assign({}, r)); const by = {}; out.forEach(r=>by[r.Rule_ID]=r);
+  Object.entries(CHANGES).filter(([cid])=>chStatus(cid)==='Released')
+    .sort((a,b)=>(REVIEWS[a[0]].releasedAt||'')<(REVIEWS[b[0]].releasedAt||'')?-1:1)
+    .forEach(([,c])=>{ if(by[c.artId]) Object.assign(by[c.artId], c.after||{}); else if(c.isNew){ const r = Object.assign({Artifact_Kind:c.kind, Status:'Proposed (Sales Advisor)'}, c.after||{}); out.push(r); by[r.Rule_ID]=r; } });
+  return out;
+}
+let EFF = effective(), EFFBY = {};
+function refreshEff(){ EFF = effective(); EFFBY = {}; EFF.forEach(r=>EFFBY[r.Rule_ID]=r); }
+refreshEff();
+
+/* ---- CSV ---- */
+function parseCSV(text){
+  const rows = []; let row = [], field = '', inQuotes = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(inQuotes){ if(c === '"'){ if(text[i+1] === '"'){ field += '"'; i++; } else { inQuotes = false; } } else { field += c; } }
+    else { if(c === '"'){ inQuotes = true; } else if(c === ','){ row.push(field); field=''; } else if(c === '\r'){} else if(c === '\n'){ row.push(field); rows.push(row); row=[]; field=''; } else { field += c; } }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => !(r.length===1 && r[0]===''));
+}
+function csvToRules(text){
+  const rows = parseCSV(text); if(!rows.length) return [];
+  const headers = rows[0];
+  return rows.slice(1).map(r=>{ const obj = {}; headers.forEach((h,i)=>{ obj[h.trim()] = r[i] !== undefined ? r[i] : ''; }); return obj; });
+}
+function toCSV(rows){
+  const keys = []; rows.forEach(r=>Object.keys(r).forEach(k=>{ if(!keys.includes(k)) keys.push(k); }));
+  const cq = v => { const s = String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+  return [keys.join(',')].concat(rows.map(r=>keys.map(k=>cq(r[k])).join(','))).join('\n');
+}
+function resetPolicyRules(){
+  KeSsot.dropConst('REGISTER_LOADED').catch(err=>{ document.getElementById('pr-meta').innerHTML = '<span style="color:var(--red)"><strong>Could not reset the register in GraphDB:</strong> '+esc(err.message)+'</span>'; });
+  POLICY_RULES = bundledRegister();
+  prMeta = { source:'SSOT register in GraphDB — 142 policy rules (DOC1–DOC3), 14 metric rules, 94 Sales Advisor rules, 51 constraints, 50 calcs', loadedAt:'—' };
+  prState = { kind:'all', domain:'all', ruleType:'all' };
+  const input = document.getElementById('pr-file-input'); if(input) input.value = '';
+  refreshEff(); renderPolicyRules();
+}
+function initPolicyRulesLoader(){
+  const input = document.getElementById('pr-file-input'); if(!input) return;
+  input.addEventListener('change', function(e){
+    const file = e.target.files && e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        let data; const name = file.name.toLowerCase();
+        if(name.endsWith('.json')) data = JSON.parse(evt.target.result);
+        else if(name.endsWith('.csv')) data = csvToRules(evt.target.result);
+        else throw new Error('Unsupported file type — choose a .json or .csv export.');
+        if(!Array.isArray(data) || !data.length || !('Rule_ID' in data[0])) throw new Error('This file does not look like a rules register export (expected an array of records with a Rule_ID field).');
+        POLICY_RULES = data.map(r=>Object.assign({Artifact_Kind:'Rule', Status:'Register'}, r));
+        prMeta = { source:file.name+' (stored in GraphDB)', loadedAt:new Date().toLocaleString() };
+        prState = { kind:'all', domain:'all', ruleType:'all' };
+        refreshEff(); renderPolicyRules();
+        KeSsot.saveConst('REGISTER_LOADED', { meta: prMeta, rules: POLICY_RULES }).catch(err=>{ document.getElementById('pr-meta').innerHTML = '<span style="color:var(--red)"><strong>Loaded, but could not store it in GraphDB:</strong> '+esc(err.message)+'</span>'; });
+      } catch(err){
+        document.getElementById('pr-meta').innerHTML = '<span style="color:var(--red)"><strong>Could not load file:</strong> '+esc(err.message)+'</span>';
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+/* ---- register views ---- */
+function renderPolicyRulesMeta(){
+  document.getElementById('pr-meta').innerHTML = '<strong>'+EFF.length+' items</strong> · Source: '+esc(prMeta.source)+(prMeta.loadedAt && prMeta.loadedAt!=='—' ? ' · Loaded '+esc(prMeta.loadedAt) : '');
+}
+function renderPolicyRulesCards(){
+  const n = k => EFF.filter(r=>kindOf(r)===k).length;
+  const open = new Set(Object.keys(CHANGES).filter(cid=>OPEN_ST.includes(chStatus(cid))).map(cid=>CHANGES[cid].artId)).size;
+  const cards = [ {val:EFF.length, lbl:'Items in the register'}, {val:n('Rule'), lbl:'Business rules'}, {val:n('Constraint'), lbl:'Constraints'}, {val:n('Logic'), lbl:'Calculations (logic)'}, {val:open, lbl:'Items with an open change'} ];
+  document.getElementById('pr-cards').innerHTML = cards.map(c=>'<div class="metric-card"><div class="val">'+c.val+'</div><div class="lbl">'+c.lbl+'</div></div>').join('');
+}
+function renderPolicyRulesDomainChart(){
+  const rows = EFF.filter(r=>prState.kind==='all'||kindOf(r)===prState.kind);
+  const counts = {}; rows.forEach(r=>{ counts[r.Domain] = (counts[r.Domain]||0)+1; });
+  const domains = Object.keys(counts).sort((a,b)=> counts[b]-counts[a]).slice(0,14);
+  const max = Math.max.apply(null, domains.map(d=>counts[d]).concat([1]));
+  document.getElementById('pr-chart-domain').innerHTML = domains.map(d=>{
+    const h = Math.round(130*counts[d]/max);
+    return '<div class="bar-col"><div class="bar-val">'+counts[d]+'</div><div class="bar" style="height:'+Math.max(h,4)+'px;background:var(--navy)"></div><div class="bar-lbl">'+esc(d)+'</div></div>';
+  }).join('');
+}
+function renderPrKindFilter(){
+  const ks = [['all','All items']].concat(Object.keys(KIND).map(k=>[k, KIND[k].label]));
+  document.getElementById('pr-kind-filter').innerHTML = ks.map(([k,l])=>'<div class="chip'+(prState.kind===k?' active':'')+'" data-k="'+k+'"><span class="kchip">'+(k==='all'?'':'<i style="--c:'+KIND[k].chip+'"></i>')+esc(l)+' <span class="tree-count">'+(k==='all'?EFF.length:EFF.filter(r=>kindOf(r)===k).length)+'</span></span></div>').join('');
+  document.querySelectorAll('#pr-kind-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ prState.kind = el.dataset.k; prState.domain='all'; prState.ruleType='all'; renderPolicyRules(); }));
+}
+function renderPrDomainFilter(){
+  const pool = EFF.filter(r=>prState.kind==='all'||kindOf(r)===prState.kind);
+  const domains = ['all'].concat(Array.from(new Set(pool.map(r=>r.Domain))).sort());
+  document.getElementById('pr-domain-filter').innerHTML = domains.map(d=>'<div class="chip'+(prState.domain===d?' active':'')+'" data-d="'+esc(d)+'">'+(d==='all'?'All domains':esc(d))+'</div>').join('');
+  document.querySelectorAll('#pr-domain-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ prState.domain = el.dataset.d; renderPrDomainFilter(); renderPolicyRulesTable(); }));
+}
+function renderPrTypeFilter(){
+  const pool = EFF.filter(r=>prState.kind==='all'||kindOf(r)===prState.kind);
+  const types = ['all'].concat(Array.from(new Set(pool.map(r=>r.Rule_Type))).sort());
+  document.getElementById('pr-type-filter').innerHTML = types.map(t=>'<div class="chip'+(prState.ruleType===t?' active':'')+'" data-t="'+esc(t)+'">'+(t==='all'?'All types':esc(t))+'</div>').join('');
+  document.querySelectorAll('#pr-type-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ prState.ruleType = el.dataset.t; renderPrTypeFilter(); renderPolicyRulesTable(); }));
+}
+function renderPrLifecycleFilter(){
+  const sel = document.getElementById('pr-lifecycle-filter'); const current = sel.value;
+  const phases = Array.from(new Set(EFF.map(r=>r.Lifecycle_Phase))).filter(Boolean).sort();
+  sel.innerHTML = '<option value="">All lifecycle phases</option>' + phases.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
+  if(phases.includes(current)) sel.value = current;
+}
+function stBadge(s){ return s ? '<span class="st-badge st-'+s+'">'+s+'</span>' : ''; }
+function statusTag(s){ return '<span class="stat-tag'+(s==='Proposed (Sales Advisor)'?' new':'')+'">'+esc((s||'Register').replace('Proposed ','').replace(/[()]/g,''))+'</span>'; }
+function kindBadge(r){ const k = kindOf(r); return '<span class="badge '+KIND[k].badge+'">'+KIND[k].short+'</span>'; }
+function renderPolicyRulesTable(){
+  const q = (document.getElementById('pr-search').value || '').trim().toLowerCase();
+  const lf = document.getElementById('pr-lifecycle-filter').value;
+  const sf = document.getElementById('pr-status-filter').value;
+  const rows = EFF.filter(r=>{
+    if(prState.kind!=='all' && kindOf(r)!==prState.kind) return false;
+    if(prState.domain!=='all' && r.Domain!==prState.domain) return false;
+    if(prState.ruleType!=='all' && r.Rule_Type!==prState.ruleType) return false;
+    if(lf && r.Lifecycle_Phase!==lf) return false;
+    if(sf==='__open'){ if(!openChange(r.Rule_ID)) return false; } else if(sf && (r.Status||'Register')!==sf) return false;
+    if(q){ const hay = [r.Rule_ID,r.Rule_Name,r.Regulatory_Standards_Source,r.Business_Logic_Threshold,r.Sub_Category,r.Related_Rules].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  });
+  document.getElementById('pr-count').textContent = rows.length+' of '+EFF.length;
+  document.querySelector('#pr-table tbody').innerHTML = rows.map(r=>{
+    const oc = openChange(r.Rule_ID), id = esc(r.Rule_ID);
+    return '<tr class="ci-row" data-id="'+id+'"><td class="rid">'+id+'</td><td>'+kindBadge(r)+'</td><td>'+prDomainBadge(r.Domain)+'</td>'+
+      '<td>'+esc(r.Rule_Name)+'</td><td>'+prTypeBadge(r.Rule_Type)+'</td><td>'+esc(r.Jurisdiction_Scope)+'</td>'+
+      '<td>'+esc(r.Lifecycle_Phase)+'</td><td>'+statusTag(r.Status)+'</td><td>'+(oc?stBadge(chStatus(oc[0])):'')+'</td>'+
+      '<td><button class="editbtn" data-edit="'+id+'" aria-label="Edit '+id+'">Edit</button></td></tr>';
+  }).join('') || '<tr><td colspan="10" style="color:var(--muted);">No items match the current filters.</td></tr>';
+  document.querySelectorAll('#pr-table tr[data-id]').forEach(tr=>tr.addEventListener('click', ()=>openPolicyRuleDetail(tr.dataset.id)));
+  document.querySelectorAll('#pr-table [data-edit]').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); openEditor(b.dataset.edit); }));
+}
+function linkIds(s){ return esc(s).replace(/\b([A-Z]{3,4}-\d{3})\b/g, m=>EFFBY[m] ? '<a class="clickable-term" onclick="openPolicyRuleDetail(\''+m+'\')">'+m+'</a>' : m); }
+function openPolicyRuleDetail(id){
+  const r = EFFBY[id]; if(!r) return;
+  const k = kindOf(r), oc = openChange(id);
+  let html = '<h3>'+esc(r.Rule_ID)+' — '+esc(r.Rule_Name)+'</h3><p style="color:var(--muted);margin-top:0;">'+esc(KIND[k].label)+' · v'+versionOf(id)+' · '+esc(r.Status||'Register')+'</p>';
+  html += '<div>'+kindBadge(r)+' '+prDomainBadge(r.Domain)+' '+prTypeBadge(r.Rule_Type)+' '+(oc?stBadge(chStatus(oc[0])):'')+'</div><div class="kv">';
+  fieldsFor(k).filter(f=>!['Rule_ID','Rule_Name','Domain','Rule_Type'].includes(f[0])).forEach(f=>{
+    let v = r[f[0]];
+    if(f[0]==='SSOT_Functions') v = (v||'').split(/;\s*/).filter(Boolean).map(x=>FN[x]||x).join(' · ');
+    if(f[0]==='Published') v = v==='Y' ? 'Yes — semantic layer' : 'No — internal';
+    html += '<div class="k">'+esc(flabel(f,k))+'</div><div>'+(v?linkIds(v):'—')+'</div>';
+  });
+  const cons = (SA_BUNDLE.consumed[id]||[]).map(c=>c[1]);
+  html += '<div class="k">Consumed by</div><div>'+(cons.length?esc([...new Set(cons)].join(' · ')):'Through the Rule Binding Agent and Policy Decision Service when a claim or question binds to it')+'</div>';
+  html += '</div><div class="pr-detail-actions"><button class="linkbtn" onclick="closeModal();openEditor(\''+esc(id)+'\')">Edit in SSOT Editor</button><button class="linkbtn secondary" onclick="closeModal();openEditor(\''+esc(id)+'\',null,\'impact\')">Impact</button><button class="linkbtn secondary" onclick="closeModal();openEditor(\''+esc(id)+'\',null,\'log\')">Change log</button></div>';
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+function renderPolicyRules(){
+  refreshEff();
+  renderPolicyRulesMeta(); renderPolicyRulesCards(); renderPolicyRulesDomainChart();
+  renderPrKindFilter(); renderPrDomainFilter(); renderPrTypeFilter(); renderPrLifecycleFilter(); renderPolicyRulesTable();
+}
+
+/* ============================= SSOT EDITOR ============================= */
+let ED = null; // {id, kind, isNew, base, draft, cid, tab, ro}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function nextId(kind){
+  const pre = kind==='Constraint'?'CON':kind==='Logic'?'CALC':'SAL';
+  const ids = EFF.map(r=>r.Rule_ID).concat(Object.values(CHANGES).filter(c=>c.isNew).map(c=>c.artId)).filter(x=>String(x).startsWith(pre+'-'));
+  const n = ids.reduce((m,x)=>Math.max(m, parseInt(String(x).split('-')[1],10)||0), 0)+1;
+  return pre+'-'+String(n).padStart(3,'0');
+}
+function edNew(kind){
+  const id = nextId(kind);
+  const blank = { Rule_ID:id, Artifact_Kind:kind, Status:'Proposed (Sales Advisor)', Lifecycle_Phase: kind==='Logic'?'Run':'Design' };
+  if(kind==='Logic'){ blank.Published = 'N'; blank.Refresh = 'Daily'; blank.Computed_By = 'Metrics Service (semantic layer)'; }
+  ED = { id, kind, isNew:true, base:{}, draft:blank, cid:null, tab:'edit', ro:false };
+  showEditor();
+}
+function openEditor(id, cid, tab){
+  refreshEff();
+  let c = cid ? [cid, CHANGES[cid]] : openChange(id);
+  const rec = EFFBY[id];
+  if(!rec && !(c && c[1] && c[1].isNew)) return;
+  if(c && c[1]){
+    const ch = c[1], st = chStatus(c[0]);
+    const mine = ME && ch.author===ME;
+    const baseRec = ch.isNew ? {} : Object.assign({}, rec||{}, ch.before||{});
+    const draft = Object.assign({}, ch.isNew ? {Artifact_Kind:ch.kind, Status:'Proposed (Sales Advisor)'} : (rec||{}), ch.before||{}, ch.after||{});
+    if(st==='Released'){ ED = { id, kind:ch.kind, isNew:false, base:clone(rec), draft:clone(rec), cid:null, tab:tab||'log', ro:false, viewing:c[0] }; }
+    else ED = { id, kind:ch.kind||kindOf(rec), isNew:!!ch.isNew, base:clone(baseRec), draft:clone(draft), cid:c[0], tab:tab||'edit', ro: !(mine && (st==='Draft'||st==='Rejected')) };
+  } else {
+    ED = { id, kind:kindOf(rec), isNew:false, base:clone(rec), draft:clone(rec), cid:null, tab:tab||'edit', ro:false };
+  }
+  showEditor();
+}
+function closeEditor(){ ED = null; const o = document.getElementById('ed-overlay'); if(o) o.remove(); document.body.style.overflow=''; try{ if(location.hash) history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+
+/* ---- diff, severity, validation ---- */
+function diffFields(){
+  const out = [];
+  fieldsFor(ED.kind).forEach(f=>{ const a = (ED.base[f[0]]==null?'':String(ED.base[f[0]])), b = (ED.draft[f[0]]==null?'':String(ED.draft[f[0]])); if(a!==b) out.push({key:f[0], label:flabel(f,ED.kind), before:a, after:b, sev:fieldSev(f,a,b)}); });
+  return out;
+}
+function fieldSev(f,a,b){ if(f[0]==='Published' && a==='Y' && b!=='Y') return 'MAJOR'; return f[5]; }
+function overallSev(d){ if(ED.isNew) return 'MINOR'; return d.reduce((m,x)=>SEV_RANK[x.sev]>SEV_RANK[m]?x.sev:m, 'PATCH'); }
+const KNOWN_PREFIXES = () => new Set(EFF.map(r=>String(r.Rule_ID).split('-')[0]));
+function validate(){
+  const r = ED.draft, k = ED.kind, errs = [], warns = [], passes = [];
+  const id = String(r.Rule_ID||'').trim();
+  if(!KIND[k].idre.test(id)) errs.push(['Rule_ID','ID must be '+KIND[k].idhint+'.']);
+  else if(ED.isNew && (EFFBY[id] || Object.entries(CHANGES).some(([cid,c])=>c.isNew && c.artId===id && cid!==ED.cid))) errs.push(['Rule_ID', id+' is already used.']);
+  if(!String(r.Rule_Name||'').trim()) errs.push(['Rule_Name','Name is required.']);
+  if(!String(r.Business_Logic_Threshold||'').trim()) errs.push(['Business_Logic_Threshold', KIND[k].logic+' is required.']);
+  if(k!=='Logic' && !String(r.Trigger_Condition||'').trim()) errs.push(['Trigger_Condition', KIND[k].trig+' is required.']);
+  if(!String(r.Domain||'').trim()) errs.push(['Domain','Domain is required.']);
+  if(k==='Rule' && !RULE_TYPES.includes(r.Rule_Type)) errs.push(['Rule_Type','Rule type must be one of: '+RULE_TYPES.join(', ')+'.']);
+  if(k!=='Rule' && !String(r.Rule_Type||'').trim()) errs.push(['Rule_Type','Type is required.']);
+  if(k!=='Rule' && !String(r.Related_Rules||'').trim()) errs.push(['Related_Rules','Every '+(k==='Logic'?'calculation':'constraint')+' must trace to at least one source rule.']);
+  // closure: every referenced ID resolves
+  const pre = KNOWN_PREFIXES(); pre.add('CON'); pre.add('CALC');
+  const bad = new Set();
+  fieldsFor(k).forEach(f=>{ String(r[f[0]]||'').replace(/\b([A-Z]{3,4})-(\d{3})\b/g,(m,p)=>{ if(pre.has(p) && !EFFBY[m] && m!==id) bad.add(f[0]+'|'+m); return m; }); });
+  bad.forEach(x=>{ const [f,m] = x.split('|'); errs.push([f, m+' does not exist in the register.']); });
+  if(k==='Constraint'){
+    if(!String(r.On_Violation||'').trim()) errs.push(['On_Violation','Say what happens when the constraint is violated.']);
+    if(!/shacl|rego|json schema|dbt|key|policy|pipeline|broker|dlp/i.test(r.Compiled_Form||'')) warns.push(['Compiled_Form','Compiled form is not one the 6-stage pipeline (GOV-019) targets: SHACL, Rego, JSON Schema or dbt.']);
+  }
+  if(k==='Logic'){
+    if(!/[=÷×*\/+\-−()]|median|mean|count|sum|ratio|share|rate|max|min|score|percentile/i.test(r.Business_Logic_Threshold||'')) warns.push(['Business_Logic_Threshold','The formula has no operator or aggregate; check it can be computed.']);
+    if(!String(r.Unit||'').trim()) errs.push(['Unit','Unit is required.']);
+    if(r.Published==='Y'){
+      if(!String(r.Downstream_Consumers||'').trim()) errs.push(['Downstream_Consumers','A published calc must name its downstream consumers.']);
+      if(/persona|value gap|existing metric/i.test(r.Domain||'') && !/k\s*(≥|>=)\s*5/i.test(r.Exclusions||'')) errs.push(['Exclusions','Published persona and value calcs must apply small-cut suppression (k ≥ 5, MET-013).']);
+    }
+    if(ED.base.Published==='Y' && r.Published!=='Y' && (SA_BUNDLE.consumed[id]||[]).length) warns.push(['Published','Un-publishing breaks downstream consumers of this metric.']);
+  }
+  if(!String(r.SSOT_Functions||'').trim()) warns.push(['SSOT_Functions','No SSOT function is selected.']);
+  if(k==='Rule' && !String(r.Precedence_Conflict_Resolution||'').trim()) warns.push(['Precedence_Conflict_Resolution','No precedence is stated; conflicts will fall back to most-stringent-rule (GOV-009).']);
+  if(!errs.length) passes.push('All required fields present; every referenced ID resolves (closure).');
+  return {errs, warns, passes};
+}
+
+/* ---- KGCL & compiled previews ---- */
+function kq(s){ return '"'+String(s==null?'':s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,' ')+'"'; }
+function kgcl(d, sev, who, when, why, cidStatus){
+  const id = ED.draft.Rule_ID;
+  const lines = ['# KGCL change set · provenance per GOV-018',
+    '# WHO:   '+(who||'(you)'), '# WHAT:  '+id+' · '+sev+' ('+QBD_SEV[sev]+') · v'+(ED.isNew?'—':versionOf(ED.id))+' → v'+(ED.isNew?DEFAULT_VER:bump(versionOf(ED.id),sev)),
+    '# WHEN:  '+(when||new Date().toISOString()), '# WHERE: SSOT · DEV → STG → PRD (GOV-003)', '# WHY:   '+(why||'(reason required before submitting)')];
+  if(cidStatus) lines.push('# STATUS: '+cidStatus);
+  lines.push('');
+  if(ED.isNew){ lines.push('create node '+id+' '+kq(ED.draft.Rule_Name)+' with type '+kq(KIND[ED.kind].label)); d.forEach(x=>lines.push('add '+x.key+' '+kq(x.after)+' to '+id)); }
+  else d.forEach(x=> lines.push(x.before ? (x.after ? 'change '+x.key+' of '+id+' from '+kq(x.before)+' to '+kq(x.after) : 'remove '+x.key+' '+kq(x.before)+' from '+id) : 'add '+x.key+' '+kq(x.after)+' to '+id));
+  if(!d.length && !ED.isNew) lines.push('# no field changes yet');
+  return lines.join('\n');
+}
+const slug = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function compiled(){
+  const r = ED.draft, k = ED.kind, id = r.Rule_ID||'NEW', n = String(id).toLowerCase().replace('-','_'), out = [];
+  const ver = ED.isNew ? DEFAULT_VER : bump(versionOf(ED.id), overallSev(diffFields()));
+  if(k==='Rule'){
+    out.push(['LKIF norm + provenance (Turtle)', '@prefix ssot: <https://ssot.example/rule/> .\n@prefix lkif: <http://www.estrellaproject.org/lkif-core/norm.owl#> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n\nssot:'+n+' a lkif:'+(r.Rule_Type==='Prohibition'?'Prohibition':r.Rule_Type==='Permission'?'Permission':'Obligation')+' ;\n  rdfs:label '+kq(r.Rule_Name)+' ;\n  ssot:ruleType '+kq(r.Rule_Type)+' ;\n  ssot:jurisdiction '+kq(r.Jurisdiction_Scope)+' ;\n  ssot:trigger '+kq(r.Trigger_Condition)+' ;\n  ssot:logic '+kq(r.Business_Logic_Threshold)+' ;\n  ssot:precedence '+kq(r.Precedence_Conflict_Resolution)+' ;\n  ssot:holon '+kq(r.Owning_System_Domain_Holon)+' ;\n  ssot:version "'+ver+'" ;\n  prov:wasDerivedFrom '+kq(r.Regulatory_Standards_Source)+' .']);
+    out.push(['Policy decision (OPA / Rego) — served by the PDP (GOD rules)', 'package ssot.rules.'+n+'\n\n# '+String(r.Rule_Name||'').replace(/\n/g,' ')+'  v'+ver+'\n# Trigger: '+String(r.Trigger_Condition||'').replace(/\n/g,' ')+'\n# Logic:   '+String(r.Business_Logic_Threshold||'').replace(/\n/g,' ')+'\n\ndefault applies := false\napplies if { input.event.type in data.ssot.triggers["'+id+'"] }\n\ndecision := {\n  "rule": "'+id+'", "version": "'+ver+'",\n  "effect": "'+(r.Rule_Type||'')+'",\n  "explanation": '+kq(r.Business_Logic_Threshold)+'\n} if applies']);
+  } else if(k==='Constraint'){
+    const f = String(r.Compiled_Form||'').toLowerCase(), hard = /block|reject|refuse|redact|delete|drop|discard|remove|dead-letter/i.test(r.On_Violation||'');
+    if(f.includes('shacl') || !/rego|json|dbt|policy/.test(f)) out.push(['SHACL shape — shapes/'+n+'.ttl', '@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ssot: <https://ssot.example/shape/> .\n\nssot:'+n+'_Shape a sh:NodeShape ;\n  sh:targetClass '+(/^[a-z-]+:[A-Za-z]/.test(r.Sub_Category||'')?String(r.Sub_Category).split(/[\s(]/)[0]:kq(r.Sub_Category))+' ;\n  sh:severity '+(hard?'sh:Violation':'sh:Warning')+' ;\n  sh:message '+kq(r.Business_Logic_Threshold)+' ;\n  sh:sparql [ sh:select """\n    # '+String(r.Business_Logic_Threshold||'').replace(/\n/g,' ')+'\n    SELECT $this WHERE { $this ?p ?o . FILTER (false) }  # predicate compiled in stage 2 (GOV-019)\n  """ ] ;\n  ssot:onViolation '+kq(r.On_Violation)+' ;\n  ssot:version "'+ver+'" .']);
+    if(f.includes('rego') || f.includes('policy')) out.push(['Policy check (OPA / Rego) — policy/'+n+'.rego', 'package ssot.constraints.'+n+'\n\n# '+String(r.Rule_Name||'')+'  v'+ver+'\n# Enforced at: '+String(r.Trigger_Condition||'').replace(/\n/g,' ')+'\n# Predicate:   '+String(r.Business_Logic_Threshold||'').replace(/\n/g,' ')+'\n\ndeny contains msg if {\n  not satisfied(input)\n  msg := {"constraint": "'+id+'", "action": '+kq(r.On_Violation)+', "hard": '+hard+'}\n}\n\nsatisfied(x) if { false }  # predicate body generated by stage 5 (GOV-019)']);
+    if(f.includes('json schema')) out.push(['JSON Schema — schemas/'+n+'.schema.json', JSON.stringify({$schema:'https://json-schema.org/draft/2020-12/schema', $id:'https://ssot.example/schemas/'+n, title:r.Rule_Name, description:r.Business_Logic_Threshold, 'x-ssot':{constraint:id, version:ver, onViolation:r.On_Violation, sourceRules:r.Related_Rules}, type:'object'}, null, 2)]);
+    if(f.includes('dbt')) out.push(['dbt test — models/tests/'+n+'.sql', '-- '+id+' '+(r.Rule_Name||'')+'  v'+ver+'\n-- '+String(r.Business_Logic_Threshold||'').replace(/\n/g,' ')+'\n-- returns failing rows; on failure: '+(r.On_Violation||'')+'\nselect *\nfrom {{ ref(\'<model>\') }}\nwhere not ( /* predicate */ true )']);
+  } else {
+    const metric = ({'Persona job-step measure':'advisor.persona','Value gap and opportunity':'advisor.value','Answer quality and AI integrity':'advisor.integrity','Knowledge pipeline quality':'keel.quality','Governance and control conformance':'governance','Program delivery':'program','Existing metric card':'enterprise'}[r.Domain]||'ssot')+'.'+slug(r.Rule_Name);
+    out.push(['dbt model — models/metrics/'+slug(r.Rule_Name)+'.sql', '-- '+id+' '+(r.Rule_Name||'')+'  v'+ver+'\n-- formula:    '+String(r.Business_Logic_Threshold||'').replace(/\n/g,' ')+'\n-- inputs:     '+(r.Inputs||'')+'\n-- grain:      '+(r.Sub_Category||'')+'\n-- exclusions: '+(r.Exclusions||'')+'\n-- refresh:    '+(r.Refresh||'')+' · computed by '+(r.Computed_By||'')+'\n{{ config(materialized=\'incremental\', tags=[\'ssot\', \''+id+'\']) }}\n\nselect /* grain columns */, /* formula */\nfrom {{ ref(\'<input>\') }}\n/* exclusions applied before aggregation */']);
+    if(r.Published==='Y') out.push(['Semantic layer metric card (MET-014)', 'metrics:\n  - name: '+metric+'\n    label: '+kq(r.Rule_Name)+'\n    calc_id: '+id+'\n    version: '+ver+'\n    status: draft   # Released card required before publication (MET-014)\n    definition: '+kq(r.Business_Logic_Threshold)+'\n    grain: '+kq(r.Sub_Category)+'\n    unit: '+kq(r.Unit)+'\n    refresh: '+kq(r.Refresh)+'\n    owner: '+kq(r.Computed_By)+'\n    privacy:\n      min_cell_size: 5   # MET-013\n    ssot_rules: ['+String(r.Related_Rules||'').split(/;\s*/).filter(Boolean).join(', ')+']\n    consumers: '+kq(r.Downstream_Consumers)]);
+  }
+  return out;
+}
+
+/* ---- impact ---- */
+function impact(){
+  const id = ED.draft.Rule_ID, k = ED.kind, rel = String(ED.draft.Related_Rules||'').split(/;\s*/).filter(Boolean);
+  const consumers = SA_BUNDLE.consumed[id] || [];
+  const derived = EFF.filter(r=>r.Rule_ID!==id && String(r.Related_Rules||'').split(/;\s*/).includes(id));
+  const pubs = derived.filter(r=>kindOf(r)==='Logic' && r.Published==='Y'); if(k==='Logic' && ED.draft.Published==='Y') pubs.unshift(ED.draft);
+  const stds = [...new Set((SA_BUNDLE.std[id]||[]).concat(k==='Rule'?[]:rel.flatMap(x=>SA_BUNDLE.std[x]||[])))];
+  return {consumers, derived, pubs, stds, rel};
+}
+
+/* ---- render ---- */
+function showEditor(){
+  document.getElementById('modal').classList.remove('active');
+  let o = document.getElementById('ed-overlay');
+  if(!o){ o = document.createElement('div'); o.id='ed-overlay'; o.className='ed-overlay'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); document.body.appendChild(o);
+    o.addEventListener('click', e=>{ if(e.target===o) closeEditor(); }); }
+  document.body.style.overflow='hidden';
+  renderEditor();
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && ED) closeEditor(); });
+function renderEditor(keepFocus){
+  if(!ED) return;
+  const o = document.getElementById('ed-overlay'); if(!o) return;
+  const reasonFocused = keepFocus && document.activeElement && document.activeElement.id==='ed-reason';
+  const focusKey = keepFocus && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
+  const selStart = focusKey && document.activeElement.selectionStart;
+  const prevBody = o.querySelector('.ed-body'); const scrollTop = prevBody ? prevBody.scrollTop : 0;
+  const k = ED.kind, d = diffFields(), sev = overallSev(d), v = validate();
+  const st = ED.cid ? chStatus(ED.cid) : null, ch = ED.cid ? CHANGES[ED.cid] : null;
+  const ver = ED.isNew ? null : versionOf(ED.id);
+  const tabs = [['edit','Edit'],['checks','Validation & CI', v.errs.length?'<span class="n err">'+v.errs.length+'</span>':(v.warns.length?'<span class="n">'+v.warns.length+'</span>':'')],['compiled','Compiled preview'],['impact','Impact'],['log','Change log', changesFor(ED.id).length?'<span class="n">'+changesFor(ED.id).length+'</span>':'']];
+  let h = '<div class="ed-panel"><div class="ed-head"><button class="x" onclick="closeEditor()" aria-label="Close editor">Close ×</button>'
+    + '<div class="eb">SSOT Editor · '+esc(KIND[k].label)+(ED.isNew?' · new':'')+'</div>'
+    + '<h2>'+esc(ED.draft.Rule_ID||'')+' — '+esc(ED.draft.Rule_Name||'Untitled')+'</h2>'
+    + '<div class="meta">'+(ver?'<span>Released v'+ver+'</span>':'<span>Not yet released</span>')+(st?stBadge(st):'')+(d.length?'<span class="sev-'+sev+'">'+sev+' · '+QBD_SEV[sev]+'</span><span>'+d.length+' field'+(d.length>1?'s':'')+' changed</span>':'')+(ED.ro?'<span>Read-only</span>':'')+'</div>'
+    + '<div class="ed-tabs" role="tablist">'+tabs.map(t=>'<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(ED.tab===t[0])+'">'+t[1]+(t[2]||'')+'</button>').join('')+'</div></div><div class="ed-body">';
+  h += banner(st, ch);
+  if(ED.tab==='edit') h += editTab(d, v);
+  if(ED.tab==='checks') h += checksTab(d, sev, v);
+  if(ED.tab==='compiled') h += compiled().map(([t,c])=>'<h4 style="margin:0 0 2px;font-size:12px;color:var(--navy)">'+esc(t)+'</h4><div class="pre">'+esc(c)+'</div>').join('') + '<p class="pr-notes">Generated stubs from the fields above so authors and reviewers see what the change compiles to. The 6-stage SHACL-to-policy pipeline (GOV-019) produces the deployable artifacts on promotion.</p>';
+  if(ED.tab==='impact') h += impactTab();
+  if(ED.tab==='log') h += logTab();
+  h += '</div>' + footer(d, sev, v, st, ch) + '</div>';
+  o.innerHTML = h;
+  o.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click', ()=>{ ED.tab = b.dataset.tab; renderEditor(); }));
+  o.querySelectorAll('[data-f]').forEach(el=>{
+    const ev = el.tagName==='SELECT' || el.type==='checkbox' ? 'change' : 'input';
+    el.addEventListener(ev, ()=>{
+      if(el.dataset.f==='SSOT_Functions'){ ED.draft.SSOT_Functions = [...o.querySelectorAll('[data-f="SSOT_Functions"]:checked')].map(x=>x.value).join('; '); }
+      else ED.draft[el.dataset.f] = el.value;
+      ED.flash = null;
+      if(ED.isNew && el.dataset.f==='Rule_ID') ED.id = el.value.trim();
+      clearTimeout(renderEditor._t); renderEditor._t = setTimeout(()=>renderEditor(true), 260);
+    });
+  });
+  const rs = o.querySelector('#ed-reason'); if(rs){ rs.addEventListener('input', ()=>{ ED.reason = rs.value; }); if(reasonFocused){ rs.focus(); rs.setSelectionRange(rs.value.length, rs.value.length); } }
+  o.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>edAction(b.dataset.act, b.dataset.cid)));
+  o.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click', ()=>openEditor(b.dataset.open)));
+  if(keepFocus){ const nb = o.querySelector('.ed-body'); if(nb) nb.scrollTop = scrollTop; }
+  if(focusKey){ const el = o.querySelector('[data-f="'+focusKey+'"]'); if(el){ el.focus(); try{ if(selStart!=null) el.setSelectionRange(selStart, selStart); }catch(e){} } }
+  resolveNames();
+}
+function who(id){ if(!id) return 'Someone'; if(id===ME) return 'You'; return NAMES[id] || 'Someone'; }
+function banner(st, ch){
+  if(STORE_STATE==='none') return '<div class="ed-banner info">You can edit, validate and preview here, but this view can’t reach the shared change log, so changes can’t be saved. Use “Copy KGCL” to take the change with you.</div>';
+  if(STORE_STATE==='connecting') return '<div class="ed-banner info">Connecting to the shared change log…</div>';
+  if(CAN_WRITE===false && !CAN_REVIEW) return '<div class="ed-banner info">You have view access, so you can review and preview changes but not save them. Ask the owner for Contributor access to author changes.</div>';
+  if(!ch) return '';
+  if(st==='Draft' && ch.author!==ME) return '<div class="ed-banner">'+esc(who(ch.author))+' has a draft open on this item. One open change per item keeps the KGCL history linear; this view is read-only until it is submitted or withdrawn.</div>';
+  if(st==='Candidate') return '<div class="ed-banner">Candidate submitted by '+esc(who(ch.author))+' and waiting for approval. '+(ch.author===ME?'You can’t approve your own change (CTL-013).':(CAN_REVIEW?'Review it in the Change log tab or with the buttons below.':'An Editor approves it.'))+'</div>';
+  if(st==='Approved') return '<div class="ed-banner info">Approved by '+esc(who(REVIEWS[ED.cid].approver))+'. Releasing promotes it to PRD and updates the register once the scenario tests pass (GOD-006).</div>';
+  if(st==='Rejected') return '<div class="ed-banner bad">Rejected by '+esc(who(REVIEWS[ED.cid].approver))+(REVIEWS[ED.cid].note?': “'+esc(REVIEWS[ED.cid].note)+'”':'')+'. '+(ch.author===ME?'Revise and resubmit.':'')+'</div>';
+  return '';
+}
+function optionsFor(key, k){ return [...new Set(EFF.filter(r=>key==='Rule_Type'||key==='Compiled_Form'||key==='On_Violation'||key==='Unit'||key==='Computed_By'||key==='Refresh' ? kindOf(r)===k : true).map(r=>r[key]).filter(Boolean))].sort(); }
+function editTab(d, v){
+  const k = ED.kind, changed = new Set(d.map(x=>x.key)), bad = new Set(v.errs.map(e=>e[0]));
+  const groups = {}; fieldsFor(k).forEach(f=>{ (groups[f[4]] = groups[f[4]]||[]).push(f); });
+  const dis = ED.ro ? ' disabled' : '';
+  let h = '';
+  Object.entries(groups).forEach(([g, fs])=>{
+    h += '<div class="fgroup"><h4>'+g+'</h4><div class="fgrid">';
+    fs.forEach(f=>{
+      const key = f[0], val = ED.draft[key]==null?'':String(ED.draft[key]), wide = ['area','code','fns'].includes(f[3]) || key==='Rule_Name' || key==='Regulatory_Standards_Source';
+      let inp = '';
+      if(f[3]==='id') inp = '<input type="text" data-f="'+key+'" value="'+esc(val)+'"'+(ED.isNew&&!ED.ro?'':' disabled')+'>';
+      else if(f[3]==='text') inp = '<input type="text" data-f="'+key+'" value="'+esc(val)+'"'+dis+'>';
+      else if(f[3]==='combo'){ const lid = 'dl-'+key; inp = '<input type="text" list="'+lid+'" data-f="'+key+'" value="'+esc(val)+'"'+dis+'><datalist id="'+lid+'">'+optionsFor(key,k).slice(0,80).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'; }
+      else if(f[3]==='type'){ const opts = k==='Rule' ? RULE_TYPES : optionsFor('Rule_Type',k); inp = '<select data-f="'+key+'"'+dis+'><option value="">Choose…</option>'+opts.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+(val&&!opts.includes(val)?'<option selected>'+esc(val)+'</option>':'')+'</select>'; }
+      else if(f[3]==='yn') inp = '<select data-f="'+key+'"'+dis+'><option value="Y"'+(val==='Y'?' selected':'')+'>Yes — publish to the semantic layer</option><option value="N"'+(val!=='Y'?' selected':'')+'>No — internal only</option></select>';
+      else if(f[3]==='area' || f[3]==='code') inp = '<textarea data-f="'+key+'" class="'+(f[3]==='code'?'code':'')+'"'+dis+'>'+esc(val)+'</textarea>';
+      else if(f[3]==='fns'){ const on = val.split(/;\s*/); inp = '<div class="fns">'+Object.entries(FN).map(([c,l])=>'<label><input type="checkbox" data-f="SSOT_Functions" value="'+c+'"'+(on.includes(c)?' checked':'')+dis+'>'+esc(l)+'</label>').join('')+'</div>'; }
+      const was = changed.has(key) && !ED.isNew ? '<div class="was">Was: <s>'+esc(String(ED.base[key]||'—').slice(0,220))+'</s></div>' : '';
+      const err = v.errs.filter(e=>e[0]===key).map(e=>'<div class="was" style="color:var(--red)">'+esc(e[1])+'</div>').join('');
+      h += '<div class="fld'+(wide?' wide':'')+(changed.has(key)?' changed':'')+(bad.has(key)?' bad':'')+'"><label>'+esc(flabel(f,k))+' <span class="k">'+key+'</span>'+(changed.has(key)?' <span class="sv sev-'+fieldSev(f,ED.base[key]||'',ED.draft[key]||'')+'">'+fieldSev(f,ED.base[key]||'',ED.draft[key]||'')+'</span>':'')+'</label>'+inp+was+err+'</div>';
+    });
+    h += '</div></div>';
+  });
+  return h;
+}
+function checksTab(d, sev, v){
+  const lint = v.errs.length ? 'fail' : 'pass', closure = v.errs.some(e=>/does not exist/.test(e[1])) ? 'fail' : 'pass';
+  const ch = ED.cid ? CHANGES[ED.cid] : null, rv = ED.cid ? REVIEWS[ED.cid] : null;
+  let h = '<div class="ci-grid">'
+    + '<div class="ci-cell"><strong>Lint</strong><span class="ci-'+lint+'">'+(lint==='pass'?'✓ pass':'✗ '+v.errs.length+' error'+(v.errs.length>1?'s':''))+'</span></div>'
+    + '<div class="ci-cell"><strong>Diff classifier</strong>'+(d.length||ED.isNew?'<span class="sev-'+sev+'">'+sev+'</span> '+QBD_SEV[sev]:'<span class="ci-na">no change</span>')+'</div>'
+    + '<div class="ci-cell"><strong>Closure</strong><span class="ci-'+closure+'">'+(closure==='pass'?'✓ references resolve':'✗ unresolved IDs')+'</span></div>'
+    + '<div class="ci-cell"><strong>Scenario tests</strong>'+(rv&&rv.tests?'<span class="ci-pass">✓ attested at release</span>':'<span class="ci-na">run at release (GOD-006)</span>')+'</div></div>';
+  h += '<ul class="chk">' + v.errs.map(e=>'<li class="e"><b>Error</b><span><code>'+e[0]+'</code> — '+esc(e[1])+'</span></li>').join('')
+     + v.warns.map(e=>'<li class="w"><b>Warn</b><span><code>'+e[0]+'</code> — '+esc(e[1])+'</span></li>').join('')
+     + v.passes.map(p=>'<li class="p"><b>Pass</b><span>'+esc(p)+'</span></li>').join('') + '</ul>';
+  if(d.length){
+    h += '<h4 style="margin:18px 0 8px;font-size:13px;color:var(--navy)">Field changes</h4><div class="tw"><table><thead><tr><th>Field</th><th>Before</th><th>After</th><th>Severity</th></tr></thead><tbody>'
+      + d.map(x=>'<tr><td><strong>'+esc(x.label)+'</strong><div class="pr-notes">'+x.key+'</div></td><td class="'+(x.before?'diff-removed':'')+'">'+esc(x.before||'—')+'</td><td class="'+(x.before?'diff-modified':'diff-added')+'">'+esc(x.after||'—')+'</td><td><span class="sev-'+x.sev+'">'+x.sev+'</span></td></tr>').join('') + '</tbody></table></div>';
+    const route = sev==='MAJOR' ? 'Breaking: re-run the decision-question probes this item feeds and re-baseline them with SME approval (QBD-002, QBD-005); version bumps MAJOR.' : sev==='MINOR' ? 'Material: answers that cite this item change with an explained upstream cause; affected baselines are re-checked (QBD-002); version bumps MINOR.' : 'Benign: wording or metadata only; answers stay equivalent; version bumps PATCH.';
+    h += '<div class="ed-banner info">'+esc(route)+'</div>';
+  }
+  h += '<h4 style="margin:18px 0 6px;font-size:13px;color:var(--navy)">KGCL record</h4><div class="pre">'+esc(kgcl(d, sev, ch?who(ch.author):'', ch?ch.updatedAt:'', ED.reason!=null?ED.reason:(ch?ch.reason:'')))+'</div>';
+  return h;
+}
+function impactTab(){
+  const im = impact(), k = ED.kind;
+  let h = '<div class="imp-sum">'
+    + '<div class="metric-card"><div class="val">'+new Set(im.consumers.map(c=>c[0])).size+'</div><div class="lbl">Agents and services consuming it</div></div>'
+    + '<div class="metric-card"><div class="val">'+im.derived.length+'</div><div class="lbl">Constraints, calcs and rules built on it</div></div>'
+    + '<div class="metric-card"><div class="val">'+im.pubs.length+'</div><div class="lbl">Published metrics affected</div></div>'
+    + '<div class="metric-card"><div class="val">'+im.stds.length+'</div><div class="lbl">Standards and policies it implements</div></div></div>';
+  h += '<h4 style="margin:0 0 6px;font-size:13px;color:var(--navy)">Consumers</h4>';
+  h += im.consumers.length ? '<div class="tw"><table><thead><tr><th>Consumer</th><th>Type</th><th>How it uses this</th></tr></thead><tbody>'+im.consumers.map(c=>'<tr><td><span class="rid">'+esc(c[0])+'</span> '+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+esc(c[3])+'</td></tr>').join('')+'</tbody></table></div>'
+       : '<p class="pr-notes" style="margin-bottom:14px">'+(k==='Rule'?'Served knowledge: reaches agents through the Rule Binding Agent (EXT-008) and the Policy Decision Service when a claim or question binds to it.':'No consumer is mapped yet. Map one before release so the change has an owner downstream.')+'</p>';
+  if(im.derived.length) h += '<h4 style="margin:0 0 6px;font-size:13px;color:var(--navy)">Built on this item</h4><div class="tw"><table><tbody>'+im.derived.map(r=>'<tr><td style="width:110px"><a class="clickable-term" data-open="'+esc(r.Rule_ID)+'">'+esc(r.Rule_ID)+'</a></td><td>'+kindBadge(r)+'</td><td>'+esc(r.Rule_Name)+'</td><td>'+(kindOf(r)==='Logic'&&r.Published==='Y'?'<span class="badge b-released">published</span>':'')+'</td></tr>').join('')+'</tbody></table></div>';
+  if(im.rel.length) h += '<h4 style="margin:0 0 6px;font-size:13px;color:var(--navy)">'+(k==='Rule'?'Related rules':'Source rules')+'</h4><p style="margin:0 0 14px">'+im.rel.map(x=>EFFBY[x]?'<a class="clickable-term" data-open="'+esc(x)+'">'+esc(x)+'</a> '+esc(EFFBY[x].Rule_Name):esc(x)).join('<br>')+'</p>';
+  if(im.stds.length) h += '<h4 style="margin:0 0 6px;font-size:13px;color:var(--navy)">Standards and policies</h4><p style="margin:0">'+im.stds.map(esc).join(' · ')+'</p>';
+  return h;
+}
+function logTab(){
+  const xs = changesFor(ED.id).slice().reverse();
+  if(!xs.length) return '<p class="pr-notes">No changes yet. v'+(ED.isNew?'—':versionOf(ED.id))+' is the bundled baseline.</p>';
+  return '<div class="hist">'+xs.map(([cid,c])=>{
+    const st = chStatus(cid), rv = REVIEWS[cid];
+    let acts = '';
+    if(c.author!==ME && CAN_REVIEW && st==='Candidate') acts = '<input type="text" id="note-'+cid+'" placeholder="Review note (required to reject)" style="flex:1 1 220px;min-width:0" aria-label="Review note"><button class="linkbtn sm ok" data-act="approve" data-cid="'+cid+'">Approve</button><button class="linkbtn sm danger" data-act="reject" data-cid="'+cid+'">Reject</button>';
+    if(c.author!==ME && CAN_REVIEW && st==='Approved') acts = '<label class="tests"><input type="checkbox" id="tests-'+cid+'"> Scenario tests pass, including affected decision-question probes (GOD-006)</label><button class="linkbtn sm" data-act="release" data-cid="'+cid+'">Release to PRD</button>';
+    return '<div class="h"><div class="top">'+stBadge(st)+'<span class="sev-'+(c.severity||'PATCH')+'">'+(c.severity||'PATCH')+'</span><strong>'+esc(who(c.author))+'</strong><span class="pr-notes">'+esc(fmtTs(c.updatedAt))+'</span>'+(rv&&rv.releasedAt&&st==='Released'?'<span class="pr-notes">released '+esc(fmtTs(rv.releasedAt))+' by '+esc(who(rv.releaser))+' · v'+esc(rv.version||'')+'</span>':'')+(rv&&rv.approver&&st!=='Released'?'<span class="pr-notes">'+(rv.decision==='rejected'?'rejected':'approved')+' by '+esc(who(rv.approver))+'</span>':'')+'</div>'
+      + '<div class="why">'+(c.isNew?'<b>New item.</b> ':'')+'<b>Why:</b> '+esc(c.reason||'—')+'</div><div class="pr-notes">'+esc((c.fields||[]).join(', ')||'no field changes')+'</div>'
+      + (rv&&rv.note?'<div class="pr-notes">Review note: '+esc(rv.note)+'</div>':'')
+      + (acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
+  }).join('')+'</div>';
+}
+function fmtTs(s){ if(!s) return ''; try{ return new Date(s).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}); }catch(e){ return s; } }
+function footer(d, sev, v, st, ch){
+  const mine = ch && ch.author===ME;
+  const canAuthor = DB && CAN_WRITE!==false && !ED.ro;
+  const reason = ED.reason!=null ? ED.reason : (ch ? (ch.reason||'') : '');
+  let h = '<div class="ed-foot">';
+  if(!ED.ro) h += '<div class="row"><input type="text" id="ed-reason" placeholder="Why is this change needed? (required to submit — recorded as KGCL WHY)" value="'+esc(reason)+'" aria-label="Reason for change"></div>';
+  h += '<div class="row">';
+  if(!ED.ro && canAuthor){
+    h += '<button class="linkbtn secondary" data-act="save"'+((d.length||ED.isNew)?'':' disabled')+'>Save draft</button>';
+    h += '<button class="linkbtn" data-act="submit"'+(((d.length||ED.isNew) && !v.errs.length)?'':' disabled')+'>Submit as candidate</button>';
+    if(ED.cid && mine) h += '<button class="linkbtn secondary" data-act="withdraw">Withdraw</button>';
+  }
+  if(!ED.ro && !canAuthor) h += '<button class="linkbtn secondary" data-act="copy">Copy KGCL</button>';
+  if(ED.ro && ch && st==='Candidate' && mine) h += '<button class="linkbtn secondary" data-act="unsubmit">Back to draft</button>';
+  if(ED.ro && ch && st!=='Released' && !mine && CAN_REVIEW && (st==='Candidate'||st==='Approved')) h += '<button class="linkbtn secondary" data-act="tolog">Review in change log</button>';
+  if(!ED.ro && (d.length||ED.isNew) && !ED.cid) h += '<button class="linkbtn secondary" data-act="discard">Discard edits</button>';
+  const fl = ED.flash;
+  h += '<span class="ed-msg '+(fl?(fl.cls||''):'')+'" id="ed-msg" role="status">'+(fl?esc(fl.t):(v.errs.length&&!ED.ro&&(d.length||ED.isNew)?'Fix '+v.errs.length+' error'+(v.errs.length>1?'s':'')+' to submit.':''))+'</span></div></div>';
+  return h;
+}
+function msg(t, cls){ if(ED) ED.flash = {t, cls}; const m = document.getElementById('ed-msg'); if(m){ m.textContent = t; m.className = 'ed-msg '+(cls||''); } }
+
+/* ---- actions ---- */
+async function edAction(act, cid){
+  try{
+    if(act==='discard'){ if(ED.isNew) return closeEditor(); ED.draft = clone(ED.base); return renderEditor(); }
+    if(act==='tolog'){ ED.tab='log'; return renderEditor(); }
+    if(act==='copy'){
+      const text = kgcl(diffFields(), overallSev(diffFields()), '', '', (document.getElementById('ed-reason')||{}).value||'');
+      try{ await navigator.clipboard.writeText(text); msg('KGCL copied.', 'ok'); } catch(e){ ED.tab='checks'; renderEditor(); msg('Copy is blocked here; the KGCL record is shown in Validation & CI to select by hand.'); }
+      return;
+    }
+    if(!DB) return msg('The shared change log isn’t available in this view.', 'err');
+    const now = new Date().toISOString();
+    if(act==='save' || act==='submit'){
+      const d = diffFields(), sev = overallSev(d), v = validate(), reason = ((document.getElementById('ed-reason')||{}).value||'').trim();
+      if(act==='submit'){
+        if(v.errs.length) return msg('Fix the errors in Validation & CI first.', 'err');
+        if(reason.length < 10) return msg('Give a reason of at least a few words; it becomes the KGCL WHY.', 'err');
+      }
+      const id = String(ED.draft.Rule_ID).trim(), after = {}, before = {};
+      d.forEach(x=>{ after[x.key] = ED.draft[x.key]; before[x.key] = ED.base[x.key]==null?'':ED.base[x.key]; });
+      if(ED.isNew) fieldsFor(ED.kind).forEach(f=>{ if(ED.draft[f[0]]!=null && ED.draft[f[0]]!=='') after[f[0]] = ED.draft[f[0]]; });
+      const body = { artId:id, kind:ED.kind, isNew:!!ED.isNew, name:String(ED.draft.Rule_Name||''), before, after, fields:Object.keys(after), severity:sev, reason,
+        status: act==='submit'?'candidate':'draft', author: ME, updatedAt: now, errors: v.errs.length, warnings: v.warns.length };
+      if(act==='submit') body.submittedAt = now;
+      if(ED.cid){ const prev = CHANGES[ED.cid]; body.createdAt = prev.createdAt || now; if(act!=='submit' && prev.submittedAt) body.submittedAt = prev.submittedAt; await DB.doc('changes/'+ED.cid).set(body); }
+      else { body.createdAt = now; const ref = DB.collection('changes').doc(); await ref.set(body); ED.cid = ref.id; }
+      CHANGES[ED.cid] = body; ED.id = id;
+      if(act==='submit') ED.ro = true;
+      renderEditor(); renderAfterStore();
+      return msg(act==='submit' ? 'Submitted. A different person approves and releases it (CTL-013).' : 'Draft saved to the shared change log.', 'ok');
+    }
+    if(act==='withdraw'){ await DB.doc('changes/'+ED.cid).delete(); delete CHANGES[ED.cid]; const id = ED.id; closeEditor(); renderAfterStore(); if(EFFBY[id]) openEditor(id); return; }
+    if(act==='unsubmit'){ await DB.doc('changes/'+ED.cid).update({status:'draft', updatedAt:now}); CHANGES[ED.cid].status='draft'; ED.ro=false; renderEditor(); renderAfterStore(); return; }
+    if(act==='approve' || act==='reject'){
+      const c = CHANGES[cid]; if(!c) return;
+      if(c.author===ME) return msg('You can’t review your own change (CTL-013).', 'err');
+      const note = ((document.getElementById('note-'+cid)||{}).value||'').trim();
+      if(act==='reject' && note.length < 5) return msg('Add a review note saying why it is rejected.', 'err');
+      const body = { decision: act==='approve'?'approved':'rejected', approver: ME, approvedAt: now, forSubmission: c.submittedAt, note, artId:c.artId };
+      await DB.doc('reviews/'+cid).set(body); REVIEWS[cid] = body;
+      renderEditor(); renderAfterStore(); return msg(act==='approve'?'Approved. Release it once the scenario tests pass.':'Rejected; the author can revise and resubmit.', 'ok');
+    }
+    if(act==='release'){
+      const c = CHANGES[cid], rv = REVIEWS[cid]; if(!c || !rv) return;
+      if(c.author===ME) return msg('The author can’t release their own change (CTL-013).', 'err');
+      const box = document.getElementById('tests-'+cid);
+      if(!box || !box.checked) return msg('Confirm the scenario tests pass before releasing (GOD-006).', 'err');
+      const ver = c.isNew ? DEFAULT_VER : bump(versionOf(c.artId), c.severity||'PATCH');
+      const body = Object.assign({}, rv, { decision:'released', releaser: ME, releasedAt: now, tests: true, version: ver });
+      await DB.doc('reviews/'+cid).set(body); REVIEWS[cid] = body;
+      refreshEff(); ED.base = clone(EFFBY[c.artId]||{}); ED.draft = clone(ED.base); ED.isNew=false; ED.cid=null; ED.ro=false; ED.tab='log';
+      renderEditor(); renderAfterStore(); return msg('Released as v'+ver+'. The register now shows the change.', 'ok');
+    }
+  } catch(e){
+    const code = e && e.code;
+    msg(code==='invalid_argument' ? 'Your access level doesn’t allow this action.' : code==='quota_exceeded' ? 'The change log is full; ask the owner to archive old changes.' : 'Couldn’t save just now. Try again.', 'err');
+    if(code==='invalid_argument' && (act==='save'||act==='submit')) { CAN_WRITE = false; }
+  }
+}
+
+/* ---- change requests view ---- */
+let crFilter = 'open';
+function renderChanges(){
+  const store = document.getElementById('cr-store');
+  if(STORE_STATE!=='ok'){ store.hidden=false; store.textContent = STORE_STATE==='connecting' ? 'Connecting to the shared change log…' : 'The shared change log isn’t available in this view. Edits can still be validated and previewed, and their KGCL copied.'; }
+  else store.hidden = true;
+  const all = Object.entries(CHANGES).map(([cid,c])=>({cid, c, st:chStatus(cid)}));
+  const n = s => all.filter(x=>x.st===s).length;
+  document.getElementById('cr-cards').innerHTML = [['Draft',n('Draft')],['Candidate',n('Candidate')],['Approved',n('Approved')],['Released',n('Released')],['Rejected',n('Rejected')]].map(([l,v])=>'<div class="metric-card"><div class="val">'+v+'</div><div class="lbl">'+l+'</div></div>').join('');
+  const fs = [['open','Open'],['Candidate','Awaiting approval'],['Approved','Awaiting release'],['Released','Released'],['Rejected','Rejected'],['all','All']];
+  document.getElementById('cr-filter').innerHTML = fs.map(([k,l])=>'<div class="chip'+(crFilter===k?' active':'')+'" data-k="'+k+'">'+l+'</div>').join('');
+  document.querySelectorAll('#cr-filter .chip').forEach(el=>el.addEventListener('click', ()=>{ crFilter = el.dataset.k; renderChanges(); }));
+  const rows = all.filter(x=> crFilter==='all' || (crFilter==='open' ? OPEN_ST.includes(x.st) : x.st===crFilter)).sort((a,b)=>(a.c.updatedAt||'')<(b.c.updatedAt||'')?1:-1);
+  document.getElementById('cr-count').textContent = rows.length+' change'+(rows.length===1?'':'s');
+  document.querySelector('#cr-table tbody').innerHTML = rows.map(x=>'<tr class="ci-row" data-cid="'+x.cid+'"><td><span class="rid">'+esc(x.c.artId)+'</span> '+esc(x.c.name)+(x.c.isNew?' <span class="badge b-candidate">new</span>':'')+'</td><td><span class="badge '+(KIND[x.c.kind]||KIND.Rule).badge+'">'+(KIND[x.c.kind]||KIND.Rule).short+'</span></td><td style="font-size:12px">'+esc((x.c.fields||[]).join(', '))+'</td><td><span class="sev-'+(x.c.severity||'PATCH')+'">'+(x.c.severity||'PATCH')+'</span></td><td>'+stBadge(x.st)+'</td><td>'+esc(who(x.c.author))+'</td><td style="font-size:12px;white-space:nowrap">'+esc(fmtTs(x.c.updatedAt))+'</td><td class="cr-reason">'+esc(x.c.reason||'')+'</td></tr>').join('')
+    || '<tr><td colspan="8" style="color:var(--muted)">'+(STORE_STATE==='ok'?'No changes here yet. Open any item in the register and choose Edit.':'—')+'</td></tr>';
+  document.querySelectorAll('#cr-table tr[data-cid]').forEach(tr=>tr.addEventListener('click', ()=>{ const c = CHANGES[tr.dataset.cid]; openEditor(c.artId, tr.dataset.cid, chStatus(tr.dataset.cid)==='Released'?'log':'edit'); }));
+  resolveNames();
+}
+async function resolveNames(){
+  if(!USER) return;
+  const ids = new Set(); Object.values(CHANGES).forEach(c=>c.author&&ids.add(c.author)); Object.values(REVIEWS).forEach(r=>{ r.approver&&ids.add(r.approver); r.releaser&&ids.add(r.releaser); });
+  const need = [...ids].filter(i=>!(i in NAMES) && i!==ME); if(!need.length) return;
+  need.forEach(i=>NAMES[i]='');
+  try{ const ps = await USER.profiles(need); need.forEach(i=>{ NAMES[i] = (ps[i] && ps[i].name) || 'Someone'; }); renderChanges(); if(ED) renderEditor(true); }catch(e){}
+}
+function renderAfterStore(){ refreshEff(); renderPolicyRules(); renderChanges(); }
+
+/* ---- downloads ---- */
+async function downloadRegister(fmt){
+  if(!DL) return;
+  refreshEff();
+  const rows = EFF.map(r=>Object.assign({}, r, {Version: versionOf(r.Rule_ID)}));
+  const data = fmt==='json' ? JSON.stringify(rows, null, 2) : toCSV(rows);
+  try{ await DL.save({filename:'ssot-register-'+new Date().toISOString().slice(0,10)+'.'+fmt, data}); }catch(e){}
+}
+async function downloadKgcl(){
+  if(!DL) return;
+  const rel = Object.entries(CHANGES).filter(([cid])=>chStatus(cid)==='Released').sort((a,b)=>(REVIEWS[a[0]].releasedAt||'')<(REVIEWS[b[0]].releasedAt||'')?-1:1);
+  const text = rel.map(([cid,c])=>{ const rv = REVIEWS[cid];
+    return ['# '+c.artId+' v'+(rv.version||'')+' · '+(c.severity||'')+' · released '+rv.releasedAt, '# WHO: '+who(c.author)+' (author), '+who(rv.approver)+' (approver), '+who(rv.releaser)+' (releaser)', '# WHY: '+(c.reason||'')]
+      .concat(c.isNew?['create node '+c.artId+' '+kq(c.name)]:[]).concat(Object.keys(c.after||{}).map(k=>c.isNew?'add '+k+' '+kq(c.after[k])+' to '+c.artId:'change '+k+' of '+c.artId+' from '+kq((c.before||{})[k])+' to '+kq(c.after[k]))).join('\n'); }).join('\n\n');
+  try{ await DL.save({filename:'ssot-released-changes.kgcl', data: text || '# no released changes'}); }catch(e){}
+}
+
+/* ---- connect the shared change log ---- */
+(async function connectStore(){
+  try{
+    /* The change log and reviews live in GraphDB: one named graph per document under ssot/editor/changes/ and ssot/editor/reviews/ */
+    const [db, user, dl] = [KeSsot.db('editor'), KeSsot.user(), KeSsot.downloads()];
+    DB = db; USER = user; DL = dl;
+    if(DL){ ['dl-json','dl-csv','dl-kgcl'].forEach(i=>document.getElementById(i).hidden=false); }
+    if(USER){ try{ ME = await USER.id(); CAN_REVIEW = await USER.canEdit(); CAN_WRITE = await USER.can('data.write'); }catch(e){} }
+    if(!DB){ STORE_STATE='none'; renderChanges(); if(ED) renderEditor(); return; }
+    STORE_STATE='ok';
+    let gotC=false, gotR=false;
+    const after = ()=>{ if(gotC && gotR){ renderAfterStore(); if(ED){ if(ED.cid && !CHANGES[ED.cid]) ED.cid=null; renderEditor(true); } } };
+    DB.collection('changes').onSnapshot(s=>{ CHANGES={}; s.docs.forEach(d=>{ CHANGES[d.id]=d.data(); }); gotC=true; after(); }, ()=>{ STORE_STATE='none'; renderChanges(); });
+    DB.collection('reviews').onSnapshot(s=>{ REVIEWS={}; s.docs.forEach(d=>{ REVIEWS[d.id]=d.data(); }); gotR=true; after(); }, ()=>{});
+    renderChanges(); if(ED) renderEditor(true);
+  }catch(e){ STORE_STATE='none'; renderChanges(); }
+})();
+
+/* ============================= INIT ============================= */
+document.getElementById('exp-lifecycle-filter').addEventListener('change', renderExplorerList);
+document.getElementById('exp-search').addEventListener('input', renderExplorerList);
+initPolicyRulesLoader();
+document.getElementById('pr-search').addEventListener('input', renderPolicyRulesTable);
+document.getElementById('pr-lifecycle-filter').addEventListener('change', renderPolicyRulesTable);
+document.getElementById('pr-status-filter').addEventListener('change', renderPolicyRulesTable);
+
+renderOverview();
+renderPolicyRules();
+renderServiceDomains();
+renderTree();
+renderCatFilter();
+renderSvcFilter();
+renderExplorerList();
+populateLcSelect();
+renderLifecycle();
+populateDiffSelect();
+renderDiff();
+populateMapSelect();
+renderMapping();
+renderTesting();
+renderComponents();
+renderVocabulary();
+renderRelations();
+renderCalcLibrary();
+renderDependencyMap();
+renderSkosTree();
+renderSkosDetail();
+renderChanges();
+/* Deep links: #<ID> opens that item in the editor (e.g. #CON-001); #new-rule, #new-constraint, #new-calc start a new item; #changes opens the change requests */
+(function(){
+  const h = decodeURIComponent((location.hash||'').slice(1));
+  if(!h) return;
+  if(h==='changes'){ goSection('changes'); return; }
+  goSection('policyrules');
+  const nk = {'new-rule':'Rule','new-constraint':'Constraint','new-calc':'Logic'}[h];
+  if(nk){ edNew(nk); return; }
+  if(EFFBY[h]){ document.getElementById('pr-search').value = h; renderPolicyRulesTable(); openEditor(h); }
+})();
+</script>
+
+
+<style id="ke-adapter">
+html:root{--bg:var(--ke-bg);--card:var(--ke-surface);--text:var(--ke-ink);--muted:var(--ke-muted);
+  --border:var(--ke-line);--gray:var(--ke-muted);--gray-bg:var(--ke-band)}
+html[data-theme="dark"]{--navy:#4F7FBD;--navy-bg:#1A2B40;--gold:#E2B04A;--gold-bg:#352A10;
+  --green:#4FC283;--green-bg:#14301F;--orange:#E8925E;--orange-bg:#3A2416;--red:#EE7B70;--red-bg:#3A1C1A;
+  --purple:#A68CF0;--purple-bg:#271F3D}
+html body{font-family:var(--ke-sans)}
+html[data-theme="dark"] [style*="background:#fff"]{background:var(--ke-surface)!important}
+html input,html select,html textarea{background:var(--ke-sunk);color:var(--ke-ink);border-color:var(--ke-line)}
+
+html[data-theme="dark"]{--navy:#7FA6D9}
+html[data-theme="dark"] .sidebar,html[data-theme="dark"] th,html[data-theme="dark"] .ed-head,
+html[data-theme="dark"] .b-released,html[data-theme="dark"] .b-structural,html[data-theme="dark"] .chip.active,
+html[data-theme="dark"] .linkbtn,html[data-theme="dark"] .map-box.core,html[data-theme="dark"] .editbtn:hover{background:#1E3352!important;border-color:#2E4A70!important;color:#fff}
+html[data-theme="dark"] .sidebar{border-right:1px solid var(--ke-line)}
+html[data-theme="dark"] .edtag{color:#1E3352}
+</style>
+<script src="../assets/ke-ssot-store.js"></script>
+<script>KeSsot.boot({"tool":"editor","title":"the SSOT register","consts":["DOMAINS","ARTIFACTS","SERVICE_DOMAIN_BY_ARTIFACT","SERVICE_DOMAINS","PEO_STANDARDS","DOC3_PHASES","SERVICE_DOMAIN_MATRIX","LIFECYCLE_STAGES","GOVERNANCE_INFO","COMPONENTS","CONCEPTS","RELATIONS","CALC_LIBRARY","POLICY_RULES_DEFAULT","SA_BUNDLE","DEP_TYPES","DEPENDENCIES","LINT_RESULTS","TEST_CASES","DEP_COLUMNS","RULE_TYPES","FN"],"optional":["REGISTER_LOADED"]});</script>
+</body></html>

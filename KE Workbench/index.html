@@ -205,6 +205,11 @@ body.resizing .stage iframe{pointer-events:none}
       <div class="hint">Used by Model Manager, Standards Conformance and the overview counts.</div>
     </div>
     <div class="fld">
+      <label for="userIn">Your name</label>
+      <input id="userIn" placeholder="e.g. Jeffrey Wallk" autocomplete="name">
+      <div class="hint">Recorded as author, approver or releaser in the SSOT Editor's change log in GraphDB.</div>
+    </div>
+    <div class="fld">
       <label for="baseIn">Compliant base URLs</label>
       <textarea id="baseIn" spellcheck="false"></textarea>
       <div class="hint">One per line. §3.2 sets <code>https://www.insperity.com</code>; add legacy hosts while assets migrate.</div>
@@ -474,6 +479,7 @@ body.resizing .stage iframe{pointer-events:none}
   function repo(){ return ls.get('ke-repo', 'value-kb') || 'value-kb'; }
   function loadSettings(){
     $('#repoIn').value = repo();
+    $('#userIn').value = ls.get('ke-user', '') || '';
     let bases = DEFAULT_BASES;
     try { const v = JSON.parse(ls.get('ke-base-urls', 'null')); if (Array.isArray(v) && v.length) bases = v; } catch(e){}
     $('#baseIn').value = bases.join('\n');
@@ -509,9 +515,10 @@ body.resizing .stage iframe{pointer-events:none}
   });
   $('#saveBtn').addEventListener('click', () => {
     ls.set('ke-repo', $('#repoIn').value.trim() || 'value-kb');
+    const who = $('#userIn').value.trim(); if (who) ls.set('ke-user', who);
     const bases = $('#baseIn').value.split(/\s+/).map(s => s.trim()).filter(Boolean).map(s => s.endsWith('/') ? s : s + '/');
     ls.set('ke-base-urls', JSON.stringify(bases.length ? bases : DEFAULT_BASES));
-    broadcast({ type:'ke-settings', repo: repo(), bases });
+    broadcast({ type:'ke-settings', repo: repo(), bases, user: ls.get('ke-user', '') || '' });
     ping(); openPop(false);
   });
 

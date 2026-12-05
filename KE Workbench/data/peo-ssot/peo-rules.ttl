@@ -1,0 +1,373 @@
+###############################################################################
+#  PEO Employment Standards — policies, business rules, calculations, logic
+#  The operational layer of the single source of truth (SSOT): how the PEO
+#  turns requirements into policies, policies into if–then rules, and rules
+#  into calculations, inference steps and quality checks.
+#
+#  Normative stack (authority flows down):
+#    Employment standard (statute / regulation / ordinance) — peo-standards.ttl
+#      → Requirement (obligation / prohibition / permission) — peo-standards.ttl
+#        → Policy (how the PEO meets it)                      — this file
+#          → Business rule (if–then decision)                 — this file
+#            → Calculation (formula, inputs, unit)            — this file
+#            → Logic rule (gate, axiom, precedence)           — this file
+#            → Constraint (SHACL shape)                       — peo-shapes.ttl
+#
+#  Calculations are executable. The page evaluates pes:expression with a
+#  safe arithmetic evaluator and binds each input from the graph (a wage
+#  rate, another calculation, the applicability result) or from the user.
+#  Changing a rate in peo-standards.ttl changes every calculation that
+#  uses it. Applicability gates run in pes:gateOrder.
+#  Policies and rules are fictional examples for Summit Co-Employment Services.
+###############################################################################
+@prefix pes:     <https://enablingvalue.com/ontology/peo-es#> .
+@prefix esd:     <https://enablingvalue.com/ontology/peo-es/data#> .
+@prefix rule:    <https://enablingvalue.com/ontology/peo-es/rules#> .
+@prefix pesh:    <https://enablingvalue.com/ontology/peo-es/shapes#> .
+@prefix ke:      <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://enablingvalue.com/ontology/peo-es/rules>
+    a owl:Ontology ;
+    owl:imports <https://enablingvalue.com/ontology/peo-es/data> ;
+    dcterms:title "PEO Employment Standards — policies, rules, calculations and logic"@en ;
+    dcterms:created "2026-12-04"^^xsd:date .
+
+#################################################################
+#  TBox extension
+#################################################################
+pes:Policy a owl:Class ; rdfs:subClassOf obo:BFO_0000031 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty pes:implementsRequirement ; owl:someValuesFrom pes:Requirement ] ;
+    rdfs:label "Policy"@en ; skos:altLabel "Internal policy"@en ;
+    skos:definition "A statement the PEO adopts about how it meets one or more requirements across its clients."@en ;
+    skos:editorialNote "Policies sit between the law and operations: a requirement says what the law demands; a policy says how this PEO commits to meet it."@en .
+pes:BusinessRule a owl:Class ; rdfs:subClassOf obo:BFO_0000031 ;
+    rdfs:label "Business Rule"@en ; skos:altLabel "Decision rule"@en ;
+    skos:definition "An if–then rule that turns a policy or requirement into a decision a system or person can apply."@en ;
+    skos:editorialNote "Condition and action are kept as text here; the computable parts are factored out into pes:Calculation and pes:LogicRule so they can be executed and tested."@en .
+pes:Calculation a owl:Class ; rdfs:subClassOf obo:BFO_0000031 ;
+    rdfs:label "Calculation"@en ; skos:altLabel "Formula"@en ;
+    skos:definition "A formula with named inputs and a result unit that computes a value a rule depends on."@en ;
+    skos:editorialNote "Expressions use + − × ÷, comparisons and min, max, floor, ceil, round, abs only, so they can be evaluated safely in any runtime."@en .
+pes:CalculationInput a owl:Class ; rdfs:subClassOf obo:BFO_0000031 ;
+    rdfs:label "Calculation Input"@en ;
+    skos:definition "A named variable of a calculation, bound to a graph value (a wage rate or another calculation's result), to the applicability result, or to a user-supplied value."@en .
+pes:LogicRule a owl:Class ; rdfs:subClassOf obo:BFO_0000031 ;
+    rdfs:label "Logic Rule"@en ; skos:altLabel "Inference rule"@en ;
+    skos:definition "A step of the reasoning the map uses: an OWL axiom, a gate in the applicability procedure, a precedence principle, or a completeness check."@en .
+[] a owl:AllDisjointClasses ; owl:members ( pes:Policy pes:BusinessRule pes:Calculation pes:CalculationInput pes:LogicRule pes:Requirement pes:EmploymentStandard ) .
+
+pes:implementsRequirement a owl:ObjectProperty ; rdfs:label "implements requirement"@en ;
+    rdfs:domain pes:Policy ; rdfs:range pes:Requirement .
+pes:operationalizedBy a owl:ObjectProperty ; rdfs:label "operationalized by"@en ;
+    rdfs:domain pes:Policy ; rdfs:range pes:BusinessRule .
+pes:derivedFrom a owl:ObjectProperty ; rdfs:label "derived from"@en ;
+    rdfs:domain pes:BusinessRule ; rdfs:range [ a owl:Class ; owl:unionOf ( pes:Requirement pes:EmploymentStandard ) ] .
+pes:usesCalculation a owl:ObjectProperty ; rdfs:label "uses calculation"@en ;
+    rdfs:domain pes:BusinessRule ; rdfs:range pes:Calculation .
+pes:usesLogic a owl:ObjectProperty ; rdfs:label "uses logic"@en ;
+    rdfs:domain pes:BusinessRule ; rdfs:range pes:LogicRule .
+pes:checkedBy a owl:ObjectProperty ; rdfs:label "checked by"@en ;
+    skos:definition "A SHACL node shape that validates the records this policy or rule depends on."@en .
+pes:hasInput a owl:ObjectProperty ; rdfs:label "has input"@en ;
+    rdfs:domain pes:Calculation ; rdfs:range pes:CalculationInput .
+pes:bindsTo a owl:ObjectProperty ; rdfs:label "binds to"@en ;
+    rdfs:domain pes:CalculationInput ; rdfs:range [ a owl:Class ; owl:unionOf ( pes:WageRate pes:Calculation ) ] ;
+    skos:editorialNote "Pointing at another pes:Calculation uses its result (chained calculations)."@en .
+pes:crossCheck a owl:ObjectProperty ; rdfs:label "cross-checks"@en ;
+    rdfs:domain pes:Calculation ; rdfs:range pes:WageRate ;
+    skos:definition "A recorded rate the calculated result should equal; a mismatch flags a data error."@en .
+pes:about a owl:ObjectProperty ; rdfs:label "about"@en ; rdfs:domain pes:LogicRule .
+
+pes:ruleId a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:label "identifier"@en ; rdfs:range xsd:string .
+pes:ownerRole a owl:DatatypeProperty ; rdfs:label "owner role"@en ; rdfs:domain pes:Policy ; rdfs:range xsd:string .
+pes:condition a owl:DatatypeProperty ; rdfs:label "if"@en ; rdfs:domain pes:BusinessRule ; rdfs:range xsd:string .
+pes:action a owl:DatatypeProperty ; rdfs:label "then"@en ; rdfs:domain pes:BusinessRule ; rdfs:range xsd:string .
+pes:expression a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:label "expression"@en ; rdfs:domain pes:Calculation ; rdfs:range xsd:string .
+pes:resultUnit a owl:DatatypeProperty ; rdfs:label "result unit"@en ; rdfs:domain pes:Calculation ; rdfs:range xsd:string .
+pes:test a owl:DatatypeProperty ; rdfs:label "test"@en ; rdfs:domain pes:Calculation ; rdfs:range xsd:string ;
+    skos:definition "Optional expression over 'result' that turns the value into a yes/no decision."@en .
+pes:ifTrue a owl:DatatypeProperty ; rdfs:label "if test true"@en ; rdfs:domain pes:Calculation .
+pes:ifFalse a owl:DatatypeProperty ; rdfs:label "if test false"@en ; rdfs:domain pes:Calculation .
+pes:variable a owl:DatatypeProperty ; rdfs:label "variable"@en ; rdfs:domain pes:CalculationInput ; rdfs:range xsd:string .
+pes:inputUnit a owl:DatatypeProperty ; rdfs:label "input unit"@en ; rdfs:domain pes:CalculationInput ; rdfs:range xsd:string .
+pes:defaultValue a owl:DatatypeProperty ; rdfs:label "default value"@en ; rdfs:domain pes:CalculationInput ; rdfs:range xsd:decimal .
+pes:binding a owl:DatatypeProperty ; rdfs:label "binding"@en ; rdfs:domain pes:CalculationInput ; rdfs:range xsd:string ;
+    skos:definition "How the page fills the input from context: site-rates:<category> (rates set by standards that apply at the chosen worksite) or site-headcount."@en .
+pes:logicKind a owl:DatatypeProperty ; rdfs:label "logic kind"@en ; rdfs:domain pes:LogicRule ; rdfs:range xsd:string .
+pes:gateOrder a owl:DatatypeProperty ; rdfs:label "gate order"@en ; rdfs:domain pes:LogicRule ; rdfs:range xsd:integer .
+pes:formalExpression a owl:DatatypeProperty ; rdfs:label "formal expression"@en ; rdfs:domain pes:LogicRule ; rdfs:range xsd:string .
+
+#################################################################
+#  Alignment to the SKL core (GraphDB: core-policy, core-rules,
+#  core-logic and core-compliance taxonomies). The SSOT classes do not
+#  restate SKL concepts; they point at them, and the map reads the
+#  concepts' labels and definitions from GraphDB.
+#################################################################
+skos:closeMatch a owl:AnnotationProperty .
+skos:broadMatch a owl:AnnotationProperty .
+pes:EmploymentStandard skos:closeMatch <https://www.insperity.com/taxonomy/core-compliance/regulation> ;
+    skos:broadMatch <https://www.insperity.com/taxonomy/core-policy/legal-norm-source> .
+pes:Requirement skos:closeMatch <https://www.insperity.com/taxonomy/core-policy/norm> .
+pes:ClientServiceAgreement skos:closeMatch <https://www.insperity.com/taxonomy/core-policy/client-service-agreement> .
+pes:Policy skos:closeMatch <https://www.insperity.com/taxonomy/core-policy/organizational-policy> .
+pes:BusinessRule skos:closeMatch <https://www.insperity.com/taxonomy/core-rules/business-rule> ;
+    skos:broadMatch <https://www.insperity.com/taxonomy/core-rules/decision-rule> .
+pes:Calculation skos:closeMatch <https://www.insperity.com/taxonomy/core-rules/derivation-rule> .
+pes:LogicRule skos:closeMatch <https://www.insperity.com/taxonomy/core-logic/reasoning-logic> .
+
+#################################################################
+#  Policies (fictional — Summit Co-Employment Services)
+#################################################################
+rule:POL_WageFloor a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "Wage floor policy"@en ; pes:ruleId "POL-PAY-01" ; pes:ownerRole "Payroll compliance lead" ;
+    dcterms:description "Pay every worksite employee at least the highest minimum wage that applies at the worksite, and recompute the floor whenever a rate record changes."@en ;
+    pes:implementsRequirement esd:Req_PayMinimumWage ;
+    pes:operationalizedBy rule:BR_WAGE_01 , rule:BR_WAGE_02 ;
+    pes:checkedBy pesh:WageRateShape .
+rule:POL_Overtime a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "Overtime and exemption policy"@en ; pes:ruleId "POL-PAY-02" ; pes:ownerRole "Payroll compliance lead" ;
+    dcterms:description "Pay non-exempt employees 1.5 times the regular rate for hours over 40 in a workweek; classify an employee as exempt only when salary meets the governing threshold and the duties test is documented."@en ;
+    pes:implementsRequirement esd:Req_PayOvertime ;
+    pes:operationalizedBy rule:BR_OT_01 , rule:BR_OT_02 .
+rule:POL_PaidLeave a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "Paid leave policy"@en ; pes:ruleId "POL-LV-01" ; pes:ownerRole "Leave administration" ;
+    dcterms:description "Accrue paid leave under the most specific leave law that applies at the worksite; where a local ordinance displaces the state law, follow the ordinance."@en ;
+    pes:implementsRequirement esd:Req_ProvidePaidLeave , esd:Req_ProvidePrenatalLeave ;
+    pes:operationalizedBy rule:BR_LEAVE_01 , rule:BR_LEAVE_02 , rule:BR_LEAVE_03 .
+rule:POL_AIHiring a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "AI-in-hiring governance policy"@en ; pes:ruleId "POL-AI-01" ; pes:ownerRole "HR technology governance board" ;
+    dcterms:description "Do not switch on an automated screening tool for a client until the candidate notice is published and, for New York City roles, an independent bias audit dated within the past 12 months is on file. Assess each tool under ISO/IEC 42005 before first use."@en ;
+    pes:implementsRequirement esd:Req_NoticeOfAIUse , esd:Req_BiasAudit , esd:Req_NoDiscriminatoryAI ;
+    pes:operationalizedBy rule:BR_AI_01 , rule:BR_AI_02 ;
+    rdfs:seeAlso ke:ISO42005 , ke:ISO42001 .
+rule:POL_Benefits a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "Health coverage policy"@en ; pes:ruleId "POL-BEN-01" ; pes:ownerRole "Benefits compliance" ;
+    dcterms:description "Measure each client's applicable-large-employer status every January from the prior year's full-time and full-time-equivalent counts, and offer affordable minimum-value coverage to full-time employees of every ALE client."@en ;
+    pes:implementsRequirement esd:Req_OfferCoverage ;
+    pes:operationalizedBy rule:BR_ACA_01 .
+rule:POL_CPEO a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "CPEO certification policy"@en ; pes:ruleId "POL-TAX-01" ; pes:ownerRole "Tax and treasury" ;
+    dcterms:description "Keep the IRS CPEO surety bond at 5% of prior-year §3511 liability within the statutory minimum and maximum, and re-size it each April."@en ;
+    pes:implementsRequirement esd:Req_WithholdTaxes ;
+    pes:operationalizedBy rule:BR_CPEO_01 .
+rule:POL_Onboarding a owl:NamedIndividual , pes:Policy ;
+    rdfs:label "Client onboarding applicability review"@en ; pes:ruleId "POL-OPS-01" ; pes:ownerRole "Client onboarding" ;
+    dcterms:description "Before a client service agreement is signed, run the applicability check for every worksite at the client's headcount, and allocate every applicable requirement to the PEO, the client or both."@en ;
+    pes:implementsRequirement esd:Req_PEOLicense ;
+    pes:operationalizedBy rule:BR_APPL_01 , rule:BR_ALLOC_01 , rule:BR_TX_01 ;
+    pes:checkedBy pesh:AllocationShape , pesh:StandardShape .
+
+#################################################################
+#  Business rules (if–then)
+#################################################################
+rule:BR_APPL_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Headcount threshold gate"@en ; pes:ruleId "BR-APPL-01" ;
+    pes:condition "The client's headcount is below a standard's minimum employees."@en ;
+    pes:action "Do not apply the standard; list it under Below headcount threshold and re-check when headcount changes."@en ;
+    pes:derivedFrom esd:TitleVII , esd:FMLA , esd:ACA_4980H , esd:WARN , esd:CHI_FWW ;
+    pes:usesLogic rule:LG_Gate_Threshold ; pes:checkedBy pesh:StandardShape .
+rule:BR_ALLOC_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Every applicable requirement needs a clause"@en ; pes:ruleId "BR-ALLOC-01" ;
+    pes:condition "A requirement applies at a client worksite and the client service agreement has no allocation for it."@en ;
+    pes:action "Flag it as no clause yet and route it to contracts to assign to the PEO, the client or both."@en ;
+    pes:derivedFrom esd:TX_PEOAct ;
+    pes:usesLogic rule:LG_AllocationCompleteness ; pes:checkedBy pesh:AllocationShape .
+rule:BR_TX_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "No local labor rules in Texas"@en ; pes:ruleId "BR-TX-01" ;
+    pes:condition "A Texas city or county ordinance regulates private employment in a field the state occupies."@en ;
+    pes:action "Do not apply it; record it as preempted and keep it for history."@en ;
+    pes:derivedFrom esd:TX_HB2127 , esd:TX_MWA , esd:Req_NoLocalLaborRule ;
+    pes:usesLogic rule:LG_Preemption , rule:LG_Gate_Status .
+rule:BR_WAGE_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Highest applicable minimum wage governs"@en ; pes:ruleId "BR-PAY-01" ;
+    pes:condition "More than one standard minimum wage rate applies at the worksite."@en ;
+    pes:action "Pay at least the highest of them (the wage floor)."@en ;
+    pes:derivedFrom esd:Req_PayMinimumWage ;
+    pes:usesCalculation rule:CALC_WageFloor ; pes:usesLogic rule:LG_MoreProtective ; pes:checkedBy pesh:WageRateShape .
+rule:BR_WAGE_02 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Tipped cash wage floor"@en ; pes:ruleId "BR-PAY-02" ;
+    pes:condition "The employee is tipped and the employer takes a tip credit."@en ;
+    pes:action "Pay at least the highest applicable tipped cash wage; tips must bring total pay up to the standard wage floor."@en ;
+    pes:derivedFrom esd:IL_MWL , esd:COOK_MWO , esd:CHI_MWO ;
+    pes:usesCalculation rule:CALC_TippedFloor , rule:CALC_TippedIL , rule:CALC_TippedCHI ; pes:usesLogic rule:LG_MoreProtective .
+rule:BR_OT_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Overtime after 40 hours"@en ; pes:ruleId "BR-PAY-03" ;
+    pes:condition "A non-exempt employee works more than 40 hours in a workweek."@en ;
+    pes:action "Pay 1.5 times the regular rate for each hour over 40."@en ;
+    pes:derivedFrom esd:Req_PayOvertime ;
+    pes:usesCalculation rule:CALC_Overtime .
+rule:BR_OT_02 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Exempt salary test"@en ; pes:ruleId "BR-PAY-04" ;
+    pes:condition "An employee is classified as exempt (executive, administrative or professional)."@en ;
+    pes:action "Confirm weekly salary is at least the governing threshold; otherwise treat the employee as non-exempt."@en ;
+    pes:derivedFrom esd:FLSA , esd:FLSA_OT2024 ;
+    pes:usesCalculation rule:CALC_ExemptTest ; pes:usesLogic rule:LG_Gate_Status ;
+    skos:note "The 2024 rule is rescinded, so the status gate leaves the 684 USD/wk threshold governing."@en .
+rule:BR_LEAVE_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Local paid leave ordinance displaces state law"@en ; pes:ruleId "BR-LV-01" ;
+    pes:condition "A worksite is covered by the Illinois Paid Leave for All Workers Act and by a local paid leave ordinance in effect."@en ;
+    pes:action "Apply the local ordinance only."@en ;
+    pes:derivedFrom esd:IL_PLAWA , esd:COOK_PLO , esd:CHI_PLO ;
+    pes:usesLogic rule:LG_Gate_Displacement .
+rule:BR_LEAVE_02 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Accrue 1 hour per 40 worked"@en ; pes:ruleId "BR-LV-02" ;
+    pes:condition "The governing leave law accrues 1 hour per 40 hours worked."@en ;
+    pes:action "Accrue hours worked divided by 40, rounded down, capped at 40 hours a year, unless the client front-loads 40 hours."@en ;
+    pes:derivedFrom esd:IL_PLAWA , esd:COOK_PLO ;
+    pes:usesCalculation rule:CALC_LeaveIL .
+rule:BR_LEAVE_03 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "New York sick leave accrual"@en ; pes:ruleId "BR-LV-03" ;
+    pes:condition "The worksite is in New York State."@en ;
+    pes:action "Accrue hours worked divided by 30, rounded down, capped at 40 hours (under 100 employees) or 56 hours (100 or more)."@en ;
+    pes:derivedFrom esd:NY_PSL , esd:NYC_ESSTA ;
+    pes:usesCalculation rule:CALC_LeaveNY .
+rule:BR_AI_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Bias audit before automated screening"@en ; pes:ruleId "BR-AI-01" ;
+    pes:condition "An automated employment decision tool screens candidates for a New York City role."@en ;
+    pes:action "Block use unless an independent bias audit dated within the past 365 days is on file and its summary is public."@en ;
+    pes:derivedFrom esd:Req_BiasAudit , esd:NYC_LL144 ;
+    pes:usesCalculation rule:CALC_AuditCurrency .
+rule:BR_AI_02 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Notice of AI use"@en ; pes:ruleId "BR-AI-02" ;
+    pes:condition "AI influences recruitment, hiring, promotion or discharge for a worksite in Illinois or New York City."@en ;
+    pes:action "Publish the notice before use and keep proof of delivery."@en ;
+    pes:derivedFrom esd:Req_NoticeOfAIUse , esd:IL_AI_HB3773 ;
+    pes:usesLogic rule:LG_Gate_Jurisdiction .
+rule:BR_ACA_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Applicable large employer test"@en ; pes:ruleId "BR-BEN-01" ;
+    pes:condition "January measurement for each client."@en ;
+    pes:action "If full-time employees plus full-time equivalents averaged 50 or more last year, treat the client as an applicable large employer and offer coverage."@en ;
+    pes:derivedFrom esd:ACA_4980H ;
+    pes:usesCalculation rule:CALC_ALE ; pes:usesLogic rule:LG_Gate_Threshold .
+rule:BR_CPEO_01 a owl:NamedIndividual , pes:BusinessRule ;
+    rdfs:label "Size the CPEO surety bond"@en ; pes:ruleId "BR-TAX-01" ;
+    pes:condition "Each April, or when §3511 liability changes materially."@en ;
+    pes:action "Hold a bond of 5% of prior-year liability, at least 50,000 USD and at most 1,000,000 USD."@en ;
+    pes:derivedFrom esd:CPEO ;
+    pes:usesCalculation rule:CALC_CPEOBond .
+
+#################################################################
+#  Calculations (executable)
+#################################################################
+rule:CALC_WageFloor a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Wage floor at a worksite"@en ; pes:ruleId "CALC-PAY-01" ;
+    dcterms:description "The highest standard minimum wage set by any standard that applies at the chosen worksite and headcount."@en ;
+    pes:expression "max(rates)" ; pes:resultUnit "USD/h" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "rates" ; rdfs:label "Standard rates that apply here"@en ; pes:inputUnit "USD/h" ; pes:binding "site-rates:Standard" ] .
+rule:CALC_TippedFloor a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Tipped cash wage floor"@en ; pes:ruleId "CALC-PAY-02" ;
+    dcterms:description "The highest tipped cash wage set by any standard that applies at the chosen worksite and headcount."@en ;
+    pes:expression "max(rates)" ; pes:resultUnit "USD/h" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "rates" ; rdfs:label "Tipped rates that apply here"@en ; pes:inputUnit "USD/h" ; pes:binding "site-rates:Tipped" ] .
+rule:CALC_TippedIL a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Illinois tipped wage (60% rule)"@en ; pes:ruleId "CALC-PAY-03" ;
+    dcterms:description "Illinois tipped cash wage is 60% of the standard state rate."@en ;
+    pes:expression "round(0.6 * rate, 2)" ; pes:resultUnit "USD/h" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "rate" ; rdfs:label "Illinois minimum wage"@en ; pes:inputUnit "USD/h" ; pes:bindsTo esd:Rate_IL_Min ] ;
+    pes:crossCheck esd:Rate_IL_Tipped .
+rule:CALC_TippedCHI a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Chicago tipped wage (tip credit)"@en ; pes:ruleId "CALC-PAY-04" ;
+    dcterms:description "Chicago tipped cash wage is the city rate less the tip credit (24% through 2028-06-30)."@en ;
+    pes:expression "round(rate * (1 - tipCredit), 2)" ; pes:resultUnit "USD/h" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "rate" ; rdfs:label "Chicago minimum wage"@en ; pes:inputUnit "USD/h" ; pes:bindsTo esd:Rate_CHI_Min ] ,
+                 [ a pes:CalculationInput ; pes:variable "tipCredit" ; rdfs:label "Tip credit share"@en ; pes:inputUnit "ratio" ; pes:defaultValue 0.24 ] ;
+    pes:crossCheck esd:Rate_CHI_Tipped .
+rule:CALC_Overtime a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Weekly pay with overtime"@en ; pes:ruleId "CALC-PAY-05" ;
+    dcterms:description "Straight time up to 40 hours plus 1.5 times the regular rate for hours over 40, at the worksite's wage floor unless a rate is entered."@en ;
+    pes:expression "rate * min(hours, 40) + 1.5 * rate * max(hours - 40, 0)" ; pes:resultUnit "USD/wk" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "rate" ; rdfs:label "Regular rate (wage floor here)"@en ; pes:inputUnit "USD/h" ; pes:bindsTo rule:CALC_WageFloor ] ,
+                 [ a pes:CalculationInput ; pes:variable "hours" ; rdfs:label "Hours in the workweek"@en ; pes:inputUnit "h" ; pes:defaultValue 46 ] .
+rule:CALC_ExemptTest a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Exempt salary test"@en ; pes:ruleId "CALC-PAY-06" ;
+    dcterms:description "Margin of weekly salary over the governing federal exempt threshold."@en ;
+    pes:expression "salary - threshold" ; pes:resultUnit "USD/wk" ;
+    pes:test "result >= 0" ; pes:ifTrue "Meets the salary level"@en ; pes:ifFalse "Treat as non-exempt"@en ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "salary" ; rdfs:label "Weekly salary"@en ; pes:inputUnit "USD/wk" ; pes:defaultValue 700 ] ,
+                 [ a pes:CalculationInput ; pes:variable "threshold" ; rdfs:label "Federal exempt salary threshold"@en ; pes:inputUnit "USD/wk" ; pes:bindsTo esd:Rate_US_ExemptSalary ] .
+rule:CALC_LeaveIL a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Paid leave accrued (1 per 40)"@en ; pes:ruleId "CALC-LV-01" ;
+    dcterms:description "Hours of paid leave accrued in a year at 1 hour per 40 worked, capped at 40."@en ;
+    pes:expression "min(floor(hours / 40), 40)" ; pes:resultUnit "h" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "hours" ; rdfs:label "Hours worked this year"@en ; pes:inputUnit "h" ; pes:defaultValue 1200 ] .
+rule:CALC_LeaveNY a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "New York sick leave accrued (1 per 30)"@en ; pes:ruleId "CALC-LV-02" ;
+    dcterms:description "Hours of sick leave accrued at 1 per 30 worked; the cap is 40 hours under 100 employees and 56 hours at 100 or more."@en ;
+    pes:expression "min(floor(hours / 30), 40 + 16 * (employees >= 100))" ; pes:resultUnit "h" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "hours" ; rdfs:label "Hours worked this year"@en ; pes:inputUnit "h" ; pes:defaultValue 1500 ] ,
+                 [ a pes:CalculationInput ; pes:variable "employees" ; rdfs:label "Client headcount"@en ; pes:inputUnit "employees" ; pes:binding "site-headcount" ] .
+rule:CALC_ALE a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Applicable large employer count"@en ; pes:ruleId "CALC-BEN-01" ;
+    dcterms:description "Average monthly full-time employees plus full-time equivalents (part-time hours divided by 120)."@en ;
+    pes:expression "fulltime + fteHours / 120" ; pes:resultUnit "FTE" ;
+    pes:test "result >= 50" ; pes:ifTrue "Applicable large employer"@en ; pes:ifFalse "Not an applicable large employer"@en ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "fulltime" ; rdfs:label "Full-time employees (monthly average)"@en ; pes:inputUnit "employees" ; pes:defaultValue 42 ] ,
+                 [ a pes:CalculationInput ; pes:variable "fteHours" ; rdfs:label "Part-time hours per month"@en ; pes:inputUnit "h" ; pes:defaultValue 1100 ] .
+rule:CALC_CPEOBond a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "CPEO surety bond amount"@en ; pes:ruleId "CALC-TAX-01" ;
+    dcterms:description "5% of prior-year §3511 liability, at least 50,000 USD and at most 1,000,000 USD."@en ;
+    pes:expression "min(max(0.05 * liability, 50000), 1000000)" ; pes:resultUnit "USD" ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "liability" ; rdfs:label "Prior-year §3511 liability"@en ; pes:inputUnit "USD" ; pes:defaultValue 2400000 ] .
+rule:CALC_AuditCurrency a owl:NamedIndividual , pes:Calculation ;
+    rdfs:label "Bias audit days remaining"@en ; pes:ruleId "CALC-AI-01" ;
+    dcterms:description "Days left before the most recent bias audit is more than a year old."@en ;
+    pes:expression "365 - daysSinceAudit" ; pes:resultUnit "d" ;
+    pes:test "result >= 0" ; pes:ifTrue "Audit is current"@en ; pes:ifFalse "Block the tool"@en ;
+    pes:hasInput [ a pes:CalculationInput ; pes:variable "daysSinceAudit" ; rdfs:label "Days since last audit"@en ; pes:inputUnit "d" ; pes:defaultValue 200 ] .
+
+#################################################################
+#  Logic rules — applicability gates (run in order), axioms, precedence
+#################################################################
+rule:LG_Gate_Jurisdiction a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Gate 1 — jurisdiction chain"@en ; pes:logicKind "gate" ; pes:gateOrder 1 ;
+    dcterms:description "A standard is a candidate at a worksite only if it applies in the worksite's jurisdiction or a jurisdiction that contains it."@en ;
+    pes:formalExpression "subjectTo ⊒ locatedIn ∘ withinJurisdiction* ∘ governedBy" ;
+    pes:about pes:Worksite , pes:Jurisdiction ; rdfs:seeAlso ke:LogicReasoning .
+rule:LG_Gate_Status a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Gate 2 — legal status"@en ; pes:logicKind "gate" ; pes:gateOrder 2 ;
+    dcterms:description "Preempted and rescinded standards stay in the graph for history but impose nothing."@en ;
+    pes:formalExpression "legalStatus ∉ { Preempted, Rescinded }" ;
+    pes:about pes:EmploymentStandard .
+rule:LG_Gate_PEO a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Gate 3 — PEO-only standards"@en ; pes:logicKind "gate" ; pes:gateOrder 3 ;
+    dcterms:description "Standards that regulate PEOs themselves (licensing, CPEO certification) are PEO obligations, not the client's."@en ;
+    pes:formalExpression "coversTopic ⊑ PEO regulation → PEO obligation" ;
+    pes:about pes:ProfessionalEmployerOrganization .
+rule:LG_Gate_Displacement a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Gate 4 — local displacement"@en ; pes:logicKind "gate" ; pes:gateOrder 4 ;
+    dcterms:description "If a standard that displaces this one is also a candidate here, this one yields."@en ;
+    pes:formalExpression "∃ displacedBy.Candidate → yields" ;
+    pes:about pes:EmploymentStandard .
+rule:LG_Gate_Threshold a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Gate 5 — headcount threshold"@en ; pes:logicKind "gate" ; pes:gateOrder 5 ;
+    dcterms:description "The client's headcount must reach the standard's minimum employees. Real counting rules (75-mile radius, full-time equivalents) are noted per law, not calculated."@en ;
+    pes:formalExpression "headcount ≥ minEmployees" ;
+    pes:about pes:Employer .
+rule:LG_LevelClassification a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Level classification"@en ; pes:logicKind "axiom" ;
+    dcterms:description "A reasoner classifies every standard as federal, state or local from where it applies; nothing is asserted by hand."@en ;
+    pes:formalExpression "FederalStandard ≡ EmploymentStandard ⊓ ∃ appliesIn.FederalJurisdiction (likewise State, Local)" ;
+    pes:about pes:FederalStandard , pes:StateStandard , pes:LocalStandard ; rdfs:seeAlso ke:ConceptClassification .
+rule:LG_MoreProtective a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "More protective governs"@en ; pes:logicKind "precedence" ;
+    dcterms:description "Where a lower-level standard supplements a higher one, both apply and the employer follows whichever gives the worker more."@en ;
+    pes:formalExpression "supplementedBy(a, b) → value = max(a, b)" ;
+    pes:about pes:WageRate , pes:EmploymentStandard .
+rule:LG_Preemption a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Preemption"@en ; pes:logicKind "precedence" ;
+    dcterms:description "A preempted standard has no effect anywhere the preempting standard applies."@en ;
+    pes:formalExpression "preemptedBy(a, b) → a has no effect" ;
+    pes:about pes:EmploymentStandard .
+rule:LG_AllocationCompleteness a owl:NamedIndividual , pes:LogicRule ;
+    rdfs:label "Allocation completeness"@en ; pes:logicKind "completeness" ;
+    dcterms:description "Every requirement that applies at a client worksite should have exactly one allocation in that client's agreement (closed-world check)."@en ;
+    pes:formalExpression "∀ r applying at w : ∃! a ∈ CSA(w) with forRequirement(a, r)" ;
+    pes:about pes:ResponsibilityAllocation , pes:ClientServiceAgreement .
+

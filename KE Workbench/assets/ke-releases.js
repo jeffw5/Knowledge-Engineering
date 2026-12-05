@@ -2,6 +2,36 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.8.5', date: '2026-12-04', title: 'Rules & logic: GraphDB is the only source and store',
+    groups: [
+      { kind: 'new', items: [
+        'The SSOT Rules & Standards Map, SSOT Editor, Rules, Constraints & Logic dashboard and Decision Question Baseline no longer carry data in the page: their 44 data sets (46,263 triples) are named graphs in GraphDB under https://www.insperity.com/ssot/<tool>/<data set>, read through the workbench proxy by assets/ke-ssot-store.js. Each record and field is its own triple (e.g. ?r ssot:Rule_ID "PAY-001" ; ssot:Business_Logic_Threshold ?logic), so the SSOT can be queried with SPARQL. Every page was checked to render the same as before.',
+        'The SSOT Editor stores in GraphDB: drafts, submissions, approvals, rejections and releases (one named graph per change under ssot/editor/changes/ and per review under ssot/editor/reviews/), and a register loaded from a file (ssot/editor/REGISTER_LOADED; Reset removes it). Previously the change log was unavailable in the local workbench. Your name for the change log is asked once and kept in the browser.',
+        'ingest/ssot_tools_load.py loads the seed graphs from data/ssot-tools/ (only those GraphDB lacks, unless --replace) and verifies every graph against its seed, that each has its root value, and counts what the Editor has stored.',
+        'The PEO Standards & Compliance Map no longer embeds its Turtle: it reads only from GraphDB, and a missing graph is reported, not filled from a copy.'
+      ] },
+      { kind: 'improved', items: [
+        'If GraphDB is not reachable, each of these tools shows why and how to start it, and shows no data, instead of stale embedded data. The previous pages are kept in legacy/ssot-before-graphdb-2026-12-04/.'
+      ] }
+    ]
+  },
+  {
+    version: '4.8.4', date: '2026-12-04', title: 'PEO Standards & Compliance Map, read from the SKL in GraphDB',
+    groups: [
+      { kind: 'new', items: [
+        'Rules & logic now lists the PEO Standards & Compliance Map and its guide. The map reads seven Turtle files, adding peo-rules.ttl: 7 policies, 14 if\u2013then business rules, 11 executable calculations and 9 logic rules (5 ordered applicability gates, axioms and precedence principles).',
+        'The SSOT lives in GraphDB: the seven files in data/peo-ssot/ are loaded as named graphs by ingest/peo_ssot_load.py, which then verifies the graphs, the counts of standards (47), requirements (26), wage rates (11), policies (7), business rules (14), calculations (11), logic rules (9) and SHACL shapes (9), and the SKL concepts against GraphDB; --sync-page refreshes the page\u2019s fallback copy. The map reads the graphs through the workbench proxy and falls back to its embedded copy only for graphs GraphDB does not hold; the line under its title says which.',
+        'The SSOT classes are aligned to the SKL core (closeMatch or broadMatch to core-policy, core-rules, core-logic and core-compliance concepts). The map reads those concepts\u2019 labels and definitions from GraphDB, shows them in a new SKL layer in the Ontology (TBox) view, and flags any it cannot find.',
+        'Interactive views: Normative stack (law \u2192 requirement \u2192 policy \u2192 rule \u2192 calculation, logic and check) and Rules, calcs & logic; a logic-gate funnel and per-standard gate trace after each applicability check; a calculator whose formulas and inputs come from the graph, with cross-checks against recorded rates and a lineage view; and an in-page SHACL run of all 9 shapes (0 violations, 38 warnings on the sample).'
+      ] },
+      { kind: 'improved', items: [
+        'The map\u2019s left panel is now eight tabs (Views, Check, Calculate, Quality, Explore, Filter, Layers, Display) in place of ten stacked sections; the last tab used is remembered.',
+        'The two maps sit at the bottom of Rules & logic.',
+        'Both pages follow the workbench light/dark setting when embedded; their own theme buttons show only when opened on their own.'
+      ] }
+    ]
+  },
+  {
     version: '4.8.3', date: '2026-12-04', title: 'Semantic Architecture Walkthrough, brought to v6.1',
     groups: [
       { kind: 'new', items: [

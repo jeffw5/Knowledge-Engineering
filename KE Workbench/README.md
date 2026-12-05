@@ -18,7 +18,7 @@ Always open the workbench through `http://localhost:3000/`, never by double-clic
 
 The Overview shows the workbench release (currently **4.8.1**); click it, or open *Reference › Release Notes*, for the change log. To record a release, add an entry at the top of `assets/ke-releases.js` and bump `version` in `assets/ke-registry.js`.
 
-Without GraphDB, the static tools still work: SSOT, dashboards, personas, HSGA, and Standards Conformance in Turtle-file mode. The pill in the top bar shows the connection.
+Without GraphDB, the static tools still work: dashboards, personas, HSGA, and Standards Conformance in Turtle-file mode. The Rules & logic tools (SSOT Rules & Standards Map, SSOT Editor, Rules, Constraints & Logic, Decision Question Baseline, PEO Standards & Compliance Map) read and store only in GraphDB; load them with `python3 ingest/ssot_tools_load.py` and `python3 ingest/peo_ssot_load.py`. The pill in the top bar shows the connection.
 
 ## Layout
 

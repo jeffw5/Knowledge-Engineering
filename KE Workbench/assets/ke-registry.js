@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.8.3',
+  version: '4.8.5',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -48,21 +48,27 @@ window.KE_REGISTRY = {
       ]
     },
     {
-      id: 'rules', label: 'Rules & logic', eyebrow: 'Single source of truth · §3.5',
-      blurb: 'The governed rules, constraints, calculations and decision questions that processes and policies depend on.',
+      id: 'rules', label: 'Rules & logic', eyebrow: 'Single source of truth in GraphDB · §3.5',
+      blurb: 'The governed rules, constraints, calculations and decision questions that processes and policies depend on. Every tool here reads and stores its data only in GraphDB.',
       tools: [
-        { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'SSOT Rules & Standards Map',
+        { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'SSOT Rules & Standards Map', live: true,
           desc: 'How rules, standards and logic connect across the SSOT — families, keel and north-star alignment, and what is new.',
           functions: ['Impact visualization'], std: ['3.5'] },
-        { id: 'ssot-editor', code: 'SE', file: 'tools/ssot-editor.html', title: 'SSOT Editor',
+        { id: 'ssot-editor', code: 'SE', file: 'tools/ssot-editor.html', title: 'SSOT Editor', live: true,
           desc: 'Edit rules, constraints and logic with change records, impact analysis and generated policy stubs.',
           functions: ['Governance workflow', 'Artifact versioning'], std: ['3.3', '3.5'] },
-        { id: 'ssot-dashboard', code: 'SD', file: 'tools/ssot-dashboard.html', title: 'Rules, Constraints & Logic',
+        { id: 'ssot-dashboard', code: 'SD', file: 'tools/ssot-dashboard.html', title: 'Rules, Constraints & Logic', live: true,
           desc: 'Dashboard prototype of rules, constraints and logic for processes and policies.',
           functions: ['Governance workflow'], std: ['3.5'] },
-        { id: 'decision-question-baseline', code: 'DQ', file: 'tools/decision-question-baseline.html', title: 'Decision Question Baseline',
+        { id: 'decision-question-baseline', code: 'DQ', file: 'tools/decision-question-baseline.html', title: 'Decision Question Baseline', live: true,
           desc: 'Baseline of the decision and competency questions the knowledge must answer, with obligations, permissions and prohibitions.',
-          functions: ['Governance workflow'], std: ['A.4'] }
+          functions: ['Governance workflow'], std: ['A.4'] },
+        { id: 'peo-compliance-map', code: 'PC', file: 'tools/peo-compliance-map.html', title: 'PEO Standards & Compliance Map', live: true, isNew: true,
+          desc: 'Policies, regulations, standards, rules, constraints, calculations and logic in one graph: applicability check with a logic-gate trace, live calculations read from the SSOT, and in-page SHACL validation.',
+          functions: ['Impact visualization', 'Governance workflow'], std: ['3.5'] },
+        { id: 'peo-compliance-map-guide', code: 'PG', file: 'tools/peo-compliance-map-guide.html', title: 'Compliance Map Guide', isNew: true,
+          desc: 'Role-based guide to the compliance map for executives, legal, compliance, risk and technical leaders.',
+          functions: [], std: ['3.5'] }
       ]
     },
     {

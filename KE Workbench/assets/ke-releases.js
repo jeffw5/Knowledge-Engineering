@@ -2,6 +2,24 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.8.7', date: '2026-12-04', title: 'Semantic Architecture v6.2',
+    groups: [
+      { kind: 'changed', items: [
+        'The Semantic Architecture Explorer and Walkthrough now follow version 6.2 of the architecture document (HSGA_v6.2_Architecture_Document in the Semantic Architecture folder, as .md, .docx and .pdf). Version 6.2 adds section 17, downstream integration (the SKL as provider to Snowflake, dbt, Cortex Agents and LangSmith), states that Compass is the agentic fabric built on Snowflake Cortex, and restores the spelling Visier.'
+      ] }
+    ]
+  },
+  {
+    version: '4.8.6', date: '2026-12-04', title: 'Semantic Architecture: Compass on Snowflake Cortex, Visier spelling',
+    groups: [
+      { kind: 'changed', items: [
+        'The Semantic Architecture Walkthrough now says throughout that Compass is the agentic fabric built on Snowflake Cortex: a new Overview section, the architecture map, the walkthrough stages, Conversational AI, the glossary and the diagrams. The last tab is renamed Snowflake, dbt and downstream, and the glossary gains a Snowflake entry.',
+        'The Semantic Architecture Explorer carries the same Compass and Snowflake Cortex wording.',
+        'Corrected: the vendor is spelled Visier in both pages. An earlier edit had changed it to Vizier.'
+      ] }
+    ]
+  },
+  {
     version: '4.8.5', date: '2026-12-04', title: 'Rules & logic: GraphDB is the only source and store',
     groups: [
       { kind: 'new', items: [
@@ -37,7 +55,7 @@ window.KE_RELEASES = [
     version: '4.8.3', date: '2026-12-04', title: 'Semantic Architecture Walkthrough, brought to v6.1',
     groups: [
       { kind: 'new', items: [
-        'Reference now lists the Semantic Architecture Walkthrough (renamed from HSGA Architecture Walkthrough) at version 6.1: a seven-stage gateway, four governance domains, six asset types, Model M with the layer mapping, the Vizier spelling, and two new tabs, Conversational AI (the Context Engine, twelve-step lifecycle, five enforcement points, four verdicts) and Downstream integration (the SKL as provider, the release train, the five orchestration tiers, dbt and Snowflake Cortex). The last tab lists what changed since the v4.2 edition.'
+        'Reference now lists the Semantic Architecture Walkthrough (renamed from HSGA Architecture Walkthrough) at version 6.1: a seven-stage gateway, four governance domains, six asset types, Model M with the layer mapping, and two new tabs, Conversational AI (the Context Engine, twelve-step lifecycle, five enforcement points, four verdicts) and Snowflake, dbt and downstream (the SKL as provider, the release train, the five orchestration tiers, dbt and Snowflake Cortex). The last tab lists what changed since the v4.2 edition.'
       ] },
       { kind: 'improved', items: [
         'The Semantic Architecture Explorer now describes the Walkthrough as aligned with v6.1 and uses its new name. ingest/hsga_sync.py reads Semantic Architecture Walkthrough.html and publishes it to tools/hsga-walkthrough.html (same address, so open tabs and links keep working).',

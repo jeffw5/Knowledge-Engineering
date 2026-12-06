@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.8.7',
+  version: '4.9.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -134,11 +134,14 @@ window.KE_REGISTRY = {
         { id: 'release-notes', code: 'RN', file: 'tools/release-notes.html', title: 'Release Notes', isNew: true,
           desc: 'What changed in each workbench release: new tools and features, improvements and fixes.',
           functions: ['Artifact versioning'], std: [] },
-        { id: 'hsga-walkthrough', code: 'HW', file: 'tools/hsga-walkthrough.html', title: 'Semantic Architecture Walkthrough', isNew: true,
-          desc: 'The guided overview of the semantic architecture (v6.1), read as a business or a technical SME: the thin semantic layer over existing systems, mediation and mapping, the seven-stage gateway, four governance domains, Model M, conversational AI with the Context Engine, and the downstream integration of the SKL with dbt and Snowflake Cortex.',
+        { id: 'semantic-architecture', code: 'SA', file: 'tools/semantic-architecture.html', title: 'Semantic Architecture v7.1', isNew: true,
+          desc: 'The master architecture document (titled HSGA up to 7.0), generated from the master with contents and search: SKL, semantic services, conversational and decision intelligence on SUDA holons, downstream integration, and the system views of Addendum G. The Walkthrough and the Explorer are built from it.',
           functions: [], std: ['2.1', '2.7'] },
-        { id: 'hsga-explorer', code: 'HX', file: 'tools/hsga-explorer.html', title: 'Semantic Architecture Explorer', isNew: true,
-          desc: 'The current semantic architecture (v6.1), page by page with a business view (conceptual overview) and a technical view (system architecture, data flows, sequences, interfaces): layers, governance domains, conversational AI, the dbt semantic layer and Snowflake Cortex integration, and release notes.',
+        { id: 'hsga-walkthrough', code: 'HW', file: 'tools/hsga-walkthrough.html', title: 'Semantic Architecture Walkthrough v7.1', isNew: true,
+          desc: 'The guided overview of the semantic architecture (v7.1), built from the master, read as a business or a technical SME: the thin semantic layer over existing systems, the seven-stage gateway, four governance domains, Model M, conversational and decision intelligence on SUDA holons, and Snowflake and Visier as the execution layer under the fabric.',
+          functions: [], std: ['2.1', '2.7'] },
+        { id: 'hsga-explorer', code: 'HX', file: 'tools/hsga-explorer.html', title: 'Semantic Architecture Explorer v7.1', isNew: true,
+          desc: 'The engineering reference (v7.1), built from the master, with a business view and a technical view: system architecture, data flows, sequences and interfaces you can click through, SUDA holons, hosting and triggers, people in the loop, dbt and Snowflake Cortex, and release notes.',
           functions: [], std: ['2.1', '2.7'] },
         { id: 'hsga-overview', code: 'HS', file: 'tools/hsga-overview.html', title: 'HSGA Governance Overview (earlier)', hidden: true,
           desc: 'The earlier overview, replaced by the Semantic Architecture Explorer and the Semantic Architecture Walkthrough and kept for reference.',
@@ -148,6 +151,9 @@ window.KE_REGISTRY = {
           functions: ['Impact visualization'], std: ['3.9'] },
         { id: 'guide', code: 'SG', file: 'docs/Semantic_Governance_v2.1_DRAFT.pdf', title: 'Semantic Governance v2.1',
           desc: 'The standards guide: services, architecture and integration, and Part III knowledge engineering standards. The edition shown is the latest one in docs/ (assets/ke-guide.js).',
+          functions: [], std: [] },
+        { id: 'semantic-architecture-pdf', code: 'SP', file: 'docs/Semantic_Architecture_v7.1.pdf', title: 'Semantic Architecture v7.1 (PDF)',
+          desc: 'The master document as a PDF (130 pages, Semantic Governance layout), for reading offline, printing and review.',
           functions: [], std: [] }
       ]
     }

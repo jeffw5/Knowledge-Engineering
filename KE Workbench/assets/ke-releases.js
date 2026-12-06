@@ -2,6 +2,20 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.9.0', date: '2026-12-06', title: 'Semantic Architecture v7.1: master page, PDF, Walkthrough and Explorer rebuilt',
+    groups: [
+      { kind: 'new', items: [
+        'Reference › Semantic Architecture v7.1: the master document as a page, with contents, search and all 26 figures (tools/semantic-architecture.html). Generated from the master by build/build_html.py in the Semantic Architecture folder.',
+        'Reference › Semantic Architecture v7.1 (PDF): the master as a PDF (docs/Semantic_Architecture_v7.1.pdf).'
+      ] },
+      { kind: 'changed', items: [
+        'The architecture document is renamed Semantic Architecture (titled HSGA up to 7.0) and is the master: the Walkthrough, the Explorer and the master page are built from it and never edited by hand (section 14.3, D48 proposed). Sources are Semantic_Architecture_v7.1 (.md, .docx, .pdf) and HSGA_v7.0_Architecture_Document in the Semantic Architecture folder.',
+        'Version 7.0 rebuilds section 16 as conversational and decision intelligence on SUDA holons hosted on the fabric, with Snowflake and Visier as the execution layer (D46, D47), triggers from change events, and review and learning loops with the circuit breaker. Version 7.1 adds Addendum G, the system views, and corrects four statements left over from 6.2 in section 17.',
+        'The Semantic Architecture Walkthrough and Explorer are rebuilt from the v7.1 master. The Explorer has 35 pages: the SUDA holon, gates and routing, hosting and triggers, people in the loop, and system views that match Addendum G. Compass is described as the experience on the fabric, not the agentic fabric built on Cortex.'
+      ] }
+    ]
+  },
+  {
     version: '4.8.7', date: '2026-12-04', title: 'Semantic Architecture v6.2',
     groups: [
       { kind: 'changed', items: [

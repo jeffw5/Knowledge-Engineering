@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard Frames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="site" aria-label="Pages"><div class="wrap"><a class="brand" href="index.html" data-p="index.html">Conversational AI Storyboard</a><a class="pg" href="overview.html" data-p="overview.html" aria-current=page>Overview</a><a class="pg" href="index.html" data-p="index.html">Storyboard</a><a class="pg" href="holon.html" data-p="holon.html">SUDA holon</a><a class="pg" href="architecture.html" data-p="architecture.html">Architecture</a><a class="pg" href="lifecycle.html" data-p="lifecycle.html">Lifecycle</a><a class="pg" href="frames.html" data-p="frames.html">Frames</a><a class="pg" href="trust.html" data-p="trust.html">Trust measures</a><a class="pg" href="alignment.html" data-p="alignment.html">Alignment</a><a class="pg rm" href="Conversational%20AI%20Roadmap.html#roadmap">Roadmap</a></div></nav>
+<header class="subhead"><div class="wrap"><h1>One governed conversation pattern for Compass, built on what we already run</h1><p>What changed in the storyboard and the roadmap, what it buys us in performance, scale and complexity, and how Compass adopts it one question type at a time while Snowflake, Visier and our Copilot agents keep doing the work they do best.</p></div></header>
+<main>
+<section class="band ov-hero">
+  <div class="wrap">
+    <div class="ovflow" role="img" aria-label="Compass sends each turn through a serving switch owned by IT. Today every question type goes to Cortex Agents. A governed type that IT has moved goes to the SUDA holon on the Semantic Architecture fabric, which calls Snowflake semantic views, Cortex Search and Visier as workers. Exploratory analysis stays on Cortex Agents.">
+      <div class="of-col">
+        <div class="of-box ch"><b>Channels</b><span>Compass · Copilot and Teams · HR 360 agent · Vee · partner APIs</span></div>
+        <div class="of-arrow">↓</div>
+        <div class="of-box sw"><b>Serving switch per question type</b><span>An SSOT parameter owned by IT. Default: Cortex Agents. Moving or reverting a type is configuration, not a release.</span></div>
+      </div>
+      <div class="of-split">
+        <div class="of-box nat"><b>Cortex Agents, as today</b><span>Every question type until IT moves it, and exploratory analysis (C7) always</span></div>
+        <div class="of-box fab"><b>SUDA holon on the fabric</b><span>Sense · Understand · Decide · Act, a gate at each boundary, six verdicts, one trace</span>
+          <div class="of-workers"><i>Semantic views: compiled metric SQL</i><i>Cortex Search</i><i>decision-api</i><i>Visier data query tools</i></div>
+        </div>
+      </div>
+      <div class="of-box skl"><b>Semantic Architecture: the SKL</b><span>One governed meaning, rules and provenance, compiled to Snowflake roles and semantic views, to Visier, and to every agent that consumes it</span></div>
+    </div>
+    <p class="note" style="margin-top:10px">Dates and thresholds on these pages are proposed; architecture decisions, and every move at a gate, remain with IT.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>What changed</h2>
+    <p class="lede">The storyboard showed what a trusted conversation looks like. The updates turn it into a pattern that can run, be measured and be adopted in steps. They come from Semantic Architecture v7.1 (section 16) and the C&amp;DI Solution Architecture 2.0, which replaces the 6 December OODA draft.</p>
+    <div class="tw scroll"><table class="gtbl stack"><thead><tr><th style="width:22%">Area</th><th style="width:33%">Before</th><th>Now</th></tr></thead><tbody>
+      <tr><td><b>Pattern</b></td><td>An OODA-style loop and twelve lifecycle steps</td><td>One SUDA holon (Sense, Understand, Decide, Act) for every question and every decision, at four levels: turn, session, case and stream</td></tr>
+      <tr><td><b>Checks</b></td><td>A validation matrix inside the engine, with fixed thresholds</td><td>Nine gates checked by the AI circuit breaker as a separate service; tolerances are SSOT parameters held by reference, so no agent grades itself</td></tr>
+      <tr><td><b>Outcomes</b></td><td>Four verdicts (PASS, COMPLY, FREEZE, HALT)</td><td>Six: LOOP and CLARIFY added; the most severe verdict of any gate or child holon wins</td></tr>
+      <tr><td><b>Routing</b></td><td>Complexity only: simple, ambiguous, multi-domain</td><td>Two axes: conversational class C1 to C7, and decision context with consequence K0 to K4. An easy question can still carry a high consequence</td></tr>
+      <tr><td><b>Lifecycle</b></td><td>Generalize had no step; planning was implicit</td><td>Step 4a routes and plans (gate G-D); step 6a checks population fit for benchmarks and models (gate G-A2), closing the weakest link</td></tr>
+      <tr><td><b>Loops</b></td><td>One retry counter for the whole turn</td><td>Retries per gate plus time, fan-out, depth and cost budgets; delta re-entry re-runs only the failed slice; exhaustion never releases an ungrounded answer</td></tr>
+      <tr><td><b>State</b></td><td>Copies of entities and payloads in the conversation state</td><td>A state envelope of references and versions: small at scale, and every answer reproducible from the releases it names</td></tr>
+      <tr><td><b>Hosting</b></td><td>Agents inside each consumer platform</td><td>Holons on the Semantic Architecture fabric behind invocation services; Snowflake and Visier run as workers near the data</td></tr>
+      <tr><td><b>Adoption</b></td><td>An implied switch from one orchestrator to another</td><td>Phased adoption (D49): one question type at a time, side by side on evidence, decided by IT at gates F1 to F4</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--surf);border-block:1px solid var(--hair)">
+  <div class="wrap">
+    <h2>What it buys Compass</h2>
+    <div class="ben">
+      <div><h3>Performance</h3><ul>
+        <li>Governed metrics run as compiled metric SQL against semantic views: deterministic, cacheable and comparable exactly.</li>
+        <li>One planning step for a governed question instead of a second planning model, a second copy of session state and a reply no breaker checked.</li>
+        <li>The hot path never queries a reasoner: label resolution reads a derived index and policy reads a compiled cache.</li>
+        <li>Slices fan out in parallel; a dedicated multi-cluster interactive warehouse and the result cache serve fabric queries, invalidated by load and release events.</li>
+        <li>Targets: 2 s search, 8 s assembled answer at the 95th percentile (RT-14), measured per worker call.</li></ul></div>
+      <div><h3>Scale</h3><ul>
+        <li>Stateless workers resume any holon from the state store; the envelope carries references, so state stays small.</li>
+        <li>Gate results leave as events through an outbox, and the trace is assembled from events, not a growing payload.</li>
+        <li>A new channel or consumer plugs into the same invocation services; tenant and persona are fixed from the first byte.</li>
+        <li>Onboarding a second customer needs no core change: customer terms live in tenant lexicons (gate G3).</li></ul></div>
+      <div><h3>Complexity</h3><ul>
+        <li>Multi-domain questions fan out to one child holon per domain, joined only by governed links from the mapping graph.</li>
+        <li>Ambiguity becomes one CLARIFY question that names the candidates; the session keeps what is already resolved.</li>
+        <li>Decisions run as case holons with options, rule basis and reversibility; any K3 action is held at FREEZE until a named person authorizes it.</li>
+        <li>Benchmarks and models must pass a population-fit and fairness check before anything is drafted.</li></ul></div>
+      <div><h3>Trust and control</h3><ul>
+        <li>Chain trust is the product of first-pass yields at the gates, so the weakest link is visible in one number.</li>
+        <li>Hard gates: no entitlement violation, a persona role on every query, no ungrounded release.</li>
+        <li>MTBH under SPC, read with the red-team rates, before any release or learning update is signed off.</li>
+        <li>Every answer names its sources, rule versions and as-of dates in a PROV-O trace.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Using what we have already invested in</h2>
+    <p class="lede">Nothing here replaces the platforms IT runs. The Semantic Architecture gives them one governed meaning and one set of gates, and each platform keeps the job it does best.</p>
+    <div class="tw scroll"><table class="gtbl stack"><thead><tr><th style="width:18%">Investment</th><th style="width:38%">Keeps doing</th><th>Gains from the Semantic Architecture</th></tr></thead><tbody>
+      <tr><td><b>Semantic Architecture and the SKL</b></td><td>Holds governed meaning, rules, mappings and provenance as the single source of truth</td><td>Becomes the runtime contract: terms resolve to SKL concepts at G-U, rules and tolerances come from SSOT releases, and one trace links every answer to them</td></tr>
+      <tr><td><b>Snowflake</b></td><td>Data, semantic views, Cortex Search, Cortex AI SQL functions and hosted models; Cortex Agents keep serving Compass, and stay the home of exploratory analysis with Cortex Analyst</td><td>Semantic views compiled from SKL releases and parity-tested; every fabric query runs under the persona's SKL_P_ role so row access and masking apply; Snowflake executes close to the data for every type IT moves</td></tr>
+      <tr><td><b>Visier and Vee</b></td><td>Workforce analytics and Vee's answers for exploratory and driver questions</td><td>Governed workforce metrics through Visier's data query tools from published definitions only, cached by tenant, period and definition version; Vee's replies checked as evidence before release</td></tr>
+      <tr><td><b>Copilot agents (Microsoft 365, Teams)</b></td><td>The channel people already use, with the signed-in user's identity</td><td>A Copilot Studio agent calls the same invocation services, so Copilot and Compass give the same governed answer; held actions are approved only through authorize-action</td></tr>
+      <tr><td><b>HR 360 agent and partners</b></td><td>Benefits and retirement answers; partner integrations</td><td>Reach the same holons over MCP or REST, with the authenticated role passed through and entitlement per partner</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--surf);border-block:1px solid var(--hair)">
+  <div class="wrap">
+    <h2>How it comes into Compass</h2>
+    <p class="lede">No big switch and no reversal. Compass keeps its experience; what changes, one question type at a time, is which path serves the answer behind it.</p>
+    <ol class="steps4">
+      <li><b>Now: build and baseline</b><span>Through Jan 2027</span><p>The holon, envelope and breaker gates run in shadow beside the HR 360 work and baseline first-pass yield per gate. Compass is unchanged.</p></li>
+      <li><b>Governed metrics side by side</b><span>1 Feb to 5 Mar 2027</span><p>Compass sends each governed-metric turn to Cortex Agents as today and a copy to the fabric, which answers in shadow. Both paths are measured on latency, first-pass yield, cost per resolved conversation and gold-set agreement.</p></li>
+      <li><b>F1: IT decides</b><span>8 Mar 2027</span><p>If the evidence supports it, IT moves governed metrics: Compass calls the fabric's front door directly, or through a thin Cortex agent that passes the turn through unchanged. Cortex Agents stay as the fallback.</p></li>
+      <li><b>F2 and F3: more types</b><span>3 May and 24 May 2027</span><p>Governed rules answers through decision-api, then multi-domain and session-bound questions, each with its own side-by-side run and decision.</p></li>
+      <li><b>F4: decisions</b><span>Date set by IT at F3</span><p>Case holons for consequence classes K0 to K2 through invoke-decision. K3 and K4 stay held for a person. Exploratory analysis stays on Cortex Agents at every gate.</p></li>
+    </ol>
+    <h3 style="margin-top:22px">Dependencies to confirm with IT</h3>
+    <ul class="deps">
+      <li>The fabric can run queries under each persona's Snowflake role within the RT-14 latency targets.</li>
+      <li>Query tags separate native and fabric warehouse credits, Cortex token use and Search, so cost per resolved conversation is comparable.</li>
+      <li>Snowflake outbound access to the facade, only for agents that call invoke-decision.</li>
+      <li>Visier API rate limits, and whether Vee can call external tools (D27).</li>
+      <li>Trace-context forwarding from Copilot and Cortex, or a correlation ID.</li>
+      <li>A gold set labelled by question type, with expected answers from domain SMEs.</li>
+    </ul>
+    <p class="note" style="margin-top:14px">Sources: Semantic Architecture v7.1, sections 16.10, 16.13 and 16.25 (D46, D47, D49); C&amp;DI Solution Architecture 2.0, sections 4 and 11. Continue with <a href="index.html#service-1">the storyboard</a> or go straight to <a href="Conversational%20AI%20Roadmap.html#roadmap">the adoption roadmap</a>.</p>
+  </div>
+</section>
+</main>
+<div class="wrap"><nav class="pnav" aria-label="Previous and next page"><a class="r" href="index.html" data-p="index.html"><small>Next</small>Storyboard</a></nav></div>
+<footer><div class="wrap">Conversational AI lifecycle storyboard · working draft prepared by Jeffrey Wallk, Sr. Semantic Architect, for discussion with IT and analytics leaders. Architecture decisions remain with IT. Rebuilt on the SUDA holon of Semantic Architecture v7.1 (section 16) and the C&amp;DI Solution Architecture 2.0. Client names, people, figures, rule citations and targets are illustrative samples. The function points are vendor-neutral.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

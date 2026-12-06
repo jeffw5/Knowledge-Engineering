@@ -28,7 +28,7 @@ def rep(s, old, new, count=1):
     return s.replace(old, new) if count == 0 else s.replace(old, new, count)
 
 
-PAGES = [("index.html", "Storyboard"), ("holon.html", "SUDA holon"), ("architecture.html", "Architecture"),
+PAGES = [("overview.html", "Overview"), ("index.html", "Storyboard"), ("holon.html", "SUDA holon"), ("architecture.html", "Architecture"),
          ("lifecycle.html", "Lifecycle"), ("frames.html", "Frames"), ("trust.html", "Trust measures"),
          ("alignment.html", "Alignment")]
 ROADMAP = "Conversational%20AI%20Roadmap.html"
@@ -171,6 +171,27 @@ ol.ag a{display:flex;justify-content:space-between;gap:10px;text-decoration:none
 ol.ag a b::before{content:counter(ag) ". ";color:var(--gold)}
 ol.ag a span{font-size:13px;color:var(--mut);white-space:nowrap}
 ol.ag p{font-size:14px;color:var(--mut)}
+.ovflow{display:grid;gap:10px;max-width:980px}
+.of-col{display:grid;gap:8px}
+.of-box{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;background:var(--surf)}
+.of-box b{display:block;font-size:15px}.of-box span{display:block;font-size:14px;color:var(--mut)}
+.of-box.sw{border:2px solid var(--goldf)}
+.of-box.fab{background:var(--navy);border-color:var(--navy);color:#E7EEF7}.of-box.fab span{color:#C6D4E6}
+.of-box.skl{background:color-mix(in srgb,var(--pass) 14%,var(--surf));border-color:var(--pass)}
+.of-arrow{text-align:center;color:var(--gold);font-weight:700}
+.of-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}
+.of-workers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.of-workers i{font-style:normal;font-size:13px;border:1px solid #3A5680;border-radius:999px;padding:2px 9px;color:#E7EEF7}
+.ben{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.ben>div{background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:14px 16px}
+.ben h3{font-size:20px;margin-bottom:6px}.ben ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}.ben li{margin-bottom:6px}
+ol.steps4{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;counter-reset:s4}
+ol.steps4 li{counter-increment:s4;background:var(--bg);border:1px solid var(--hair);border-top:3px solid var(--goldf);border-radius:10px;padding:12px 14px}
+ol.steps4 b{display:block}ol.steps4 b::before{content:counter(s4) ". ";color:var(--gold)}
+ol.steps4 span{display:block;font-size:13px;color:var(--gold);font-weight:600;margin:2px 0 6px}
+ol.steps4 p{font-size:14px;color:var(--mut)}
+ul.deps{columns:2 320px;font-size:15px;padding-left:18px}ul.deps li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:600px){.of-split{grid-template-columns:1fr}}
 @media(max-width:760px){.vrow{grid-template-columns:1fr}.vrow p{grid-column:1}}
 """
 wr("style.css", css)
@@ -185,17 +206,19 @@ h = rep(h, '<div><div class="lbl">HSGA lifecycle steps (v6.1, 16.4)</div><div cl
         '<div><div class="lbl">SUDA phase and gate</div><div class="suda" id="suda"></div><p class="note" id="gatechk" style="margin-top:6px"></p></div>\n'
         '        <div><div class="lbl">Decide routed this conversation</div><p class="route" id="route"></p></div>\n'
         '        <div><div class="lbl">Lifecycle steps (v7.1, 16.8)</div><div class="steps" id="hsteps"></div></div>')
+h = rep(h, '<p class="note">Working draft', '<p class="note"><a href="overview.html" style="color:var(--goldf)">New here? Start with the overview</a> · Working draft')
 h = rep(h, '<div><div class="lbl">Trust check</div>', '<div><div class="lbl">Trust check at the gate</div>')
 AGENDA = """<section class="band agenda" aria-labelledby="ag">
   <div class="wrap">
     <h2 id="ag">Walking IT leaders through it: about 45 minutes</h2>
     <p class="lede">One path through the storyboard and the roadmap. Each stop says what to show and what to ask.</p>
     <ol class="ag">
+      <li><a href="overview.html"><b>Overview</b><span>5 min</span></a><p>What changed, what it buys Compass in performance, scale and complexity, how it uses Snowflake, Visier and Copilot, and how Compass adopts it.</p></li>
       <li><a href="index.html#service-1"><b>Storyboard</b><span>10 min</span></a><p>Play the Insperity specialist from frame 1. Stop at 5 Source (COMPLY: one source below target, flagged) and 9 Decide (FREEZE: the payroll change waits for the client's approval). Then switch to the client leader to show CLARIFY at frame 3.</p></li>
-      <li><a href="holon.html"><b>SUDA holon</b><span>8 min</span></a><p>One unit of work for every question and decision: four phases, a gate at each boundary, six verdicts, the most severe wins. The breaker is a separate service, so nothing grades itself.</p></li>
+      <li><a href="holon.html"><b>SUDA holon</b><span>6 min</span></a><p>One unit of work for every question and decision: four phases, a gate at each boundary, six verdicts, the most severe wins. The breaker is a separate service, so nothing grades itself.</p></li>
       <li><a href="architecture.html#service-6"><b>Architecture</b><span>5 min</span></a><p>Holons run on the fabric; Cortex and Visier are workers near the data. Nothing moves today: Cortex Agents keep serving.</p></li>
-      <li><a href="trust.html"><b>Trust measures</b><span>5 min</span></a><p>Chain trust is the product of first-pass yields at the gates, so a weak link shows where a single tool's report would not.</p></li>
-      <li><a href="ROADMAP#roadmap"><b>Roadmap: adoption with IT</b><span>12 min</span></a><p>Governed metrics first, side by side from 1 February; the four measures on both paths; IT decides at F1 on 8 March 2027, then F2 to F4. Exploratory analysis stays on Cortex Agents.</p></li>
+      <li><a href="trust.html"><b>Trust measures</b><span>4 min</span></a><p>Chain trust is the product of first-pass yields at the gates, so a weak link shows where a single tool's report would not.</p></li>
+      <li><a href="ROADMAP#roadmap"><b>Roadmap: adoption with IT</b><span>10 min</span></a><p>Governed metrics first, side by side from 1 February; the four measures on both paths; IT decides at F1 on 8 March 2027, then F2 to F4. Exploratory analysis stays on Cortex Agents.</p></li>
       <li><a href="alignment.html"><b>Alignment</b><span>5 min</span></a><p>What IT is asked to decide: the F1 criteria and window, who owns the tolerances, and which question types to test first.</p></li>
     </ol>
   </div>
@@ -203,6 +226,11 @@ AGENDA = """<section class="band agenda" aria-labelledby="ag">
 """.replace("ROADMAP", ROADMAP)
 h = rep(h, "</main>", AGENDA + "</main>")
 wr("index.html", h)
+
+# ------------------------------------------------------------------ overview.html (new)
+_b = rd("frames.html")
+ov = _b[:_b.index("<header")] + open("/home/claude/cdi/overview_body.html", encoding="utf8").read().replace("ROADMAP", ROADMAP) + _b[_b.index('<div class="wrap"><nav class="pnav"'):]
+wr("overview.html", frame("overview.html", ov))
 
 # ------------------------------------------------------------------ holon.html (new)
 base = rd("frames.html")

@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.9.0',
+  version: '4.9.1',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -153,7 +153,7 @@ window.KE_REGISTRY = {
           desc: 'The standards guide: services, architecture and integration, and Part III knowledge engineering standards. The edition shown is the latest one in docs/ (assets/ke-guide.js).',
           functions: [], std: [] },
         { id: 'semantic-architecture-pdf', code: 'SP', file: 'docs/Semantic_Architecture_v7.1.pdf', title: 'Semantic Architecture v7.1 (PDF)',
-          desc: 'The master document as a PDF (130 pages, Semantic Governance layout), for reading offline, printing and review.',
+          desc: 'The master document as a PDF (135 pages, Semantic Governance layout), for reading offline, printing and review.',
           functions: [], std: [] }
       ]
     }

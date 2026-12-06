@@ -2,6 +2,15 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.9.1', date: '2026-12-06', title: 'Semantic Architecture v7.1: phased adoption roadmap with IT',
+    groups: [
+      { kind: 'changed', items: [
+        'Semantic Architecture v7.1 (master page, PDF, Walkthrough and Explorer) adds section 16.25, a phased adoption roadmap proposed to IT. Governed metrics move first: the fabric runs the compiled metric SQL against the semantic views while Cortex Agents keep serving everything else. Both paths run side by side and are measured on latency, first-pass yield, cost per resolved conversation and gold-set agreement. At each gate (F1 to F4) IT decides per question type whether it moves; exploratory analysis stays on Cortex Agents. Figure 27, decision D49 and measure SU-14 are new; D46 and SU-11 are refined. The version stays 7.1.',
+        'The Explorer gains page 26, Phased adoption with IT; the Walkthrough shows the roadmap on its conversational and decision intelligence tab.'
+      ] }
+    ]
+  },
+  {
     version: '4.9.0', date: '2026-12-06', title: 'Semantic Architecture v7.1: master page, PDF, Walkthrough and Explorer rebuilt',
     groups: [
       { kind: 'new', items: [

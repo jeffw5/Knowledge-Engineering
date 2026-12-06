@@ -298,3 +298,58 @@ if __name__ == "__main__":
                fig_seq_drift, fig_seq_cortex, fig_interfaces):
         fn()
     print("ok")
+
+
+# ---------------------------------------------------------------- 7.2: phased adoption (Figure 27)
+
+def fig_adoption():
+    f = Fig(760, 430, "Phased adoption: one question type at a time, decided by IT")
+    X0, MW = 196, 90                     # Jan 2027 starts at X0; one month is MW wide
+    def x(m, d):                         # m: 1 = Jan 2027
+        return X0 + (m - 1 + (d - 1) / 30.0) * MW
+    XE = x(7, 1)
+    for i, mo in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun"]):
+        f.text(X0 + i * MW + MW / 2, 60, mo + " 2027" if i == 0 else mo, 11, True, QUIET, "middle", maxw=MW)
+        f.parts.append(f'<path d="M{X0 + i * MW:.1f} 68V318" stroke="#E3E7EE" stroke-width="1"/>')
+    f.parts.append(f'<path d="M{XE:.1f} 68V318" stroke="#E3E7EE" stroke-width="1"/>')
+    GREYF, GREYS = "#E9ECF0", "#B8C0CC"
+    SBSF, SBSS = "#DCEAF8", "#7FA7D6"
+    rows = [  # label, sub, native_end, sbs, gate, gate_label, after
+        ("Governed metrics", "C1, C2 analytics", (3, 8), ((2, 1), (3, 5)), (3, 8), "F1", True),
+        ("Rules answers", "decision-api", (5, 3), ((3, 9), (4, 30)), (5, 3), "F2", True),
+        ("Multi-domain, sessions", "C3, C6", (5, 24), ((5, 4), (5, 21)), (5, 24), "F3", True),
+        ("Decisions K0 to K2", "case holons", None, None, None, "F4", False),
+        ("Exploratory analysis", "C7", None, None, None, None, False),
+    ]
+    for i, (lab, sub, nend, sbs, gate, glab, after) in enumerate(rows):
+        y = 84 + i * 46
+        f.text(24, y + 15, lab, 12, True, INK, maxw=166)
+        f.text(24, y + 30, sub, 10.5, False, QUIET, maxw=166)
+        ne = x(*nend) if nend else XE
+        f.rect(X0, y + 4, ne - X0, 30, GREYF, GREYS, 1, rx=4)
+        if i == 4:
+            f.text(X0 + 10, y + 23, "Cortex Agents and Cortex Analyst, at every gate: a planning model adds value",
+                   11, False, INK, maxw=XE - X0 - 20)
+        elif i == 3:
+            f.text(X0 + 10, y + 23, "Cortex Agents; F4 date set by IT at F3; K3 and K4 stay held for a person",
+                   11, False, INK, maxw=XE - X0 - 20)
+        if sbs:
+            a, b = x(*sbs[0]), x(*sbs[1])
+            f.rect(a, y + 10, b - a, 18, SBSF, SBSS, 1, rx=3)
+        if after:
+            g = x(*gate)
+            f.rect(g + 8, y + 4, XE - g - 8, 30, "#FFFFFF", BLUE, 1.3, dash=True, rx=4)
+            f.text((g + 8 + XE) / 2, y + 23, "fabric if moved", 10.5, False, BLUE, "middle", maxw=XE - g - 14)
+        if gate:
+            g = x(*gate)
+            f.diamond(g, y + 19, 9, NAVY)
+            f.text(g, y - 1, glab, 11, True, NAVY, "middle", maxw=30)
+    # legend
+    ly = 330
+    f.rect(24, ly, 34, 16, GREYF, GREYS, 1, rx=3); f.text(64, ly + 12, "Cortex Agents serving", 11, maxw=150)
+    f.rect(200, ly + 3, 34, 11, SBSF, SBSS, 1, rx=2); f.text(240, ly + 12, "side by side: fabric answers in shadow", 11, maxw=236)
+    f.rect(494, ly, 34, 16, "#FFFFFF", BLUE, 1.3, dash=True, rx=3); f.text(534, ly + 12, "fabric serving after a move", 11, maxw=200)
+    f.diamond(31, ly + 40, 7, NAVY); f.text(44, ly + 44, "IT gate: move, stay or test again; a move can be reverted by configuration", 11, maxw=690)
+    f.text(24, ly + 76, "Dates are proposed and set by IT. Side-by-side runs measure latency, first-pass yield, cost per resolved conversation", 11, False, QUIET, maxw=712)
+    f.text(24, ly + 92, "and gold-set agreement on both paths (section 16.25).", 11, False, QUIET, maxw=712)
+    f.save(OUT + "fig27.svg")

@@ -14,9 +14,10 @@ SRC = "/home/claude/hsga/comp/walkthrough.html"
 OUT = "/home/claude/hsga/comp/walkthrough71.html"
 WB = "https://claude.ai/artifact/RxDFsfMMn32wG3J5spC3bu"
 EX = "https://claude.ai/artifact/CyyiC8nVMg3oKxdLGduZwK"
-VERSION, DATE = "7.1", "6 December 2026"
+import os
+VERSION, DATE = os.environ.get("SA_VERSION", "7.1"), "6 December 2026"
 
-md = open(W + "v71.md", encoding="utf8").read()
+md = open(W + "v" + VERSION.replace(".", "") + ".md", encoding="utf8").read()
 page = open(SRC, encoding="utf8").read()
 
 
@@ -76,10 +77,14 @@ MASTER = {
     "train": table_after("Each SKL release runs the same eight stages:"),
     "cortex": table_after("### G.7 Cortex as the execution layer: what the SKL generates"),
     "decisions": {"head": table_after("### 13.3 Decision register")["head"], "rows": decisions},
+    "gates_f": table_after("#### Gates and candidate question types"),
+    "sbs": table_after("#### Step 2: run both side by side"),
+    "criteria": table_after("#### Step 3: decide at a gate"),
+    "prereq": table_after("#### Step 1: governed metrics only"),
     "history": {"head": hist["head"], "rows": [r for r in hist["rows"] if r[0] in ("7.1", "7.0")]},
 }
 assert len(MASTER["verdicts"]["rows"]) == 6 and len(MASTER["gates"]["rows"]) == 9
-assert len(MASTER["train"]["rows"]) == 8 and decisions[-1][0] == "D48"
+assert len(MASTER["train"]["rows"]) == 8 and decisions[-1][0] in ("D48", "D49")
 
 # figures with captions from the master
 FIGCAP = dict(re.findall(r"!\[\]\(media/(fig\d+)\.png\)\{[^}]*\}\n\n\*(Figure \d+\..*?)\*", md))
@@ -92,7 +97,7 @@ def fig_uri(stem):
 
 GALLERY = [{"id": s, "cap": FIGCAP[s], "src": fig_uri(s)} for s in
            ("fig19", "fig20", "fig21", "fig22", "fig23", "fig24", "fig25", "fig26")]
-FIG = {s: {"cap": FIGCAP[s], "src": fig_uri(s)} for s in ("fig08", "fig09", "fig11", "fig16")}
+FIG = {s: {"cap": FIGCAP[s], "src": fig_uri(s)} for s in ("fig08", "fig09", "fig11", "fig16", "fig27")}
 
 
 def rep(old, new, count=1):
@@ -134,7 +139,8 @@ rep("</head>", """<style>
 rep("<b>This edition follows version 6.2 of the architecture document.</b>",
     f"<b>This edition is built from version {VERSION} of the Semantic Architecture, the master document.</b> "
     "Version 7.0 rebuilt conversational and decision intelligence on the SUDA holon and made Cortex and Visier the "
-    "execution layer under the fabric; 7.1 makes the document the master for this page.")
+    "execution layer under the fabric; 7.1 makes the document the master for this page and phases the move from Cortex "
+    "Agents to the fabric one question type at a time, with IT deciding at each gate.")
 rep("and the downstream integration of the SKL with dbt and Snowflake Cortex.",
     "the downstream integration of the SKL with dbt and Snowflake, and, from 7.0, governed conversational and "
     "decision intelligence on SUDA holons.")
@@ -269,9 +275,17 @@ CONVAI = f"""<section class="view" id="v-convai" role="tabpanel">
       <tr><td>M3 Services live in test</td><td>1 Jan 2027</td><td>HR 360 answers gold-set questions end to end; RT-01 at 100% in test</td></tr>
       <tr><td>M4 Proof of capability</td><td>22 Jan 2027</td><td>Five scripted scenarios pass live; the after report shows targets met or gaps explained</td></tr>
     </table></div>
-    <p class="note">Shadow mode first: the fabric runs beside the existing answers on the gold set and baselines first-pass yield per gate. A decision-holon phase follows M4 for consequence classes K0 to K2 only, and Cortex moves to the execution layer in phases (D46).</p></div>
+    <p class="note">Shadow mode first: the fabric runs beside the existing answers on the gold set and baselines first-pass yield per gate. A decision-holon phase follows M4 for consequence classes K0 to K2 only. The move from Cortex Agents to the fabric follows its own roadmap, below.</p></div>
 
-  <div class="sec"><h3>Decisions D32 to D48<span class="cite">§13.3</span></h3>
+  <div class="sec"><h3>Phased adoption with IT<span class="cite">§16.25, Figure 27, D49</span></h3>
+    <p class="sub">Replace piece by piece, never all at once. Governed metrics move first: the fabric runs the compiled metric SQL against the semantic views while Cortex Agents keep serving everything else. Both paths run side by side and are measured the same way. At each gate IT decides, per question type, whether it moves. Exploratory analysis stays on Cortex Agents.</p>
+    <figure class="mfig"><img id="f27" alt=""><figcaption id="f27c"></figcaption></figure>
+    <h4>Gates and candidate question types</h4><div class="card scroll-x"><table class="t mt" data-m="gates_f"></table></div>
+    <h4 style="margin-top:14px">Measured on both paths</h4><div class="card scroll-x"><table class="t mt" data-m="sbs"></table></div>
+    <h4 style="margin-top:14px">Proposed criteria to move a question type (IT confirms)</h4><div class="card scroll-x"><table class="t mt" data-m="criteria"></table></div>
+    <h4 style="margin-top:14px">Before the first run</h4><div class="card scroll-x"><table class="t mt" data-m="prereq"></table></div></div>
+
+  <div class="sec"><h3>Decisions D32 to D49<span class="cite">§13.3</span></h3>
     <div class="card scroll-x"><table class="t mt" data-m="decisions"></table></div></div>
   <p class="note">Source: Semantic Architecture v{VERSION}, sections 13.3 and 16. Tables on this tab are read from the master when the page is built.</p>
 </section>
@@ -285,8 +299,8 @@ rep('<div class="eyebrow">Snowflake, dbt and downstream integration · section 1
 rep_between('<div class="card" style="margin-bottom:12px"><h4>Snowflake is where Compass runs</h4>',
             '<p class="note"><b>Source.</b> SKL Downstream',
             '<div class="card" style="margin-bottom:12px"><h4>Snowflake is the execution layer under the fabric'
-            '<span class="cite">§16.13, D46</span></h4><p class="sub">Governed questions run as holons on the '
-            'fabric; Snowflake executes them close to the data with compiled metric SQL on semantic views and Cortex '
+            '<span class="cite">§16.13, §16.25, D46</span></h4><p class="sub">Target state, reached one question type at a time: until IT moves a type at a gate, Cortex Agents keep serving it. For a moved type the question runs as a holon on the '
+            'fabric, and Snowflake executes them close to the data with compiled metric SQL on semantic views and Cortex '
             'Search, under the persona\'s own role. Cortex Analyst and Cortex Agents serve analysts\' exploratory '
             'questions. The SKL compiles views, policies, roles and search metadata into Snowflake; dbt metric '
             'definitions are a second consumer.</p></div>\n  ')
@@ -328,6 +342,9 @@ rep_between('<p class="note"><b>What version 6.2 adds (4 December 2026).</b>', "
             'both sit with the master and its PDF in the KE Workbench Reference group. The conversational AI tab is rebuilt as conversational and decision '
             'intelligence on SUDA holons; the downstream tab shows Snowflake and Visier as the execution layer and '
             'adds the Addendum G system views; Compass is described as the experience on the fabric throughout. '
+            'The phased adoption roadmap with IT (gates F1 to F4, Figure 27) is on the conversational and decision '
+            'intelligence tab, and the downstream tab states that the execution layer is a target reached one question '
+            'type at a time. '
             'Corrects the 6.2 note that read "changed it to Visier in error": 6.0 changed the spelling to Vizier in '
             'error, and 6.2 restored Visier.</p>\n  ')
 rep("Compiled from the Holonic Semantic Governance Architecture v6.2 document,",

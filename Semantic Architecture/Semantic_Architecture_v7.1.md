@@ -4,18 +4,18 @@ Dec 6, 2026 · \@jeffrey
 
 ## 1. Document control
 
-This is version 7.1, issued 2026-12-06, of the Semantic Architecture, titled the Holonic Semantic Governance Architecture (HSGA) up to version 7.0. Version 5.0 was the first to fold the lexicon layer, the graph naming standard, tenancy and the logic single source of truth into the v4.2 reference architecture. Version 6.0 adds conversational AI support (section 16) and aligns the document with the Semantic Governance Guide v2.4 and the SKL as SSOT proposal; it was drafted as 5.1 on 2026-11-13 and renumbered because it changes the asset types. Version 6.1 corrects the Wymore lineage of the system model and adds Addendum F on Model M and the AI Circuit Breaker. Version 6.2 adds section 17 on downstream integration (the SKL as provider to Snowflake, dbt, Cortex and LangSmith), states that Compass is the agentic fabric built on Snowflake Cortex, and restores the spelling Visier. Version 7.0 rebuilds section 16 as conversational and decision intelligence on one reusable control pattern, the SUDA holon (Sense, Understand, Decide, Act); hosts governed holons on the semantic architecture fabric, with Cortex and Visier as its execution layer; and adds triggers from change events and the review, sign-off and recursive learning loops with the circuit breaker. Version 7.1 renames the document Semantic Architecture, makes it the master from which the companion pages are built, and moves the engineering views of the Semantic Architecture Explorer into Addendum G so the Explorer can be built from it too.
+This is version 7.1, issued 2026-12-06, of the Semantic Architecture, titled the Holonic Semantic Governance Architecture (HSGA) up to version 7.0. Version 5.0 was the first to fold the lexicon layer, the graph naming standard, tenancy and the logic single source of truth into the v4.2 reference architecture. Version 6.0 adds conversational AI support (section 16) and aligns the document with the Semantic Governance Guide v2.4 and the SKL as SSOT proposal; it was drafted as 5.1 on 2026-11-13 and renumbered because it changes the asset types. Version 6.1 corrects the Wymore lineage of the system model and adds Addendum F on Model M and the AI Circuit Breaker. Version 6.2 adds section 17 on downstream integration (the SKL as provider to Snowflake, dbt, Cortex and LangSmith), states that Compass is the agentic fabric built on Snowflake Cortex, and restores the spelling Visier. Version 7.0 rebuilds section 16 as conversational and decision intelligence on one reusable control pattern, the SUDA holon (Sense, Understand, Decide, Act); hosts governed holons on the semantic architecture fabric, with Cortex and Visier as its execution layer; and adds triggers from change events and the review, sign-off and recursive learning loops with the circuit breaker. Version 7.1 renames the document Semantic Architecture, makes it the master from which the companion pages are built, and moves the engineering views of the Semantic Architecture Explorer into Addendum G so the Explorer can be built from it too. It also replaces the all-at-once move of Cortex to the execution layer with a phased adoption roadmap proposed to IT: governed metrics first, both paths measured side by side, and a gate per question type at which IT decides (section 16.25).
 
 | **Field** | **Value** |
 |----------------------------|--------------------------------------------------------------------------------------------|
 | Document | Semantic Architecture (titled Holonic Semantic Governance Architecture, HSGA, up to version 7.0). The body keeps HSGA as the name of the architecture where section, decision and risk references depend on it. |
-| Current version | 7.1, issued 2026-12-06. A minor change on 7.0: the document is renamed and becomes the master for the companion pages; Addendum G adds the system views from the Explorer; four statements left over from 6.2 are corrected (section 2). Version 7.0 was a major change on 6.2: section 16 rebuilt on the SUDA holon; holons hosted on the semantic architecture fabric; Cortex and Visier as the execution layer; triggers from change events; review and learning loops with the circuit breaker. It also replaces the 6.2 owner statement that Compass is the agentic fabric built on Snowflake Cortex. The number 7.0 is proposed by the owner because the service contract model changes, a major-class change under section 14.1; the council confirms it (D32). |
+| Current version | 7.1, issued 2026-12-06. A minor change on 7.0: the document is renamed and becomes the master for the companion pages; Addendum G adds the system views from the Explorer; four statements left over from 6.2 are corrected (section 2); and the move from Cortex Agents to the fabric is phased in one question type at a time, starting with governed metrics, measured side by side and decided by IT at gates (section 16.25, D49). Version 7.0 was a major change on 6.2: section 16 rebuilt on the SUDA holon; holons hosted on the semantic architecture fabric; Cortex and Visier as the execution layer; triggers from change events; review and learning loops with the circuit breaker. It also replaces the 6.2 owner statement that Compass is the agentic fabric built on Snowflake Cortex. The number 7.0 is proposed by the owner because the service contract model changes, a major-class change under section 14.1; the council confirms it (D32). |
 | Supersedes | v7.0 (2026-12-06), which superseded v6.2 (2026-12-04), which superseded v6.1 (2026-11-15), which superseded v6.0 (the 13 Nov 2026 draft, first numbered 5.1), which superseded v5.0, issued 2026-11-09 |
 | Owner | Jeffrey Wallk |
 | Status | Draft. Issued for review, not yet reviewed by the governance council |
 | Companion | This document is the master. The [Semantic Architecture Walkthrough](https://claude.ai/artifact/Q8ecGLiZZrvwHR3Q6bge63) (file: Semantic Architecture Walkthrough.html), a guided overview for business and technical readers, and the [Semantic Architecture Explorer](https://claude.ai/artifact/CyyiC8nVMg3oKxdLGduZwK) (file: Semantic Architecture Explorer.html), the interactive engineering reference, are built from this document: each is stamped with its version and cites its sections. This document, its PDF edition and the Explorer are in the Reference group of the [KE Workbench](https://claude.ai/artifact/RxDFsfMMn32wG3J5spC3bu). |
 | Related documents | Semantic Governance Standards Guide v2.4 (6 Nov 2026), including its HR 360 statement of work; SKL as Single Source of Truth, Publishing into Visier (29 Oct 2026); SKL Downstream Integration: Snowflake, Cortex and LangSmith (16 Nov 2026); Conversational & Decision Intelligence Solution Architecture (draft, 6 Dec 2026); AI Circuit Breaker Design Specification, Subsystems 1 to 7; SUDO Agility Blueprint |
-| Review cadence | Proposed: at each delivery gate (G0 21 Dec 2026, G1 8 Mar 2027, G2 3 May 2027, G3 24 May 2027), at each HR 360 MVP1 gate (M1 to M4, section 16.24), at the D46 gate on Cortex as the execution layer, and on any change class below |
+| Review cadence | Proposed: at each delivery gate (G0 21 Dec 2026, G1 8 Mar 2027, G2 3 May 2027, G3 24 May 2027), at each HR 360 MVP1 gate (M1 to M4, section 16.24), at each fabric adoption gate (F1 to F4, section 16.25), and on any change class below |
 
 ### Versioning rules
 
@@ -30,7 +30,7 @@ Version 7.1 is the newest row; add each later version above it.
 
 | **Version** | **Date**     | **Class**                                                          | **What changed**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | **Sources**                                                                                                                                             |
 |---------|-------------|--------------|-------------------------------------------|-----------------------------------------|
-| 7.1 | 2026-12-06 | Minor | Renames the document Semantic Architecture (titled HSGA up to 7.0). Makes this document the master: companion pages are built from it, carry its version and cite its sections, and any change reaches this document first (section 14.3, D48). Publishes this document, its PDF edition and the Semantic Architecture Explorer in the Reference group of the KE Workbench; the Walkthrough and the Explorer are rebuilt from 7.1. Adds Addendum G, system views ported from the Explorer and redrawn for 7.x: three data flows, four sequence diagrams, the interface map and catalog, Cortex as the execution layer, dbt and its semantic layer, and a map from each Explorer page to its section in this document (Figures 19 to 26). Corrects four statements left over from 6.2: the opening of section 17 on Compass, the Cortex row in 17.2, evaluation through the fabric at release stage 6 in 17.5, and the role-header mitigation in 17.9. No invariant, asset type, naming rule or service contract changes. | Semantic Architecture Explorer and Walkthrough (v6.2 pages, 5 Dec 2026); owner statements of 6 Dec 2026 |
+| 7.1 | 2026-12-06 | Minor | Renames the document Semantic Architecture (titled HSGA up to 7.0). Makes this document the master: companion pages are built from it, carry its version and cite its sections, and any change reaches this document first (section 14.3, D48). Publishes this document, its PDF edition and the Semantic Architecture Explorer in the Reference group of the KE Workbench; the Walkthrough and the Explorer are rebuilt from 7.1. Adds Addendum G, system views ported from the Explorer and redrawn for 7.x: three data flows, four sequence diagrams, the interface map and catalog, Cortex as the execution layer, dbt and its semantic layer, and a map from each Explorer page to its section in this document (Figures 19 to 26). Corrects four statements left over from 6.2: the opening of section 17 on Compass, the Cortex row in 17.2, evaluation through the fabric at release stage 6 in 17.5, and the role-header mitigation in 17.9. Adds section 16.25, a phased adoption roadmap for moving governed questions from Cortex Agents to the fabric, written to work with IT: governed metrics move first while Cortex Agents keep serving every other question; both paths run side by side and are measured on latency, first-pass yield, cost per resolved conversation and answer agreement on the gold set; at each gate IT decides per question type; a moved type can be moved back by configuration; exploratory analysis stays on Cortex Agents. Adds Figure 27, D49 and SU-14 and refines D46 and SU-11. No invariant, asset type, naming rule or service contract changes. | Semantic Architecture Explorer and Walkthrough (v6.2 pages, 5 Dec 2026); owner statements of 6 Dec 2026 |
 | 7.0 | 2026-12-06 | Major (proposed; council to confirm, D32) | Rebuilds section 16 as conversational and decision intelligence on the SUDA holon (Sense, Understand, Decide, Act): one holon contract run at turn, session, case and stream level; one state envelope; nine gates evaluated by the circuit breaker as a separate service; six verdicts (PASS, LOOP, CLARIFY, COMPLY, FREEZE, HALT); routing on conversational complexity and on decision context and consequence; a conversational and a decision profile; budgets per gate and per holon; first-pass yield as link trust; a reference engine. Hosts session, decision and stream holons on the semantic architecture fabric, with invocation services for consumers. Makes Cortex and Visier the execution layer (D46, D47). Adds triggers from change events at design time and run time, and the review, sign-off and recursive learning loops with the circuit breaker, including MTBH against the red-team rates. Renumbers the kept 6.2 subsections 16.6 to 16.13 as 16.17 to 16.24, redraws Figures 2, 8, 9, 14, 15 and 17 and adds two figures. Amends sections 3, 4, 5.2, 9.1, 10.1, 11, 12, 13, 14.3, 15, 17 and Addenda A and E. Adds decisions D32 to D47. | Conversational & Decision Intelligence Solution Architecture (draft, 6 Dec 2026); AI Circuit Breaker Design Specification, Subsystems 1 to 7; SUDO Agility Blueprint; Conversational AI Roadmap and Storyboard; owner statements of 6 Dec 2026 |
 | 6.2         | 2026-12-04   | Minor                                                              | Adds section 17, downstream integration: the SKL as provider and Snowflake, dbt, Cortex Agents and LangSmith as consumers, with three distribution paths, ten services behind one facade, five orchestration tiers, metrics bound to terms, the eight-stage release train, the persona projection into Snowflake, vendor independence controls, increments, open items and risks. States that Compass is the agentic fabric built on Snowflake Cortex (16.1, Addendum D and E). Restores the spelling Visier, which 6.0 had changed to Vizier in error. No invariant, asset type or naming rule changes.                                                                                                                                                                                                                                                                                                                                         | SKL Downstream Integration: Snowflake, Cortex and LangSmith (16 Nov 2026); owner statement of 4 Dec 2026                                                |
 | 6.1         | 2026-11-15   | Minor                                                              | Corrects the lineage of the system model: section 5 no longer attributes the tuple to Wymore and names it Model M, a Wymore-derived model (Wallk and Wach, 2026); λ becomes Λ. Adds section 5.4 and Addendum F (lineage, tuple ancestry, mapping to the AI Circuit Breaker, attribution statement, open items), with references at the circuit breaker in 5.2 and at MTBH in 12.1. Adds decision D31.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | TB-07b rev 2, Wymore / Control Theory (draft, Nov 2026)                                                                                                 |
@@ -45,6 +45,9 @@ Versions before 3.0 and the dates of 3.0 to 4.2 are not in the source documents.
 
 ### Changes in 7.1 that alter earlier statements
 
+-   **D46 is phased, measured and decided by IT.** 7.0 describes Cortex as the execution layer under the fabric as the architecture, adopted in phases. From 7.1 that is the target state only. Until IT moves a question type at a gate, Cortex Agents keep serving it as they do today (section 16.25, D49).
+-   **Governed metrics first.** The first and only question type in scope before gate F1 is the governed metric. Every other question type stays on Cortex Agents.
+-   **Exploratory analysis is not a candidate.** It stays on Cortex Agents and Cortex Analyst at every gate.
 -   **Name.** The document is the Semantic Architecture. Earlier versions, decisions and cited titles keep the name HSGA, and so does the body where a reference depends on it.
 -   **Companion pages.** 6.0 to 7.0 list two companion pages that mirror this document. From 7.1 the Walkthrough (guided overview) and the Explorer (engineering reference) are built from this document, and the Explorer's engineering views are also in Addendum G. A companion page states nothing this document does not.
 -   **Section 17 residue.** The 7.0 amendments to section 17 (16.13) are now applied in its text: section 17 no longer opens with Compass as the agentic fabric built on Cortex, the 17.2 Cortex row reads as exploratory self-service, release stage 6 evaluates through the fabric, and the fabric sets the persona's role on every query.
@@ -726,9 +729,10 @@ Change the status with the dropdown and record the version in which it changed.
 | D43 | Learning policy: exclude negative candidates at once, include positive candidates only on sign-off (16.15) | Proposed | Trustee and AI pillar |
 | D44 | Rename Subsystem 5's measure to Mean Time Between Hallucinations; split Rs into Rp, Rd and Re; add the three-part sign-off rule | Proposed | Confirm with Paul Wach; amends the breaker specification |
 | D45 | Seeded checks and load caps for reviewers, approvers and trustees | Open | TOM operating roles |
-| D46 | Cortex becomes the execution layer under the fabric: compiled metric SQL on semantic views, Cortex Search for retrieval, Cortex Analyst for exploration only, AI SQL functions at design time; Cortex Agents kept for exploratory self-service; adopted in phases by measurement (SU-10 to SU-13) | Proposed | Architecture decision for IT; amends the 6.2 owner statement on Compass (16.1, 17.4) |
+| D46 | Cortex becomes the execution layer under the fabric: compiled metric SQL on semantic views, Cortex Search for retrieval, Cortex Analyst for exploration only, AI SQL functions at design time; Cortex Agents kept for exploratory self-service; adopted in phases by measurement (SU-10 to SU-13) | Proposed | Architecture decision for IT; amends the 6.2 owner statement on Compass (16.1, 17.4); target state only from 7.1, reached by D49 |
 | D47 | Pattern C′ for Vee: governed metrics through Visier's data query tools; Ask Vee for exploratory and driver questions only | Proposed | Refines D27 |
 | D48 | This document is the master; the Walkthrough (guided overview) and the Explorer (engineering reference) are built from it; this document, its PDF edition and the Explorer sit in the KE Workbench Reference group; the document is renamed Semantic Architecture from 7.1 | Proposed | Owner statement of 6 Dec 2026 (7.1); council to confirm; section 14.3, Addendum G |
+| D49 | Phased adoption of D46, proposed to IT: governed metrics move first; the native and fabric paths run side by side on the same questions and are measured on latency, first-pass yield, cost per resolved conversation and gold-set agreement; at each gate (F1 to F4) IT decides per question type whether it moves; a moved type can be moved back by configuration; exploratory analysis stays on Cortex Agents | Proposed | Owner statement of 6 Dec 2026 (7.1); IT decides at each gate; section 16.25 |
 
 
 ### 13.4 Risks and mitigations
@@ -772,7 +776,7 @@ Change the status with the dropdown and record the version in which it changed.
 | A trigger storm (a large release or a bulk load) floods the fabric | Batching per domain, rate limit per trigger rule, trigger breaker, triage (16.14) |
 | Reviewers approve by habit as volume grows | Load caps, seeded checks, K_trust calibration, Subsystem 6 remediation (16.15) |
 | Red-team cycles too small to certify a hard-gate class | Probe counts sized from the Wilson upper bound before certification |
-| IT and analytics teams read D46 as removing a platform they chose | Phased adoption with side-by-side evidence; Cortex Agents kept for exploration; IT holds the gate decision |
+| IT and analytics teams read D46 as removing a platform they chose | One question type at a time, starting with governed metrics; side-by-side evidence; Cortex Agents kept for everything not yet moved and for exploration; IT holds every gate decision (16.25, D49) |
 
 ### 13.5 Open questions
 
@@ -894,7 +898,7 @@ Changed from 6.2
 
 - **Transactions.** In 6.2 the agent never transacts. Under this section an action is in scope only as the Act phase of a decision holon, behind the UCA hold, and only for action types listed in the decision-rights matrix (G-X1). MVP1 stays information-only: the matrix lists no action types for it.
 
-* **Compass and Cortex.** In 6.2, Compass is the agentic fabric built on Snowflake Cortex. Under this section Compass is the experience, the semantic architecture fabric hosts the governed holons, and Cortex is the execution layer beneath them: semantic views for governed metrics, Cortex Search for retrieval, Cortex Analyst for exploratory questions only, and Cortex AI SQL functions for extraction at design time (16.13, D46).
+* **Compass and Cortex.** In 6.2, Compass is the agentic fabric built on Snowflake Cortex. Under this section Compass is the experience, the semantic architecture fabric hosts the governed holons, and Cortex is the execution layer beneath them: semantic views for governed metrics, Cortex Search for retrieval, Cortex Analyst for exploratory questions only, and Cortex AI SQL functions for extraction at design time (16.13, D46). This is the target state. It is reached one question type at a time, starting with governed metrics; until IT moves a type at a gate, Cortex Agents keep serving it (16.25, D49).
 
 ### 16.2 Design principles
 
@@ -1267,9 +1271,10 @@ The RT and DT measures of 6.2 section 16.10, now 16.21, are kept. These are adde
 | SU-08 | Decision holons with an authorization record for every K3 action | 100% (hard gate; same as p\_appr) | Decision log |
 | SU-09 | Value gap per decision type: desired against delivered outcome | Per metric card | Observe gate |
 | SU-10 | Latency per worker call (semantic view, Cortex Search, Cortex Analyst, Visier query, Vee), 95th percentile | Within the share of RT-14 allotted to the worker | Worker telemetry |
-| SU-11 | Cost per resolved conversation (T-V4) by path: native Cortex agent against fabric with Cortex as worker | Fabric path no higher than native at the D46 gate | Run-cost and resolution events |
+| SU-11 | Cost per resolved conversation (T-V4) by path and question type: native Cortex agent against fabric with Cortex as worker | Fabric path no higher than native at each adoption gate (16.25) | Run-cost and resolution events; Snowflake query tags |
 | SU-12 | Gold-set agreement between the native path and the fabric path during the parallel run | Each disagreement adjudicated by an SME | Shadow-mode runs |
 | SU-13 | Queries run under a persona role rather than a service identity | 100% (hard gate) | Snowflake query history |
+| SU-14 | First-pass yield by path and question type during a side-by-side run: answers released with no retry, regeneration, correction or reviewer change | Fabric path no lower than native at each adoption gate (16.25) | Gate events (fabric); agent run and feedback logs (native) |
 
 - **MTBH** stays the breaker's longitudinal measure under SPC (12.1). It is reported by level and by profile, so a decision holon's hallucinations are not averaged away among simple answers.
 - **R\_obs.** The breaker specification gives the System Robustness Index as an unstated function of its components. It is reported as its components only until the aggregation function is defined (D36).
@@ -1424,7 +1429,7 @@ All are exposed over MCP and REST. The persona comes from the caller's identity 
 
 | Consumer | How it reaches the fabric | Dependency to confirm |
 |-----------------------|------------------------------------------------------------|-------------------------------------|
-| Compass (governed questions) | The Compass experience calls the fabric's front door directly, or through a thin Cortex agent that passes the turn through unchanged; Cortex works for the fabric as the execution layer (below) | The fabric can run queries under each persona's Snowflake role within RT-14 |
+| Compass (governed questions) | Until a gate moves a question type, Cortex Agents serve it as today. For a moved type, the Compass experience calls the fabric's front door directly, or through a thin Cortex agent that passes the turn through unchanged; Cortex works for the fabric as the execution layer (below, 16.25) | The fabric can run queries under each persona's Snowflake role within RT-14 |
 | Cortex Agents (analysts' exploratory self-service) | Unchanged for exploration; an agent that needs a decision calls invoke-decision through a native MCP connector or a custom tool | Snowflake outbound access to the facade, only for this path |
 | Vee (Visier) | The fabric runs governed metrics through Visier's data query tools (pattern C′); Ask Vee is called for exploratory and driver questions (pattern C); pattern A only if Vee can act as an MCP client | Visier API rate limits; whether Vee can call external tools (D27) |
 | HR 360 agent | MCP or REST | Passing the authenticated role (SOW assumption, Week 1) |
@@ -1433,7 +1438,7 @@ All are exposed over MCP and REST. The persona comes from the caller's identity 
 
 #### Execution layer: Cortex and Visier as workers
 
-For governed questions the fabric reasons once and Snowflake executes close to the data. The Cortex Agents orchestrator is not on the governed path, which removes a second planning model, a second copy of session state and a reply the breaker never saw.
+This is the target state, reached one question type at a time (16.25). For each governed question type that IT has moved at a gate, the fabric reasons once and Snowflake executes close to the data. The Cortex Agents orchestrator is not on the governed path, which removes a second planning model, a second copy of session state and a reply the breaker never saw.
 
 | Capability | Role under the fabric | Rule |
 |---------------------------|----------------------------------|-----------------------------------------------------------|
@@ -1449,7 +1454,7 @@ Four operating rules keep the execution layer safe and fast:
 1. **Persona role on every query.** The fabric runs each query under the persona's SKL\_P\_ role, by on-behalf-of OAuth or a role set per call, so row-access and masking policies apply. A single service identity with broad grants is not allowed (SU-13).
 2. **Interactive capacity.** A dedicated interactive warehouse with multi-cluster scaling serves fabric queries; hot metrics use dynamic or materialized tables, and the result cache is relied on before re-querying.
 3. **Invalidation by event.** Cached results are invalidated by data-load and release events (16.14).
-4. **Phased adoption.** Governed metrics move first; both paths run in parallel on the gold set; further question types move only when SU-10 to SU-12 support it at a gate (D46).
+4. **Phased adoption.** Governed metrics move first; both paths run side by side on the same questions; further question types move only when the measurements support it at a gate, and IT decides (16.25, D49).
 
 #### Changes to section 17
 
@@ -1585,7 +1590,7 @@ Figure 11, which replaces Figure 8 of 6.2, shows RDSG stages 0 to 6 inside the p
 
 #### Decisions
 
-Decisions D32 to D47 are recorded in the decision register (section 13.3).
+Decisions D32 to D47, and D49 from 7.1, are recorded in the decision register (section 13.3).
 
 Affected 6.2 decisions: D17 (settled by D33), D24 (one name for drafting, one for checking), D29 (clarification limits now per job), D30 (verdict text now covers six verdicts).
 
@@ -1920,13 +1925,91 @@ Sources: Guide Appendix D, Section 10.2 (SOW). Dates are computed from the week 
 | 3 Analytics lane                 | Visier projections live; Vee pattern B, then C′ for governed metrics and C for exploration; metric parity tests                                                                    | G2 3 May 2027: pilot vocabularies live in Visier with parity and reconcile checks clean | Proposed; v5.0 |
 | 4 Content assets and Compass     | Nexus, Premier and Sales Coach described as Digital Assets; Compass on the same front doors                                            | G3 24 May 2027: second customer onboarded with no core change                           | Proposed; v5.0 |
 
-*Amended in 7.0:* shadow mode also baselines first-pass yield per gate (SU-01). A decision-holon phase follows M4 for consequence classes K0 to K2 only. Cortex moves to the execution layer in phases: governed metrics first, then a parallel run of the native and fabric paths on the gold set, then a gate decision on further question types (D46). Their dates are set when the council confirms D46.
+*Amended in 7.0 and 7.1:* shadow mode also baselines first-pass yield per gate (SU-01). A decision-holon phase follows M4 for consequence classes K0 to K2 only. The move of governed questions from Cortex Agents to the fabric follows its own roadmap, gates F1 to F4 in section 16.25, where IT decides each step.
+
+### 16.25 Phased adoption with IT: replacing piece by piece
+
+Added in version 7.1. The fabric replaces the Cortex Agents orchestrator for governed questions one question type at a time, never all at once. Each step starts with the smallest, most deterministic piece, runs both paths side by side on the same questions, and moves a question type only when the measurements support it. IT makes every move decision. The result for IT is evidence, not a reversal of a platform choice, and the decision stays with IT at every step.
+
+![](media/fig27.png){width="5.833333333333333in" height="3.3004in"}
+
+*Figure 27. Phased adoption. Each question type keeps its Cortex Agents path until IT moves it at a gate; exploratory analysis stays on Cortex Agents throughout. Dates are proposed.*
+
+#### Principles
+
+1. **Replace piece by piece.** One question type at a time, starting with governed metrics, where the fabric's advantage is easiest to test: the answer is the result of compiled metric SQL against a semantic view, so both paths can be compared exactly.
+2. **Everything else stays where it is.** While a question type is being tested, and for every type not yet moved, Cortex Agents keep serving users as they do today.
+3. **Evidence before change.** Both paths answer the same questions under the same persona roles against the same semantic views, and are measured the same way. No question type moves on argument alone.
+4. **IT decides.** At each gate IT decides, per question type, whether it moves, stays or is tested again. The architecture team supplies the fabric path and the measurements; the governance council records the decision.
+5. **Reversible.** The serving path per question type is a configuration item (an SSOT parameter owned by IT), so moving or reverting a type is a configuration change, not a release. A moved type that degrades under SPC returns to Cortex Agents until the cause is fixed.
+6. **Exploratory analysis stays on Cortex Agents.** Open-ended analysis (class C7) is where a planning model adds value. It is not a candidate at any gate. Its results stay a lower trust class, and an exploratory agent that needs a governed decision calls invoke-decision (Figure 25).
+
+#### Step 1: governed metrics only
+
+The fabric runs the compiled metric SQL against the semantic views, under the asking persona's SKL\_P\_ role, for questions that resolve to a published metric (analytics lane, classes C1 and C2 with a metric card). Cortex Agents keep serving everything else: content and policy questions, rules and eligibility, clarification, multi-turn sessions, decisions, Vee and exploratory analysis.
+
+| Prerequisite | Owner | Done when |
+|------------------------------|------------------------|----------------------------------------------|
+| Semantic views for the MVP1 metrics compiled from an SKL release | Architecture, with IT data platform | Parity tests pass (17.5 stage 3); read-back clean |
+| Persona roles on every fabric query | IT security, with architecture | SU-13 at 100% in test |
+| Interactive warehouse for fabric queries | IT data platform | Multi-cluster warehouse sized; result cache in use |
+| Cost attribution by path | IT data platform | Query tags separate native and fabric warehouse credits, Cortex token use and Search |
+| Gold set labelled by question type and path | Domain SMEs | Every gold-set question carries its question type and expected answer |
+| Serving switch per question type | IT, with architecture | SSOT parameter in place; default "native" for every type |
+
+#### Step 2: run both side by side
+
+During a side-by-side run, Compass sends each turn of the type under test to its serving path, which stays Cortex Agents by default, and a copy to the other path, which answers in shadow. Users see only the serving path's answer. The gold set runs through both paths at least weekly. The run lasts at least four weeks, or until each question type under test has enough cases that the 95% Wilson interval on agreement is narrower than the difference IT says matters.
+
+| Measure | How it is measured on both paths | Measure ID |
+|------------------------------|------------------------------------------------------------|--------------|
+| Latency | 95th percentile end to end, and per worker call; against RT-14 (2 s search, 8 s assembled answer) | RT-14, SU-10 |
+| First-pass yield | Share of answers released with no retry, regeneration, correction or reviewer change | SU-01, SU-14 |
+| Cost per resolved conversation | Warehouse credits, Cortex and model tokens and Search cost, divided by conversations resolved without hand-off | SU-11 |
+| Answer agreement on the gold set | Each path's accuracy against the expected answer; every disagreement between paths adjudicated by an SME | SU-12, RT-06 |
+| Hard gates (both paths) | Entitlement violations; queries under a persona role; ungrounded releases | RT-10 = 0, SU-13 = 100%, SU-05 = 0 |
+
+#### Step 3: decide at a gate
+
+At each gate the measurements are presented per question type, with their intervals and n, and IT decides. The proposed criteria for moving a type are below; IT confirms or changes them before gate F1.
+
+| Criterion | Proposed threshold to move a question type |
+|------------------------------|------------------------------------------------------------|
+| Answer agreement and accuracy | Fabric accuracy on the gold set no lower than native; every disagreement adjudicated; no error class on the fabric path that the native path does not have |
+| Latency | Fabric 95th percentile within RT-14 and no more than 10% above native |
+| First-pass yield | Fabric no lower than native (SU-14) |
+| Cost per resolved conversation | Fabric no higher than native (SU-11) |
+| Hard gates | Met on both paths throughout the run |
+
+The outcomes at a gate are: **move** (the serving switch for that type changes to the fabric; the native path stays available as the fallback), **stay** (no change; the reason is recorded), or **test again** (a longer or changed run, for example after a fix). A move is reviewed again at the next gate.
+
+#### Gates and candidate question types
+
+| Gate | Proposed date | Question types tested | Stays on Cortex Agents |
+|----------|------------------|------------------------------------------|------------------------------------------|
+| F1 | 8 Mar 2027 (with delivery gate G1) | Governed metrics (C1, C2 in the analytics lane) | Everything else |
+| F2 | 3 May 2027 (with G2) | Governed rules answers: eligibility and policy answered through decision-api with citations | Content, sessions, decisions, exploration |
+| F3 | 24 May 2027 (with G3) | Multi-domain and session-bound governed questions (C3, C6) | Decisions, exploration |
+| F4 | Set by IT at F3 | Decisions for consequence classes K0 to K2 (case holons) | K3 and K4 stay held for a person; exploration |
+| None | Not a candidate | Exploratory analysis (C7) | Always on Cortex Agents and Cortex Analyst |
+
+The side-by-side run for F1 is proposed from 1 February to 5 March 2027, after the HR 360 proof of capability (M4, 22 January 2027). Each later run starts after the gate before it. All dates are proposed; IT sets them.
+
+#### Roles
+
+| Role | Responsibility |
+|------------------------------|------------------------------------------------------------|
+| IT architecture lead | Decides at every gate; owns the serving switch and the criteria |
+| IT data platform | Warehouses, roles, query tags and the Cortex Agents path |
+| Semantic architecture | The fabric path, compiled views, the measurement pack for each gate |
+| Domain SMEs | Gold-set answers; adjudication of every disagreement |
+| Governance council | Records each gate decision in the decision register (D49) |
 
 ## 17. Downstream integration: the SKL as provider
 
 Added in version 6.2 from the SKL Downstream Integration paper (16 November 2026). The SKL is the provider of meaning, rules, metrics and personas. Snowflake, dbt, Cortex and LangSmith are consumers. They receive generated projections through CI/CD, change notices through a message broker and on-demand answers through the semantic services facade. Nothing is authored in a consumer, and every generated object can be rebuilt from an SKL release.
 
-**Compass, the fabric and Snowflake.** Compass is the experience. Its governed questions run as holons on the semantic architecture fabric, and Snowflake executes them close to the data: compiled metric SQL on semantic views, Cortex Search for retrieval, Cortex Analyst for exploratory questions only (16.13, D46). Cortex Agents remain for analysts' exploratory self-service. This section describes what the SKL supplies to Snowflake and the other consumers and how it keeps the result governed. (Corrected in 7.1; 6.2 stated that Compass is the agentic fabric built with Snowflake Cortex.)
+**Compass, the fabric and Snowflake.** Compass is the experience. Its governed questions run as holons on the semantic architecture fabric, and Snowflake executes them close to the data: compiled metric SQL on semantic views, Cortex Search for retrieval, Cortex Analyst for exploratory questions only (16.13, D46). Cortex Agents remain for analysts' exploratory self-service. This is the target state; until IT moves a question type at a gate, Cortex Agents keep serving it (16.25). This section describes what the SKL supplies to Snowflake and the other consumers and how it keeps the result governed. (Corrected in 7.1; 6.2 stated that Compass is the agentic fabric built with Snowflake Cortex.)
 
 ### 17.1 Five decisions
 
@@ -2606,7 +2689,7 @@ Every span carries skl.release, skl.rule.uri, skl.persona, a hashed tenant ID an
 
 ### G.7 Cortex as the execution layer: what the SKL generates
 
-The 6.2 Explorer described Cortex Agents as the place Compass runs. Under D46 each Cortex component takes the role below; every object marked generated comes from one SKL release and is read back after deploy.
+The 6.2 Explorer described Cortex Agents as the place Compass runs. Under D46, as each question type moves at a gate (16.25), each Cortex component takes the role below; every object marked generated comes from one SKL release and is read back after deploy.
 
 | Component | Role in 7.x | What the SKL generates or serves |
 |------------------|-----------------------------------------|-----------------------------------------------------|

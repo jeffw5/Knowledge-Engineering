@@ -13,14 +13,15 @@ W = "/home/claude/hsga/work/"
 FIGS = "/home/claude/hsga/figs/"
 OUT = "/home/claude/hsga/wb/tools/"
 ASSET_DIR = "semantic-architecture/"
-VERSION, DATE, STATUS = "7.1", "6 December 2026", "Draft"
+import os
+VERSION, DATE, STATUS = os.environ.get("SA_VERSION", "7.1"), "6 December 2026", "Draft"
 WALKTHROUGH = "https://claude.ai/artifact/Q8ecGLiZZrvwHR3Q6bge63"
 
 os.makedirs(OUT + ASSET_DIR, exist_ok=True)
 for f in os.listdir(OUT + ASSET_DIR):
     os.remove(OUT + ASSET_DIR + f)
 
-md = open(W + "v71.md", encoding="utf8").read()
+md = open(W + "v" + VERSION.replace(".", "") + ".md", encoding="utf8").read()
 # drop the title and byline; the page header carries them
 md = re.sub(r"\A# .*\n+.*@jeffrey\n+", "", md)
 
@@ -126,7 +127,7 @@ a{{color:var(--ke-accent)}}
 <header class="top">
   <div class="stamp"><span class="draft">{STATUS.upper()}</span><span>Master document</span><span><b>v{VERSION}</b> · built {DATE}</span><span>Generated from the master; do not edit this page</span></div>
   <h1>Semantic Architecture v{VERSION}</h1>
-  <p>The master for the semantic knowledge layer, its services and the governed conversational and decision intelligence that runs on the fabric. Titled HSGA up to version 7.0. The <a href="{WALKTHROUGH}" target="_blank" rel="noopener">Walkthrough</a> (guided overview), the <a href="semantic-architecture-explorer.html">Explorer</a> (engineering reference) and the <a href="../docs/Semantic_Architecture_v7.1.pdf" target="_blank" rel="noopener">PDF edition</a> are built from this document.</p>
+  <p>The master for the semantic knowledge layer, its services and the governed conversational and decision intelligence that runs on the fabric. Titled HSGA up to version 7.0. The <a href="{WALKTHROUGH}" target="_blank" rel="noopener">Walkthrough</a> (guided overview), the <a href="semantic-architecture-explorer.html">Explorer</a> (engineering reference) and the <a href="../docs/Semantic_Architecture_v{VERSION}.pdf" target="_blank" rel="noopener">PDF edition</a> are built from this document.</p>
   <div class="facts"><div><b>{len(toc)}</b><span>sections and addenda</span></div><div><b>{nfig}</b><span>figures</span></div><div><b>{ndec}</b><span>decisions in the register</span></div><div><b>{VERSION}</b><span>master for the Walkthrough and Explorer</span></div></div>
 </header>
 <style>

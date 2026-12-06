@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="site" aria-label="Pages"><div class="wrap"><a class="brand" href="index.html" data-p="index.html">Conversational AI Storyboard</a><a class="pg" href="index.html" data-p="index.html">Storyboard</a><a class="pg" href="holon.html" data-p="holon.html">SUDA holon</a><a class="pg" href="architecture.html" data-p="architecture.html" aria-current=page>Architecture</a><a class="pg" href="lifecycle.html" data-p="lifecycle.html">Lifecycle</a><a class="pg" href="frames.html" data-p="frames.html">Frames</a><a class="pg" href="trust.html" data-p="trust.html">Trust measures</a><a class="pg" href="alignment.html" data-p="alignment.html">Alignment</a><a class="pg rm" href="Conversational%20AI%20Roadmap.html#roadmap">Roadmap</a></div></nav>
+<header class="subhead"><div class="wrap"><h1>The architecture behind each function point</h1><p>Conversational and decision intelligence on the Semantic Architecture fabric (v7.1, Figure 11). Consumers call invocation services; SUDA holons run on the fabric; the AI circuit breaker checks every gate; Cortex and Visier run as workers near the data. The components that deliver the current function point are filled; the ones that contribute are outlined.</p></div></header>
+<main>
+<section class="band" id="architecture">
+  <div class="wrap">
+    <div class="fpbar" id="fpbar" aria-label="Function points"></div>
+    <p class="lede"><b id="archNow"></b></p>
+    <div class="arch">
+      <div>
+        <div class="lay"><b>Consumers: callers today, workers where the fabric calls them</b><div class="row">
+          <div class="bx" data-c="consumers">Compass<small>find and explain</small></div><div class="bx" data-c="consumers">Copilot<small>answer and act</small></div><div class="bx" data-c="consumers">HR 360 agent<small>benefits, retirement</small></div><div class="bx" data-c="consumers">Vee<small>Visier's agent</small></div><div class="bx" data-c="consumers">Partner APIs<small>MCP and REST</small></div></div></div>
+        <div class="flow">↕</div>
+        <div class="lay"><div class="row"><div class="bx" data-c="doors"><b>Invocation services and front doors</b><small>open-session, submit-turn, invoke-decision, decision-status, authorize-action, report-event, submit-evidence; search-gateway, assemble-answer, serve-tools (MCP)</small></div></div></div>
+        <div class="flow">↕</div>
+        <div class="lay"><b>SUDA holon on the fabric (turn, session, case, stream)</b><div class="row"> <div class="bx" data-c="sense">Sense<small>identity, tenant, entitlement, pinned releases · G-S</small></div><div class="bx" data-c="understand">Understand<small>terms to SKL concepts, slices, governed links · G-U</small></div><div class="bx" data-c="decide">Decide<small>two-axis routing, plan, budgets, K class · G-D</small></div><div class="bx" data-c="act">Act<small>retrieve, generalize, draft, release · G-A1 to G-A4</small></div></div><div class="row" style="margin-top:8px"> <div class="bx" data-c="persona">Persona, intent<small>resolve-persona, classify-intent</small></div><div class="bx" data-c="terms">Terms, concepts<small>reverse-engineer-prompt, map-to-holons</small></div><div class="bx" data-c="jobs">Job, step, outcome<small>map-to-jobs</small></div><div class="bx" data-c="rel">Relevancy, context<small>score-relevancy, assemble-context, rank-context</small></div></div></div>
+        <div class="flow">↕</div>
+        <div class="lay"><b>Governance spine</b><div class="row">
+          <div class="bx" data-c="policy">Policy and rules<small>SSOT compiled to SHACL, decision-api, filters, directives</small></div><div class="bx" data-c="rdsg">RDSG stages 0 to 6<small>enforced at the gates: context, structure, time, policy, human hold, directive, facade</small></div><div class="bx" data-c="breaker">AI circuit breaker<small>separate service; nine gates, six verdicts; tolerances by reference</small></div></div></div>
+        <div class="flow">↕</div>
+        <div class="lay"><b>Semantic knowledge layer (SKL)</b><div class="row">
+          <div class="bx" data-c="core">Core, domain<small>versioned meaning</small></div><div class="bx" data-c="lex">Lexicons<small>scoped names</small></div><div class="bx" data-c="map">Mapping graph<small>binds assets</small></div><div class="bx" data-c="gov">Governance graph<small>rules, audit, changes</small></div></div></div>
+        <div class="flow">↕</div>
+        <div class="lay"><b>Execution layer: workers near the data</b><div class="row"> <div class="bx" data-c="workers">Cortex Search<small>retrieval worker</small></div><div class="bx" data-c="workers">Semantic views<small>compiled metric SQL under the persona role</small></div><div class="bx" data-c="workers">Cortex Analyst<small>exploration (C7); lower trust class</small></div><div class="bx" data-c="workers">Visier, Vee<small>queries and answers as evidence</small></div></div></div>
+      <div class="flow">↕</div>
+      <div class="lay" style="margin-bottom:0"><b>Existing estate: bound, not moved</b><div class="row">
+          <div class="bx" data-c="content">Content<small>Nexus, Premier, Sales Coach, plan documents</small></div><div class="bx" data-c="analytics">Analytics<small>legacy reporting, metrics, Visier</small></div><div class="bx" data-c="sor">Systems of record<small>HRIS, payroll, CRM, recordkeeper</small></div></div></div>
+      </div>
+      <div class="rail">
+        <div class="bx" data-c="tenancy"><b>Tenancy and access</b><small>cross-cutting · tenant tag from the first byte; each decision logged</small></div>
+        <div class="bx" data-c="measure"><b>Measurement</b><small>telemetry events; 32 measures, 14 design-time and 18 run-time; MTBH under SPC; 150-question gold set</small></div>
+        <div class="bx" data-c="human"><b>Human spine</b><small>stewards, ops reviewers, trustee for held answers, governance council</small></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">Source: Semantic Architecture v7.1, section 16.13 and Figure 11; C&amp;DI Solution Architecture 2.0, section 4. Today Cortex Agents serve every question type; each governed type moves to the fabric only when IT decides at a gate (see Alignment).</p>
+  </div>
+</section>
+</main>
+<div class="wrap"><nav class="pnav" aria-label="Previous and next page"><a href="holon.html" data-p="holon.html"><small>Previous</small>SUDA holon</a><a class="r" href="lifecycle.html" data-p="lifecycle.html"><small>Next</small>Lifecycle</a></nav></div>
+<footer><div class="wrap">Conversational AI lifecycle storyboard · working draft prepared by Jeffrey Wallk, Sr. Semantic Architect, for discussion with IT and analytics leaders. Architecture decisions remain with IT. Rebuilt on the SUDA holon of Semantic Architecture v7.1 (section 16) and the C&amp;DI Solution Architecture 2.0. Client names, people, figures, rule citations and targets are illustrative samples. The function points are vendor-neutral.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

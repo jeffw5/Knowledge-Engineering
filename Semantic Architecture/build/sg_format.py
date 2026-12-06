@@ -11,7 +11,7 @@ Usage: python3 sg_format.py <master.md> <out.docx> [edition]   (edition: 7.1 def
 import copy
 import re
 import subprocess
-import sys
+import os, sys
 import zipfile
 from xml.sax.saxutils import escape
 
@@ -19,6 +19,7 @@ from lxml import etree
 
 W = "/home/claude/hsga/work/"
 SRC_MD, OUT = sys.argv[1], sys.argv[2]
+TMPW = os.environ.get("SG_TMP", W)
 EDITION = sys.argv[3] if len(sys.argv) > 3 else "7.1"
 VERSION, STATUS, DATE = EDITION, "Draft", "December 6, 2026"
 if EDITION == "7.0":
@@ -47,13 +48,16 @@ PARTS = [  # (label, title, blurb, section keys)
      "related documents.", ["13", "14", "15"]),
     ("PART V", "Conversational and Decision Intelligence",
      "One SUDA holon pattern for every question and every decision, hosted on the fabric, with Snowflake and "
-     "Visier as the execution layer; triggers, review loops and MTBH; and the SKL as provider to downstream "
-     "consumers.", ["16", "17"]),
+     "Visier as the execution layer; triggers, review loops and MTBH; the phased adoption roadmap decided by IT; "
+     "and the SKL as provider to downstream consumers.", ["16", "17"]),
     ("ADDENDA", "Addenda",
      "The service contract, the policy and guardrail model, question corpora, crosswalks, the glossary, Model M "
      "and the AI Circuit Breaker, and the system views.", list("ABCDEFG")),
 ]
 PART_OF = {k: p for p in PARTS for k in p[3]}
+if os.environ.get("SG_CONF"):
+    exec(open(os.environ["SG_CONF"]).read())
+    PART_OF = {k: p for p in PARTS for k in p[3]}
 
 ARIAL = '<w:rFonts w:ascii="Arial" w:cs="Arial" w:eastAsia="Arial" w:hAnsi="Arial"/>'
 NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
@@ -97,17 +101,17 @@ for line in lines:
                 subs[sections[-1][0]].append((mm.group(1), mm.group(2)) if mm else ("", text))
             line = "#" * (level - 1) + " " + text
     out.append(line)
-open(W + "sg_tmp.md", "w", encoding="utf8").write("\n".join(out))
+open(TMPW + "sg_tmp.md", "w", encoding="utf8").write("\n".join(out))
 _present = {k for k, _ in sections}
 PARTS = [(a, b, (c.replace(", and the system views", "") if "G" not in _present and c else c), [k for k in d if k in _present]) for a, b, c, d in PARTS]
 PART_OF = {k: p for p in PARTS for k in p[3]}
 assert [s[0] for s in sections] == [k for p in PARTS for k in p[3]], [s[0] for s in sections]
 
-subprocess.run(["pandoc", W + "sg_tmp.md", "-f", "markdown-implicit_figures+implicit_figures", "-o", W + "sg_raw.docx",
+subprocess.run(["pandoc", TMPW + "sg_tmp.md", "-f", "markdown-implicit_figures+implicit_figures", "-o", TMPW + "sg_raw.docx",
                 "--reference-doc=" + W + "ref/ref_sg.docx"], check=True, cwd=W)
 
 # ------------------------------------------------------------------ 2. open the package
-zin = zipfile.ZipFile(W + "sg_raw.docx")
+zin = zipfile.ZipFile(TMPW + "sg_raw.docx")
 files = {n: zin.read(n) for n in zin.namelist()}
 doc = etree.fromstring(files["word/document.xml"])
 body = doc.find("w:body", NS)

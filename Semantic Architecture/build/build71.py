@@ -130,5 +130,5 @@ s = s.rstrip() + "\n\n" + g.strip() + "\n"
 
 leftover = [m for m in ("Version 7.0 is the newest", "HSGA): Version 7.0") if m in s]
 assert not leftover, leftover
-open(W + "v71.md", "w", encoding="utf8").write(s)
-print("v71.md", len(s))
+open(W + "v71_base.md", "w", encoding="utf8").write(s)
+print("v71_base.md", len(s))

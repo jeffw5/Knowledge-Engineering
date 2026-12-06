@@ -16,9 +16,10 @@ SRC = "/home/claude/hsga/comp/explorer.html"
 OUT = "/home/claude/hsga/comp/explorer71.html"
 WB = "https://claude.ai/artifact/RxDFsfMMn32wG3J5spC3bu"
 WT = "https://claude.ai/artifact/Q8ecGLiZZrvwHR3Q6bge63"
-VERSION, DATE = "7.1", "6 December 2026"
+import os
+VERSION, DATE = os.environ.get("SA_VERSION", "7.1"), "6 December 2026"
 
-md = open(W + "v71.md", encoding="utf8").read()
+md = open(W + "v" + VERSION.replace(".", "") + ".md", encoding="utf8").read()
 s = open(SRC, encoding="utf8").read()
 
 
@@ -102,15 +103,21 @@ M = {
     "flows": table_after("### G.1 Data flows"),
     "interfaces": table_after("### G.6 Interfaces"),
     "cortex": table_after("### G.7 Cortex as the execution layer: what the SKL generates"),
+    "gates_f": table_after("#### Gates and candidate question types"),
+    "sbs": table_after("#### Step 2: run both side by side"),
+    "criteria": table_after("#### Step 3: decide at a gate"),
+    "prereq": table_after("#### Step 1: governed metrics only"),
+    "aroles": table_after("#### Roles", 0),
+    "aprinciples": list_after("#### Principles"),
     "decisions": {"head": table_after("### 13.3 Decision register")["head"],
                   "rows": [r for r in reg7["rows"] if re.match(r"D(3[2-9]|4\d)$", r[0])]},
     "history": hist,
 }
-assert len(M["verdicts"]["rows"]) == 6 and len(M["gates"]["rows"]) == 9 and M["decisions"]["rows"][-1][0] == "D48"
+assert len(M["verdicts"]["rows"]) == 6 and len(M["gates"]["rows"]) == 9 and M["decisions"]["rows"][-1][0] in ("D48", "D49")
 assert len(M["routing"]) == 5 and len(M["insulation"]) == 5 and len(M["tcontract"]) == 6, (M["routing"], M["insulation"])
 FIGCAP = dict(re.findall(r"!\[\]\(media/(fig\d+)\.png\)\{[^}]*\}\n\n\*(Figure \d+\..*?)\*", md))
 MFIG = {k: {"cap": FIGCAP[k], "src": "data:image/svg+xml;base64," +
-            base64.b64encode(open(FIGS + k + ".svg", "rb").read()).decode()} for k in ("fig08", "fig09", "fig11", "fig16")}
+            base64.b64encode(open(FIGS + k + ".svg", "rb").read()).decode()} for k in ("fig08", "fig09", "fig11", "fig16", "fig27")}
 
 
 def rep(old, new, count=1):
@@ -163,6 +170,7 @@ rep("'HSGA adds a governed layer of shared meaning on top of the systems you alr
     "'The Semantic Architecture (titled HSGA up to 7.0) adds a governed layer of shared meaning on top of the systems you already run.")
 rep("['n8','Conversational AI and the Context Engine','Twelve-step lifecycle, five enforcement points, four verdicts','6.0',",
     "['n12','SUDA holons on the fabric','One pattern for conversation and decision, nine gates, six verdicts','7.0','Every question and every decision runs the same way: sense, understand, decide, act, with a gate at each step and one verdict. The holons run on the semantic architecture fabric; Snowflake and Visier execute near the data; people sign off what is learned.','Section 16 rebuilt: holon contract at turn, session, case and stream level; two-axis routing; invocation services; triggers from change events; review loops with MTBH and the red-team rates. Decisions D32 to D47.',[['SUDA holon','convai'],['Hosting and triggers','hosting'],['People in the loop','hitl']]],\n"
+    f"    ['n14','Phased adoption with IT','Governed metrics first, side by side, decided at gates','7.1','The fabric replaces the Cortex Agents orchestrator one question type at a time, starting with governed metrics. Both paths are measured side by side, and IT decides at each gate. Exploratory analysis stays on Cortex Agents.','Section 16.25: gates F1 to F4, the side-by-side measures (latency, first-pass yield, cost per resolved conversation, gold-set agreement), proposed criteria and roles. D49.',[['Phased adoption','adoption']]],\n"
     f"    ['n13','Built from the master','Explorer, Walkthrough and workbench page generated from one document','7.1','The architecture document is the master. This explorer and the Walkthrough are rebuilt from it, so they cannot drift.','Tables on the 7.x pages are read from the master when the explorer is built; Addendum G holds the system views shown here as clickable diagrams. D48.',[['Release notes','releasenotes']]],\n"
     "    ['n8','Conversational AI and the Context Engine (6.0)','Twelve-step lifecycle, now the step contract inside the SUDA phases','6.0',")
 rep("<p class=\"sub\">The Walkthrough is a separate guided overview, also at v6.2. Its tabs map to explorer pages as below. Where the two differ, both follow document v6.1.</p>",
@@ -355,7 +363,7 @@ CONVAI = r"""page('convai','22','SUDA holon: contract, levels and verdicts','Con
   '<h2>Four levels that call each other'+CITE('§16.4')+'</h2>'+MI('fig08')+MT('levels')+
   '<h2>Six verdicts'+CITE('§16.3')+'</h2><p class="sub">Most severe wins: HALT, FREEZE, CLARIFY, COMPLY, LOOP, PASS. An exhausted budget never falls back to PASS.</p>'+vd+
   '<h2>The twelve steps by phase'+CITE('§16.8')+'</h2>'+MI('fig09')+TECH(MT('lifecycle'))+
-  '<p class="foot">Source: Semantic Architecture v7.1, sections 16.3, 16.4 and 16.8 (Figures 8 and 9).</p>';
+  '<p class="foot">Source: Semantic Architecture v{VERSION}, sections 16.3, 16.4 and 16.8 (Figures 8 and 9).</p>';
 });"""
 CONVGUARD = r"""page('convguard','23','Gates, routing, budgets and measures','Conversational and decision intelligence',function(){
   return head('Conversational and decision intelligence','Nine gates, two routing axes, measured link by link',
@@ -370,7 +378,7 @@ CONVGUARD = r"""page('convguard','23','Gates, routing, budgets and measures','Co
   '<h2>SUDA measures'+CITE('§16.11')+'</h2><p class="sub">They join the 32 RT and DT measures of 16.21. Chain trust T is the product of first-pass yields over every gate. Every rate is published with its 95% Wilson interval and n.</p>'+MT('su')+
   '<h2>Rollout'+CITE('§16.24')+'</h2>'+MT('rollout')+
   '<h2>Decisions D32 to D48'+CITE('§13.3')+'</h2>'+MT('decisions')+
-  '<p class="foot">Source: Semantic Architecture v7.1, sections 13.3, 16.6, 16.7, 16.10, 16.11 and 16.24.</p>';
+  '<p class="foot">Source: Semantic Architecture v{VERSION}, sections 13.3, 16.6, 16.7, 16.10, 16.11 and 16.24.</p>';
 });
 
 page('hosting','23','Hosting, invocation and triggers','Conversational and decision intelligence',function(){
@@ -385,7 +393,7 @@ page('hosting','23','Hosting, invocation and triggers','Conversational and decis
   '<h2>Four patterns for Vee'+CITE('§16.20')+'</h2>'+MI('fig16')+
   '<h2>Triggers from change events'+CITE('§16.14')+'</h2><h3>Trigger contract</h3>'+ML('tcontract',true)+
   '<h3>Trigger catalog</h3>'+MT('triggers')+
-  '<p class="foot">Source: Semantic Architecture v7.1, sections 16.13, 16.14 and 16.20 (Figures 11 and 16).</p>';
+  '<p class="foot">Source: Semantic Architecture v{VERSION}, sections 16.13, 16.14 and 16.20 (Figures 11 and 16).</p>';
 });
 
 page('hitl','23','People in the loop: review, learning and the red team','Conversational and decision intelligence',function(){
@@ -397,10 +405,25 @@ page('hitl','23','People in the loop: review, learning and the red team','Conver
   '<h2>MTBH and the red-team rates</h2><p class="prose">'+mesc(MASTER.mtbhbetween)+'</p>'+MT('redteam')+
   '<h3>Read them together</h3>'+MT('together')+
   '<div class="card" style="margin-top:12px">'+mesc(MASTER.signoff)+'</div>'+
-  '<p class="foot">Source: Semantic Architecture v7.1, section 16.15; AI Circuit Breaker Design Specification, Subsystems 4 to 6 (D44).</p>';
+  '<p class="foot">Source: Semantic Architecture v{VERSION}, section 16.15; AI Circuit Breaker Design Specification, Subsystems 4 to 6 (D44).</p>';
+});"""
+ADOPT = r"""page('adoption','23','Phased adoption with IT','Conversational and decision intelligence',function(){
+  return head('Conversational and decision intelligence','Replace piece by piece, measured side by side, decided by IT',
+    'Governed metrics move first: the fabric runs the compiled metric SQL against the semantic views while Cortex Agents keep serving everything else. Both paths answer the same questions and are measured on latency, first-pass yield, cost per resolved conversation and gold-set agreement. At each gate IT decides, per question type, whether it moves. Exploratory analysis stays on Cortex Agents, where a planning model adds value.')+
+  '<div class="mstamp"><b>New in 7.1.</b> The move from Cortex Agents to the fabric is a target reached one question type at a time. Until IT moves a type at a gate, Cortex Agents keep serving it (D49).</div>'+
+  '<h2>Roadmap'+CITE('§16.25')+'</h2>'+MI('fig27')+
+  '<h2>Principles</h2>'+ML('aprinciples',true)+
+  '<h2>Gates and candidate question types</h2>'+MT('gates_f')+
+  '<h2>Step 1: governed metrics only</h2><p class="sub">What must be in place before the first side-by-side run.</p>'+MT('prereq')+
+  '<h2>Step 2: run both side by side</h2><p class="sub">Users see only the serving path, Cortex Agents by default; the other path answers in shadow.</p>'+MT('sbs')+
+  '<h2>Step 3: decide at a gate</h2><p class="sub">Proposed criteria; IT confirms or changes them before gate F1. Outcomes: move, stay or test again.</p>'+MT('criteria')+
+  '<h2>Roles</h2>'+MT('aroles')+
+  '<p class="foot">Source: Semantic Architecture v"""+VERSION+""", section 16.25 (Figure 27); decisions D46 and D49.</p>';
 });"""
 replace_page("convai", CONVAI)
 replace_page("convguard", CONVGUARD)
+a, b = page_body("hitl")
+s = s[:b] + "\n\n" + ADOPT + s[b:]
 
 # ================================================================ downstream pages
 rep("var TI=[", "var TI_OLD=[")
@@ -434,14 +457,14 @@ rep("return head('Downstream integration','Snowflake Cortex: agents on governed 
 # ================================================================ release notes
 rep("['r62','Version 6.2','4 Dec 2026 · 33 pages','current',", "['r62','Version 6.2','4 Dec 2026 · 33 pages','prior',")
 rep("  var rel=cf('rel',[",
-    f"  var rel=cf('rel',[\n   ['r71','Version {VERSION}','{DATE} · 35 pages','current','Built from the Semantic Architecture v{VERSION} master, which now drives this explorer and the Walkthrough. The conversational AI pages are rebuilt as conversational and decision intelligence on SUDA holons, with two new pages for hosting and triggers and for people in the loop. The system views match Addendum G, and Snowflake and Visier are shown as the execution layer under the fabric.','<b>Rebuilt.</b> 22 SUDA holon; 23 Gates, routing, budgets and measures. <b>New.</b> 24 Hosting, invocation and triggers; 25 People in the loop. <b>Changed.</b> 01 Overview; 03 to 06 System views (Addendum G); 26 SKL as provider (seven tiers); 28 Snowflake Cortex (execution layer); 29 Release train (stage 6 through the fabric); 34 Release notes; 35 Glossary. Pages after 23 are renumbered. Tables on the 7.x pages are read from the master at build time. <b>Source.</b> Semantic Architecture v{VERSION}; decisions D32 to D48.',[['SUDA holon','convai'],['Hosting and triggers','hosting'],['People in the loop','hitl']]],")
+    f"  var rel=cf('rel',[\n   ['r71','Version {VERSION}','{DATE} · 36 pages','current','Built from the Semantic Architecture v7.1 master, which now drives this explorer and the Walkthrough. Adds the phased adoption roadmap with IT: governed metrics first on the fabric while Cortex Agents keep serving everything else, a side-by-side run, and a gate per question type at which IT decides. The conversational AI pages are rebuilt as conversational and decision intelligence on SUDA holons, with two new pages for hosting and triggers and for people in the loop. The system views match Addendum G, and Snowflake and Visier are shown as the execution layer under the fabric.','<b>Rebuilt.</b> 22 SUDA holon; 23 Gates, routing, budgets and measures. <b>New.</b> 24 Hosting, invocation and triggers; 25 People in the loop. <b>Changed.</b> 01 Overview; 03 to 06 System views (Addendum G); 26 SKL as provider (seven tiers); 28 Snowflake Cortex (execution layer); 29 Release train (stage 6 through the fabric); 34 Release notes; 35 Glossary. Pages after 23 are renumbered. Tables on the 7.x pages are read from the master at build time. <b>Source.</b> Semantic Architecture v{VERSION}; decisions D32 to D48.',[['SUDA holon','convai'],['Hosting and triggers','hosting'],['People in the loop','hitl']]],")
 rep("'What changed in each release of the Semantic Architecture Explorer, how the explorer relates to the HSGA architecture document, and what is still open. The current explorer is version 6.2, issued 4 December 2026, a companion to HSGA document version 6.2.')+",
     f"'What changed in each release of the Semantic Architecture Explorer, how it relates to the master document, and what is still open. The current explorer is version {VERSION}, built {DATE} from Semantic Architecture v{VERSION}.')+")
 rep("<div class=\"v\">6.2, issued 4 Dec 2026</div>", f"<div class=\"v\">{VERSION}, built {DATE}</div>")
 rep("<div class=\"k\">Companion document</div><div class=\"v\">HSGA version 6.2, 4 Dec 2026 (draft)</div>", f"<div class=\"k\">Built from</div><div class=\"v\">Semantic Architecture v{VERSION} (draft)</div>")
-rep("<div class=\"v\">33 in 11 groups</div>", "<div class=\"v\">35 in 11 groups</div>")
+rep("<div class=\"v\">33 in 11 groups</div>", "<div class=\"v\">36 in 11 groups</div>")
 rep("  var dv=cf('dv',[",
-    "  var dv=cf('dv',[\n   ['v71','7.1','2026-12-06 · Minor','document','Renames the document Semantic Architecture and makes it the master for the Walkthrough and this explorer. Adds Addendum G, the system views. Corrects four statements left over from 6.2 in section 17. Adds D48.','Class: Minor. No invariant, asset type, naming rule or service contract changes. Source: owner statements of 6 Dec 2026.'],\n"
+    "  var dv=cf('dv',[\n   ['v71','7.1','2026-12-06 · Minor','document','Renames the document Semantic Architecture and makes it the master for the Walkthrough and this explorer. Adds Addendum G, the system views. Corrects four statements left over from 6.2 in section 17. Adds section 16.25, the phased adoption roadmap proposed to IT. Adds D48 and D49.','Class: Minor. No invariant, asset type, naming rule or service contract changes. Source: owner statements of 6 Dec 2026.'],\n"
     "   ['v70','7.0','2026-12-06 · Major (proposed)','document','Rebuilds section 16 as conversational and decision intelligence on the SUDA holon; hosts holons on the fabric with Snowflake and Visier as the execution layer; adds triggers from change events and the review and learning loops with the circuit breaker. Decisions D32 to D47.','Class: Major (proposed; council to confirm, D32). Service contract model changes. Source: C&DI Solution Architecture draft; AI Circuit Breaker Design Specification; SUDO Agility Blueprint.'],")
 rep("['16 Conversational AI support','Conversation lifecycle; Guardrails, routing, measures and rollout','In step; 16.6 and 16.7 are summarized, not repeated'],",
     "['16 Conversational and decision intelligence','SUDA holon; Gates, routing, budgets and measures; Hosting, invocation and triggers; People in the loop','In step; tables read from the master at build time'],\n   ['17 Downstream integration','SKL as provider; dbt; Snowflake Cortex; Release train','In step'],\n   ['Addendum G System views','Systems architecture; Data flows; Sequence diagrams; Interfaces','In step; the explorer draws the same views as clickable diagrams'],")
@@ -449,7 +472,7 @@ i = s.index("<li>Keep the Semantic Architecture Walkthrough and this explorer in
 j = s.index("</li>", i)
 s = s[:i] + "<li>Rebuild this explorer and the Walkthrough from the master after every change to it (section 14.3); never edit either by hand. Whether the decision tiers of the earlier fifth domain (Decision governance) return is still an owner decision." + s[j:]
 rep("<li>Decisions D4 to D8, D12 to D17, D19, D21 to D27, D29 and D30 are open; D9 to D11, D18, D20, D28 and D31 are proposed.",
-    "<li>Decisions D32 to D48 from 7.0 and 7.1 are open or proposed (section 13.3); so are the earlier ones listed in the roadmap page.")
+    "<li>Decisions D32 to D49 from 7.0 and 7.1 are open or proposed (section 13.3); so are the earlier ones listed in the roadmap page.")
 rep("['HSGA Architecture Document v6.2','The master. This explorer is a companion to it.'],",
     f"['Semantic Architecture v{VERSION} (titled HSGA up to 7.0)','The master. This explorer is built from it.'],")
 
@@ -467,6 +490,7 @@ s = s.replace("'Conversational AI',function(){", "'Conversational and decision i
 s = s.replace("[['Conversation lifecycle','convai']]", "[['SUDA holon','convai']]").replace("['Conversation lifecycle','convai']", "['SUDA holon','convai']")
 s = s.replace("['Guardrails','convguard']", "['Gates and routing','convguard']").replace("['Conversational AI rules','convguard']", "['Gates and routing','convguard']")
 
+s = s.replace("Semantic Architecture v{VERSION}", "Semantic Architecture v" + VERSION)
 # ================================================================ checks
 for stale in ("agentic fabric built", "built on Snowflake Cortex", "HSGA document v6.2", "Four verdicts",
               "five enforcement", "Cortex Agents execute"):

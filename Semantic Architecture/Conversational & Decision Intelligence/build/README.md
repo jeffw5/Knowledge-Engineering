@@ -8,3 +8,12 @@ Built from Semantic Architecture v7.1 (the master). Tables marked as copied come
 - `suda_reference.py` is Addendum B; `python3 suda_reference.py` checks five scenarios.
 - `rebuild_sb.py <old storyboard dir> <new dir>` rebuilds the storyboard on the SUDA holon (adds holon.html).
 - `build_roadmap.py <old roadmap> <new roadmap>` rebuilds the Conversational AI Roadmap (SUDA lifecycle, six verdicts, F1 to F4).
+
+## Version 3.0 (SUDA across the semantic services)
+
+- `build_cdi3.py ../CDI_Solution_Architecture_v2.0.md v3_sections.md v3_tail.md v3_addD.md ../CDI_Solution_Architecture_v3.0.md`
+  builds v3.0 from v2.0 plus sections 12 to 18 and Addendum D.
+- `figs_cdi3.py media` draws Figures 7 and 8 (c4, c5) as SVG; convert with `convert -density 220 -background white cN.svg cN.png`.
+- Word: copy `../../build/sg_format.py`, point `W` at a work folder holding `media/` and `ref/ref_sg.docx`
+  (= `../../build/reference-semantic-governance.docx`), then `SG_CONF=sg_conf_cdi3.py python3 sg_format.py <md> <docx>`.
+- PDF: `libreoffice-python ../../build/topdf.py <docx> <pdf>`.

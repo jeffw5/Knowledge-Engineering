@@ -149,7 +149,7 @@ rep("decisions:\"Eight decisions with proposed answers and notes\"", "decisions:
 rep("nav.top .wrap{display:flex;gap:4px 2px;align-items:center;padding:6px max(5vw,16px);overflow-x:auto;scrollbar-width:thin}",
     "nav.top .wrap{display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;padding:4px max(5vw,16px) 6px}\nnav.top .wrap>b{flex:0 0 100%;padding:6px 0 2px}\nnav.top a.x{color:#E0C46E}\n@media(max-width:900px){nav.top{position:static}}")
 rep("$('menu').insertAdjacentHTML('beforeend',VIEWS.map(v=>`<a href=\"#${v[0]}\" data-v=\"${v[0]}\">${v[1]}</a>`).join(''));",
-    "$('menu').insertAdjacentHTML('beforeend',VIEWS.map(v=>`<a href=\"#${v[0]}\" data-v=\"${v[0]}\">${v[1]}</a>`).join('')+'<a class=\"x\" href=\"overview.html\">Storyboard site</a><a class=\"x\" href=\"https://ke.enablingvalue.com/Semantic%20Architecture/Conversational%20&amp;%20Decision%20Intelligence/CDI_Solution_Architecture_v3.0.pdf\">Solution Architecture (PDF)</a>');")
+    "$('menu').insertAdjacentHTML('beforeend',VIEWS.map(v=>`<a href=\"#${v[0]}\" data-v=\"${v[0]}\">${v[1]}</a>`).join('')+'<a class=\"x\" href=\"overview.html\">Storyboard site</a><a class=\"x\" href=\"solution.html\">Solution Architecture</a>');")
 
 open(OUT, "w", encoding="utf8").write(t)
 left = re.findall(r"HSGA v6\.\d|twelve-step|four verdicts", t)

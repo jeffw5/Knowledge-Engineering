@@ -37,13 +37,14 @@ ROADMAP = "Conversational%20AI%20Roadmap.html"
 def nav(cur):
     a = "".join(f'<a class="pg" href="{p}" data-p="{p}"{" aria-current=page" if p == cur else ""}>{t}</a>' for p, t in PAGES)
     a += f'<a class="pg rm" href="{ROADMAP}#roadmap">Roadmap</a>'
-    a += ('<a class="pg rm doc" href="https://ke.enablingvalue.com/Semantic%20Architecture/Conversational%20&amp;%20Decision%20Intelligence/CDI_Solution_Architecture_v3.0.pdf" '
-          'title="C&amp;DI Solution Architecture 3.0 (PDF)">Solution Architecture (PDF)</a>')
+    a += f'<a class="pg rm doc" href="solution.html"{" aria-current=page" if cur == "solution.html" else ""}>Solution Architecture</a>'
     return (f'<nav class="site" aria-label="Pages"><div class="wrap"><a class="brand" href="index.html" '
             f'data-p="index.html">Conversational AI Storyboard</a>{a}</div></nav>')
 
 
 def pnav(cur):
+    if cur not in [p for p, _ in PAGES]:
+        return ""
     i = [p for p, _ in PAGES].index(cur)
     out = []
     if i > 0:
@@ -247,6 +248,15 @@ wr("index.html", h)
 _b = rd("frames.html")
 ov = _b[:_b.index("<header")] + open("/home/claude/cdi/overview_body.html", encoding="utf8").read().replace("ROADMAP", ROADMAP) + _b[_b.index('<div class="wrap"><nav class="pnav"'):]
 wr("overview.html", frame("overview.html", ov))
+
+# ------------------------------------------------------------------ solution.html (new): the PDF inside the frame
+import json as _json
+_m = _json.load(open("/home/claude/cdi/pages/meta.json"))
+_sb = open("/home/claude/cdi/solution_body.html", encoding="utf8").read().replace("METAJSON", _json.dumps(_m)).replace("PDFURL", "https://ke.enablingvalue.com/Semantic%20Architecture/Conversational%20&amp;%20Decision%20Intelligence/CDI_Solution_Architecture_v3.0.pdf")
+_f = rd("frames.html")
+_sol = _f[:_f.index("<header")] + _sb + _f[_f.index('<footer'):]
+_sol = re.sub(r'<script src="app.js"></script>', '', _sol)
+wr("solution.html", frame("solution.html", _sol))
 
 # ------------------------------------------------------------------ holon.html (new)
 base = rd("frames.html")

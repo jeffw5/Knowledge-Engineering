@@ -37,6 +37,8 @@ ROADMAP = "Conversational%20AI%20Roadmap.html"
 def nav(cur):
     a = "".join(f'<a class="pg" href="{p}" data-p="{p}"{" aria-current=page" if p == cur else ""}>{t}</a>' for p, t in PAGES)
     a += f'<a class="pg rm" href="{ROADMAP}#roadmap">Roadmap</a>'
+    a += ('<a class="pg rm doc" href="https://ke.enablingvalue.com/Semantic%20Architecture/Conversational%20&amp;%20Decision%20Intelligence/CDI_Solution_Architecture_v3.0.pdf" '
+          'title="C&amp;DI Solution Architecture 3.0 (PDF)">Solution Architecture (PDF)</a>')
     return (f'<nav class="site" aria-label="Pages"><div class="wrap"><a class="brand" href="index.html" '
             f'data-p="index.html">Conversational AI Storyboard</a>{a}</div></nav>')
 
@@ -163,7 +165,11 @@ table.gtbl th{font-size:13px;color:var(--mut)}
 .fgates{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .fgates th,.fgates td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--hair)}
 .fgates th{font-size:13px;color:var(--mut)}
-.site a.rm{margin-left:auto;color:var(--goldf)}
+.site a.rm{color:var(--goldf)}
+.site .wrap{flex-wrap:wrap;overflow-x:visible;row-gap:0;padding-block:4px 6px}
+.site .brand{flex-basis:100%;padding:6px 0 2px}
+.site a.pg{padding:8px 10px;min-height:44px}
+@media(max-width:900px){.site{position:static}}
 .agenda{background:var(--surf);border-top:1px solid var(--hair)}
 ol.ag{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;counter-reset:ag}
 ol.ag li{counter-increment:ag;border:1px solid var(--hair);border-radius:12px;padding:12px 14px;background:var(--bg)}

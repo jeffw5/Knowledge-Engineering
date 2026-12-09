@@ -63,7 +63,14 @@ FOOT = ("Conversational AI lifecycle storyboard · working draft prepared by Jef
         "figures, rule citations and targets are illustrative samples. The function points are vendor-neutral.")
 
 
+NAVCSS = ('<style id="navwrap">.site .wrap{display:flex;flex-wrap:wrap;overflow-x:visible;row-gap:0;padding-block:4px 6px}'
+          '.site .brand{flex-basis:100%;padding:6px 0 2px}.site a.pg{flex:none;padding:8px 10px;min-height:44px}'
+          '.site a.rm{color:var(--goldf)}@media(max-width:900px){.site{position:static}}</style>')
+
+
 def frame(page, s):
+    s = re.sub(r'<style id="navwrap">.*?</style>', '', s, flags=re.S)
+    s = s.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">' + NAVCSS, 1)
     s = re.sub(r'<nav class="site".*?</nav>', nav(page), s, count=1, flags=re.S)
     s = re.sub(r'<nav class="pnav".*?</nav>', pnav(page), s, count=1, flags=re.S)
     s = re.sub(r"<footer><div class=\"wrap\">.*?</div></footer>", f'<footer><div class="wrap">{FOOT}</div></footer>',

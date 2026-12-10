@@ -125,10 +125,10 @@ svg text{font-family:var(--sans)}
 const SRC_JS=document.currentScript?document.currentScript.textContent:'';
 const SRC_CSS=(document.querySelector('style')||{}).textContent||'';
 const BODY_HTML='<header>\n  <div class="hrow">\n    <div><div class="sub">HSGA · Semantic Architecture v7.1 and C&amp;DI v3.0 · all tracks</div><h1>Semantic Architecture Roadmap</h1></div>\n    <div class="meta" id="hmeta">Loading…</div>\n  </div>\n  <nav id="nav"></nav>\n</header>\n<main>\n  <div id="banners"></div>\n  <section id="view"></section>\n</main>\n<div class="scrim" id="scrim"></div>\n<aside class="drawer" id="drawer" aria-hidden="true"></aside>';
-const TRACKS=[['MV','HR 360 MVP1','#0B1F3A'],['GV','Governance and decisions','#7E6319'],['IN','Inbound services','#2E6E8E'],['PR','Processing services','#2E7D5B'],['OU','Outbound services','#7A5AA6'],['CD','C&DI: SUDA holon and breaker','#B23A3A'],['SK','SKL releases','#B8842B'],['PB','Publishing and analytics lanes','#4F6D8F'],['DI','Downstream integration','#12305A'],['AD','IT adoption gates','#3F7A57']];
-const WS=Object.fromEntries(TRACKS.map(t=>[t[0],t[1]]));
-const TCOL=Object.fromEntries(TRACKS.map(t=>[t[0],t[2]]));
-const PROJECTS={
+let TRACKS=[['MV','HR 360 MVP1','#0B1F3A'],['GV','Governance and decisions','#7E6319'],['IN','Inbound services','#2E6E8E'],['PR','Processing services','#2E7D5B'],['OU','Outbound services','#7A5AA6'],['CD','C&DI: SUDA holon and breaker','#B23A3A'],['SK','SKL releases','#B8842B'],['PB','Publishing and analytics lanes','#4F6D8F'],['DI','Downstream integration','#12305A'],['AD','IT adoption gates','#3F7A57']];
+let WS=Object.fromEntries(TRACKS.map(t=>[t[0],t[1]]));
+let TCOL=Object.fromEntries(TRACKS.map(t=>[t[0],t[2]]));
+let PROJECTS={
  'NSP-01':['Core ontology','Core slice','MV'],'NSP-02':['SSOT rules','Core slice','MV'],'NSP-03':['Benefits data intake','Core slice','MV'],'NSP-04':['Naming and personas','Seed','MV'],
  'NSP-05':['Change governance','Seed','MV'],'NSP-06':['Payroll concepts','Seed','MV'],'NSP-07':['Benefits domain','Core slice','MV'],'NSP-08':['Rule validation','Core slice','MV'],
  'NSP-10':['Grounding and circuit breaker','Core slice','MV'],'NSP-12':['HR360 on the SKL','Core slice','MV'],'NSP-13':['Legal norms','Seed','MV'],'NSP-15':['HR360 integration path','Seed','MV'],
@@ -142,10 +142,10 @@ const PROJECTS={
  'PB-L2':['Pilot lane (benefits)','v7.1 phase 2','PB'],'PB-L3':['Analytics lane (Visier)','v7.1 phase 3','PB'],'PB-L4':['Content assets and Compass','v7.1 phase 4','PB'],
  'INC-1':['Vertical slice','Increment 1','DI'],'INC-2':['Release train and broker','Increment 2','DI'],'INC-3':['Persona service v1','Increment 3','DI'],'INC-4':['Change request service','Increment 4','DI'],'INC-5':['LangSmith','Increment 5','DI'],'INC-6':['Run-time tools, second target','Increment 6','DI'],
  'F1-PRE':['F1 prerequisites','Step 1','AD'],'F1':['F1 governed metrics','Gate F1','AD'],'F2':['F2 governed rules answers','Gate F2','AD'],'F3':['F3 multi-domain and sessions','Gate F3','AD'],'F4':['F4 decisions K0 to K2','Gate F4','AD']};
-const PORD=Object.keys(PROJECTS);
-const GATES=[{g:'G0',wk:5,day:0,name:'Pilot: contracts and council',t:'GV'},{g:'M1',wk:12,day:4,name:'MVP1 baseline',t:'MV'},{g:'G1',wk:16,day:0,name:'Pilot: sources ingested',t:'IN'},{g:'M2',wk:16,day:4,name:'MVP1 keel released',t:'MV'},{g:'M3',wk:19,day:4,name:'MVP1 services live in test',t:'MV'},{g:'M4',wk:22,day:4,name:'MVP1 proof of capability',t:'MV'},{g:'G2',wk:24,day:0,name:'Pilot: live in Visier',t:'PB'},{g:'G3',wk:27,day:0,name:'Pilot: second customer',t:'PB'},{g:'F1',wk:28,day:4,name:'IT decides: governed metrics',t:'AD'},{g:'DH',wk:30,day:4,name:'Decision holons K0 to K2',t:'CD'},{g:'F2',wk:36,day:4,name:'IT decides: rules answers',t:'AD'},{g:'F3',wk:39,day:4,name:'IT decides: multi-domain and sessions',t:'AD'},{g:'PH4',wk:40,day:4,name:'Inbound learning live',t:'IN'},{g:'F4',wk:44,day:4,name:'IT decides: decisions K0 to K2 (date set by IT)',t:'AD'}];
-const PLAN_WEEKS=Math.max(...GATES.map(g=>g.wk));
-const GBY=Object.fromEntries(GATES.map(g=>[g.g,g]));
+let PORD=Object.keys(PROJECTS);
+let GATES=[{g:'G0',wk:5,day:0,name:'Pilot: contracts and council',t:'GV'},{g:'M1',wk:12,day:4,name:'MVP1 baseline',t:'MV'},{g:'G1',wk:16,day:0,name:'Pilot: sources ingested',t:'IN'},{g:'M2',wk:16,day:4,name:'MVP1 keel released',t:'MV'},{g:'M3',wk:19,day:4,name:'MVP1 services live in test',t:'MV'},{g:'M4',wk:22,day:4,name:'MVP1 proof of capability',t:'MV'},{g:'G2',wk:24,day:0,name:'Pilot: live in Visier',t:'PB'},{g:'G3',wk:27,day:0,name:'Pilot: second customer',t:'PB'},{g:'F1',wk:28,day:4,name:'IT decides: governed metrics',t:'AD'},{g:'DH',wk:30,day:4,name:'Decision holons K0 to K2',t:'CD'},{g:'F2',wk:36,day:4,name:'IT decides: rules answers',t:'AD'},{g:'F3',wk:39,day:4,name:'IT decides: multi-domain and sessions',t:'AD'},{g:'PH4',wk:40,day:4,name:'Inbound learning live',t:'IN'},{g:'F4',wk:44,day:4,name:'IT decides: decisions K0 to K2 (date set by IT)',t:'AD'}];
+let PLAN_WEEKS=Math.max(...GATES.map(g=>g.wk));
+let GBY=Object.fromEntries(GATES.map(g=>[g.g,g]));
 const trunc=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t;};
 const DISC={DT:'Discover',['RE-P']:'Define · policy',['RE-S']:'Define · service and trust',ODD:'Design',KE:'Develop · knowledge',DE:'Develop · data',SE:'Develop · systems',OPR:'Deliver · operations',GOV:'Run · governance',SLM:'Run · service lifecycle'};
 const STATUS=[['not-started','Not started'],['in-progress','In progress'],['at-risk','At risk'],['blocked','Blocked'],['done','Done']];
@@ -204,8 +204,10 @@ function render(){
   $('#hmeta').innerHTML=S.cfg?`Start ${confirmed()?'':'(planned) '}<b>${fmtY(start())}</b> · ${cw<1?`starts in ${Math.ceil((start()-new Date())/864e5)} days`:cw>PLAN_WEEKS?`week ${cw} (past plan)`:`<b>week ${cw}</b> of ${PLAN_WEEKS}`}<br>MVP1 ${fmt(wkStart(11))} to ${fmt(gDate(GBY.M4))} · F1 ${fmt(gDate(GBY.F1))}`:'Loading…';
   let b='';
   if(!db&&S.booted)b+=`<div class="banner err">Shared data isn't available in this view. Open the tracker from its claude.ai link while signed in to see and update deliverables.</div>`;
-  if(LOCAL)b+=`<div class="banner"><b>Local mode.</b> Changes are saved in this browser only. Use Export in <a href="#setup">Setup</a> to back up or move your data to another device.</div>`;
+  if(GDB)b+=`<div class="banner"><b>GraphDB.</b> Reading and writing the roadmap graph in repository <code>${esc(GDB.repository)}</code> at ${esc(GDB.label)}. <span id="gdbstat">${gdbStatus()}</span></div>`;
+  else if(LOCAL)b+=`<div class="banner"><b>Local mode.</b> Fed by <code>roadmap.ttl</code>; edits are saved in this browser only. Use Export in <a href="#setup">Setup</a> to write them back as Turtle.</div>`;
   if(S.err)b+=`<div class="banner err">${esc(S.err)}</div>`;
+  if(S.note)b+=`<div class="banner">${esc(S.note)}</div>`;
   if(S.stale)b+=`<div class="banner">The shared data can't be reached yet; what you see may be out of date.</div>`;
   if(S.cfg&&!confirmed())b+=`<div class="banner"><b>Start date not confirmed.</b> Dates assume ${fmtY(start())}; weeks stay fixed and every date moves when you set the actual start in <a href="#setup">Setup</a>. Overdue checks are off until then.</div>`;
   if(db&&!S.canWrite)b+=`<div class="banner">You can view this tracker but not change it. Ask the owner for Contributor access to update deliverables.</div>`;
@@ -353,20 +355,25 @@ function vSetup(){
    ${c.rebaselined?`<p class="small muted">Last re-baselined ${esc(new Date(c.rebaselined).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))} by ${esc(who(c.rebaselinedBy))}.</p>`:'<p class="small muted">Not re-baselined yet: baselines are the original MVP1 plan.</p>'}
    ${S.canWrite?'<button class="btn" id="rb">Re-baseline to current forecasts…</button><div id="rbc" style="display:none;margin-top:8px"><span class="small">This changes the baseline of every deliverable whose forecast differs. </span><button class="btn pri" id="rbgo">Confirm</button> <button class="btn" id="rbno">Cancel</button></div><div id="rbmsg" class="small"></div>':''}
   </div></div>
-  ${LOCAL?`<div class="sec card"><h3>Your data (local mode)</h3><p class="small">This copy is not on claude.ai, so it keeps data in this browser. Export saves everything as <code>data.json</code>; import it on another device, or commit it next to this page so a fresh browser starts from it.</p>
-   <div class="toolbar"><button class="btn pri" id="lexp">Export data.json</button><button class="btn" id="lhtml">Download offline copy</button><label class="btn" style="cursor:pointer">Import data.json<input type="file" id="limp" accept="application/json,.json" style="display:none"></label><button class="btn" id="lrst">Reload built-in data</button><button class="btn" id="lclr">Start blank</button></div><div id="lmsg" class="small"></div></div>`:''}
-  ${!LOCAL?`<div class="sec card"><h3>Offline copy</h3><p class="small">The tracker's data is stored on claude.ai, so a plain download of this page opens empty. The offline copy is a single HTML file with today's data built in. It works from your computer or GitHub Pages and saves changes in that browser.</p><div class="toolbar"><button class="btn pri" id="dlhtml">Download offline copy</button><button class="btn" id="dljson">Download data.json</button></div><div id="dlmsg" class="small"></div></div>`:''}
+  ${GDB?`<div class="sec card"><h3>Roadmap triples in GraphDB</h3><p class="small">Every change is written straight to repository <code>${esc(GDB.repository)}</code> at ${esc(GDB.label)}: the roadmap in graph <code>${esc(GDB.dataGraph)}</code>, its ontology in <code>${esc(GDB.ontologyGraph)}</code>. Query them from the GraphDB Workbench, or export a Turtle copy. Import and Reload replace the roadmap graph.</p>
+   <div class="toolbar"><button class="btn pri" id="gref">Reload from GraphDB</button><button class="btn" id="lexp">Export roadmap.ttl</button><label class="btn" style="cursor:pointer">Import .ttl<input type="file" id="limp" accept=".ttl,.nt,.trig,.txt,.json,text/turtle,application/json" style="display:none"></label><button class="btn" id="lrst">Load roadmap.ttl beside this page</button></div><div id="lmsg" class="small"></div></div>`:''}
+  ${LOCAL&&!GDB?`<div class="sec card"><h3>Roadmap triples (local mode)</h3><p class="small">This copy is not on claude.ai. It loads <code>roadmap.ttl</code> from beside this page when that file changes, and otherwise keeps your edits in this browser. Export writes the whole roadmap as Turtle for GraphDB; import takes a <code>.ttl</code> (or an older <code>data.json</code>).</p>
+   <div class="toolbar"><button class="btn pri" id="lexp">Export roadmap.ttl</button><label class="btn" style="cursor:pointer">Import .ttl<input type="file" id="limp" accept=".ttl,.nt,.trig,.txt,.json,text/turtle,application/json" style="display:none"></label><button class="btn" id="lrst">Reload site roadmap.ttl</button><button class="btn" id="lclr">Start blank</button></div><div id="lmsg" class="small"></div></div>`:''}
+  ${!LOCAL?`<div class="sec card"><h3>Roadmap triples for the SKL</h3><p class="small">Exports the whole roadmap (tracks, packages, gates, deliverables, forecast changes and the register) as Turtle (ontology <code>${esc(RM_ASSET)}</code>, roadmap graph <code>${esc(RM_DATA)}</code>), ready to load into GraphDB. claude.ai cannot save a <code>.ttl</code> file directly, so it comes inside a zip; unzip it to get <code>roadmap.ttl</code>. Put that file beside the roadmap page on GitHub and the page reads it.</p><div class="toolbar"><button class="btn pri" id="dlttl">Download roadmap.ttl (zip)</button><button class="btn" id="cpttl">Copy Turtle</button></div><div id="dlmsg" class="small"></div></div>`:''}
   <div class="sec card"><h3>How to use this tracker</h3><ol class="small" style="margin:0;padding-left:18px">
    <li>Owners open their deliverables each week and set status, % complete and forecast week; attach a link to evidence when done.</li>
    <li>When a forecast moves past its baseline, pick the reasons from the register and add a short note. The change is logged.</li>
    <li>Before each gate, review Gate readiness on the Overview and the Slippage view; update register items that are biting.</li>
    <li>Add deliverables the plan missed with Add deliverable; they start on the week you give them as baseline.</li></ol></div>`;
-  [['#dlhtml','#dlmsg',()=>saveFile('Semantic_Architecture_Roadmap_offline.html',offlineHtml(),'text/html'),'Offline copy saved.'],['#dljson','#dlmsg',()=>exportLocal(),'data.json saved.'],['#lhtml','#lmsg',()=>saveFile('Semantic_Architecture_Roadmap_offline.html',offlineHtml(),'text/html'),'Offline copy saved.']].forEach(([id,sel,fn,ok])=>{const b=$(id);if(!b)return;b.onclick=async()=>{b.disabled=true;try{await fn();$(sel).textContent=ok;}catch(x){$(sel).textContent='The download was cancelled or blocked.';}b.disabled=false;};});
-  if(LOCAL){const m=t=>{$('#lmsg').textContent=t;};const confirm2=(btn,fn)=>{if(btn.dataset.sure){fn();btn.dataset.sure='';}else{btn.dataset.sure='1';btn.textContent='Click again to replace this browser\'s data';}};
-    $('#lexp').onclick=()=>{exportLocal();m('Exported data.json.');};
-    $('#limp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=normSeed(JSON.parse(await f.text()));if(!o)throw 0;db._replace(o);m('Imported '+Object.keys(o).length+' records.');}catch(x){m('That file is not a tracker data.json.');}};
-    $('#lrst').onclick=e=>confirm2(e.target,async()=>{const o=embeddedSeed()||await loadSeed();if(o){db._replace(o);m('Reloaded the built-in data.');}else m('This copy has no built-in data and no data.json next to it.');});
-    $('#lclr').onclick=e=>confirm2(e.target,()=>{db._replace({'config/plan':{start:(S.cfg&&S.cfg.start)||'2026-11-23',confirmed:false}});m('Started blank.');});}
+  const dlm=t=>{S.note=t;const e=$('#dlmsg');if(e)e.textContent=t;};
+  if($('#dlttl'))$('#dlttl').onclick=async e=>{e.target.disabled=true;try{const f=await exportTTL();dlm('Saved '+f+'.');}catch(x){dlm(x&&x.code==='declined'?'Download cancelled.':'The download was blocked here. Use Copy Turtle and paste into a file named roadmap.ttl.');}e.target.disabled=false;};
+  if($('#cpttl'))$('#cpttl').onclick=async()=>{try{await navigator.clipboard.writeText(toTTL(snapshot()));dlm('Turtle copied. Paste it into a file named roadmap.ttl.');}catch(x){dlm('Copy was blocked by the browser.');}};
+  if(LOCAL){const m=t=>{S.note=t;const e=$('#lmsg');if(e)e.textContent=t;};const confirm2=(btn,fn)=>{if(btn.dataset.sure){fn();btn.dataset.sure='';}else{btn.dataset.sure='1';btn.textContent=GDB?'Click again to replace the roadmap graph':'Click again to replace this browser\'s data';}};
+    if($('#gref'))$('#gref').onclick=async()=>{try{const o=await gdbLoad();if(!o){m('The roadmap graph in GraphDB is empty.');return;}if(o['meta/ref'])applyRef(o['meta/ref']);db._load(o);S.gdb={};m('Reloaded '+Object.keys(o).filter(k=>k.startsWith('deliverables/')).length+' deliverables from GraphDB.');render();}catch(x){m('GraphDB could not be read: '+(x.message||x));}};
+    $('#lexp').onclick=async()=>{try{await exportTTL();m('Exported roadmap.ttl.');}catch(x){m('Export failed.');}};
+    $('#limp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=importText(await f.text());if(!o)throw new Error('empty');if(o['meta/ref'])applyRef(o['meta/ref']);db._replace(o);m('Imported '+Object.keys(o).filter(k=>k.startsWith('deliverables/')).length+' deliverables from '+f.name+'.');}catch(x){m('Could not read '+f.name+': '+(x&&x.message||x));}e.target.value='';};
+    $('#lrst').onclick=e=>confirm2(e.target,async()=>{const t=await siteTTL();if(t){try{const o=fromTriples(parseTTL(t));if(o['meta/ref'])applyRef(o['meta/ref']);db._replace(o);try{localStorage.setItem(LKEY+'-ttl',hashText(t));}catch(e){}m('Reloaded roadmap.ttl.');}catch(x){m('roadmap.ttl could not be read: '+x.message);}}else{const o=embeddedSeed()||await loadJSON();if(o){db._replace(o);m('Reloaded the built-in data.');}else m('No roadmap.ttl next to this page. Open the page from a web server (GitHub Pages) or use Import.');}});
+    if($('#lclr'))$('#lclr').onclick=e=>confirm2(e.target,()=>{db._replace({'config/plan':{start:(S.cfg&&S.cfg.start)||'2026-11-23',confirmed:false}});m('Started blank.');});}
   if(!S.canWrite)return;
   $('#savecfg').onclick=async()=>{const st=$('#sd').value;if(!st){$('#cfgmsg').textContent='Choose a date.';return;}
     await write(db.doc('config/plan'),{...(S.cfg||{}),start:st,confirmed:$('#sc').checked,updatedBy:S.uid,updatedAt:Date.now()},'#cfgmsg');};
@@ -448,8 +455,8 @@ document.addEventListener('click',async e=>{
 
 /* ---------------- local mode (outside claude.ai): browser storage + data.json ---------------- */
 const LKEY='sa-roadmap-v1';let LOCAL=false;
-function makeLocalDb(store){const subs=new Set();
-  const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store));}catch(e){S.err='This browser would not save the change (storage full or blocked). Export a backup now.';}};
+function makeLocalDb(store,onChange){const subs=new Set();
+  const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(store));}catch(e){if(!onChange)S.err='This browser would not save the change (storage full or blocked). Export a backup now.';}if(onChange)onChange(store);};
   const fire=()=>setTimeout(()=>subs.forEach(f=>f()),0);
   const meta={fromCache:false,hasPendingWrites:false};
   const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>store[p],metadata:meta});
@@ -467,26 +474,202 @@ function makeLocalDb(store){const subs=new Set();
     onSnapshot(n){const f=()=>n(this._q());subs.add(f);setTimeout(f,0);return()=>subs.delete(f);},
     doc:id=>ref(c+'/'+(id||(Date.now().toString(36)+Math.random().toString(36).slice(2,8)))),
     add(d){const r=this.doc();return r.set(d).then(()=>r);}});
-  return {doc:ref,collection:c=>col(c),_store:store,_replace(obj){Object.keys(store).forEach(k=>delete store[k]);Object.assign(store,obj);save();fire();}};}
+  return {doc:ref,collection:c=>col(c),_store:store,_replace(obj){Object.keys(store).forEach(k=>delete store[k]);Object.assign(store,obj);save();fire();},_load(obj){Object.keys(store).forEach(k=>delete store[k]);Object.assign(store,obj);try{localStorage.setItem(LKEY,JSON.stringify(store));}catch(e){}fire();}};}
 function embeddedSeed(){try{const t=document.getElementById('mvp1-seed');const o=t?normSeed(JSON.parse(t.textContent||'{}')):null;return o&&Object.keys(o).length?o:null;}catch(e){return null;}}
-async function loadSeed(){try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return normSeed(j);}catch(e){return null;}}
+async function loadJSON(){try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return normSeed(j);}catch(e){return null;}}
+async function siteTTL(){try{const r=await fetch('roadmap.ttl',{cache:'no-store'});if(!r.ok)return null;return await r.text();}catch(e){return null;}}
+const hashText=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+(h>>>0).toString(36);};
+async function loadSeed(){const t=await siteTTL();if(t){try{return fromTriples(parseTTL(t));}catch(e){}}return loadJSON();}
 function normSeed(j){/* accepts {path:data} or [{path,data}] */if(Array.isArray(j)){const o={};j.forEach(x=>{if(x&&x.path&&x.data)o[x.path]=x.data;});return o;}return j&&typeof j==='object'?j:null;}
-function snapshot(){if(LOCAL)return db._store;const o={};Object.values(S.dels).forEach(d=>{o['deliverables/'+d.id]=d;});Object.values(S.reg).forEach(r=>{o['register/'+r.code]=r;});S.log.forEach((l,i)=>{o['slips/s'+(l.at||0)+'-'+i]=l;});if(S.cfg)o['config/plan']=S.cfg;o['meta/snapshot']={at:Date.now()};return o;}
+function snapshot(){if(LOCAL)return db._store;const o={};Object.values(S.dels).forEach(d=>{o['deliverables/'+d.id]=d;});Object.values(S.reg).forEach(r=>{o['register/'+r.code]=r;});S.log.forEach((l,i)=>{o['slips/s'+(l.at||0)+'-'+i]=l;});if(S.cfg)o['config/plan']=S.cfg;o['meta/ref']=currentRef();o['meta/snapshot']={at:Date.now()};return o;}
 function offlineHtml(){const data=JSON.stringify(snapshot()).replace(/</g,'\\u003c');const js=SRC_JS.replace(/<\/script/gi,'<\\/script');const sc='script';
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Semantic Architecture Roadmap</title>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">\n<style>'+SRC_CSS+'</style>\n</head>\n<body>\n'+BODY_HTML+'\n<'+sc+' id="mvp1-seed" type="application/json">'+data+'</'+sc+'>\n<'+sc+'>'+js+'</'+sc+'>\n</body>\n</html>\n';}
 async function saveFile(name,text,type){if(LOCAL){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);return true;}
   const dl=await claude.use('downloads');if(!dl)throw new Error('unavailable');await dl.save({filename:name,data:text});return true;}
-function exportLocal(){return saveFile('data.json',JSON.stringify(snapshot(),null,1),'application/json');}
+function exportLocal(){return exportTTL();}
+
+/* ---------------- RDF: the roadmap as triples for the SKL ---------------- */
+/* IRIs follow the SKL in GraphDB (value-kb): ontologies at /ontology/<name>/, instance data at /resource/<name>/.
+   Ontology graph = RM_ASSET; the roadmap's data graph = RM_DATA. */
+const SKL_BASE='https://www.insperity.com/';
+const RM_ASSET=SKL_BASE+'ontology/delivery-roadmap/';
+const RM_DATA=SKL_BASE+'resource/delivery-roadmap/semantic-architecture-roadmap/';
+const RM_LEGACY={rm:'https://skl.example.org/ontology-enterprise-delivery-roadmap#',rmd:'https://skl.example.org/ontology-enterprise-delivery-roadmap/id/'};
+const CN={Programme:'programme',Track:'track',Package:'package',Gate:'gate',Deliverable:'deliverable',RegisterItem:'register-item',Dependency:'dependency',Risk:'risk',Assumption:'assumption',OtherCause:'other-cause',ForecastChange:'forecast-change'};
+const NS={rm:RM_ASSET,rmd:RM_DATA,core:SKL_BASE+'ontology/core/',rdf:'http://www.w3.org/1999/02/22-rdf-syntax-ns#',rdfs:'http://www.w3.org/2000/01/rdf-schema#',owl:'http://www.w3.org/2002/07/owl#',xsd:'http://www.w3.org/2001/XMLSchema#',skos:'http://www.w3.org/2004/02/skos/core#',dcterms:'http://purl.org/dc/terms/',prov:'http://www.w3.org/ns/prov#'};
+const slugId=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'x';
+const RT={Deliverable:'deliverable',Track:'track',Package:'package',Gate:'gate',Dependency:'item',Risk:'item',Assumption:'item',OtherCause:'item',ForecastChange:'change'};
+const KCLS={D:'Dependency',R:'Risk',A:'Assumption',X:'OtherCause'};
+function currentRef(){return {tracks:TRACKS.map(t=>[...t]),projects:JSON.parse(JSON.stringify(PROJECTS)),gates:GATES.map(g=>({...g}))};}
+function applyRef(ref){if(!ref||!Array.isArray(ref.tracks)||!ref.tracks.length||!ref.projects||!Array.isArray(ref.gates)||!ref.gates.length)return;
+  TRACKS=ref.tracks;WS=Object.fromEntries(TRACKS.map(t=>[t[0],t[1]]));TCOL=Object.fromEntries(TRACKS.map(t=>[t[0],t[2]||'#5E7188']));
+  PROJECTS=ref.projects;PORD=Object.keys(PROJECTS);GATES=ref.gates.slice().sort((a,b)=>a.wk-b.wk||(a.day||0)-(b.day||0));PLAN_WEEKS=Math.max(...GATES.map(g=>g.wk));GBY=Object.fromEntries(GATES.map(g=>[g.g,g]));}
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* ---- serializer ---- */
+function ttlLit(v){if(typeof v==='number')return Number.isInteger(v)?String(v):'"'+v+'"^^xsd:decimal';if(typeof v==='boolean')return String(v);
+  return '"'+String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'\\r').replace(/\t/g,'\\t')+'"';}
+function toTTL(store,ref,part){part=part||'all';const ONT=part!=='data',DAT=part!=='ontology';
+  ref=ref||store['meta/ref']||currentRef();const cfg=store['config/plan']||{start:'2026-11-23',confirmed:false};
+  const st=parseD(cfg.start),wS=w=>addD(st,7*(w-1)),gD=g=>addD(st,7*(g.wk-1)+(g.day||0));
+  const out=[],S2=[];const subj=(s,pos)=>{S2.push([s,pos.filter(p=>p&&p[1]!==undefined&&p[1]!==null&&p[1]!==''&&!(Array.isArray(p[1])&&!p[1].length))]);};
+  const I=(k,id)=>'rmd:'+k+'-'+slugId(id),L=ttlLit,D=d=>'"'+isoD(d)+'"^^xsd:date',DT=ms=>'"'+new Date(ms).toISOString()+'"^^xsd:dateTime';
+  out.push('# Semantic Architecture Roadmap: '+ new Date().toISOString()+'\n# Generated by the roadmap page. Dates (rm:*Date) are derived from weeks and are ignored on import.\n');
+  Object.entries(NS).forEach(([p,u])=>out.push('@prefix '+p+': <'+u+'> .'));out.push('');
+  /* ontology header and vocabulary */
+  if(ONT){
+  out.push('<'+RM_ASSET+'> a owl:Ontology ;\n  rdfs:label "Delivery roadmap ontology" ;\n  dcterms:title "Delivery roadmap ontology" ;\n  dcterms:description "Tracks, packages, gates, deliverables, forecast changes and the register of dependencies, risks, assumptions and other causes, used to plan and track the delivery of the semantic architecture." ;\n  dcterms:creator "Jeffrey Wallk" ;\n  dcterms:created "2026-12-09"^^xsd:date ;\n  owl:versionInfo "0.1.0" ;\n  rdfs:seeAlso core: .\n');
+  const cls=[['Programme','Programme'],['Track','Track'],['Package','Package'],['Gate','Gate'],['Deliverable','Deliverable'],['RegisterItem','Register item'],['Dependency','Dependency'],['Risk','Risk'],['Assumption','Assumption'],['OtherCause','Other cause'],['ForecastChange','Forecast change']];
+  cls.forEach(([c,l])=>out.push('rm:'+CN[c]+' a owl:Class ; rdfs:label '+L(l)+' ; rdfs:isDefinedBy <'+RM_ASSET+'>'+(['Dependency','Risk','Assumption','OtherCause'].includes(c)?' ; rdfs:subClassOf rm:register-item':c==='RegisterItem'?' ; rdfs:subClassOf core:issue':c==='ForecastChange'?' ; rdfs:subClassOf prov:Activity':'')+' .'));
+  const op=['inTrack','inPackage','atGate','discipline','status','dependsOn','slipReason','ofDeliverable'],dp=['startDate','startConfirmed','rebaselinedAt','rebaselinedBy','colour','order','role','week','dayOffset','date','owner','baselineWeek','forecastWeek','actualWeek','baselineDate','forecastDate','percentComplete','reasonNote','evidence','addedLater','updatedBy','registerStatus','likelihood','impact','effect','mitigation','fromWeek','toWeek'];
+  op.forEach(p=>out.push('rm:'+p+' a owl:ObjectProperty ; rdfs:isDefinedBy <'+RM_ASSET+'> .'));dp.forEach(p=>out.push('rm:'+p+' a owl:DatatypeProperty ; rdfs:isDefinedBy <'+RM_ASSET+'> .'));out.push('');}
+  if(!DAT)return out.join('\n');
+  /* programme */
+  subj('rmd:programme',[['a','rm:programme'],['skos:prefLabel',L('Semantic Architecture Roadmap')],['rm:startDate',D(st)],['rm:startConfirmed',String(!!cfg.confirmed)],['rm:rebaselinedAt',cfg.rebaselined?DT(cfg.rebaselined):null],['rm:rebaselinedBy',cfg.rebaselinedBy?L(cfg.rebaselinedBy):null]]);
+  /* concept schemes */
+  subj('rmd:scheme-status',[['a','skos:ConceptScheme'],['skos:prefLabel',L('Deliverable status')]]);
+  STATUS.forEach(([k,l])=>subj(I('status',k),[['a','skos:Concept'],['skos:inScheme','rmd:scheme-status'],['skos:notation',L(k)],['skos:prefLabel',L(l)]]));
+  subj('rmd:scheme-discipline',[['a','skos:ConceptScheme'],['skos:prefLabel',L('PLM disciplines')]]);
+  Object.entries(DISC).forEach(([k,l])=>subj(I('discipline',k),[['a','skos:Concept'],['skos:inScheme','rmd:scheme-discipline'],['skos:notation',L(k)],['skos:prefLabel',L(l)]]));
+  ref.tracks.forEach((t,i)=>subj(I('track',t[0]),[['a','rm:track'],['dcterms:identifier',L(t[0])],['skos:prefLabel',L(t[1])],['rm:colour',L(t[2]||'')],['rm:order',String(i+1)]]));
+  Object.entries(ref.projects).forEach(([p,v],i)=>subj(I('package',p),[['a','rm:package'],['dcterms:identifier',L(p)],['skos:prefLabel',L(v[0])],['rm:role',L(v[1]||'')],['rm:inTrack',v[2]?I('track',v[2]):null],['rm:order',String(i+1)]]));
+  ref.gates.forEach(g=>subj(I('gate',g.g),[['a','rm:gate'],['dcterms:identifier',L(g.g)],['skos:prefLabel',L(g.name)],['rm:inTrack',g.t?I('track',g.t):null],['rm:week',String(g.wk)],['rm:dayOffset',String(g.day||0)],['rm:date',D(gD(g))]]));
+  /* register */
+  Object.entries(store).filter(([k])=>k.startsWith('register/')).map(([,r])=>r).sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true})).forEach(r=>
+    subj(I('item',r.code),[['a','rm:'+CN[KCLS[r.kind]||'RegisterItem']],['dcterms:identifier',L(r.code)],['skos:prefLabel',L(r.title||r.code)],['rm:owner',r.owner?L(r.owner):null],['rm:registerStatus',r.status?L(r.status):null],['rm:likelihood',r.L?L(r.L):null],['rm:impact',r.I?L(r.I):null],['rm:effect',r.effect?L(r.effect):null],['rm:mitigation',r.mitigation?L(r.mitigation):null],['skos:note',r.note?L(r.note):null],['dcterms:modified',r.updatedAt?DT(r.updatedAt):null],['rm:updatedBy',r.updatedBy?L(r.updatedBy):null]]));
+  /* deliverables */
+  Object.entries(store).filter(([k])=>k.startsWith('deliverables/')).map(([,d])=>d).sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true})).forEach(d=>
+    subj(I('deliverable',d.id),[['a','rm:deliverable'],['dcterms:identifier',L(d.id)],['skos:prefLabel',L(d.title||d.id)],['rm:inPackage',d.proj?I('package',d.proj):null],['rm:inTrack',d.ws?I('track',d.ws):null],['rm:atGate',d.gate?I('gate',d.gate):null],['rm:discipline',d.disc?I('discipline',d.disc):null],['rm:owner',d.owner?L(d.owner):null],
+      ['rm:baselineWeek',d.base!=null?String(d.base):null],['rm:forecastWeek',d.fcst!=null?String(d.fcst):null],['rm:actualWeek',d.actual!=null?String(d.actual):null],['rm:baselineDate',d.base?D(wS(d.base)):null],['rm:forecastDate',d.fcst?D(wS(d.fcst)):null],
+      ['rm:status',I('status',d.status||'not-started')],['rm:percentComplete',String(+d.pct||0)],['rm:dependsOn',(d.deps||[]).map(c=>I('item',c)).join(', ')],['rm:slipReason',(d.reasons||[]).map(c=>I('item',c)).join(', ')],
+      ['rm:reasonNote',d.reasonNote?L(d.reasonNote):null],['rm:evidence',d.evidence?L(d.evidence):null],['skos:note',d.notes?L(d.notes):null],['rm:addedLater',d.added?'true':null],['dcterms:modified',d.updatedAt?DT(d.updatedAt):null],['rm:updatedBy',d.updatedBy?L(d.updatedBy):null]]));
+  /* forecast changes */
+  Object.entries(store).filter(([k])=>k.startsWith('slips/')).map(([k,l])=>[k,l]).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).forEach(([k,l])=>
+    subj(I('change',k.slice(6)),[['a','rm:forecast-change'],['rm:ofDeliverable',I('deliverable',l.del)],['rm:fromWeek',l.from!=null?String(l.from):null],['rm:toWeek',l.to!=null?String(l.to):null],['rm:baselineWeek',l.base!=null?String(l.base):null],['rm:slipReason',(l.reasons||[]).map(c=>I('item',c)).join(', ')],['rm:reasonNote',l.note?L(l.note):null],['prov:endedAtTime',l.at?DT(l.at):null],['rm:updatedBy',l.by?L(l.by):null]]));
+  S2.forEach(([s,pos])=>out.push(s+' '+pos.map(([p,o])=>p+' '+o).join(' ;\n    ')+' .\n'));
+  return out.join('\n');
+}
+
+/* ---- parser (Turtle, N-Triples and TriG graph blocks) ---- */
+function parseTTL(text,base){
+  base=base||RM_DATA;const pre={},T=[];let i=0,bn=0;const n=text.length;
+  const err=m=>{const line=text.slice(0,i).split('\n').length;throw new Error(m+' (line '+line+')');};
+  const ws=()=>{for(;;){while(i<n&&/\s/.test(text[i]))i++;if(text[i]==='#'){while(i<n&&text[i]!=='\n')i++;continue;}break;}};
+  const abs=u=>/^[a-z][a-z0-9+.-]*:/i.test(u)?u:(()=>{try{return new URL(u,base).href;}catch(e){return u;}})();
+  const unesc=s=>s.replace(/\\(u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|.)/g,(m,c)=>c[0]==='u'||c[0]==='U'?String.fromCodePoint(parseInt(c.slice(1),16)):({t:'\t',n:'\n',r:'\r',b:'\b',f:'\f','"':'"',"'":"'",'\\':'\\'}[c]??c));
+  const iriref=()=>{i++;let j=text.indexOf('>',i);if(j<0)err('Unclosed IRI');const u=unesc(text.slice(i,j));i=j+1;return {t:'I',v:abs(u)};};
+  const pname=()=>{const m=/^([A-Za-z][\w.-]*)?:((?:[\w\-:%]|\\.|\.(?=[\w\-:%]))*)/.exec(text.slice(i,i+400));if(!m)err('Unexpected text: '+text.slice(i,i+20));i+=m[0].length;const p=m[1]||'';if(!(p in pre))err('Unknown prefix '+p+':');return {t:'I',v:pre[p]+m[2].replace(/\\(.)/g,'$1')};};
+  const strlit=()=>{const q=text[i];let long=text.startsWith(q+q+q,i),v;if(long){i+=3;let j=i;while(j<n&&!(text.startsWith(q+q+q,j)&&text[j-1]!=='\\'))j++;v=text.slice(i,j);i=j+3;}
+    else{i++;let j=i;while(j<n&&text[j]!==q){if(text[j]==='\\')j++;j++;}if(j>=n)err('Unclosed string');v=text.slice(i,j);i=j+1;}
+    const o={t:'L',v:unesc(v)};if(text[i]==='@'){const m=/^@([a-zA-Z]+(-[a-zA-Z0-9]+)*)/.exec(text.slice(i));o.lang=m[1];i+=m[0].length;}
+    else if(text.startsWith('^^',i)){i+=2;o.dt=(text[i]==='<'?iriref():pname()).v;}return o;};
+  const term=()=>{ws();const c=text[i];
+    if(c==='<')return iriref();if(c==='"'||c==="'")return strlit();
+    if(c==='_'&&text[i+1]===':'){const m=/^_:([\w.-]*\w|\w)/.exec(text.slice(i));i+=m[0].length;return {t:'B',v:'_:'+m[1]};}
+    if(c==='['){i++;ws();const b={t:'B',v:'_:b'+(++bn)};if(text[i]!==']')pol(b);ws();if(text[i]!==']')err('Expected ]');i++;return b;}
+    if(c==='('){i++;const items=[];for(;;){ws();if(text[i]===')'){i++;break;}items.push(term());}
+      if(!items.length)return {t:'I',v:NS.rdf+'nil'};let head=null,prev=null;items.forEach(it=>{const b={t:'B',v:'_:l'+(++bn)};if(!head)head=b;if(prev)T.push([prev,{t:'I',v:NS.rdf+'rest'},b]);T.push([b,{t:'I',v:NS.rdf+'first'},it]);prev=b;});T.push([prev,{t:'I',v:NS.rdf+'rest'},{t:'I',v:NS.rdf+'nil'}]);return head;}
+    const num=/^[+-]?(\d+\.\d*([eE][+-]?\d+)?|\.\d+([eE][+-]?\d+)?|\d+[eE][+-]?\d+|\d+)/.exec(text.slice(i,i+60));
+    if(num&&!/[\w:]/.test(text[i+num[0].length]||'')){i+=num[0].length;const s=num[0];return {t:'L',v:s,dt:NS.xsd+(/[eE]/.test(s)?'double':s.includes('.')?'decimal':'integer')};}
+    const kw=/^(true|false)(?![\w:-])/.exec(text.slice(i,i+6));if(kw){i+=kw[0].length;return {t:'L',v:kw[1],dt:NS.xsd+'boolean'};}
+    return pname();};
+  const verb=()=>{ws();if(text[i]==='a'&&/[\s<\["'_(]/.test(text[i+1]||' ')){i++;return {t:'I',v:NS.rdf+'type'};}return term();};
+  function pol(s){for(;;){ws();if(text[i]===']'||text[i]==='.'||text[i]==='}')return;const p=verb();for(;;){const o=term();T.push([s,p,o]);ws();if(text[i]===','){i++;continue;}break;}
+    ws();if(text[i]===';'){while(text[i]===';'){i++;ws();}continue;}return;}}
+  const directive=()=>{const m=/^(@prefix|PREFIX|@base|BASE)\b/i.exec(text.slice(i,i+8));if(!m)return false;const k=m[1].toLowerCase();i+=m[0].length;ws();
+    if(k.endsWith('prefix')){const pm=/^([A-Za-z][\w.-]*)?:/.exec(text.slice(i));if(!pm)err('Bad prefix');i+=pm[0].length;ws();pre[pm[1]||'']=iriref().v;}else{base=iriref().v;}
+    ws();if(k.startsWith('@')){if(text[i]!=='.')err('Expected . after directive');i++;}else if(text[i]==='.')i++;return true;};
+  let depth=0;
+  for(;;){ws();if(i>=n)break;if(directive())continue;
+    if(text[i]==='}'){if(!depth)err('Unexpected }');depth--;i++;continue;}
+    if(/^GRAPH\b/i.test(text.slice(i,i+6))){i+=5;ws();term();ws();if(text[i]!=='{')err('Expected {');i++;depth++;continue;}
+    if(text[i]==='{'){i++;depth++;continue;}
+    const s=term();ws();if(text[i]==='{'){i++;depth++;continue;}
+    pol(s);ws();if(text[i]==='.'){i++;continue;}if(text[i]==='}'&&depth)continue;if(i>=n)break;err('Expected .');}
+  return T;}
+
+/* ---- triples back to tracker records ---- */
+function fromTriples(T){
+  const lg=v=>{if(typeof v!=='string')return v;if(v.startsWith(RM_LEGACY.rm)){const n=v.slice(RM_LEGACY.rm.length);return RM_ASSET+(CN[n]||n);}if(v.startsWith(RM_LEGACY.rmd))return RM_DATA+v.slice(RM_LEGACY.rmd.length);return v;};
+  T=T.map(tr=>tr.map(x=>x.t==='I'?{...x,v:lg(x.v)}:x));
+  const by={},type={};const key=x=>x.t+':'+x.v;
+  T.forEach(([s,p,o])=>{const k=key(s);(by[k]=by[k]||{})[p.v]=(by[k][p.v]||[]).concat([o]);if(p.v===NS.rdf+'type')(type[o.v]=type[o.v]||[]).push(k);});
+  const rm=NS.rm,one=(k,p)=>{const v=(by[k]||{})[p];return v&&v.length?v[0]:null;},all=(k,p)=>(by[k]||{})[p]||[];
+  const str=(k,p)=>{const o=one(k,p);return o?o.v:null;},int=(k,p)=>{const o=one(k,p);return o&&o.v!==''&&!isNaN(+o.v)?+o.v:null;};
+  const idOf=o=>{if(!o)return null;const k=key(o);return str(k,NS.dcterms+'identifier')||String(o.v).split('/').pop().replace(/^[a-z]+-/,'');};
+  const tms=(k,p)=>{const v=str(k,p);const t=v?Date.parse(v):NaN;return isNaN(t)?null:t;};
+  const ofType=c=>uniq(type[rm+(CN[c]||c)]||[]);
+  const store={};
+  const tracks=ofType('Track').map(k=>[str(k,NS.dcterms+'identifier'),str(k,NS.skos+'prefLabel')||str(k,NS.dcterms+'identifier'),str(k,rm+'colour')||'#5E7188',int(k,rm+'order')??999]).filter(t=>t[0]).sort((a,b)=>a[3]-b[3]).map(t=>t.slice(0,3));
+  const projects={};ofType('Package').map(k=>[k,int(k,rm+'order')??999]).sort((a,b)=>a[1]-b[1]).forEach(([k])=>{const id=str(k,NS.dcterms+'identifier');if(id)projects[id]=[str(k,NS.skos+'prefLabel')||id,str(k,rm+'role')||'',idOf(one(k,rm+'inTrack'))||''];});
+  const gates=ofType('Gate').map(k=>({g:str(k,NS.dcterms+'identifier'),wk:int(k,rm+'week'),day:int(k,rm+'dayOffset')||0,name:str(k,NS.skos+'prefLabel')||'',t:idOf(one(k,rm+'inTrack'))||''})).filter(g=>g.g&&g.wk);
+  if(tracks.length&&gates.length)store['meta/ref']={tracks,projects,gates};
+  const pg=ofType('Programme')[0];if(pg){const c={start:str(pg,rm+'startDate')||'2026-11-23',confirmed:str(pg,rm+'startConfirmed')==='true'};const rb=tms(pg,rm+'rebaselinedAt');if(rb){c.rebaselined=rb;c.rebaselinedBy=str(pg,rm+'rebaselinedBy');}store['config/plan']=c;}
+  [['Dependency','D'],['Risk','R'],['Assumption','A'],['OtherCause','X']].forEach(([c,kd])=>ofType(c).forEach(k=>{const code=str(k,NS.dcterms+'identifier');if(!code)return;const r={code,kind:kd,title:str(k,NS.skos+'prefLabel')||code,owner:str(k,rm+'owner')||'',status:str(k,rm+'registerStatus')||'',effect:str(k,rm+'effect')||'',mitigation:str(k,rm+'mitigation')||'',note:str(k,NS.skos+'note')||''};
+    const L=str(k,rm+'likelihood'),I=str(k,rm+'impact');if(L)r.L=L;if(I)r.I=I;const u=tms(k,NS.dcterms+'modified');if(u)r.updatedAt=u;const ub=str(k,rm+'updatedBy');if(ub)r.updatedBy=ub;store['register/'+code]=r;}));
+  ofType('Deliverable').forEach(k=>{const id=str(k,NS.dcterms+'identifier');if(!id)return;const st=one(k,rm+'status');
+    const d={id,title:str(k,NS.skos+'prefLabel')||id,proj:idOf(one(k,rm+'inPackage'))||'',ws:idOf(one(k,rm+'inTrack'))||'',gate:idOf(one(k,rm+'atGate'))||'',disc:(()=>{const o=one(k,rm+'discipline');return o?(str(key(o),NS.skos+'notation')||String(o.v).split('discipline-').pop().toUpperCase()):'';})(),
+      owner:str(k,rm+'owner')||'',base:int(k,rm+'baselineWeek')||1,fcst:int(k,rm+'forecastWeek')||int(k,rm+'baselineWeek')||1,actual:int(k,rm+'actualWeek'),
+      status:st?(str(key(st),NS.skos+'notation')||String(st.v).split('status-').pop()):'not-started',pct:int(k,rm+'percentComplete')||0,
+      deps:all(k,rm+'dependsOn').map(idOf).filter(Boolean),reasons:all(k,rm+'slipReason').map(idOf).filter(Boolean),reasonNote:str(k,rm+'reasonNote')||'',evidence:str(k,rm+'evidence')||'',notes:str(k,NS.skos+'note')||''};
+    if(!d.ws&&projects[d.proj])d.ws=projects[d.proj][2];if(str(k,rm+'addedLater')==='true')d.added=true;const u=tms(k,NS.dcterms+'modified');if(u)d.updatedAt=u;const ub=str(k,rm+'updatedBy');if(ub)d.updatedBy=ub;store['deliverables/'+id]=d;});
+  ofType('ForecastChange').forEach((k,n)=>{const del=idOf(one(k,rm+'ofDeliverable'));if(!del)return;const at=tms(k,NS.prov+'endedAtTime')||0;
+    store['slips/c'+(at||n)+'-'+slugId(del)]={del,from:int(k,rm+'fromWeek'),to:int(k,rm+'toWeek'),base:int(k,rm+'baselineWeek'),reasons:all(k,rm+'slipReason').map(idOf).filter(Boolean),note:str(k,rm+'reasonNote')||'',by:str(k,rm+'updatedBy')||'',at};});
+  store['meta/snapshot']={at:Date.now()};
+  return store;}
+
+/* ---- a zip holding roadmap.ttl (claude.ai cannot save .ttl directly) ---- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function zipOne(name,text){const enc=new TextEncoder(),data=enc.encode(text),fn=enc.encode(name);let crc=0xFFFFFFFF;for(const b of data)crc=CRC[(crc^b)&255]^(crc>>>8);crc=(crc^0xFFFFFFFF)>>>0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  const lh=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt,2],[12,dd,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,fn.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  const ch=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt,2],[14,dd,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,fn.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  const cdOff=30+fn.length+data.length,eo=new DataView(new ArrayBuffer(22));[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,46+fn.length,4],[16,cdOff,4],[20,0,2]].forEach(([o,v,s])=>s===4?eo.setUint32(o,v,true):eo.setUint16(o,v,true));
+  return new Blob([lh.buffer,fn,data,ch.buffer,fn,eo.buffer],{type:'application/zip'});}
+async function exportTTL(){const ttl=toTTL(snapshot());
+  if(LOCAL){const blob=new Blob([ttl],{type:'text/turtle'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='roadmap.ttl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);return 'roadmap.ttl';}
+  const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:'roadmap-ttl.zip',data:zipOne('roadmap.ttl',ttl)});return 'roadmap-ttl.zip';}
+async function loadTTLfile(){try{const r=await fetch('roadmap.ttl',{cache:'no-store'});if(!r.ok)return null;return fromTriples(parseTTL(await r.text()));}catch(e){return null;}}
+function importText(txt){const t=txt.replace(/^﻿/,'').trim();if(t[0]==='{'||t[0]==='[')return normSeed(JSON.parse(t));const o=fromTriples(parseTTL(t));if(!Object.keys(o).some(k=>k.startsWith('deliverables/')))throw new Error('No rm:deliverable found in that file.');return o;}
+
+/* ---------------- GraphDB mode: the roadmap lives as triples in a GraphDB repository ---------------- */
+let GDB=null;
+async function gdbConfig(){const qp=new URLSearchParams(location.search);let c=null;
+  if(qp.get('graphdb'))c={endpoint:qp.get('graphdb').replace(/\/+$/,''),repository:qp.get('repo')||'value-kb'};
+  else{try{const r=await fetch('sar-config.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.endpoint)c=j;}}catch(e){}}
+  if(!c)return null;c.repository=c.repository||'value-kb';c.dataGraph=c.dataGraph||RM_DATA;c.ontologyGraph=c.ontologyGraph||RM_ASSET;c.label=c.label||c.endpoint;return c;}
+const gdbGraphUrl=g=>GDB.endpoint+'/repositories/'+encodeURIComponent(GDB.repository)+'/rdf-graphs/service?graph='+encodeURIComponent(g);
+async function gdbGet(g){const r=await fetch(gdbGraphUrl(g),{headers:{Accept:'application/n-triples'},cache:'no-store'});if(r.status===404)return '';if(!r.ok)throw new Error('GraphDB answered '+r.status+' reading '+g);return await r.text();}
+async function gdbPut(g,ttl){const r=await fetch(gdbGraphUrl(g),{method:'PUT',headers:{'Content-Type':'text/turtle;charset=UTF-8'},body:ttl});if(!r.ok)throw new Error('GraphDB answered '+r.status+' writing '+g+': '+(await r.text()).slice(0,200));}
+async function gdbLoad(){const nt=await gdbGet(GDB.dataGraph);if(!nt.trim())return null;return fromTriples(parseTTL(nt,GDB.dataGraph));}
+async function gdbEnsureOntology(){const nt=await gdbGet(GDB.ontologyGraph);if(!nt.trim())await gdbPut(GDB.ontologyGraph,toTTL({},currentRef(),'ontology'));}
+let gdbTimer=null,gdbBusy=false,gdbAgain=false;
+function gdbPush(store){S.gdb.dirty=true;clearTimeout(gdbTimer);gdbTimer=setTimeout(()=>gdbFlush(store),700);}
+async function gdbFlush(store){if(gdbBusy){gdbAgain=true;return;}gdbBusy=true;
+  try{await gdbPut(GDB.dataGraph,toTTL(store,null,'data'));S.gdb={dirty:false,saved:Date.now(),err:null};}
+  catch(e){S.gdb.err=e.message||'GraphDB could not be reached.';}
+  gdbBusy=false;if(gdbAgain){gdbAgain=false;return gdbFlush(store);}
+  const el=document.getElementById('gdbstat');if(el)el.innerHTML=gdbStatus();else if(!S.openId)render();}
+function gdbStatus(){const g=S.gdb||{};return g.err?'<span style="color:#B23A3A">Not saved: '+esc(g.err)+'</span>':g.dirty?'Saving…':g.saved?'Saved to GraphDB '+new Date(g.saved).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'In sync with GraphDB';}
+window.addEventListener('beforeunload',e=>{if(GDB&&S.gdb&&(S.gdb.dirty||gdbBusy)){e.preventDefault();e.returnValue='';}});
 
 /* ---------------- boot ---------------- */
 route();
 (async()=>{
   if(typeof window.claude==='undefined'||!window.claude||typeof window.claude.use!=='function'){
-    LOCAL=true;let st=null;try{st=JSON.parse(localStorage.getItem(LKEY)||'null');}catch(e){}
+    LOCAL=true;let st=null;GDB=await gdbConfig();
+    if(GDB){S.gdb={};try{await gdbEnsureOntology();st=await gdbLoad();
+        if(!st){const site=await siteTTL();if(site){st=fromTriples(parseTTL(site));await gdbPut(GDB.dataGraph,toTTL(st,null,'data'));S.note='The roadmap graph was empty, so roadmap.ttl was loaded into GraphDB.';}else st={};}
+      }catch(e){S.err='GraphDB could not be read at '+GDB.label+' ('+(e.message||e)+'). Showing the copy last saved in this browser; changes will not reach GraphDB until it is back.';try{st=JSON.parse(localStorage.getItem(LKEY)||'null');}catch(x){}st=st||{};}
+      if(st['meta/ref'])applyRef(st['meta/ref']);db=makeLocalDb(st,gdbPush);try{localStorage.setItem(LKEY,JSON.stringify(st));}catch(e){}S.uid='local';S.names.local='You';}
+    else{try{st=JSON.parse(localStorage.getItem(LKEY)||'null');}catch(e){}
     const emb=embeddedSeed(),at=o=>(o&&o['meta/snapshot']&&o['meta/snapshot'].at)||0,hasDels=o=>!!o&&Object.keys(o).some(k=>k.startsWith('deliverables/'));
-    if(!hasDels(st)||(emb&&at(emb)>at(st)))st=emb||(await loadSeed())||st||{};
+    const site=await siteTTL(),sh=site?hashText(site):null;let lastH=null;try{lastH=localStorage.getItem(LKEY+'-ttl');}catch(e){}
+    if(site&&sh!==lastH){try{const had=hasDels(st);st=fromTriples(parseTTL(site));if(had)S.note='roadmap.ttl beside this page has changed, so it was loaded. Edits made only in this browser were replaced; export before replacing the file next time.';try{localStorage.setItem(LKEY+'-ttl',sh);}catch(e){}}catch(e){S.err='roadmap.ttl next to this page could not be read: '+e.message;}}
+    else if(!hasDels(st)||(emb&&at(emb)>at(st)))st=emb||(await loadJSON())||st||{};
+    if(st&&st['meta/ref'])applyRef(st['meta/ref']);
     db=makeLocalDb(st);try{localStorage.setItem(LKEY,JSON.stringify(st));}catch(e){}
-    S.uid='local';S.names.local='You';
+    S.uid='local';S.names.local='You';}
   }else{
   try{user=await claude.use('user');}catch(e){user=null;}
   try{db=await claude.use('db');}catch(e){db=null;}
@@ -497,6 +680,7 @@ route();
   const timer=setTimeout(()=>{S.stale=true;S.loaded.dels=S.loaded.cfg=true;render();},10000);
   const done=()=>{if(S.loaded.dels&&S.loaded.cfg&&S.loaded.reg){clearTimeout(timer);S.stale=false;}};
   const onErr=e=>{clearTimeout(timer);S.loaded.dels=S.loaded.cfg=S.loaded.reg=true;if(e&&e.code!=='unavailable')S.err='The shared data stopped updating. Reload the page to reconnect.';render();};
+  db.doc('meta/ref').onSnapshot(s=>{if(s.exists){applyRef(s.data());if(!S.openId)render();}},()=>{});
   db.collection('deliverables').onSnapshot(s=>{const m={};s.docs.forEach(x=>{const v={...x.data(),id:x.id};if(typeof v.proj==='string')v.proj=v.proj.replace(/^ISP-/,'NSP-');m[x.id]=v;});S.dels=m;if(!s.metadata.fromCache){S.loaded.dels=true;done();}else if(s.size)S.loaded.dels=true;
     resolveNames(Object.values(m).map(d=>d.updatedBy));if(!S.openId)render();},onErr);
   db.collection('register').onSnapshot(s=>{const m={};s.docs.forEach(x=>{m[x.id]={...x.data(),code:x.id};});S.reg=m;if(!s.metadata.fromCache){S.loaded.reg=true;done();}if(!S.openId&&!(S.view==='register'&&document.activeElement&&document.activeElement.closest('.reg')))render();},onErr);

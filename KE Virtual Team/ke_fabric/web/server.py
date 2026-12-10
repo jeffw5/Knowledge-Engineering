@@ -25,6 +25,7 @@ from ..intake import KINDS as INTAKE_KINDS
 from ..intake import STAGES as INTAKE_STAGES
 from ..intake import ClaudeExtractor, IntakeError, IntakeStore, demo_extractor, extraction_context
 from ..crosswalk import Crosswalk, CrosswalkError, make_snapshot, rules_map_snapshot, ttl_from_html
+from ..graphsync import ONTOLOGY_UPDATE, GraphDB, GraphError, GraphSync
 from ..ssot import CALC_DOMAINS, FUNCTIONS, LIFECYCLES, RULE_TYPES, Workbench, WorkbenchError, find_workbenches
 from ..library import CATEGORIES, DOC_STATUSES, DocLibrary
 from ..registry import GROUPS, SLUG_TO_AGENT, STATUSES, TYPES, AgentRegistry, CatalogRegistry, RegistryError
@@ -67,6 +68,15 @@ class App:
         self.releases.crosswalk = self.crosswalk
         self.extractor_factory = extractor_factory
         self._seed()
+        # GraphDB sync: the registry writes its graph, and slips and SSOT changes are flagged across portfolios.
+        self.sync = GraphSync(self.home, self.components, log=self.log)
+        log_add = self.log.add
+
+        def on_registry_change(kind, target, summary, **data):
+            out = log_add(kind, target, summary, **data)
+            self.sync.on_change(kind, target, summary, **data)
+            return out
+        self.components._emit = on_registry_change
         self.manager = RunManager(self.runs_dir, self.agents, self.settings, runner_factory,
                                   on_finish=self._on_finish)
         self.store = RunStore(self.runs_dir, self.agents, self.components, self.manager.active_ids)
@@ -156,7 +166,8 @@ class App:
         return final
 
     ENTRY_FIELDS = ("name", "code", "group", "type", "status", "description", "owner", "inputs", "outputs",
-                    "guardrails", "system_prompt", "depends_on", "phase", "source")
+                    "guardrails", "system_prompt", "depends_on", "phase", "source", "deliverables",
+                    "change_requirement")
 
     def register_component(self, body: dict) -> dict:
         fields = {k: body[k] for k in self.ENTRY_FIELDS if k in body}
@@ -564,11 +575,21 @@ def make_handler(app: App):
                     return self.wfile.write(body)
                 if api == ["components"]:
                     return self._json(app.components.list())
+                if api == ["sync"]:
+                    return self._json({**app.sync.status(), "summary": app.sync.summary()})
+                if api == ["sync", "impact"]:
+                    cid = (q.get("component") or [""])[0]
+                    return self._json(app.sync.component_view(cid) if cid else app.sync.impact.get("records", []))
+                if api == ["sync", "consumers"]:
+                    return self._json(app.sync.consumers())
+                if api == ["sync", "domains"]:
+                    return self._json(app.sync.domains())
                 if api == ["catalog"]:
                     return self._json({"groups": GROUPS, "types": TYPES, "statuses": STATUSES})
                 if len(api) == 2 and api[0] == "components":
                     detail = app.store.component_detail(api[1])
                     detail["ssot"] = app.intake.ssot_for_entry(api[1])
+                    detail["sync"] = app.sync.component_view(api[1])
                     return self._json(detail)
                 if len(api) == 3 and api[0] == "components" and api[2] == "files":
                     v = int((q.get("version") or ["0"])[0]) or None
@@ -683,6 +704,24 @@ def make_handler(app: App):
                     return self._json(app.workbench_view())
                 if method == "POST" and api == ["components"]:
                     return self._json(app.register_component(body), 201)
+                if api[:1] == ["sync"]:
+                    if method == "PUT" and api == ["sync", "settings"]:
+                        g = app.sync.set_settings(body)
+                        app.log.add("settings.update", "graphdb", f"GraphDB sync {'on' if g['enabled'] else 'off'}: {g['url']} / {g['repository']}")
+                        return self._json(g)
+                    if method == "POST" and api == ["sync", "run"]:
+                        return self._json(app.sync.run(force=bool(body.get("force"))))
+                    if method == "POST" and api == ["sync", "ontology"]:
+                        s = app.sync.settings()
+                        GraphDB(s["url"], s["repository"]).update(ONTOLOGY_UPDATE)
+                        app.log.add("sync.ontology", "graphdb", "Delivery roadmap ontology 0.3.0 written to GraphDB")
+                        return self._json({"ok": True})
+                    if method == "POST" and len(api) == 4 and api[1] == "consumers":
+                        comps = body.get("components")
+                        return self._json(app.sync.decide_consumer(api[2], api[3], comps if isinstance(comps, list) else None))
+                    if method == "POST" and len(api) == 4 and api[1] == "domains":
+                        doms = body.get("domains")
+                        return self._json(app.sync.decide_domain(api[2], api[3], doms if isinstance(doms, list) else None))
                 if len(api) >= 2 and api[0] == "components":
                     if method == "PUT" and len(api) == 2:
                         fields = {k: body[k] for k in (*app.ENTRY_FIELDS, "current_version") if k in body}
@@ -694,6 +733,8 @@ def make_handler(app: App):
                 return self._error(404, "not found")
             except (RegistryError, IntakeError, WorkbenchError, CrosswalkError, UnsafeArtifactPath, ValueError, KeyError) as exc:
                 return self._error(400, str(exc).strip("'"))
+            except GraphError as exc:
+                return self._error(502, str(exc))
             except Exception as exc:
                 return self._error(500, f"{type(exc).__name__}: {exc}")
 
@@ -705,6 +746,7 @@ def serve(home: Path, host: str = "127.0.0.1", port: int = 8765, runner_factory=
     app = App(home, runner_factory, demo, extractor_factory)
     httpd = ThreadingHTTPServer((host, port), make_handler(app))
     httpd.app = app  # type: ignore[attr-defined]
+    app.sync.start()   # does nothing until GraphDB sync is switched on
     return httpd
 
 

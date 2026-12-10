@@ -9,7 +9,7 @@ const ui = {
   entry: VT.params.get('entry'),
   tab: VT.params.get('entry') ? 'spec' : 'prompt',
   editing: false, sig: null, viewVersion: null, file: null, version: null,
-  cat: null, entries: [], team: [],
+  cat: null, entries: [], team: [], sync: null, syncSig: null,
 };
 ['q', 'statusF', 'phaseF'].forEach(id => $('#' + id).addEventListener('input', renderCatalog));
 const phaseShort = p => { const m = /^Phase (\d)/.exec(p || ''); return m ? `P${m[1]}` : (p ? p.split(' ')[0] : ''); };
@@ -17,7 +17,8 @@ const phaseShort = p => { const m = /^Phase (\d)/.exec(p || ''); return m ? `P${
 async function refresh() {
   const [team, entries, cat] = await Promise.all([VT.get('agents'), VT.get('components'), ui.cat ? ui.cat : VT.get('catalog')]);
   ui.team = team; ui.entries = entries; ui.cat = cat;
-  renderBand(); renderTeam(); renderCatalog();
+  try { ui.sync = await VT.get('sync'); } catch (x) { ui.sync = null; }
+  renderBand(); renderTeam(); renderCatalog(); renderSync();
   if (ui.editing) return;   // never clobber an open editor
   if (ui.entry) {
     if (!entries.some(e => e.id === ui.entry)) { ui.entry = null; ui.slug = 'router'; ui.tab = 'prompt'; }
@@ -79,8 +80,10 @@ function entryRow(e) {
   return h('button', { class: `entry${e.id === ui.entry ? ' on' : ''}`, onclick: () => selectEntry(e.id), title: e.description || e.name },
     h('span', { class: `code t-${e.type}`, text: e.code }),
     h('span', { class: 'en' }, h('b', { text: e.name }), h('span', { class: 'sub', text: [phaseShort(e.phase), e.current_version ? `v${e.current_version}` : 'not built', e.depends_on.length ? `${e.depends_on.length} dep` : ''].filter(Boolean).join(' · ') })),
+    impactCount(e.id) ? h('span', { class: 'sdot s-planned', title: 'Roadmap slips or SSOT changes touch this entry: open it and see Roadmap & SSOT', text: `⚑ ${impactCount(e.id)}` }) : null,
     h('span', { class: `sdot s-${e.status}`, title: e.status, text: e.status }));
 }
+const impactCount = id => (ui.sync && ui.sync.summary && ui.sync.summary.by_component[id]) || 0;
 function section(group, type, list) {
   const items = list.filter(e => e.group === group && e.type === type);
   return h('div', { class: 'ssec' },
@@ -198,6 +201,13 @@ function specFields(e, group, type) {
     h('div', { class: 'form2' },
       h('div', { class: 'fld' }, h('label', { text: 'Depends on' }), depSel, h('div', { class: 'hint', text: 'Cmd/Ctrl-click to pick several. Their built files are given to the team as context.' })),
       h('div', { class: 'fld' }, h('label', { text: 'Owner' }), h('input', { name: 'owner', maxlength: 120, value: e ? e.owner : '' }))),
+    h('div', { class: 'fld' }, h('label', { text: 'Built by roadmap deliverables' }),
+      h('input', { name: 'deliverables', maxlength: 400, value: e ? (e.deliverables || []).join(', ') : '', placeholder: 'e.g. IN-P1.1, 08.1' }),
+      h('div', { class: 'hint', text: 'Deliverable IDs from the Semantic Architecture Roadmap. A slip on any of them is flagged on this entry and on the SSOT items it applies or enforces.' })),
+    e ? h('div', { class: 'fld' }, h('label', { text: 'Justified by requirement' }),
+      h('input', { name: 'change_requirement', list: 'reqList', maxlength: 40, placeholder: 'e.g. REQ-REG-05' }),
+      h('datalist', { id: 'reqList' }, (e.requirements || []).map(r => h('option', { value: r.id, text: r.title }))),
+      h('div', { class: 'hint', text: 'The approved requirement (Design Intake) this edit carries out. It is recorded with the spec revision; an edit without one is logged as having none.' })) : null,
   ];
 }
 function formBody(form) {
@@ -219,7 +229,7 @@ async function editEntry(e) {
 // ── entry detail ─────────────────────────────────────────
 async function renderEntryDetail() {
   const e = await VT.get(`components/${enc(ui.entry)}`);
-  const sig = JSON.stringify([e.updated_at, e.run_history.map(r => r.status), ui.tab, ui.file, ui.version]);
+  const sig = JSON.stringify([e.updated_at, e.run_history.map(r => r.status), ui.tab, ui.file, ui.version, e.sync && e.sync.impact.length, ui.sync && ui.sync.last && ui.sync.last.at]);
   if (sig === ui.sig) return;
   ui.sig = sig;
   const ver = e.versions.find(x => x.version === (ui.version || e.current_version));
@@ -239,6 +249,7 @@ async function renderEntryDetail() {
       h('span', { class: 'chip', text: `spec r${e.spec_revision || 1}` }),
       e.phase ? h('span', { class: 'chip warnc', text: e.phase }) : null,
       e.owner ? h('span', { class: 'chip', text: `owner ${e.owner}` }) : null,
+      (e.sync && e.sync.impact.length) ? h('button', { class: 'chip warnc', text: `⚑ ${e.sync.impact.length} impact flag${e.sync.impact.length > 1 ? 's' : ''}`, onclick: () => { ui.tab = 'portfolio'; ui.sig = null; refresh(); } }) : null,
       h('span', { class: 'chip faintc', text: e.id })),
     h('div', { class: 'row actions' },
       h('span', { class: 'lbl', text: 'Virtual Team' }),
@@ -248,7 +259,8 @@ async function renderEntryDetail() {
       running ? h('span', { class: 'status running', text: 'run in progress' }) : null));
   const tabs = [['spec', 'Specification', ''], ['files', 'Files', ver ? ver.files.length : 0], ['versions', 'Versions', e.versions.length],
     ['runs', 'Runs', e.run_history.length], ['deps', 'Dependencies', e.dependencies.length + e.dependents.length],
-    ['spechist', 'Spec history', (e.spec_history || []).length]];
+    ['spechist', 'Spec history', (e.spec_history || []).length],
+    ['portfolio', 'Requirements & roadmap', (e.requirements || []).length + (e.sync ? e.sync.impact.length + e.sync.couplings.length : 0)]];
   const bar = h('div', { class: 'tabsx' }, tabs.map(([id, label, n]) => h('button', {
     class: ui.tab === id ? 'on' : null, onclick: () => { ui.tab = id; ui.sig = null; refresh(); },
   }, label, n !== '' ? h('span', { class: 'cnt', text: n }) : null)));
@@ -258,6 +270,7 @@ async function renderEntryDetail() {
   else if (ui.tab === 'versions') body = versionsView(e);
   else if (ui.tab === 'runs') body = runsView(e);
   else if (ui.tab === 'spechist') body = specHistoryView(e);
+  else if (ui.tab === 'portfolio') body = portfolioView(e);
   else body = depsView(e);
   $('#detail').replaceChildren(head, bar, h('div', { class: 'card-body' }, body));
 }
@@ -328,12 +341,115 @@ function specHistoryView(e) {
     const changed = Object.keys(SPEC_LABEL).filter(k => show(before.spec[k]) !== show(after.spec[k]));
     return h('div', { class: 'patch' },
       h('div', { class: 'row' }, h('b', { text: `r${before.revision} → r${after.revision}` }), after.current ? h('span', { class: 'status approved', text: 'current' }) : null,
-        h('span', { class: 'faint', text: `replaced ${VT.clock(before.replaced_at)}` })),
+        h('span', { class: 'faint', text: `replaced ${VT.clock(before.replaced_at)}` }),
+        before.replaced_under ? h('span', { class: 'chip', text: `under ${before.replaced_under}` }) : h('span', { class: 'chip warnc', title: 'No approved requirement was named for this edit', text: 'no requirement named' })),
       changed.map(k => h('div', {}, h('div', { class: 'lbl', text: SPEC_LABEL[k] }),
         VT.diff([...show(before.spec[k]).split('\n').map(l => '-' + l), ...show(after.spec[k]).split('\n').map(l => '+' + l)]))));
   }));
 }
 
+// ── roadmap, SSOT and impact (GraphDB sync) ─────────────
+const KIND_LABEL = { slip: 'Roadmap slip', 'ssot-change': 'SSOT change', 'design-input': 'Design input not released' };
+function portfolioView(e) {
+  const sy = e.sync || { impact: [], couplings: [], consumers: [] };
+  const on = ui.sync && ui.sync.settings && ui.sync.settings.enabled;
+  const dl = (e.deliverables || []);
+  const byBind = b => sy.couplings.filter(c => c.binding === b || (b === 'run-time' && c.binding === 'both'));
+  const itemTable = list => h('div', { class: 'tw' }, h('table', {}, h('tbody', {}, list.map(c => h('tr', {},
+    h('td', { class: 'mono nowrap', text: c.id }), h('td', { class: 'nowrap', text: `${c.kind} · ${c.modes.join(', ').toLowerCase()}` }),
+    h('td', {}, h('b', { text: c.name })), h('td', { class: 'nowrap' }, h('span', { class: `sdot s-${c.released ? 'approved' : 'planned'}`, text: c.released ? 'released' : c.status || 'not released' })))))));
+  const reqs = e.requirements || [];
+  return h('div', { class: 'stack' },
+    h('div', {}, h('h3', { text: `Requirements that justify this entry (${reqs.length})` }),
+      h('p', { class: 'hint', text: 'Stamped when a requirement is approved in Design Intake: the source of record for changes to this entry, with its document and the Semantic Architecture section it rests on.' }),
+      reqs.length ? h('div', { class: 'tw' }, h('table', {}, h('tbody', {}, reqs.map(r => h('tr', {},
+        h('td', { class: 'mono nowrap', text: r.id }), h('td', {}, h('b', { text: r.title }), r.anchor ? h('div', { class: 'small muted', text: `Anchored in ${r.anchor}` }) : null),
+        h('td', { class: 'small', text: `${r.doc_title} v${r.doc_version}` }),
+        h('td', { class: 'nowrap' }, h('a', { class: 'lnk', href: `design-intake.html?x=${enc(r.extraction)}`, target: '_top', text: 'Design Intake' }))))))) :
+        h('p', { class: 'muted', text: 'No approved requirement names this entry yet.' })),
+    on ? null : h('div', { class: 'callout' }, 'GraphDB sync is off, so nothing below is current. Switch it on in ', h('b', { text: '05 · Portfolio sync' }), ' further down this page.'),
+    h('div', {}, h('h3', { text: 'Built by roadmap deliverables' }),
+      dl.length ? h('div', { class: 'chips' }, dl.map(d => h('span', { class: 'chip', text: d }))) : h('p', { class: 'muted', text: 'No deliverable named yet. Edit the spec to add the roadmap deliverables that build this entry.' })),
+    h('div', {}, h('h3', { text: `Impact flags (${sy.impact.length})` }),
+      h('p', { class: 'hint', text: 'Flags only: nothing in the roadmap, the registry or the SSOT is changed. Each new flag is also recorded in the GraphDB change log.' }),
+      sy.impact.length ? h('div', { class: 'tw' }, h('table', {}, h('tbody', {}, sy.impact.map(r => h('tr', {},
+        h('td', { class: 'nowrap' }, h('span', { class: `sdot s-${r.kind === 'slip' ? 'planned' : 'retired'}`, text: KIND_LABEL[r.kind] || r.kind })),
+        h('td', { class: 'nowrap small', text: r.target_kind }), h('td', { text: r.label })))))) : h('p', { class: 'muted', text: 'Nothing flagged.' })),
+    h('div', {}, h('h3', { text: `Run-time SSOT items it applies or enforces (${byBind('run-time').length})` }),
+      h('p', { class: 'hint', text: 'Evaluated while the entry runs, so a slip in its build delays their enforcement.' }),
+      byBind('run-time').length ? itemTable(byBind('run-time')) : h('p', { class: 'muted', text: 'None linked.' })),
+    h('div', {}, h('h3', { text: `Design-time SSOT items that guide its build (${byBind('design-time').length})` }),
+      h('p', { class: 'hint', text: 'These must be released before the build that uses them; an unreleased one is flagged once the build is due.' }),
+      byBind('design-time').length ? itemTable(byBind('design-time')) : h('p', { class: 'muted', text: 'None linked.' })),
+    h('p', { class: 'hint', text: sy.consumers.length ? `Linked through the Rules Map consumer${sy.consumers.length > 1 ? 's' : ''} ${sy.consumers.join(', ')} (approved crosswalk).` : 'No approved Rules Map consumer is matched to this entry yet, so no SSOT item is linked. Review the crosswalk in 05 · Portfolio sync.' }));
+}
+async function renderSync() {
+  const box = $('#sync'); if (!box) return;
+  const sy = ui.sync;
+  if (!sy) { box.replaceChildren(h('p', { class: 'muted', text: 'The server has no sync module.' })); return; }
+  const sig = JSON.stringify([sy.settings, sy.last, sy.crosswalk, sy.domains, ui.syncOpen]);
+  if (sig === ui.syncSig) return;
+  ui.syncSig = sig;
+  const s = sy.settings, L = sy.last || {};
+  const cell = (k, v, sub, cls) => h('div', { class: 'cellx' }, h('div', { class: 'k', text: k }), h('div', { class: `v ${cls || ''}`, text: v }), h('div', { class: 's', text: sub }));
+  const c = L.counts || {};
+  const act = async (fn, msg) => { try { await fn(); VT.toast(msg); ui.syncSig = null; refresh(); } catch (x) { VT.toast(x.message, true); } };
+  const head = h('div', { class: 'stack' },
+    h('div', { class: 'band' },
+      cell('Sync', s.enabled ? 'on' : 'off', `${s.url} · ${s.repository}`, s.enabled ? 'ok' : 'acc'),
+      cell('Last run', L.at ? VT.ago(L.at) : 'never', L.ok === false ? `failed: ${L.error}` : L.ok ? `${L.duration_ms} ms` : '', L.ok === false ? 'acc' : ''),
+      cell('Slipped deliverables', c.slipped_deliverables ?? '—', `of ${c.deliverables ?? '—'} on the roadmap`, c.slipped_deliverables ? 'acc' : ''),
+      cell('Impact flags', c.impact_records ?? '—', 'components, SSOT items, packages, tracks, services', c.impact_records ? 'acc' : ''),
+      cell('SSOT items', c.ssot_items ?? '—', `${c.ssot_consumers ?? '—'} Rules Map consumers`),
+      cell('Crosswalk', `${sy.crosswalk.approved} approved`, `${sy.crosswalk.proposed} proposed · ${sy.crosswalk.rejected} rejected`, sy.crosswalk.proposed ? 'acc' : '')),
+    h('div', { class: 'row' },
+      h('button', { class: `btn sm${s.enabled ? '' : ' pri'}`, text: s.enabled ? 'Switch sync off' : 'Switch sync on', onclick: () => act(() => VT.put('sync/settings', { enabled: !s.enabled }), s.enabled ? 'Sync off' : 'Sync on') }),
+      h('button', { class: 'btn sm', text: 'Sync now', onclick: () => act(() => VT.post('sync/run', { force: true }), 'Synced') }),
+      h('button', { class: 'btn sm', text: 'GraphDB…', onclick: async () => {
+        const r = await VT.modal('GraphDB connection', [
+          h('div', { class: 'form2' }, h('div', { class: 'fld' }, h('label', { text: 'GraphDB URL' }), h('input', { name: 'url', value: s.url })),
+            h('div', { class: 'fld' }, h('label', { text: 'Repository' }), h('input', { name: 'repository', value: s.repository }))),
+          h('div', { class: 'form2' }, h('div', { class: 'fld' }, h('label', { text: 'Check every (seconds)' }), h('input', { name: 'interval', type: 'number', min: 10, value: s.interval })),
+            h('div', { class: 'fld' }, h('label', { text: 'Flag unreleased design inputs this many weeks ahead' }), h('input', { name: 'readiness_weeks', type: 'number', min: 0, max: 26, value: s.readiness_weeks })))],
+          'Save', form => VT.put('sync/settings', Object.fromEntries(new FormData(form))));
+        if (r) { VT.toast('Saved'); ui.syncSig = null; refresh(); } } }),
+      h('button', { class: 'btn sm', text: 'Write ontology 0.3.0', title: 'Adds the SSOT item, coupling and impact terms to the delivery roadmap ontology in GraphDB', onclick: () => act(() => VT.post('sync/ontology', {}), 'Ontology 0.3.0 written') }),
+      h('span', { class: 'spacer' }),
+      h('button', { class: 'lnk', text: ui.syncOpen ? 'Hide crosswalk' : 'Review crosswalk', onclick: () => { ui.syncOpen = !ui.syncOpen; ui.syncSig = null; renderSync(); } })),
+    h('p', { class: 'hint', text: 'Writes the registry graph on every edit and checks the roadmap and the SSOT Rules Map in GraphDB on the interval above. Slips, SSOT changes and unreleased design-time inputs are flagged in the impact graph and the change log; no other system\'s dates are changed.' }));
+  if (!ui.syncOpen) { box.replaceChildren(head); return; }
+  const [cw, dm] = await Promise.all([VT.get('sync/consumers'), VT.get('sync/domains')]);
+  const names = Object.fromEntries(ui.entries.map(x => [x.id, x.name]));
+  const pick = (cur) => h('select', { name: 'components', multiple: true, size: 10 }, ui.entries.map(x => h('option', { value: x.id, selected: cur.includes(x.id) || null, text: `${x.code} · ${x.name}` })));
+  const rows = Object.entries(cw.consumers).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+  const cwTable = h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, ['Rules Map consumer', 'Registry components', 'Match', 'Status', ''].map(t => h('th', { text: t })))),
+    h('tbody', {}, rows.map(([id, c]) => h('tr', {},
+      h('td', {}, h('b', { class: 'mono', text: id }), ' ', c.name || '', c.note ? h('div', { class: 'small muted', text: c.note }) : null),
+      h('td', { text: (c.components || []).map(x => names[x] || x).join(', ') || '—' }),
+      h('td', { class: 'nowrap', text: c.match || 'close' }),
+      h('td', { class: 'nowrap' }, h('span', { class: `sdot s-${c.status === 'approved' ? 'approved' : c.status === 'rejected' ? 'retired' : 'planned'}`, text: c.status })),
+      h('td', { class: 'nowrap' },
+        h('button', { class: 'lnk', text: 'Edit', onclick: async () => { const r = await VT.modal(`${id} ${c.name || ''}`, [h('div', { class: 'fld' }, h('label', { text: 'Registry components' }), pick(c.components || []), h('div', { class: 'hint', text: 'Cmd/Ctrl-click to pick several. Saving approves the match.' }))], 'Approve', form => VT.post(`sync/consumers/${enc(id)}/approve`, { components: new FormData(form).getAll('components') })); if (r) { ui.syncSig = null; refresh(); } } }),
+        ' ', c.status !== 'approved' && (c.components || []).length ? h('button', { class: 'lnk', text: 'Approve', onclick: () => act(() => VT.post(`sync/consumers/${enc(id)}/approve`, {}), `${id} approved`) }) : null,
+        ' ', c.status !== 'rejected' ? h('button', { class: 'lnk', text: 'Reject', onclick: () => act(() => VT.post(`sync/consumers/${enc(id)}/reject`, {}), `${id} rejected`) }) : null))))));
+  const hol = Object.entries(dm.holons);
+  const domTable = h('div', { class: 'tw' }, h('table', {}, h('thead', {}, h('tr', {}, ['SSOT holon', 'Enterprise service domains', 'Status', ''].map(t => h('th', { text: t })))),
+    h('tbody', {}, hol.map(([k, v]) => h('tr', {},
+      h('td', {}, h('b', { text: k }), v.note ? h('div', { class: 'small muted', text: v.note }) : null),
+      h('td', { class: 'mono', text: (v.domains || []).join(', ') || '—' }),
+      h('td', {}, h('span', { class: `sdot s-${v.status === 'approved' ? 'approved' : v.status === 'rejected' ? 'retired' : 'planned'}`, text: v.status })),
+      h('td', { class: 'nowrap' },
+        h('button', { class: 'lnk', text: 'Edit', onclick: async () => { const r = await VT.modal(k, [h('div', { class: 'fld' }, h('label', { text: 'Service domains (comma-separated)' }), h('input', { name: 'domains', value: (v.domains || []).join(', ') }), h('div', { class: 'hint', text: 'The domain part of a service graph IRI, e.g. domain-pricing. Saving approves the link.' }))], 'Approve', form => VT.post(`sync/domains/${enc(k)}/approve`, { domains: String(new FormData(form).get('domains')).split(',').map(x => x.trim()).filter(Boolean) })); if (r) { ui.syncSig = null; refresh(); } } }),
+        ' ', v.status !== 'approved' && (v.domains || []).length ? h('button', { class: 'lnk', text: 'Approve', onclick: () => act(() => VT.post(`sync/domains/${enc(k)}/approve`, {}), 'Approved') }) : null,
+        ' ', v.status !== 'rejected' ? h('button', { class: 'lnk', text: 'Reject', onclick: () => act(() => VT.post(`sync/domains/${enc(k)}/reject`, {}), 'Rejected') }) : null))))));
+  box.replaceChildren(head,
+    h('h3', { text: 'Rules Map consumers → registry components' }),
+    h('p', { class: 'hint', text: 'The SSOT Rules Map names its own microservices (MS) and agents (AG). Only approved rows link SSOT rules, constraints and calcs to registry entries; proposals were drafted from names and purposes.' }),
+    cwTable,
+    h('h3', { text: 'SSOT holons → enterprise service domains' }),
+    h('p', { class: 'hint', text: 'Carries impact on run-time SSOT items to the enterprise services in those domains. A holon key matches any item whose holon names it.' }),
+    domTable);
+}
 function depsView(e) {
   const item = x => h('button', { class: 'entry', onclick: () => selectEntry(x.id) },
     h('span', { class: `code t-${x.type}`, text: x.code }),

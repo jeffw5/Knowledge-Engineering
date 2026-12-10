@@ -10,6 +10,9 @@ approves it:
                           same name exists, a link to it), and a consumer in the SSOT Rules Map
   calculation           → an "SSOT calculation" entry in the Agent Registry and a calc in the Rules Map
   rule, constraint      → an item in the Rules Map
+  requirement           → the source of record for a change: approving it stamps its ID on every Agent
+                          Registry entry it names in `affects`, so each registry change traces back to an
+                          approved requirement, its document and the Semantic Architecture section it rests on
 
 The approved SSOT items, consumers and links make up the pre-load overlay (see ssot.py), which the
 Virtual Team publishes to the KE Workbench's Rules Map.
@@ -30,10 +33,10 @@ from typing import Callable
 from .registry import GROUPS, TYPES, CatalogRegistry, RegistryError, _atomic_write
 from .ssot import CALC_DOMAINS, FUNCTIONS, LIFECYCLES, PRELOAD_STATUS, RULE_TYPES, empty_overlay
 
-KINDS = ["agent", "microservice", "calculation", "rule", "constraint"]
+KINDS = ["agent", "microservice", "calculation", "rule", "constraint", "requirement"]
 STAGES = ["inbound", "processing", "outbound", "common"]
 ITEM_STATUSES = ["pending", "approved", "rejected"]
-APPLY_ORDER = {"rule": 0, "constraint": 1, "calculation": 2, "microservice": 3, "agent": 4}
+APPLY_ORDER = {"rule": 0, "constraint": 1, "calculation": 2, "microservice": 3, "agent": 4, "requirement": 5}
 TIER_LABEL = {"inbound": "inbound tier", "processing": "processing tier", "outbound": "outbound tier",
               "common": "common layer (all tiers)"}
 RULE_ID = re.compile(r"^[A-Z][A-Z0-9]{1,4}-\d{2,3}$")
@@ -52,6 +55,9 @@ FIELDS = {
     "rule": {"domain": 120, "sub": 300, "rule_type": 60, "source_authority": 400, "jurisdiction": 120,
              "trigger": 600, "logic": 3000, "precedence": 800, "lifecycle": 40, "holon": 200, "functions": [],
              "related": [], "owner": 120, "notes": 1500},
+    "requirement": {"statement": 3000, "rationale": 2000, "anchor": 600, "acceptance": 3000, "affects": [],
+                    "origin": 1500, "priority": 40, "req_status": 60, "artifacts": [], "change_request": 300,
+                    "related": []},
     "constraint": {"domain": 120, "applies_to": 300, "enforcement_point": 600, "logic": 3000,
                    "compiled_form": 600, "on_violation": 400, "precedence": 800, "lifecycle": 40,
                    "functions": [], "related": [], "owner": 120, "notes": 1500},
@@ -156,6 +162,15 @@ EXTRACT_TOOL = {
                     "applies_to": {"type": "string"}, "enforcement_point": {"type": "string"},
                     "compiled_form": {"type": "string"}, "on_violation": {"type": "string"},
                     "owner": {"type": "string"}, "notes": {"type": "string"},
+                    "statement": {"type": "string", "description": "Requirements: the shall-statement."},
+                    "rationale": {"type": "string"},
+                    "anchor": {"type": "string", "description": "Requirements: the Semantic Architecture section(s) it rests on, e.g. §16.12."},
+                    "affects": {"type": "array", "items": {"type": "string"},
+                                "description": "Requirements: names or IDs of Agent Registry entries whose change it justifies."},
+                    "origin": {"type": "string", "description": "Requirements: who asked for it, when, and in what words."},
+                    "priority": {"type": "string"}, "req_status": {"type": "string"},
+                    "artifacts": {"type": "array", "items": {"type": "string"}, "description": "Requirements: files, graphs or tools that implement it."},
+                    "change_request": {"type": "string", "description": "Requirements: the architecture change request it needs, if the architecture does not yet cover it."},
                 }}},
         },
     },
@@ -169,6 +184,7 @@ Kinds:
 - calculation: a formula with named inputs, unit and window — including every measure (KPI, rate, score, index).
 - rule: a policy, governance statement or decision procedure (logic) that decides allow, change or hold.
 - constraint: a condition a value or structure must satisfy (usually compiled to SHACL or checked at a gate).
+- requirement: a numbered requirement (shall-statement) that justifies a change; record its anchor in the Semantic Architecture, the registry entries it affects, its acceptance criteria and its origin.
 
 Record everything the document specifies, even when there are many items; do not summarise a table into one item.
 Use the document's own identifiers in `ref` and its own wording for statements and formulas.
@@ -360,7 +376,14 @@ class IntakeStore:
 
     # ------------------------------------------------------------ matching
     def _match(self, d: dict, data: dict) -> dict | None:
-        """An existing thing this proposal is the same as: a registry entry, or an SSOT item."""
+        """An existing thing this proposal is the same as: a registry entry, an SSOT item, or an approved requirement."""
+        if d["kind"] == "requirement":
+            for x in data["extractions"].values():
+                for it in x.get("items", []):
+                    if it["status"] == "approved" and it["data"]["kind"] == "requirement" and d.get("ref") \
+                            and it["data"].get("ref") == d["ref"]:
+                        return {"kind": "intake", "id": d["ref"], "name": it["data"]["name"], "uid": f"{x['id']}:{it['iid']}"}
+            return None
         if d["kind"] in ("agent", "microservice", "calculation"):
             want = {norm(d["name"])} | ({norm(f"{d['ref']} {d['name']}")} if d.get("ref") else set())
             for e in self.catalog.list():
@@ -426,6 +449,13 @@ class IntakeStore:
             data = self._load()
             x, it = self._item(data, xid, iid)
             was = it["status"]
+            if was == "approved" and it["data"]["kind"] == "requirement":
+                for eid in it.get("targets") or []:
+                    try:
+                        self.catalog.remove_requirement(eid, it["data"].get("ref") or it["data"]["key"], x["id"])
+                    except RegistryError:
+                        pass
+                it["targets"] = []
             it.update(status="pending", decided_at=None)
             it["match"] = self._match(it["data"], data)
             self._save(data)
@@ -452,6 +482,9 @@ class IntakeStore:
                 elif not it.get("ssot_id") or it.get("linked"):
                     it["ssot_id"] = self._allocate(d, data)
                     it["linked"] = False
+            if d["kind"] == "requirement":
+                it["targets"], missing = self._stamp_requirement(x, it)
+                it["note"] = (f"not in the registry: {', '.join(missing)}" if missing else it.get("note", ""))[:300]
             if d["kind"] in ("agent", "microservice", "calculation"):
                 it["target"] = self._to_registry(x, it, data, match)
             if d["kind"] in ("agent", "microservice"):
@@ -463,7 +496,8 @@ class IntakeStore:
                     cons[it["target"]] = f"{'AG' if k == 'ag' else 'MS'}-S{seq[k]:02d}"
             it.update(status="approved", decided_at=_now())
             self._save(data)
-        what = (f"→ registry {it['target']}" if it.get("target") else "") + (f" → SSOT {it['ssot_id']}" if it.get("ssot_id") else "")
+        what = (f"→ registry {it['target']}" if it.get("target") else "") + (f" → SSOT {it['ssot_id']}" if it.get("ssot_id") else "") \
+            + (f" → stamped on {len(it.get('targets') or [])} registry entries" if d["kind"] == "requirement" else "")
         self._emit("intake.approve", x["doc_id"], f"Approved {d['kind']} {d['name']} from {x['doc_title']} {what}".strip())
         return it
 
@@ -481,6 +515,26 @@ class IntakeStore:
         return {"approved": done, "failed": failed}
 
     # ------------------------------------------------------------ applying
+    def _stamp_requirement(self, x: dict, it: dict) -> tuple[list[str], list[str]]:
+        """Record an approved requirement on each registry entry it affects: the source of record for the change."""
+        d = it["data"]
+        entries = self.catalog.list()
+        stamped, missing = [], []
+        for tok in d.get("affects", []):
+            hit = next((e["id"] for e in entries if e["id"] == tok or norm(e["name"]) == norm(tok)), None)
+            if not hit:
+                missing.append(tok)
+                continue
+            self.catalog.add_requirement(hit, {"id": d.get("ref") or d["key"], "title": d["name"],
+                                               "doc_id": x["doc_id"], "doc_title": x["doc_title"],
+                                               "doc_version": x["doc_version"], "extraction": x["id"], "item": it["iid"],
+                                               "anchor": d.get("anchor", ""), "approved_at": _now()})
+            stamped.append(hit)
+        return list(dict.fromkeys(stamped)), missing
+
+    def requirements_for_entry(self, eid: str) -> list[dict]:
+        return list((self.catalog.get(eid).get("requirements") or []))
+
     def _allocate(self, d: dict, data: dict) -> str:
         taken = {it.get("ssot_id") for x in data["extractions"].values() for it in x.get("items", []) if it.get("ssot_id")}
         idx = self.ssot_index() or {}

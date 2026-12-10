@@ -5,9 +5,9 @@ const enc = encodeURIComponent;
 const ui = { view: null, lib: null, env: null, xid: VT.params.get('x'), x: null, xsig: null, open: null,
   kind: '', status: 'pending', q: '', extractSig: null, pubSig: null };
 
-const KIND_LABEL = { agent: 'Agent', microservice: 'Microservice', calculation: 'Calculation', rule: 'Rule', constraint: 'Constraint' };
-const KIND_CLASS = { agent: 't-agent', microservice: 't-microservice', calculation: 't-calculation', rule: 't-rule', constraint: 't-constraint' };
-const KIND_CODE = { agent: 'AG', microservice: 'MS', calculation: 'CA', rule: 'RU', constraint: 'CO' };
+const KIND_LABEL = { agent: 'Agent', microservice: 'Microservice', calculation: 'Calculation', rule: 'Rule', constraint: 'Constraint', requirement: 'Requirement' };
+const KIND_CLASS = { agent: 't-agent', microservice: 't-microservice', calculation: 't-calculation', rule: 't-rule', constraint: 't-constraint', requirement: 't-foundation' };
+const KIND_CODE = { agent: 'AG', microservice: 'MS', calculation: 'CA', rule: 'RU', constraint: 'CO', requirement: 'RQ' };
 // Editable fields per kind: [field, label, 'text' | 'area' | 'list' | 'bool' | 'select:<list>']
 const COMMON_F = [['name', 'Name', 'text'], ['ref', 'Document ID', 'text'], ['stage', 'Stage', 'select:stages'],
   ['description', 'Description', 'area'], ['source_ref', 'Where in the document', 'text'], ['phase', 'Build phase', 'text']];
@@ -34,8 +34,13 @@ const FIELDS = {
     ['on_violation', 'On violation', 'text'], ['domain', 'Domain', 'text'], ['lifecycle', 'Lifecycle', 'select:lifecycles'],
     ['functions', 'SSOT functions', 'list'], ['owner', 'Owner', 'text'], ['related', 'Source rules / tested by', 'list'],
     ['notes', 'Notes', 'area']],
+  requirement: [['statement', 'Requirement', 'area'], ['rationale', 'Rationale', 'area'],
+    ['anchor', 'Anchored in (Semantic Architecture)', 'text'], ['acceptance', 'Acceptance criteria', 'area'],
+    ['affects', 'Registry entries it justifies', 'list'], ['origin', 'Origin (who asked, when, in what words)', 'area'],
+    ['priority', 'Priority', 'text'], ['req_status', 'Status', 'text'], ['artifacts', 'Implemented in', 'list'],
+    ['change_request', 'Architecture change request', 'text'], ['related', 'Related requirements', 'list']],
 };
-const DOC_CATS = ['Design', 'Architecture', 'Specification', 'Roadmap & plans', 'Standards & governance', 'Reference'];
+const DOC_CATS = ['Design', 'Requirements', 'Architecture', 'Specification', 'Roadmap & plans', 'Standards & governance', 'Reference'];
 
 $('#uploadBtn').addEventListener('click', uploadAndExtract);
 
@@ -195,6 +200,14 @@ function visible() {
 }
 
 function linkCell(it) {
+  if (it.status === 'approved' && it.data.kind === 'requirement') {
+    const t = it.targets || [];
+    return h('span', { class: 'small', title: t.join(', ') }, t.length ? `stamped on ${t.length} registry entr${t.length > 1 ? 'ies' : 'y'}` : 'recorded (no registry entry)');
+  }
+  if (it.status === 'pending' && it.data.kind === 'requirement' && !it.match) {
+    const n = (it.data.affects || []).length;
+    return h('span', { class: 'faint small', text: n ? `justifies ${n} registry entr${n > 1 ? 'ies' : 'y'}` : 'record only' });
+  }
   if (it.status === 'approved') {
     return h('span', { class: 'small' },
       it.target ? h('a', { class: 'lnk', href: `agent-registry.html?entry=${enc(it.target)}`, target: '_top', text: it.target }) : null,

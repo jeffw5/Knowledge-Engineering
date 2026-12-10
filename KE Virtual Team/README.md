@@ -86,6 +86,21 @@ Approved links publish with the SSOT pre-load. In the Rules Map, the authorities
 
 **Rebuild proposals** keeps your decisions. See *SSOT Crosswalk — Design* in the library.
 
+### Requirements lineage
+
+Every change to the registry, the SSOT pre-load or the roadmap links is justified by a requirement anchored in *Semantic Architecture v7.1*.
+
+- Design Intake has a sixth kind, **requirement**, and the Document Library a **Requirements** category.
+- Approving a requirement stamps it on the registry entries it names (Agent Registry → entry → *Requirements & roadmap*); reopening it removes the stamps.
+- A spec edit can name the requirement it carries out (*Justified by requirement*); the spec history records it, or that none was named.
+- Where v7.1 does not cover a requirement, the requirement names a change request for v7.2. Change requests are loaded as requirement items of their own document.
+
+`python3 -m ke_fabric.importer requirements --architecture "../KE Workbench/docs/Semantic_Architecture_v7.1.pdf"` loads *SKL Delivery Portfolio, Registry and SSOT Lineage — Requirements v1.0* (23 requirements, written from the requests of 9 and 10 Dec 2026), *Semantic Architecture v7.1 — Change Requests for v7.2* (CR-01 to CR-10), *KE Virtual Team — Design* v3 and v7.1 itself. The requirements arrive pending; approve them in Design Intake. Source: `ke_fabric/seed/requirements_2026_12.py`.
+
+### Portfolio sync (GraphDB)
+
+Agent Registry → *05 · Portfolio sync* keeps the registry, the SSOT couplings, the roadmap and the enterprise services in step through GraphDB (`value-kb`). Off until switched on; settings in `registry/graphdb.json`. Each system writes only its own graph; slips, SSOT changes and unreleased design-time inputs are flagged, never applied. See *KE Virtual Team — Design* §11.
+
 ### Version control
 
 - **Virtual Team prompts.** Every edit or adopted patch is a new version. Runs record the versions they used.
@@ -93,7 +108,8 @@ Approved links publish with the SSOT pre-load. In the Rules Map, the authorities
 - **Documents.** Every upload is a new version. All versions stay readable.
 - **Change log.** Every change is appended to `registry/changelog.jsonl`.
 - **Releases.** A release pins the exact version of every prompt, entry and document in `releases/<version>/manifest.json`. It also lists the changes and regenerates the **KE Virtual Team Workbench release notes**: a new version in the library, plus `RELEASE_NOTES.md` here.
-- **Git.** Releases can commit this folder and tag it as `vt-v<version>`. It never commits files outside this folder. Push with your usual Git client.
+- **Git.** Releases can commit this folder and tag it as `vt-v<version>`. It never commits files outside this folder. Push with your usual Git client. *As of 10 Dec 2026 the folder is not a Git working copy, so this step is unavailable until it is.*
+- **Superseded files.** As in the KE Workbench, a release that changes code or interface keeps the replaced copies in `legacy/<previous version>/` (2.2.0 → 2.3.0 is the first).
 
 The first start seeds the library and cuts release **1.0.0**. The history before that (0.1.0, 0.2.0) is recorded too.
 

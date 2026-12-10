@@ -1,6 +1,7 @@
 """Load portfolios and reference documents into a KE Virtual Team workbench folder.
 
     python3 -m ke_fabric.importer semantic-services [--home .]
+    python3 -m ke_fabric.importer requirements [--architecture Semantic_Architecture_v7.1.pdf] [--home .]
     python3 -m ke_fabric.importer doc FILE --title "..." --category Architecture [--summary "..."] [--home .]
 
 Both are additive and idempotent: entries that already exist (by name) and documents whose
@@ -136,6 +137,49 @@ def import_designs(home: Path, folder: Path) -> list[dict]:
     return out
 
 
+def import_requirements(home: Path, architecture: Path | None = None) -> list[dict]:
+    """Load the December 2026 requirements, the v7.2 change requests and the KE Virtual Team design v3.
+
+    The requirements and change requests are queued in Design Intake as pending proposals: a person approves them,
+    and approving a requirement stamps it on the registry entries it names. Semantic Architecture v7.1, when given,
+    is added to the library as the anchor every requirement names.
+    """
+    from .intake import IntakeStore
+    from .seed import requirements_2026_12 as R
+
+    home = Path(home)
+    log = ChangeLog(home / "registry" / "changelog.jsonl")
+    AgentRegistry(home / "registry")
+    catalog = CatalogRegistry(home / "registry", on_change=log.add)
+    lib = DocLibrary(home / "docs", on_change=log.add)
+    intake = IntakeStore(home / "intake", catalog, on_change=log.add)
+    out = []
+    if architecture:
+        res = import_document(home, Path(architecture), R.ANCHOR_DOC, "Architecture",
+                              "The master architecture: the semantic knowledge layer, its services, governance, SUDA holons "
+                              "and delivery. Every requirement names the sections it rests on.",
+                              "KE Architecture", "approved", "Semantic Architecture v7.1 (6 Dec 2026)")
+        out.append({"title": R.ANCHOR_DOC, **res})
+    design = R.HERE / "KE_Virtual_Team_Design_v3.md"
+    if design.exists():
+        res = import_document(home, design, "KE Virtual Team — Design", "Design",
+                              note="Version 3: requirements lineage, GraphDB portfolio sync, versioning rule (REQ-LIN-04)")
+        out.append({"title": "KE Virtual Team — Design", **res})
+    for path, title, category, summary, extraction in R.docs():
+        did = _doc_id(import_document(home, path, title, category, summary, "Jeffrey Wallk", "draft",
+                                      "Written 10 Dec 2026 from the requests of 9 and 10 Dec 2026"))
+        doc = lib.get(did)
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        version = next(v["version"] for v in doc["versions"] if v["sha256"] == sha)
+        if any(x["doc_id"] == did and x["doc_version"] == version and x["status"] == "done" for x in intake.list()):
+            out.append({"title": title, "doc_id": did, "skipped": "already extracted"})
+            continue
+        xid = intake.begin(doc, version, lib.path(did, version)[1]["filename"], "claude-chat")
+        x = intake.finish(xid, {**extraction(), "model": "claude (chat, from the conversation of 9-10 Dec 2026)"})
+        out.append({"title": title, "doc_id": did, "extraction": xid, "items": len(x["items"]), "problems": x["error"]})
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ke_fabric.importer")
     ap.add_argument("--home", type=Path, default=Path("."), help="the KE Virtual Team folder")
@@ -150,7 +194,13 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--status", default="draft", choices=["draft", "approved", "superseded"])
     g = sub.add_parser("designs", help="add the Dec 2026 design PDFs and queue their extractions for review")
     g.add_argument("folder", type=Path, help="folder holding the four PDFs")
+    q = sub.add_parser("requirements", help="add the Dec 2026 requirements and v7.2 change requests and queue them for review")
+    q.add_argument("--architecture", type=Path, help="Semantic_Architecture_v7.1.pdf, to add as the anchor")
     args = ap.parse_args(argv)
+    if args.cmd == "requirements":
+        for r in import_requirements(args.home, args.architecture):
+            print(r)
+        return 0
     if args.cmd == "designs":
         for r in import_designs(args.home, args.folder):
             print(r)

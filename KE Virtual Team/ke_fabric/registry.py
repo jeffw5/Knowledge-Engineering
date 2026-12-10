@@ -268,6 +268,15 @@ class CatalogRegistry:
                 if len(val) > limit:
                     raise RegistryError(f"{k} is longer than {limit} characters")
                 out[k] = val
+        if "deliverables" in fields:
+            ds = fields["deliverables"] or []
+            if isinstance(ds, str):
+                ds = [d.strip() for d in re.split(r"[,\s]+", ds) if d.strip()]
+            ds = list(dict.fromkeys(str(d).strip() for d in ds))
+            for d in ds:
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.\-]{0,23}", d):
+                    raise RegistryError(f"{d!r} is not a roadmap deliverable ID")
+            out["deliverables"] = ds
         if "depends_on" in fields:
             deps = fields["depends_on"] or []
             if isinstance(deps, str):
@@ -378,26 +387,62 @@ class CatalogRegistry:
             if meta.get("code") == "":
                 meta.pop("code")
             changed = [k for k in self.SPEC_FIELDS if k in meta and meta[k] != e.get(k)]
+            why = str(fields.get("change_requirement") or "").strip()[:40]
             if changed:
                 e.setdefault("spec_history", []).append({
                     "revision": e.get("spec_revision", 1), "replaced_at": _now(),
-                    "spec": {k: e.get(k) for k in self.SPEC_FIELDS}})
+                    "spec": {k: e.get(k) for k in self.SPEC_FIELDS},
+                    **({"replaced_under": why} if why else {})})
                 e["spec_revision"] = e.get("spec_revision", 1) + 1
             status_changed = "status" in meta and meta["status"] != e["status"]
             phase_changed = "phase" in meta and meta["phase"] != e.get("phase", "")
+            links_changed = "deliverables" in meta and meta["deliverables"] != e.get("deliverables", [])
             e.update(meta)
             e["updated_at"] = _now()
             self._save(data)
         if changed:
-            self._emit("entry.update", eid, f"{e['name']} spec revision {e['spec_revision']} ({', '.join(changed)})",
-                       revision=e["spec_revision"])
+            self._emit("entry.update", eid, f"{e['name']} spec revision {e['spec_revision']} ({', '.join(changed)})"
+                       + (f" under {why}" if why else " (no requirement named)"), revision=e["spec_revision"],
+                       requirement=why or None)
         if status_changed:
             self._emit("entry.status", eid, f"{e['name']} is now {e['status']}")
         if phase_changed:
             self._emit("entry.status", eid, f"{e['name']} moved to {e['phase'] or 'no phase'}")
         if "current_version" in fields:
             self._emit("entry.current", eid, f"{e['name']} current version set to v{e['current_version']}")
+        if links_changed:
+            self._emit("entry.links", eid, f"{e['name']} is built by {', '.join(e['deliverables']) or 'no roadmap deliverable'}")
         return e
+
+    def add_requirement(self, eid: str, req: dict) -> dict:
+        """Stamp an approved requirement on an entry (Design Intake). One stamp per requirement ID; a newer
+        document version replaces the older stamp. Requirements are lineage, not specification: no spec revision."""
+        with self._lock:
+            data = self._load()
+            e = data["entries"].get(eid)
+            if e is None:
+                raise RegistryError(f"no registry entry {eid!r}")
+            reqs = [r for r in e.get("requirements") or [] if r.get("id") != req["id"]]
+            reqs.append(req)
+            e["requirements"] = sorted(reqs, key=lambda r: r["id"])
+            e["updated_at"] = _now()
+            self._save(data)
+        self._emit("entry.requirement", eid, f"{e['name']} is justified by {req['id']} ({req.get('doc_title', '')} v{req.get('doc_version', '')})")
+        return e
+
+    def remove_requirement(self, eid: str, rid: str, extraction: str | None = None) -> None:
+        with self._lock:
+            data = self._load()
+            e = data["entries"].get(eid)
+            if e is None:
+                raise RegistryError(f"no registry entry {eid!r}")
+            before = e.get("requirements") or []
+            e["requirements"] = [r for r in before if not (r.get("id") == rid and (extraction is None or r.get("extraction") == extraction))]
+            if len(e["requirements"]) == len(before):
+                return
+            e["updated_at"] = _now()
+            self._save(data)
+        self._emit("entry.requirement", eid, f"{e['name']}: requirement {rid} withdrawn")
 
     def link_run(self, eid: str, run_id: str) -> None:
         with self._lock:

@@ -106,6 +106,23 @@ REFS = [
 ]
 
 
+# each member's own HTML pages: (label, repo path, online url or None); the first is opened from the navigator
+HTML_PAGES = {
+    'sem': [('Semantic Architecture Explorer', 'Semantic Architecture/Semantic Architecture Explorer.html', ONLINE['sa_explorer']),
+            ('Semantic Architecture Walkthrough', 'Semantic Architecture/Semantic Architecture Walkthrough.html', ONLINE['sa_walk'])],
+    'req': [('RE Workbench', 'KE Requirements/RE Workbench/index.html', None),
+            ('REG explorer', 'KE Requirements/RE Workbench/tools/reg-explorer.html', None),
+            ('Traceability', 'KE Requirements/RE Workbench/tools/trace.html', None)],
+    'gov': [('SSOT Dashboard prototype', 'Semantic Architecture/Governance SSOT/SSOT_Dashboard_Prototype.html', None)],
+    'tom': [('TOM working demo 1.5', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
+            ('TOM Part 3 working demo 1.5', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html', None)],
+    'era': [('Virtual Team workbench', 'KE Realization/index.html', None),
+            ('Agent registry', 'KE Realization/tools/agent-registry.html', None),
+            ('Run console', 'KE Realization/tools/run-console.html', None)],
+}
+WORKBENCH = {'KE Requirements/RE Workbench/index.html', 'KE Realization/index.html'}
+
+
 def href(path):
     return '../' + '/'.join(quote(p) for p in path.split('/'))
 
@@ -113,11 +130,12 @@ def href(path):
 refs = [{'m': m, 'title': t, 'kind': k, 'path': p, 'href': href(p) if p else None, 'url': u} for m, t, k, p, u in REFS]
 versions = [{'m': m, 'doc': d, 'cur': c, 'date': dt, 'prev': p, 'pdate': pd} for m, d, c, dt, p, pd in VERSIONS]
 for mb in MEMBERS:
+    mb['html'] = [{'label': l, 'path': p, 'href': href(p), 'url': u, 'wb': p in WORKBENCH} for l, p, u in HTML_PAGES[mb['key']]]
     cl = next((c for c in members_cl if c['name'] == mb['cl']), {'items': []})
     mb['items'] = cl['items']
 
 data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions, 'online': ONLINE,
-        'repo_paths': sorted({r['path'] for r in refs if r['path']})}
+        'repo_paths': sorted({r['path'] for r in refs if r['path']} | {p for v in HTML_PAGES.values() for _, p, _ in v})}
 model = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 m = re.search(r'Version (\d+\.\d+)', sae['title'])
 version = m.group(1) if m else '?'

@@ -27,7 +27,7 @@ html,body{height:100%}
 body{font-size:14.5px;overflow:hidden;-webkit-font-smoothing:antialiased}
 
 /* ---- KE Workbench shell ---- */
-.wb{display:grid;grid-template-columns:var(--sb-w,268px) minmax(0,1fr);height:100vh;height:100dvh}
+.wb{display:grid;grid-template-columns:var(--sb-w,288px) minmax(0,1fr);height:100vh;height:100dvh}
 .wb.collapsed{--sb-w:56px}
 .wb-sb{position:relative;background:var(--ke-surface);border-right:1px solid var(--ke-line);display:flex;flex-direction:column;min-width:0;overflow:hidden;font-size:13px;line-height:1.45}
 .wb-grip{position:absolute;top:0;right:-3px;bottom:0;width:8px;cursor:col-resize;z-index:6;touch-action:none}
@@ -53,6 +53,18 @@ body.resizing{cursor:col-resize;user-select:none}
 .wb-nm{flex:1;overflow:hidden;text-overflow:ellipsis}
 .wb-dot{width:7px;height:7px;border-radius:2px;flex:none}
 .wb-cnt{font:700 9.5px/1 var(--ke-mono);color:var(--ke-faint);flex:none}
+.wb-row{display:flex;align-items:center;gap:2px}
+.wb-row .wb-item{flex:1;min-width:0}
+.wb-ext{width:24px;height:24px;flex:none;border-radius:5px;display:grid;place-items:center;color:var(--ke-faint);text-decoration:none}
+.wb-ext:hover,.wb-ext:focus-visible{background:var(--ke-band);color:var(--ke-accent)}
+.wb-ext svg{width:13px;height:13px}
+.collapsed .wb-ext{display:none}
+.hpages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 18px}
+.hpages .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--ink);text-decoration:none}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.hbtn svg{width:12px;height:12px}
+.hbtn small{color:var(--muted);font-size:11px}
 .collapsed .wb-bx,.collapsed .wb-eye,.collapsed .wb-nm,.collapsed .wb-dot,.collapsed .wb-cnt{display:none}
 .collapsed .wb-item{justify-content:center;padding:6px 0}
 .collapsed .wb-grp{margin-top:10px;padding-top:10px;border-top:1px solid var(--ke-line-soft)}
@@ -329,6 +341,15 @@ function refLinks(r){
   if(r.url)h+=(h?'<br>':'')+'<a href="'+r.url+'" target="_blank" rel="noopener">Open online</a>';
   return '<span class="acts">'+h+'</span>';
 }
+var EXT='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13H3V4.5h3.5"/></svg>';
+function htmlTarget(h){return LOCAL?h.href:(h.url||null)}
+function htmlPagesRow(m){
+  var h='<div class="hpages"><span class="k">HTML pages</span>';
+  m.html.forEach(function(x){var t=htmlTarget(x);
+    if(t)h+='<a class="hbtn" href="'+t+'" target="_blank" rel="noopener" title="'+esc(x.path)+'">'+esc(x.label)+EXT+(x.wb&&LOCAL?' <small>needs proxy.py</small>':'')+'</a>';
+    else h+='<span class="hbtn" title="Opens from the repository copy of this page">'+esc(x.label)+' <span class="path">'+esc(x.path)+'</span><button class="cp" data-copy="'+esc(x.path)+'">Copy path</button></span>'});
+  return h+'</div>';
+}
 function refsTable(list,showMember){
   var h='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr>'+(showMember?'<th>Architecture</th>':'')+'<th>Document</th><th>Kind</th><th>Where</th></tr></thead><tbody>';
   list.forEach(function(r){var m=r.m==='sae'?null:mbByKey(r.m);
@@ -479,6 +500,7 @@ function pMember(m){
   var adopt=rowStarting(tables(sec('13'))[0],m.ad),ad=rowDict(adopt),od=rowDict(own);
   var vers=D.versions.filter(function(v){return v.m===m.key});
   var h='<div class="eyebrow">Architecture · '+m.code+'</div><div class="mhead"><span class="bar" style="background:'+m.col+'"></span><h1 class="page" style="margin:0">'+esc(s?s.title.replace(/^5\.\d /,''):m.name)+'</h1></div>';
+  h+=htmlPagesRow(m);
   h+='<p class="lede">'+(s?paras(s).map(function(p){return p.html}).join(' '):'')+'</p>'+stamp();
   var pct=m.total?Math.round(100*m.done/m.total):0;
   h+='<div class="grid g5">'+
@@ -646,7 +668,10 @@ function nav(cur){
     if(p.g!==g){if(g)h+='</div>';g=p.g;h+='<div class="wb-grp"><div class="wb-eye">'+g+' <span>· '+counts[g]+'</span></div>'}
     var extra=p.dot?'<span class="wb-dot" style="background:'+p.dot+'"></span>':'';
     if(p.dot){var m=MB.filter(function(x){return x.page===p.id})[0];extra='<span class="wb-cnt" title="Required changes done">'+m.done+'/'+m.total+'</span>'+extra}
-    h+='<a class="wb-item'+(p.id===cur?' on':'')+'" href="#'+p.id+'" title="'+esc(p.n)+'"'+(p.id===cur?' aria-current="page"':'')+'><span class="wb-code">'+p.c+'</span><span class="wb-nm">'+esc(p.n)+'</span>'+extra+'</a>';
+    var item='<a class="wb-item'+(p.id===cur?' on':'')+'" href="#'+p.id+'" title="'+esc(p.n)+'"'+(p.id===cur?' aria-current="page"':'')+'><span class="wb-code">'+p.c+'</span><span class="wb-nm">'+esc(p.n)+'</span>'+extra+'</a>';
+    if(p.dot){var mm=MB.filter(function(x){return x.page===p.id})[0],x0=mm.html[0],t=htmlTarget(x0);
+      item='<div class="wb-row">'+item+'<a class="wb-ext" href="'+(t||'#'+p.id)+'"'+(t?' target="_blank" rel="noopener"':'')+' title="Open '+esc(x0.label)+(t?'':' (path on its page)')+'" aria-label="Open '+esc(x0.label)+'">'+EXT+'</a></div>'}
+    h+=item;
   });
   $('#nav').innerHTML=h+'</div>';
 }

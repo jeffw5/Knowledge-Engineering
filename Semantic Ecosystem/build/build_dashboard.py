@@ -1,0 +1,132 @@
+"""Build the SAE Dashboard: one self-contained HTML page in the KE Workbench shell.
+
+It folds in the former SAE Explorer and adds a page per member architecture, plus
+Versioning, Reference documents and Release notes sections.
+
+Inputs beside this script: dashboard_template.html, sa_style.css and ke-theme.css (a copy of
+KE Workbench/assets/ke-theme.css, the KE Workbench design tokens).
+
+Usage (from the build/ folder):
+    python3 build_dashboard.py <SAE md export> <change list md export> <out.html>
+Sources: the SAE master document and the SAE architecture change list (Claude Docs
+Markdown exports). The registry below (VERSIONS, REFS) records where each member's
+documents live in the repository; update it when a member issues a new version.
+"""
+import json, re, sys
+from urllib.parse import quote
+from parse_sae import parse, inline, clean
+
+sae_md, cl_md, out = sys.argv[1], sys.argv[2], sys.argv[3]
+sae = parse(sae_md)
+
+# ---------------------------------------------------------------- change list
+members_cl, waves, cur = [], [], None
+for ln in open(cl_md, encoding='utf-8').read().split('\n'):
+    if ln.startswith('## '):
+        name = clean(ln[3:])
+        cur = None if name in ('Sequence', 'Sources') else {'name': name, 'items': []}
+        if cur:
+            members_cl.append(cur)
+    m = re.match(r'^\*\*Wave (\d) issued ([^:]+):\*\*\s*(.*)', ln)
+    if m:
+        waves.append({'n': int(m.group(1)), 'date': m.group(2), 'text': inline(m.group(3))})
+    m = re.match(r'^- \[([ x])\] \*\*(Meta|Kotar)\.\*\*\s*(.*)', ln)
+    if m and cur:
+        cur['items'].append({'done': m.group(1) == 'x', 'tag': m.group(2), 'text': inline(m.group(3))})
+
+# ---------------------------------------------------------------- registry
+ONLINE = {
+    'sae': 'https://claude.ai/artifact/8zZSaWGDVM4UeU7U9prDy2',
+    'changes': 'https://claude.ai/artifact/Cuud47LWzT9zESieZauqWW',
+    'deck': 'https://claude.ai/artifact/X2aBrtBZdvziAo2U9fumtP',
+    'rea': 'https://claude.ai/artifact/9289TPApW8QLaeD4egCkmV',
+    'era': 'https://claude.ai/artifact/2U94BRE5bxyivecKwk32E6',
+    'catalog': 'https://claude.ai/artifact/HP2g5g5GxwngLUoHQ5R944',
+    'sa_explorer': 'https://claude.ai/artifact/CyyiC8nVMg3oKxdLGduZwK',
+    'sa_walk': 'https://claude.ai/artifact/Q8ecGLiZZrvwHR3Q6bge63',
+}
+# key: member key; cl: change-list heading; own: SAE 6.1 row; lc: SAE 9.2 row; ad: SAE 13 row; slot: colour
+MEMBERS = [
+    {'key': 'sem', 'code': 'SA', 'name': 'Semantic Architecture', 'short': 'Semantic', 'sub': '5.1', 'cl': 'Semantic Architecture',
+     'own': 'Semantic', 'lc': 'Semantic', 'ad': 'Semantic Architecture', 'slot': 1},
+    {'key': 'req', 'code': 'RE', 'name': 'Requirements Engineering Architecture', 'short': 'Requirements', 'sub': '5.2',
+     'cl': 'Requirements Engineering Architecture', 'own': 'Requirements', 'lc': 'Requirements', 'ad': 'Requirements Engineering', 'slot': 2},
+    {'key': 'gov', 'code': 'GV', 'name': 'Governance Architecture (SSOT)', 'short': 'Governance', 'sub': '5.3',
+     'cl': 'Governance Architecture (SSOT)', 'own': 'Governance', 'lc': 'Governance', 'ad': 'Governance Architecture', 'slot': 3},
+    {'key': 'tom', 'code': 'TM', 'name': 'Target Operating Model', 'short': 'Operating model', 'sub': '5.4',
+     'cl': 'Target Operating Model', 'own': 'Operating model', 'lc': 'Operating model', 'ad': 'Target Operating Model', 'slot': 4},
+    {'key': 'era', 'code': 'ER', 'name': 'Engineering Realization Architecture (ERA)', 'short': 'Realization', 'sub': '5.5',
+     'cl': 'Engineering Realization Architecture (ERA)', 'own': 'Engineering realization', 'lc': 'Engineering realization',
+     'ad': 'Engineering Realization', 'slot': 5},
+]
+# document versions, newest first per member (dates from the SAE sources table and the member documents)
+VERSIONS = [
+    ('sae', 'Semantic Architecture Ecosystem (SAE)', '1.2', '12 Dec 2026', '1.1', '12 Dec 2026'),
+    ('sem', 'Semantic Architecture', '7.2', '12 Dec 2026', '7.1', '6 Dec 2026'),
+    ('req', 'Requirements Engineering Architecture', '1.1', '12 Dec 2026', '1.0 (draft)', '11 Dec 2026'),
+    ('gov', 'SSOT Logic Architecture', 'v4', '12 Dec 2026', 'v3', '3 Dec 2026'),
+    ('gov', 'SSOT Catalog', '1.1', '12 Dec 2026', 'first issue', '3 Dec 2026'),
+    ('tom', 'TOM Architecture', '1.6 (draft)', '12 Dec 2026', '1.5 (draft)', '20 Nov 2026'),
+    ('era', 'Engineering Realization Architecture', '2.0', '12 Dec 2026', 'Virtual Engineering Team & Agentic Fabric Specification, version 1', '23 Nov 2026'),
+]
+# reference documents: (member, title, kind, repo path relative to the repository root, or None, online url or None)
+REFS = [
+    ('sae', 'SAE, version 1.2 (PDF)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf', ONLINE['sae']),
+    ('sae', 'SAE, version 1.2 (Word)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.docx', None),
+    ('sae', 'SAE, version 1.2 (Markdown master export)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.md', None),
+    ('sae', 'SAE architecture change list', 'Companion', None, ONLINE['changes']),
+    ('sae', 'Semantic architecture ecosystem deck', 'Companion', 'Semantic Ecosystem/Semantic architecture ecosystem.pptx', ONLINE['deck']),
+    ('sae', 'SAE, version 1.1 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.1.pdf', None),
+    ('sae', 'SAE, version 1.0 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.0.pdf', None),
+    ('sem', 'Semantic Architecture 7.2 (PDF)', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.2.pdf', None),
+    ('sem', 'Semantic Architecture 7.2 (Word)', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.2.docx', None),
+    ('sem', 'Semantic Architecture Explorer', 'Companion', 'Semantic Architecture/Semantic Architecture Explorer.html', ONLINE['sa_explorer']),
+    ('sem', 'Semantic Architecture Walkthrough', 'Companion', 'Semantic Architecture/Semantic Architecture Walkthrough.html', ONLINE['sa_walk']),
+    ('sem', 'Semantic Architecture 7.1 (PDF)', 'Previous', 'Semantic Architecture/Semantic_Architecture_v7.1.pdf', None),
+    ('req', 'Requirements Engineering Architecture 1.1 (PDF)', 'Current', 'KE Requirements/Requirements Engineering Architecture v1.1.pdf', ONLINE['rea']),
+    ('req', 'Requirements Engineering Architecture 1.1 (Word)', 'Current', 'KE Requirements/Requirements Engineering Architecture v1.1.docx', None),
+    ('req', 'RE Workbench (run with proxy.py)', 'Tool', 'KE Requirements/RE Workbench/index.html', None),
+    ('req', 'REG lifecycle ontology', 'Tool', 'KE Requirements/RE Workbench/ontology/reg-ontology.ttl', None),
+    ('req', 'Requirements Engineering Architecture 1.0 (PDF)', 'Previous', 'KE Requirements/Requirements Engineering Architecture v1.0.pdf', None),
+    ('gov', 'SSOT Logic Architecture v4 (PDF)', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v4.pdf', None),
+    ('gov', 'SSOT Logic Architecture v4 (Word)', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v4.docx', None),
+    ('gov', 'SSOT Catalog 1.1 (PDF)', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Catalog_v1.1.pdf', ONLINE['catalog']),
+    ('gov', 'SSOT Dashboard prototype', 'Tool', 'Semantic Architecture/Governance SSOT/SSOT_Dashboard_Prototype.html', None),
+    ('gov', 'SSOT Logic Architecture v3 (Word)', 'Previous', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v3.docx', None),
+    ('tom', 'TOM Architecture 1.6 draft (PDF)', 'Current', 'Semantic TOM/TOM_Architecture_v1.6_DRAFT.pdf', None),
+    ('tom', 'TOM Architecture 1.6 draft (Word)', 'Current', 'Semantic TOM/TOM_Architecture_v1.6_DRAFT.docx', None),
+    ('tom', 'TOM working demo 1.5', 'Tool', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
+    ('tom', 'TOM Architecture 1.5 draft (PDF)', 'Previous', 'Semantic TOM/TOM_Architecture_v1.5_DRAFT.pdf', None),
+    ('era', 'Engineering Realization Architecture 2.0 (PDF)', 'Current', 'KE Realization/Engineering Realization Architecture v2.0.pdf', ONLINE['era']),
+    ('era', 'Engineering Realization Architecture 2.0 (Word)', 'Current', 'KE Realization/Engineering Realization Architecture v2.0.docx', None),
+    ('era', 'Virtual Team workbench (run with proxy.py)', 'Tool', 'KE Realization/index.html', None),
+    ('era', 'Workbench release notes', 'Tool', 'KE Realization/RELEASE_NOTES.md', None),
+    ('era', 'Virtual Engineering Team & Agentic Fabric Specification (version 1)', 'Previous',
+     'KE Realization/Virtual Engineering Team & Agentic Fabric Specification.pdf', None),
+]
+
+
+def href(path):
+    return '../' + '/'.join(quote(p) for p in path.split('/'))
+
+
+refs = [{'m': m, 'title': t, 'kind': k, 'path': p, 'href': href(p) if p else None, 'url': u} for m, t, k, p, u in REFS]
+versions = [{'m': m, 'doc': d, 'cur': c, 'date': dt, 'prev': p, 'pdate': pd} for m, d, c, dt, p, pd in VERSIONS]
+for mb in MEMBERS:
+    cl = next((c for c in members_cl if c['name'] == mb['cl']), {'items': []})
+    mb['items'] = cl['items']
+
+data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions, 'online': ONLINE,
+        'repo_paths': sorted({r['path'] for r in refs if r['path']})}
+model = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+m = re.search(r'Version (\d+\.\d+)', sae['title'])
+version = m.group(1) if m else '?'
+
+HTML = open('dashboard_template.html', encoding='utf-8').read()
+css = open('sa_style.css', encoding='utf-8').read()
+ke = open('ke-theme.css', encoding='utf-8').read()  # copy of KE Workbench/assets/ke-theme.css
+html = HTML.replace('__KETHEME__', ke).replace('__CSS__', css).replace('__MODEL__', model).replace('__VERSION__', version)
+open(out, 'w', encoding='utf-8').write(html)
+print('wrote', out, len(html), 'bytes; SAE', version, '; refs', len(refs))
+if len(sys.argv) > 4 and sys.argv[4] == '--paths':
+    print('\n'.join(data['repo_paths']))

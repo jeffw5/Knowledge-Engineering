@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governance &amp; Roadmap</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<style>
+.road{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ph{border:1px solid var(--ke-line);border-radius:8px;padding:10px 12px;background:var(--ke-surface)}
+.ph.cur{border-color:var(--ke-accent);background:var(--ke-accent-soft)}
+.ph b{display:block;font-size:12.5px;margin-bottom:4px}
+.ph li{font-size:11.5px;color:var(--ke-ink2);margin-left:14px}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.gate{border:1px dashed var(--ke-line);border-radius:8px;padding:10px 12px}
+.gate b{font-size:12px} .gate p{font-size:11.5px;color:var(--ke-muted);margin:2px 0 6px}
+@media(max-width:900px){.road,.gates{grid-template-columns:1fr 1fr}}
+textarea.inp{width:100%;min-height:34px;resize:vertical}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Govern &amp; operate <span class="sep">•</span> REA v1.0 §11, §13, §14</div>
+      <h1>Governance &amp; Roadmap</h1>
+      <p class="lede">Who reaches the REG and how, where the pilot stands against its pass-or-fail gates, and which decisions this version still depends on. Version 1.0 cannot move to Approved while any decision is open.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabsx">
+    <button class="on" data-pane="p-road">Pilot &amp; roadmap · §13</button>
+    <button data-pane="p-dec">Decision register · §14</button>
+    <button data-pane="p-svc">Services &amp; roles · §11</button>
+    <button data-pane="p-log">Change log</button>
+  </div>
+  <div class="pane on" id="p-road">
+    <div class="card">
+      <div class="card-h"><h2>Five phases, four gates</h2><span class="muted">Durations depend on staffing; each gate is a go/no-go review, not a date.</span></div>
+      <div class="road" id="road"></div>
+      <div class="gates" id="gates"></div>
+    </div>
+  </div>
+  <div class="pane" id="p-dec"><div class="card"><div class="tw"><table id="decT"></table></div></div></div>
+  <div class="pane" id="p-svc">
+    <div class="card"><h2>The six semantic services</h2><p class="muted" style="margin:4px 0 10px">The repository sits behind these services; no person, agent or system queries it directly (principle 6).</p><div class="tw"><table id="svcT"></table></div></div>
+    <div class="card"><h2>Governance rules</h2><div class="tw" style="margin-top:8px"><table id="ruleT"></table></div></div>
+  </div>
+  <div class="pane" id="p-log"><div class="card"><div class="tw"><table id="logT"></table></div></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI; let m = REM.load();
+  const PHASES = [['0 Foundations',['REG ontology','Core SHACL shapes','Repository and service skeleton']],['1 Pilot',['One SKL inbound service','Extract its spec, round-trip it']],
+    ['2 Analysis',['Conflict and overlap checks','Findings workflow']],['3 Generation',['SysML v2, OSLC, build packets','Agents stop using uploads']],['4 Runtime',['Interface guards','Constraint monitors','MTBH feed']]];
+  const GATES = [['G1','Gate 1','Shapes validate an RDSG sample'],['G2','Gate 2','Spec round-trips with no blockers'],['G3','Gate 3','Seeded conflicts all detected'],['G4','Gate 4','One component built from a packet']];
+  const GS = ['Not started','In progress','Passed','Failed'];
+  const DECS = [
+    ['RE-D1','SKL access from the REG: live federation, or a pinned SKL snapshot per baseline?','A pinned snapshot for validation; live federation only while authoring'],
+    ['RE-D2','SysML v2 tooling: text only, or also synchronize with a SysML v2 API and Services endpoint?',''],
+    ['RE-D3','Advisory vs. blocking: should any model-assisted check ever block a baseline?',''],
+    ['RE-D4','Baseline approval: who approves, and is STPA sign-off required when hazards or safety constraints change?',''],
+    ['RE-D5','Pilot component: which SKL inbound service goes first?',''],
+    ['RE-D6','Existing RDSG content: migrate RDSG requirements into the REG, or keep RDSG as the authoring front end over it?',''],
+    ['RE-D7','Addendum B detail: confirm the [B] matrix and spec:ProcessVariable fit Addendum B\'s definitions.',''],
+    ['RE-D8','Where shapes live: relational records, as RDSG v2.0 does, or named graphs in the REG repository?',''],
+    ['RE-D9','ISO 29148 vs. INCOSE Guide v4: information-item structure only, or also quality-gate characteristics?','']];
+  const SVCS = [['Authoring','Create and edit drafts; RE Authoring is its client','Authors, safety analysts, architects','authoring'],['Validation','Run the deterministic checks on a draft','Authoring service, CI','consistency'],
+    ['Analysis','Overlap and quality checks; manage findings','Reviewers','consistency'],['Baseline','Freeze an approved draft; compare baselines','Approvers','baseline'],
+    ['Generation','Specifications, SysML v2, OSLC and build packets','KE Virtual Team, people','baseline'],['Trace','Trace and impact queries; accept verification results','KE Virtual Team, runtime monitors','trace']];
+  const RULES = [['Personas','Roles (author, STPA analyst, domain steward, architect, approver, agent) come from the Personas and Jobs access layer; the RE Gateway Team owns the REG and its four-level traceability model.'],
+    ['Agents are restricted','An agent identity reads baselines and writes only findings and verification results.'],
+    ['Change control','Requirements keep RDSG\'s lifecycle (Draft, Validated, Active, Deprecated); a baseline freezes a versioned set of Active elements.'],
+    ['Naming','The spec: namespace follows the Semantic Governance Standards (v2.2); req:, job: and dp: stay as RDSG defines them.'],
+    ['Provenance','Every change records who, what, when and from which service (PROV-O) and is logged as a KGCL change record.']];
+  m.decisions = m.decisions || {};
+  function save(op, t, note){ REM.log(m, op, t, note); REM.save(m); render(); UI.toast(note); }
+  function render(){
+    m.decisions = m.decisions || {};
+    const open = DECS.filter(d=>(m.decisions[d[0]]||{}).status !== 'Decided').length, passed = GATES.filter(g=>m.gates[g[0]]==='Passed').length;
+    const curPhase = passed;
+    $('#kpis').innerHTML = [['Gates passed', passed+' / 4', 'pass-or-fail reviews', passed===4?'ok':''],['Current phase', PHASES[Math.min(curPhase,4)][0], 'derived from gates'],['Open decisions', open+' / 9', open?'v1.0 cannot be Approved':'v1.0 can move to Approved', open?'warn':'ok'],['Baselines', m.baselines.length, m.baselines.length?'latest '+m.baselines[0].version:'none yet']]
+      .map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}" style="font-size:${String(v).length>8?'15px':'22px'}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    $('#road').innerHTML = PHASES.map((p,i)=>`<div class="ph ${i===Math.min(curPhase,4)?'cur':''}"><b>${p[0]}</b><ul>${p[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    $('#gates').innerHTML = GATES.map(g=>`<div class="gate"><b>${g[1]}</b><p>${esc(g[2])}</p><select class="inp" data-gate="${g[0]}">${GS.map(s=>`<option ${m.gates[g[0]]===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('');
+    $('#decT').innerHTML = `<thead><tr><th>ID</th><th>Decision</th><th>Recommendation</th><th>Status</th><th>Resolution</th></tr></thead><tbody>` + DECS.map(d=>{ const s = m.decisions[d[0]] || { status:'Open', note:'' };
+      return `<tr><td class="id">${d[0]}</td><td style="min-width:260px">${esc(d[1])}</td><td>${esc(d[2]||'None yet')}</td><td><select class="inp" data-dec="${d[0]}">${['Open','Proposed','Decided'].map(x=>`<option ${s.status===x?'selected':''}>${x}</option>`).join('')}</select></td>
+      <td style="min-width:200px"><textarea class="inp" data-note="${d[0]}" placeholder="Record the decision and who made it">${esc(s.note||'')}</textarea></td></tr>`; }).join('') + '</tbody>';
+    $('#svcT').innerHTML = `<thead><tr><th>Service</th><th>Responsibility</th><th>Who calls it</th><th>In this workbench</th></tr></thead><tbody>` + SVCS.map(s=>`<tr><td><b>${s[0]}</b></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td><td><button class="btn sm" data-goto="${s[3]}">Open</button></td></tr>`).join('') + '</tbody>';
+    $('#ruleT').innerHTML = `<tbody>${RULES.map(r=>`<tr><td style="width:180px"><b>${r[0]}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody>`;
+    $('#logT').innerHTML = m.changes.length ? `<thead><tr><th>Record</th><th>When</th><th>Operation</th><th>Target</th><th>Change</th><th>By</th></tr></thead><tbody>${m.changes.map(c=>`<tr><td class="id">${c.id}</td><td class="mono" style="white-space:nowrap">${c.at.replace('T',' ').slice(0,16)}</td><td>${esc(c.op)}</td><td class="id">${esc(c.target)}</td><td>${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="faint">No change records yet.</td></tr></tbody>';
+  }
+  document.addEventListener('change', e=>{
+    const g = e.target.closest('[data-gate]'), d = e.target.closest('[data-dec]'), n = e.target.closest('[data-note]');
+    if (g) { m.gates[g.dataset.gate] = g.value; save('gate', g.dataset.gate, `${g.dataset.gate} set to ${g.value}.`); }
+    if (d) { const s = m.decisions[d.dataset.dec] || { note:'' }; s.status = d.value; m.decisions[d.dataset.dec] = s; save('decision', d.dataset.dec, `${d.dataset.dec} marked ${d.value}.`); }
+    if (n) { const s = m.decisions[n.dataset.note] || { status:'Open' }; s.note = n.value; m.decisions[n.dataset.note] = s; save('decision', n.dataset.note, `${n.dataset.note} resolution recorded.`); }
+  });
+  document.addEventListener('click', e=>{ const g = e.target.closest('[data-goto]'); if (g) { if (window.top !== window) window.top.postMessage({type:'ke-open', tool:g.dataset.goto}, '*'); } });
+  UI.tabs(document); UI.resetButton(mm=>{ m = mm; render(); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

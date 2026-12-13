@@ -21,7 +21,7 @@ W = "/home/claude/hsga/work/"
 SRC_MD, OUT = sys.argv[1], sys.argv[2]
 TMPW = os.environ.get("SG_TMP", W)
 EDITION = sys.argv[3] if len(sys.argv) > 3 else "7.1"
-VERSION, STATUS, DATE = EDITION, "Draft", "December 6, 2026"
+VERSION, STATUS, DATE = EDITION, "Draft", os.environ.get("SG_DATE", "December 6, 2026")
 if EDITION == "7.0":
     TITLE, SUBTITLE = "Holonic Semantic Governance Architecture", "HSGA · Conversational and Decision Intelligence Edition"
     COVER_NOTE = ("Renamed Semantic Architecture from version 7.1, which supersedes this edition and is the master for "
@@ -50,6 +50,9 @@ PARTS = [  # (label, title, blurb, section keys)
      "One SUDA holon pattern for every question and every decision, hosted on the fabric, with Snowflake and "
      "Visier as the execution layer; triggers, review loops and MTBH; the phased adoption roadmap decided by IT; "
      "and the SKL as provider to downstream consumers.", ["16", "17"]),
+    ("PART VI", "Semantic Architecture Ecosystem",
+     "The meta-model and governance graph this document hosts for the Semantic Architecture Ecosystem: the boundary "
+     "with the SAE document, the authority map, policy lineage, the impact walk and the meta-checks.", ["18"]),
     ("ADDENDA", "Addenda",
      "The service contract, the policy and guardrail model, question corpora, crosswalks, the glossary, Model M "
      "and the AI Circuit Breaker, and the system views.", list("ABCDEFG")),

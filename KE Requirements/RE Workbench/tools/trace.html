@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace &amp; Verification</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Baseline &amp; generate <span class="sep">•</span> REA v1.0 §10, §12</div>
+      <h1>Trace &amp; Verification</h1>
+      <p class="lede">The KE Virtual Team pulls a build packet for one design element at one baseline, builds, verifies and posts results to the Trace service. Each result is an <code>oslc_qm:TestResult</code>; a failure becomes a <code>req:RequirementsFinding</code> owned by the requirement's author. A design element is accepted only when every Must criterion passes at that baseline.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="baseline">← Baselines</button></div>
+  </div>
+  <div id="empty"></div>
+  <div id="main">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="card-h"><h2>Build-packet cycle</h2><div style="display:flex;gap:10px"><select class="inp" id="selBl"></select><select class="inp" id="selDe"></select></div></div>
+      <div class="steps" id="steps"></div>
+      <div id="stepBody"></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Trace closure, L1 to L4</h2><span class="muted">INCOSE four-level traceability as owned by the RE Gateway Team</span></div><div class="tw"><table id="trT"></table></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Design element release status</h2><div class="tw" style="margin-top:8px"><table id="relT"></table></div></div>
+      <div class="card"><h2>Findings from verification</h2><div id="rfL" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI; let m = REM.load();
+  const STEPS = [['Request','Ask the Generation service for the packet'],['Receive','JSON-LD packet at the named baseline'],['Build','Stamp every artifact with spec:builtAgainst'],['Verify','Run the verification cases; post results'],['Close the trace','Link results to requirements']];
+  m.builds = m.builds || {}; m.runtimeFindings = m.runtimeFindings || [];
+  const bl = () => m.baselines.find(b=>b.id===$('#selBl').value);
+  const key = () => $('#selBl').value + '|' + $('#selDe').value;
+  function latest(b, ac, de){ return (m.results||[]).filter(r=>r.baseline===b.id && r.ac===ac && (!de || r.de===de))[0]; }
+  function deAcs(b, e){ const reqs = b.snap.reqs.filter(r=>r.dps.some(d=>e.dps.includes(d))); return { reqs, acs: b.snap.acs.filter(a=>reqs.some(r=>r.criteria.includes(a.id))) }; }
+  function accepted(b, e){ const {reqs, acs} = deAcs(b, e); const must = acs.filter(a=>reqs.some(r=>r.priority==='Must' && r.criteria.includes(a.id)));
+    return { total: must.length, pass: must.filter(a=>{ const x = latest(b, a.id, e.id); return x && x.outcome==='Passed'; }).length }; }
+  function save(op, t, note){ REM.log(m, op, t, note); REM.save(m); render(); }
+  function render(){
+    m.builds = m.builds || {}; m.runtimeFindings = m.runtimeFindings || []; m.results = m.results || [];
+    if (!m.baselines.length) { $('#main').style.display='none'; $('#empty').innerHTML = `<div class="card"><h2>No baseline yet</h2><p class="muted" style="margin:6px 0 10px">Build packets come only from a released baseline. Clear the blocking findings, then freeze a baseline.</p><button class="btn pri" data-goto="consistency">Open the Consistency &amp; Conflict Analyzer</button></div>`; return; }
+    $('#empty').innerHTML=''; $('#main').style.display='';
+    const sb = $('#selBl').value, sd = $('#selDe').value;
+    $('#selBl').innerHTML = m.baselines.map(b=>`<option value="${b.id}">${b.id}</option>`).join(''); if (m.baselines.some(b=>b.id===sb)) $('#selBl').value = sb;
+    const b = bl(); $('#selDe').innerHTML = b.snap.des.map(e=>`<option value="${e.id}">${e.id} ${esc(e.name)}</option>`).join(''); if (b.snap.des.some(e=>e.id===sd)) $('#selDe').value = sd;
+    const e = b.snap.des.find(x=>x.id===$('#selDe').value), st = m.builds[key()] || 0, {reqs, acs} = deAcs(b, e);
+    const all = b.snap.reqs, closed = all.filter(r=>r.criteria.length && r.criteria.every(c=>{ const des = b.snap.des.filter(d=>d.dps.some(x=>r.dps.includes(x))); return des.some(d=>{ const x = latest(b,c,d.id); return x && x.outcome==='Passed'; }); }));
+    const acc = b.snap.des.filter(d=>{ const a = accepted(b,d); return a.total && a.pass===a.total; });
+    $('#kpis').innerHTML = [['Baseline', b.version, b.snap.reqs.length+' requirements'],['Requirements verified', closed.length+' / '+all.length, 'every criterion passed', closed.length===all.length?'ok':''],
+      ['Design elements accepted', acc.length+' / '+b.snap.des.length, 'all Must criteria passed', acc.length===b.snap.des.length?'ok':''],['Open findings', m.runtimeFindings.filter(f=>f.status==='Open').length, 'from failed verification', m.runtimeFindings.some(f=>f.status==='Open')?'bad':'ok']]
+      .map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}">${v}</div><div class="s">${esc(s)}</div></div>`).join('');
+    $('#steps').innerHTML = STEPS.map((s,i)=>`<div class="step ${i<st?'done':i===st?'cur':''}"><b>${i+1}. ${s[0]}</b>${s[1]}</div>`).join('');
+    const allPass = acs.length>0 && acs.every(a=>{ const r = latest(b,a.id,e.id); return r && r.outcome==='Passed'; });
+    let body = '';
+    if (st===0) body = `<button class="btn pri" data-act="request">Request build packet for ${e.id} at ${b.version}</button>`;
+    else if (st===1) body = `<p style="margin-bottom:8px">Packet received: ${reqs.length} requirements, ${acs.length} verification cases, built against <code>${b.id}</code> (hash ${b.hash}).</p><button class="btn pri" data-act="build">Record build stamped with spec:builtAgainst ${b.id}</button>`;
+    else if (st>=3) body = `<table><thead><tr><th>Criterion</th><th>Requirement</th><th>Method</th><th>Latest result</th><th></th></tr></thead><tbody>${acs.map(a=>{ const r = latest(b,a.id,e.id), rq = reqs.filter(x=>x.criteria.includes(a.id));
+        return `<tr><td class="id">${a.id}</td><td>${rq.map(x=>`<span class="id">${x.id}</span> <span class="faint">${x.priority}</span>`).join('<br>')}</td><td>${a.method}<div class="faint" style="font-size:11px">${esc(a.text)}</div></td>
+        <td>${r?`<span class="chip ${r.outcome==='Passed'?'ok':'bad'}">${r.outcome}</span> <span class="faint mono">${r.id}</span>`:'<span class="faint">Not run</span>'}</td>
+        <td style="white-space:nowrap">${st<5?`<button class="btn sm" data-res="Passed|${a.id}">Pass</button> <button class="btn sm" data-res="Failed|${a.id}">Fail</button>`:''}</td></tr>`; }).join('')}</tbody></table>
+        <div style="margin-top:10px">${st<5?(allPass?`<button class="btn pri" data-act="close">Close the trace</button>`:`<button class="btn pri" disabled>Close the trace</button> <span class="faint" style="margin-left:8px">Every criterion needs a passing result at this baseline first.</span>`):'<span class="chip ok">Trace closed for this element</span>'}</div>`;
+    $('#stepBody').innerHTML = body;
+    $('#trT').innerHTML = `<thead><tr><th>L1 Stakeholder need</th><th>L2 System requirement</th><th>Design parameter</th><th>Design element</th><th>L3 Verification criterion</th><th>Result</th><th>L4 Validation measure</th></tr></thead><tbody>` +
+      all.map(r=>{ const des = b.snap.des.filter(d=>d.dps.some(x=>r.dps.includes(x)));
+        const res = r.criteria.map(c=>{ const x = des.map(d=>latest(b,c,d.id)).find(Boolean); return x?`<span class="chip ${x.outcome==='Passed'?'ok':'bad'}">${c} ${x.outcome}</span>`:`<span class="chip">${c} not run</span>`; }).join(' ');
+        return `<tr><td class="id">${r.need}</td><td><span class="id">${r.id}</span></td><td>${r.dps.join(', ')}</td><td>${des.map(d=>d.id).join(', ')}</td><td>${r.criteria.join(', ')}</td><td>${res}</td><td class="faint">MTBH evidence after release</td></tr>`; }).join('') + '</tbody>';
+    $('#relT').innerHTML = `<thead><tr><th>Element</th><th>Must criteria passed</th><th>Status</th></tr></thead><tbody>` + b.snap.des.map(d=>{ const a = accepted(b,d); const ok = a.total && a.pass===a.total;
+      return `<tr><td><span class="id">${d.id}</span> ${esc(d.name)}</td><td>${a.pass} / ${a.total}</td><td>${ok?'<span class="chip ok">Accepted</span>':'<span class="chip warn">Not accepted</span>'}</td></tr>`; }).join('') + '</tbody>';
+    $('#rfL').innerHTML = m.runtimeFindings.length ? `<table><thead><tr><th>Finding</th><th>Requirement</th><th>Detail</th><th>Status</th></tr></thead><tbody>${m.runtimeFindings.map(f=>`<tr><td class="id">${f.id}</td><td class="id">${f.req}</td><td>${esc(f.msg)}</td><td>${f.status==='Open'?`<button class="btn sm" data-rf="${f.id}">Resolve</button>`:'<span class="chip ok">Resolved</span>'}</td></tr>`).join('')}</tbody></table>` : '<p class="faint">None. Failed results appear here, owned by the requirement\'s author.</p>';
+  }
+  document.addEventListener('click', ev=>{
+    const a = ev.target.closest('[data-act]'), r = ev.target.closest('[data-res]'), f = ev.target.closest('[data-rf]'), g = ev.target.closest('[data-goto]');
+    if (g) { if (window.top !== window) window.top.postMessage({type:'ke-open', tool:g.dataset.goto}, '*'); else location.href = g.dataset.goto + '.html'; return; }
+    const b = m.baselines.length ? bl() : null, de = $('#selDe') && $('#selDe').value;
+    if (a) { const k = key(); const step = { request:1, build:3, close:5 }[a.dataset.act]; m.builds[k] = step;
+      save(a.dataset.act, de, { request:`Build packet for ${de} at ${b.id} requested by the KE Virtual Team.`, build:`${de} built and stamped spec:builtAgainst ${b.id}.`, close:`Trace closed for ${de} at ${b.id}.` }[a.dataset.act]); }
+    if (r) { const [out, ac] = r.dataset.res.split('|'); const id = 'TR-' + String(m.results.length + 1).padStart(3,'0');
+      m.results.unshift({ id, ac, de, baseline: b.id, outcome: out, at: new Date().toISOString() });
+      if (out === 'Failed') { const req = b.snap.reqs.find(x=>x.criteria.includes(ac)); m.runtimeFindings.unshift({ id: 'RF-' + String(m.runtimeFindings.length + 1).padStart(3,'0'), req: req ? req.id : '', ac, de, msg: `${ac} failed for ${de} at ${b.id}.`, status: 'Open' }); }
+      save('verify', ac, `${id}: ${ac} ${out.toLowerCase()} for ${de} at ${b.id} (oslc_qm:TestResult).`); }
+    if (f) { const x = m.runtimeFindings.find(y=>y.id===f.dataset.rf); x.status = 'Resolved'; save('resolve', x.id, `${x.id} resolved by the requirement author.`); }
+  });
+  ['#selBl','#selDe'].forEach(s=>document.addEventListener('change', ev=>{ if (ev.target.matches(s)) render(); }));
+  UI.resetButton(mm=>{ m = mm; render(); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

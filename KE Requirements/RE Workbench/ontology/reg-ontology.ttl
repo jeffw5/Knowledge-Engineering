@@ -1,0 +1,206 @@
+# Requirements Engineering Graph (REG) — lifecycle ontology
+# RE Workbench 1.3.0 · built to Requirements Engineering Architecture v1.0 (Draft);
+# ontology terms updated for REA v1.1 (12 Dec 2026): SSOT snapshot, SSOT change requests,
+# content digest, sunset date. The workbench tools do not use the v1.1 terms yet.
+#
+# The REG is a GraphDB repository separate from the SKL (REA §5). It holds the
+# requirements lifecycle and maps to SKL-owned concepts by IRI; it never copies them.
+#
+# Ownership
+#   REG owns:  portfolios, initiatives, projects, features and sub-features, stakeholder
+#              needs, requirements, UCA constraints, acceptance criteria, design parameters,
+#              process variables, design elements (agents, services), interfaces,
+#              specifications and baselines, verification results, findings, SKL update
+#              requests, decisions, gates and change records.
+#   SSOT owns: rules, constraints, logic and calculations, including policy logic and
+#              measure templates (REA v1.1). The REG pins released SSOT items per baseline
+#              in <B>reg/ssot-snapshot/<version> and refers to them by IRI and version.
+#   SKL owns:  vocabularies, domains, policy and measure identity (skl-core-domain);
+#              Personas & Jobs owns the persona and job catalog. The REG holds a pinned,
+#              read-only copy of what it uses (job:Persona, job:Job, job:JobStep,
+#              job:Outcome, gov:Domain, gov:Vocabulary, gov:Policy, gov:SSOTDesignation),
+#              each linked to its SKL source with skos:exactMatch.
+#
+# Named graphs (graph IRIs follow Semantic Architecture v7.2 §6.4; <B> is the REG base IRI)
+#   <B>reg/ontology                 this file
+#   <B>reg/lifecycle                portfolio, initiative, project, feature; persona, job,
+#                                   job step, outcome; domain, vocabulary, policy, SSOT
+#   <B>reg/requirements             stakeholder needs, requirements, UCAs, acceptance criteria
+#   <B>reg/specification            design parameters, process variables, design elements,
+#                                   interfaces
+#   <B>reg/governance               SKL update requests, dispositions, gates, decisions,
+#                                   baseline records
+#   <B>reg/verification             build cycles, verification results, runtime findings
+#   <B>reg/changes                  KGCL change records; append-only
+#   <B>reg/skl-snapshot/<version>   pinned SKL concepts used by the REG; read-only
+#   <B>reg/ssot-snapshot/<version>  pinned SSOT items and their compiled SHACL bundle; read-only (REA v1.1)
+#   <B>reg/requirements/<semver>    baseline version graph; permanent, never edited
+#   <B>reg/specification/<semver>   baseline version graph; permanent, never edited
+#
+# The default base IRI below is a placeholder. Set your own in the RE Workbench
+# (REG Explorer → Connection) before initializing the repository.
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix req:     <http://example.org/reg/ont/req#> .
+@prefix job:     <http://example.org/reg/ont/job#> .
+@prefix dp:      <http://example.org/reg/ont/dp#> .
+@prefix spec:    <http://example.org/reg/ont/spec#> .
+@prefix pm:      <http://example.org/reg/ont/pm#> .
+@prefix gov:     <http://example.org/reg/ont/gov#> .
+@prefix regsh:   <http://example.org/reg/ont/shapes#> .
+
+<http://example.org/reg/ont> a owl:Ontology ;
+  rdfs:label "Requirements Engineering Graph lifecycle ontology" ;
+  owl:versionInfo "1.3.0" ;
+  dcterms:description "Maps the requirements lifecycle from portfolio to running agent or service, reusing the RDSG Requirements Ontology (req:, job:, dp:) and adding the specification layer (spec:), portfolio and product structure (pm:) and governance (gov:)." .
+
+########## Portfolio and product structure (pm:) ##########
+pm:Portfolio  a owl:Class ; rdfs:label "Portfolio" .
+pm:Initiative a owl:Class ; rdfs:label "Initiative" .
+pm:Project    a owl:Class ; rdfs:label "Project" .
+pm:Feature    a owl:Class ; rdfs:label "Feature" .
+pm:SubFeature a owl:Class ; rdfs:subClassOf pm:Feature ; rdfs:label "Sub-feature" .
+
+pm:inPortfolio  a owl:ObjectProperty ; rdfs:domain pm:Initiative ; rdfs:range pm:Portfolio ; rdfs:label "in portfolio" .
+pm:inInitiative a owl:ObjectProperty ; rdfs:domain pm:Project ; rdfs:range pm:Initiative ; rdfs:label "in initiative" .
+pm:inProject    a owl:ObjectProperty ; rdfs:domain pm:Feature ; rdfs:range pm:Project ; rdfs:label "in project" .
+pm:subFeatureOf a owl:ObjectProperty ; rdfs:domain pm:SubFeature ; rdfs:range pm:Feature ; rdfs:label "sub-feature of" .
+pm:targetsOutcome a owl:ObjectProperty ; rdfs:domain pm:Initiative ; rdfs:range job:Outcome ; rdfs:label "targets outcome" .
+pm:owner  a owl:DatatypeProperty ; rdfs:label "owner" .
+pm:status a owl:DatatypeProperty ; rdfs:label "status" .
+
+########## Jobs to be done (job:) — pinned from Personas & Jobs ##########
+job:Persona a owl:Class ; rdfs:label "Persona" .
+job:Job     a owl:Class ; rdfs:label "Job" .
+job:JobStep a owl:Class ; rdfs:label "Job step" .
+job:Outcome a owl:Class ; rdfs:label "Desired outcome" ; rdfs:comment "A measurable outcome statement for a job step (direction, metric, object)." .
+
+job:performedBy a owl:ObjectProperty ; rdfs:domain job:Job ; rdfs:range job:Persona ; rdfs:label "performed by" .
+job:stepOf      a owl:ObjectProperty ; rdfs:domain job:JobStep ; rdfs:range job:Job ; rdfs:label "step of" .
+job:outcomeOf   a owl:ObjectProperty ; rdfs:domain job:Outcome ; rdfs:range job:JobStep ; rdfs:label "outcome of" .
+job:order     a owl:DatatypeProperty ; rdfs:range xsd:integer ; rdfs:label "order" .
+job:direction a owl:DatatypeProperty ; rdfs:label "direction" ; rdfs:comment "Minimize or Maximize." .
+job:metric    a owl:DatatypeProperty ; rdfs:label "metric" .
+
+########## Semantics and policy (gov:) — pinned from the SKL ##########
+gov:Domain          a owl:Class ; rdfs:label "Domain" .
+gov:Vocabulary      a owl:Class ; rdfs:label "Vocabulary" ; rdfs:comment "A controlled vocabulary, taxonomy or ontology asset in the SKL." .
+gov:Policy          a owl:Class ; rdfs:label "Policy" .
+gov:SSOTDesignation a owl:Class ; rdfs:label "SSOT designation" ; rdfs:comment "Names the single authoritative source for a concept or parameter, and its steward." .
+gov:SKLUpdateRequest a owl:Class ; rdfs:label "SKL update request" ; rdfs:comment "A request to the SKL steward to add, relabel or deprecate a concept the REG needs (REA §7 rule 3)." .
+gov:Disposition     a owl:Class ; rdfs:label "Finding disposition" .
+gov:Gate            a owl:Class ; rdfs:label "Pilot gate" .
+gov:Decision        a owl:Class ; rdfs:label "Architecture decision" .
+gov:ChangeRecord    a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Change record (KGCL)" .
+gov:Model           a owl:Class ; rdfs:label "REG model" .
+
+gov:inDomain     a owl:ObjectProperty ; rdfs:range gov:Domain ; rdfs:label "in domain" .
+gov:authority    a owl:ObjectProperty ; rdfs:domain gov:SSOTDesignation ; rdfs:label "authoritative source" .
+gov:governs      a owl:ObjectProperty ; rdfs:domain gov:Policy ; rdfs:label "governs" .
+gov:sourceRepository a owl:DatatypeProperty ; rdfs:label "source repository" .
+gov:steward      a owl:DatatypeProperty ; rdfs:label "steward" .
+gov:term         a owl:DatatypeProperty ; rdfs:domain gov:SKLUpdateRequest ; rdfs:label "requested term" .
+gov:proposal     a owl:DatatypeProperty ; rdfs:label "proposal" .
+gov:requestStatus a owl:DatatypeProperty ; rdfs:label "status" .
+gov:findingKey   a owl:DatatypeProperty ; rdfs:domain gov:Disposition ; rdfs:label "finding key" .
+gov:operation    a owl:DatatypeProperty ; rdfs:domain gov:ChangeRecord ; rdfs:label "operation" .
+gov:target       a owl:DatatypeProperty ; rdfs:domain gov:ChangeRecord ; rdfs:label "target" .
+
+########## Requirements (req:) — RDSG Requirements Ontology, extended ##########
+req:StakeholderNeed      a owl:Class ; rdfs:label "Stakeholder need" .
+req:Requirement          a owl:Class ; rdfs:label "Requirement" .
+req:FunctionalRequirement    a owl:Class ; rdfs:subClassOf req:Requirement .
+req:NonFunctionalRequirement a owl:Class ; rdfs:subClassOf req:Requirement .
+req:ComplianceRequirement    a owl:Class ; rdfs:subClassOf req:Requirement .
+req:ControlRequirement       a owl:Class ; rdfs:subClassOf req:Requirement .
+req:ConstraintRequirement    a owl:Class ; rdfs:subClassOf req:Requirement .
+req:UCAConstraint        a owl:Class ; rdfs:label "Unsafe control action constraint" .
+req:AcceptanceCriterion  a owl:Class ; rdfs:label "Acceptance criterion" .
+
+req:derivesFrom   a owl:ObjectProperty ; rdfs:domain req:Requirement ; rdfs:range req:StakeholderNeed .
+req:forPersona    a owl:ObjectProperty ; rdfs:range job:Persona .
+req:describesJob  a owl:ObjectProperty ; rdfs:range job:Job .
+req:atJobStep     a owl:ObjectProperty ; rdfs:range job:JobStep ; rdfs:label "at job step" .
+req:addressesOutcome a owl:ObjectProperty ; rdfs:domain req:Requirement ; rdfs:range job:Outcome ; rdfs:label "addresses outcome" .
+req:allocatedTo   a owl:ObjectProperty ; rdfs:domain req:Requirement ; rdfs:range pm:Feature ; rdfs:label "allocated to feature" .
+req:governedBy    a owl:ObjectProperty ; rdfs:domain req:Requirement ; rdfs:range gov:Policy ; owl:inverseOf gov:governs ;
+  rdfs:comment "REA v1.1: point at the SSOT item version that implements the policy (gov:SSOTItem); links to a pinned gov:Policy remain valid for v1.0 content." .
+req:refines       a owl:ObjectProperty ; rdfs:domain req:Requirement ; rdfs:range req:Requirement ; rdfs:label "refines (child of)" .
+req:dependsOn     a owl:ObjectProperty ; rdfs:domain req:Requirement ; rdfs:range req:Requirement .
+req:constrains    a owl:ObjectProperty ; rdfs:range req:UCAConstraint .
+req:hasCriterion  a owl:ObjectProperty ; rdfs:range req:AcceptanceCriterion .
+req:satisfiedBy   a owl:ObjectProperty ; rdfs:range dp:DesignParameter .
+req:mapsToConcept a owl:ObjectProperty ; rdfs:comment "An SKL concept used by the requirement; must resolve in the pinned snapshot." .
+req:enforcedBy    a owl:ObjectProperty ; rdfs:domain req:UCAConstraint ; rdfs:range spec:DesignElement .
+req:subject   a owl:ObjectProperty ; rdfs:label "structured form: subject" .
+req:object    a rdf:Property ; rdfs:label "structured form: object (SKL concept or literal)" .
+req:modality  a owl:DatatypeProperty . req:predicate a owl:DatatypeProperty . req:condition a owl:DatatypeProperty .
+req:boundOp   a owl:DatatypeProperty . req:boundValue a owl:DatatypeProperty ; rdfs:range xsd:decimal . req:boundUnit a owl:DatatypeProperty .
+req:statement a owl:DatatypeProperty . req:rationale a owl:DatatypeProperty . req:priority a owl:DatatypeProperty .
+req:status    a owl:DatatypeProperty . req:version a owl:DatatypeProperty . req:rightValueAlignment a owl:DatatypeProperty .
+req:ucaType   a owl:DatatypeProperty . req:rule a owl:DatatypeProperty . req:timeout a owl:DatatypeProperty .
+req:method    a owl:DatatypeProperty . req:text a owl:DatatypeProperty .
+
+########## Design (dp:) and specification layer (spec:) ##########
+dp:DesignParameter   a owl:Class ; rdfs:label "Design parameter" .
+spec:ProcessVariable a owl:Class ; rdfs:label "Process variable" .
+spec:DesignElement   a owl:Class ; rdfs:label "Design element" .
+spec:Agent   a owl:Class ; rdfs:subClassOf spec:DesignElement ; rdfs:label "Agent" .
+spec:Service a owl:Class ; rdfs:subClassOf spec:DesignElement ; rdfs:label "Service" .
+spec:Interface         a owl:Class ; rdfs:label "Interface" .
+spec:Baseline          a owl:Class ; rdfs:label "Baseline" ; rdfs:comment "A released, immutable set of version graphs." .
+spec:BuildCycle        a owl:Class ; rdfs:label "Build cycle" .
+spec:VerificationResult a owl:Class ; rdfs:label "Verification result" ; owl:equivalentClass <http://open-services.net/ns/qm#TestResult> .
+req:RequirementsFinding a owl:Class ; rdfs:label "Requirements finding" .
+
+spec:realizes      a owl:ObjectProperty ; rdfs:domain spec:DesignElement ; rdfs:range dp:DesignParameter .
+spec:implementedBy a owl:ObjectProperty ; rdfs:domain dp:DesignParameter ; rdfs:range spec:ProcessVariable .
+spec:implements    a owl:ObjectProperty ; owl:inverseOf spec:implementedBy .
+spec:inFeature     a owl:ObjectProperty ; rdfs:domain spec:DesignElement ; rdfs:range pm:Feature .
+spec:from a owl:ObjectProperty ; rdfs:domain spec:Interface ; rdfs:range spec:DesignElement .
+spec:to   a owl:ObjectProperty ; rdfs:domain spec:Interface ; rdfs:range spec:DesignElement .
+spec:carries a owl:ObjectProperty ; rdfs:domain spec:Interface .
+spec:producerShape a owl:DatatypeProperty . spec:consumerShape a owl:DatatypeProperty .
+spec:builtAgainst  a owl:ObjectProperty ; rdfs:range spec:Baseline .
+spec:verifies      a owl:ObjectProperty ; rdfs:domain spec:VerificationResult ; rdfs:range req:AcceptanceCriterion .
+spec:onElement     a owl:ObjectProperty ; rdfs:range spec:DesignElement .
+spec:outcome a owl:DatatypeProperty . spec:hash a owl:DatatypeProperty . spec:approver a owl:DatatypeProperty .
+spec:versionGraph a owl:ObjectProperty ; rdfs:domain spec:Baseline ; rdfs:comment "A named graph frozen by the baseline." .
+
+########## REA v1.1: SSOT federation, digest, retirement ##########
+gov:SSOTItem a owl:Class ; rdfs:label "SSOT item (pinned)" ;
+  rdfs:comment "A released rule, constraint, logic or calculation item, pinned read-only from the SSOT's RDF compile target. Owned by the SSOT." .
+gov:SSOTChangeRequest a owl:Class ; rdfs:label "SSOT change request" ;
+  rdfs:comment "A rule the REG needs but the SSOT lacks, routed to the pillar owner; mirrors gov:SKLUpdateRequest." .
+gov:itemVersion a owl:DatatypeProperty ; rdfs:domain gov:SSOTItem ; rdfs:label "SSOT item version (SemVer)" .
+gov:pillar a owl:DatatypeProperty ; rdfs:domain gov:SSOTItem ; rdfs:label "governance pillar" .
+spec:sklSnapshot  a owl:ObjectProperty ; rdfs:domain spec:Baseline ; rdfs:comment "The SKL snapshot graph the baseline was validated against." .
+spec:ssotSnapshot a owl:ObjectProperty ; rdfs:domain spec:Baseline ; rdfs:comment "The SSOT snapshot graph the baseline was validated against." .
+spec:contentDigest a owl:DatatypeProperty ; rdfs:domain spec:Baseline ;
+  rdfs:comment "SHA-256 over the RDFC-1.0 canonical form of the baseline's version graphs; stamped on its Flexo commit." .
+spec:governedByItem a owl:ObjectProperty ; rdfs:domain spec:DesignElement ; rdfs:range gov:SSOTItem ;
+  rdfs:comment "An SSOT compile target modelled as a design element, governed by the item versions it compiles." .
+req:sunsetDate a owl:DatatypeProperty ; rdfs:range xsd:date ; rdfs:comment "Set when an element is deprecated; it becomes Retired on this date." .
+
+########## Lifecycle linkage shapes ##########
+regsh:RequirementLineage a sh:NodeShape ; sh:targetClass req:Requirement ;
+  sh:property [ sh:path req:derivesFrom ; sh:minCount 1 ; sh:message "Every requirement derives from a stakeholder need." ] ;
+  sh:property [ sh:path req:allocatedTo ; sh:minCount 1 ; sh:severity sh:Warning ; sh:message "Allocate the requirement to a feature or sub-feature." ] ;
+  sh:property [ sh:path req:addressesOutcome ; sh:minCount 1 ; sh:severity sh:Warning ; sh:message "Link the requirement to the desired outcome it serves." ] .
+regsh:FeatureInProject a sh:NodeShape ; sh:targetClass pm:Feature ;
+  sh:or ( [ sh:path pm:inProject ; sh:minCount 1 ] [ sh:path pm:subFeatureOf ; sh:minCount 1 ] ) ;
+  sh:message "A feature belongs to a project; a sub-feature to a feature." .
+regsh:ProjectInInitiative a sh:NodeShape ; sh:targetClass pm:Project ; sh:property [ sh:path pm:inInitiative ; sh:minCount 1 ] .
+regsh:InitiativeInPortfolio a sh:NodeShape ; sh:targetClass pm:Initiative ; sh:property [ sh:path pm:inPortfolio ; sh:minCount 1 ] .
+regsh:OutcomeOfStep a sh:NodeShape ; sh:targetClass job:Outcome ; sh:property [ sh:path job:outcomeOf ; sh:minCount 1 ] .
+regsh:StepOfJob a sh:NodeShape ; sh:targetClass job:JobStep ; sh:property [ sh:path job:stepOf ; sh:minCount 1 ] .
+regsh:PinnedFromSKL a sh:NodeShape ; sh:targetClass job:Persona, job:Job, gov:Domain, gov:Vocabulary, gov:Policy ;
+  sh:property [ sh:path skos:exactMatch ; sh:minCount 1 ; sh:severity sh:Warning ; sh:message "Pinned concepts link to their SKL source." ] .
+regsh:ElementRealizes a sh:NodeShape ; sh:targetClass spec:DesignElement ; sh:property [ sh:path spec:realizes ; sh:minCount 1 ] .

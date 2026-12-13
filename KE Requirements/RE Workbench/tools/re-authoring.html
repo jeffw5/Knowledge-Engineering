@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE Authoring</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<style>
+.au{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.au{grid-template-columns:1fr}}
+.rl{max-height:calc(100vh - 230px);overflow:auto;margin:0 -6px}
+.ri{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 8px;margin:1px 0;font-size:12px;color:var(--ke-ink2)}
+.ri:hover{background:var(--ke-sunk)} .ri.on{background:var(--ke-accent-soft);color:var(--ke-ink)}
+.ri .id{display:inline-block;margin-right:6px} .ri .t{display:block;color:var(--ke-muted);font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri.child{padding-left:20px}
+.steps .step{cursor:pointer;min-width:90px;flex:1 1 90px}
+.steps .step.warnS{border-color:var(--ke-warn)}
+.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px}
+.form .fld{grid-column:span 2} .form .w3{grid-column:span 3} .form .w6{grid-column:span 6} .form .w1{grid-column:span 1}
+@media(max-width:700px){.form .fld,.form .w3,.form .w1{grid-column:span 6}}
+.fld input,.fld select,.fld textarea{width:100%;font-size:13px;padding:7px 9px}
+.fld textarea{min-height:60px;resize:vertical;font-family:inherit}
+.fld .hint{font-size:11px;color:var(--ke-muted);margin-top:3px}
+.stmt{font-size:15px;line-height:1.5;padding:12px 14px;border:1px solid var(--ke-line);border-radius:8px;background:var(--ke-surface)}
+.stmt .tk{border-bottom:2px solid var(--ke-ok)} .stmt .tk.warn{border-color:var(--ke-warn)} .stmt .tk.bad{border-color:var(--ke-bad)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pick label{display:flex;gap:6px;align-items:flex-start;border:1px solid var(--ke-line);border-radius:6px;padding:7px 9px;font-size:12px;cursor:pointer;flex:1 1 260px;background:var(--ke-surface)}
+.pick label.on{border-color:var(--ke-accent);background:var(--ke-accent-soft)}
+.pick input{margin-top:2px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pf li{margin:6px 0 6px 18px;font-size:12.5px}
+pre.ttl{font:11.5px/1.5 var(--ke-mono);background:var(--ke-sunk);border:1px solid var(--ke-line);border-radius:6px;padding:10px 12px;overflow:auto;max-height:260px;white-space:pre}
+h3{font-size:13px;margin:14px 0 6px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Elicit &amp; author <span class="sep">•</span> REA v1.0 §6.1, §6.4, §7, §8, §11</div>
+      <h1>RE Authoring</h1>
+      <p class="lede">The Authoring service: the nine RDSG steps, from stakeholder need to submitted requirement, written straight into the REG. Every requirement gets a structured form bound to the pinned SKL snapshot, and the same checks the baseline gate runs are run on it before it is saved.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="spec-layer">Specification Layer →</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="au">
+    <div class="card">
+      <div class="card-h"><h2>Requirements</h2><button class="btn sm pri" id="newBtn">New</button></div>
+      <div class="rl" id="list"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-h"><h2 id="edTitle">New requirement</h2><span id="edStatus"></span></div>
+        <div class="steps" id="steps"></div>
+        <div id="body"></div>
+        <div class="nav"><button class="btn" id="back">← Back</button><span class="muted" id="navNote"></span><button class="btn pri" id="next">Next →</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Statement as authored</h2><span class="muted" id="pfSum"></span></div>
+        <div class="stmt" id="preview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+{
+  const {$, esc} = UI;
+  let m = REM.load(), step = 0, d = null, editing = null;
+  const STEPS = [
+    ['Context: need & outcome','§6.1'],['Safety pre-analysis','STPA'],['Structured statement','§6.4'],['SKL binding','§7'],
+    ['Attributes','§6.1'],['Feature & decomposition','§6.1'],['Verification','§6.1'],['Design intent','§6.3'],['Pre-flight & submit','§8']];
+  const CLS = ['FunctionalRequirement','NonFunctionalRequirement','ComplianceRequirement','ControlRequirement','ConstraintRequirement'];
+  const MOD = ['shall','shall not','should','may'], METHODS = ['Test','Inspection','Analysis','Demonstration'];
+  const UCA_T = ['Missing','Hazardous','MisTimed','WrongDuration'];
+
+  const blank = () => ({ id:'', cls:'FunctionalRequirement', priority:'Must', status:'Draft', version:'0.1.0', rv:'People', need: m.needs[0] ? m.needs[0].id : '',
+    statement:'', rationale:'', form:{ s:'', m:'shall', p:'', o:'', cond:'' }, criteria:[], dps:[], ucas:[], dependsOn:[], parent:'', feature:'', outcome:'', policies:[], custom:false });
+  const num = (arr, pre) => arr.reduce((n,x)=>{ const k = parseInt(String(x.id).replace(pre,''),10); return isNaN(k)?n:Math.max(n,k); },0);
+  const pad = (n,w) => String(n).padStart(w,'0');
+  function newId(){
+    if (d.parent) { const kids = m.reqs.filter(r=>r.parent===d.parent).map(r=>parseInt(r.id.split('.').pop(),10)); return d.parent + '.' + ((kids.length?Math.max(...kids):0)+1); }
+    return 'FR-RISK-' + pad(num(m.reqs.filter(r=>!r.parent),'FR-RISK-')+1,3);
+  }
+  const human = p => { const w = (p||'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().split(' '); if (!w[0]) return '';
+    if (/ed$/.test(w[0])) w.unshift('be'); else if (/[^s]s$/.test(w[0])) w[0] = w[0].replace(/(ch|sh|x|ss)es$/,'$1').replace(/ies$/,'y').replace(/s$/,''); return w.join(' '); };
+  const lbl = iri => REM.concept(m, iri) ? REM.concept(m, iri).toLowerCase() : (iri||'').replace(/^skl:/,'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+  const termState = iri => !iri ? '' : !REM.concept(m, iri) ? 'bad' : (m.skl.deprecated||{})[iri] ? 'warn' : '';
+  const fmtB = b => b && b.val!=='' && b.val!=null ? ({'<=':'no more than','>=':'at least','=':'exactly'}[b.op]) + ' ' + b.val + ' ' + b.unit : '';
+  function compose(f, html){
+    const tk = (iri) => html ? `<span class="tk ${termState(iri)}" title="${esc(iri)}">${esc(lbl(iri))}</span>` : lbl(iri);
+    let s = 'The ' + (f.s ? tk(f.s) : (html?'<span class="faint">subject</span>':'subject')) + ' ' + esc(f.m) + ' ' + esc(human(f.p) || (html?'…':''));
+    if (f.o) s += ' ' + (/^skl:/.test(f.o) ? 'the ' + tk(f.o) : esc(f.o));
+    const b = fmtB(f.bound); if (b) s += ' ' + esc(b);
+    if (f.cond) s += ' ' + esc(f.cond.replace(/skl:([A-Za-z0-9]+)/g, (x)=>lbl(x)));
+    return s + '.';
+  }
+  function draftModel(){
+    const x = JSON.parse(JSON.stringify(m)); const r = JSON.parse(JSON.stringify(d));
+    if (!r.id) r.id = 'FR-DRAFT'; if (!r.custom) r.statement = compose(r.form,false);
+    const i = editing ? x.reqs.findIndex(q=>q.id===editing) : -1; if (i>=0) x.reqs[i] = r; else x.reqs.push(r);
+    return { x, rid: r.id };
+  }
+  function preflight(){ const { x, rid } = draftModel(); const F = RECHK.run(x).filter(f=>f.elems.includes(rid) && !(f.sev==='advisory' && f.disp));
+    if (!d.feature) F.push({ sev:'advisory', msg: rid + ' is not allocated to a feature (regsh:RequirementLineage).' });
+    if (!d.outcome) F.push({ sev:'advisory', msg: rid + ' does not name the desired outcome it serves (regsh:RequirementLineage).' });
+    return F; }
+
+  function load(id){
+    editing = id || null; step = 0;
+    d = id ? JSON.parse(JSON.stringify(m.reqs.find(r=>r.id===id))) : blank();
+    d.ucas = d.ucas || []; d.dependsOn = d.dependsOn || []; d.parent = d.parent || ''; d.policies = d.policies || []; d.feature = d.feature || ''; d.outcome = d.outcome || ''; d.form = d.form || { s:'', m:'shall', p:'', o:'' };
+    d.custom = !!id && d.statement !== compose(d.form,false);
+    render();
+  }
+  function stepDone(i){
+    if (i===0) return !!d.need && !!d.outcome; if (i===1) return true;
+    if (i===2) return d.form.s && d.form.p; if (i===3) return d.form.s && !termState(d.form.s) && !termState(d.form.o);
+    if (i===4) return d.rationale.length>=20; if (i===5) return !!d.feature; if (i===6) return d.criteria.length>0; if (i===7) return d.dps.length>0; return false;
+  }
+  function render(){
+    const live = REM.live(m), drafts = m.reqs.filter(r=>r.status==='Draft').length, er = (m.extensionRequests||[]).filter(e=>!/closed|accepted/i.test(e.status)).length;
+    $('#kpis').innerHTML = [['Requirements', live.length, m.reqs.length-live.length+' withdrawn'],['Drafts', drafts, 'not yet submitted', drafts?'warn':''],['SKL snapshot', m.skl.snapshot, m.skl.concepts.length+' concepts pinned'],['Extension requests', er, 'open with the SKL steward', er?'warn':'']]
+      .map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}" style="font-size:${String(v).length>6?'15px':'22px'}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    const order = m.reqs.filter(r=>!r.parent).flatMap(r=>[r, ...m.reqs.filter(c=>c.parent===r.id)]);
+    $('#list').innerHTML = order.map(r=>`<button class="ri ${r.parent?'child':''} ${editing===r.id?'on':''}" data-load="${esc(r.id)}"><span class="id">${esc(r.id)}</span>${UI.status(r.status)}<span class="t">${esc(r.statement)}</span></button>`).join('');
+    $('#edTitle').textContent = editing ? 'Edit ' + editing : 'New requirement';
+    $('#edStatus').innerHTML = editing ? UI.status(d.status) + ` <span class="faint mono">v${esc(d.version)}</span>` : '<span class="chip warn">Unsaved</span>';
+    $('#steps').innerHTML = STEPS.map((s,i)=>`<div class="step ${i===step?'cur':stepDone(i)?'done':''}" data-step="${i}"><b>${i+1}. ${s[0]}</b>${s[1]}</div>`).join('');
+    $('#body').innerHTML = BODY[step]();
+    $('#back').disabled = step===0; $('#next').style.display = step===8 ? 'none' : '';
+    $('#navNote').textContent = 'Step ' + (step+1) + ' of 9';
+    const pf = preflight(), bl = pf.filter(f=>f.sev==='block').length, ad = pf.filter(f=>f.sev!=='block').length;
+    $('#preview').innerHTML = d.custom ? esc(d.statement) + ' <span class="chip warn" title="Wording was edited by hand; the structured form stays authoritative for checks">edited</span>' : compose(d.form,true);
+    $('#pfSum').innerHTML = bl ? `<span class="chip bad">${bl} blocking</span> ${ad?`<span class="chip warn">${ad} advisory</span>`:''}` : ad ? `<span class="chip warn">${ad} advisory</span>` : '<span class="chip ok">Pre-flight clean</span>';
+    try { localStorage.setItem('re-author-draft', JSON.stringify({ d, editing, step })); } catch(e){}
+  }
+  const opt = (v, cur, label) => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(label||v)}</option>`;
+  const chk = (name, val, on, inner) => `<label class="${on?'on':''}"><input type="checkbox" data-multi="${name}" value="${esc(val)}" ${on?'checked':''}><span>${inner}</span></label>`;
+  const conceptList = `<datalist id="skl">${m.skl.concepts.map(c=>`<option value="${esc(c[0])}">${esc(c[1])}</option>`).join('')}</datalist>`;
+
+  const BODY = [
+    () => { const nm = (k,id) => { const x = (m[k]||[]).find(y=>y.id===id); return x ? (x.name||x.text) : '—'; };
+      const n = m.needs.find(x=>x.id===d.need), stepOuts = n ? m.outcomes.filter(o=>o.step===n.step) : [], others = m.outcomes.filter(o=>!stepOuts.includes(o));
+      return `<p class="muted">Every requirement derives from a stakeholder need (<code>req:derivesFrom</code>). The need carries the persona, job and job step from the Personas &amp; Jobs catalog; the requirement then names the desired outcome it serves (<code>req:addressesOutcome</code>).</p>
+      <div class="pick">${m.needs.map(x=>`<label class="${x.id===d.need?'on':''}"><input type="radio" name="need" data-set="need" value="${x.id}" ${x.id===d.need?'checked':''}><span><b class="id">${x.id}</b> ${esc(nm('personas',x.persona))} · ${esc(nm('jobs',x.job))} · step: ${esc(nm('jobSteps',x.step))}<br>${esc(x.text)}</span></label>`).join('')}</div>
+      <div class="form" style="margin-top:12px"><div class="fld w6"><label>Desired outcome</label><select data-set="outcome">${opt('',d.outcome,'Choose the outcome this requirement serves')}
+        ${stepOuts.length?`<optgroup label="At this need's job step">${stepOuts.map(o=>opt(o.id,d.outcome,o.id+' · '+o.text)).join('')}</optgroup>`:''}<optgroup label="Other outcomes">${others.map(o=>opt(o.id,d.outcome,o.id+' · '+o.text)).join('')}</optgroup></select></div></div>
+      <h3>Record a new stakeholder need</h3>
+      <div class="form"><div class="fld"><label>Persona</label><select id="nPersona">${m.personas.map(p=>opt(p.id,'',p.name)).join('')}</select></div>
+        <div class="fld"><label>Job</label><select id="nJob">${m.jobs.map(j=>opt(j.id,'',j.name)).join('')}</select></div>
+        <div class="fld"><label>Job step</label><select id="nStep">${m.jobSteps.map(j=>opt(j.id,'',nm('jobs',j.job)+' · '+j.order+'. '+j.name)).join('')}</select></div>
+        <div class="fld w6"><label>Need, in job-story form</label><textarea id="nText" placeholder="When …, I want to …, so I can …"></textarea></div></div>
+      <button class="btn sm" id="addNeed" style="margin-top:8px">Add need</button> <span class="faint" style="font-size:11px">Personas, jobs and steps are maintained in REG Explorer.</span>`; },
+    () => `<p class="muted">Before wording the requirement, check it against the unsafe control actions it must constrain. A requirement that enforces a UCA becomes a control requirement, and each UCA must later be allocated to a design element that enforces it (STPA completeness check).</p>
+      <div class="pick">${m.ucas.map(u=>chk('ucas', u.id, d.ucas.includes(u.id), `<b class="id">${u.id}</b> <span class="chip">${u.type}</span> ${u.rule?`<code>${esc(u.rule)}</code>`:''}<br>${esc(u.text)}<br><span class="faint">${u.allocatedTo?'Enforced by '+esc(u.allocatedTo):'Not yet allocated'}</span>`)).join('')}</div>
+      <h3>Record a new unsafe control action</h3>
+      <div class="form"><div class="fld w1"><label>Type</label><select id="uType">${UCA_T.map(t=>opt(t,'')).join('')}</select></div><div class="fld w1"><label>Rule</label><input id="uRule" placeholder="UCA-005"></div>
+      <div class="fld" style="grid-column:span 4"><label>Constraint and safe response</label><input id="uText" placeholder="What must never happen, and what the system does instead"></div></div>
+      <button class="btn sm" id="addUca" style="margin-top:8px">Add UCA</button>`,
+    () => `<p class="muted">The structured form is what the checks read (REA §6.4). Subject and object are SKL IRIs; the readable statement is generated from them.</p>${conceptList}
+      <div class="form">
+        <div class="fld w3"><label>Subject (SKL concept)</label><input list="skl" data-form="s" value="${esc(d.form.s)}" placeholder="skl:RiskAssessmentOutput"></div>
+        <div class="fld w1"><label>Modality</label><select data-form="m">${MOD.map(x=>opt(x,d.form.m)).join('')}</select></div>
+        <div class="fld"><label>Predicate</label><input data-form="p" value="${esc(d.form.p)}" placeholder="includes"><div class="hint">A verb phrase in lowerCamelCase: includes, notifies, deliveredWithin</div></div>
+        <div class="fld w3"><label>Object (SKL concept or literal)</label><input list="skl" data-form="o" value="${esc(d.form.o)}" placeholder="skl:ISO31000Clause"></div>
+        <div class="fld w3"><label>Condition</label><input data-form="cond" value="${esc(d.form.cond||'')}" placeholder="per skl:RiskFinding"></div>
+        <div class="fld w1"><label>Bound</label><select data-bound="op">${opt('','',(d.form.bound?'':'none'))}${['<=','>=','='].map(x=>opt(x,d.form.bound&&d.form.bound.op)).join('')}</select></div>
+        <div class="fld w1"><label>Value</label><input type="number" data-bound="val" value="${d.form.bound?esc(d.form.bound.val):''}"></div>
+        <div class="fld w1"><label>Unit</label><input data-bound="unit" value="${d.form.bound?esc(d.form.bound.unit):''}" placeholder="h"></div>
+        <div class="fld w6"><label><input type="checkbox" id="custom" ${d.custom?'checked':''} style="width:auto;margin-right:6px">Edit the wording by hand</label>
+          ${d.custom?`<textarea data-set="statement">${esc(d.statement)}</textarea><div class="hint">Checks still run on the structured form; keep the two saying the same thing.</div>`:''}</div>
+      </div>`,
+    () => { const rows = [['Subject', d.form.s], ['Object', /^skl:/.test(d.form.o)?d.form.o:'']].filter(r=>r[1]);
+      (d.form.cond||'').replace(/skl:[A-Za-z0-9]+/g, t=>{ rows.push(['Condition', t]); });
+      return `<p class="muted">Rationalization against the SKL (REA §7): every term must resolve in the pinned snapshot <b>${esc(m.skl.snapshot)}</b>. Labels stay in the SKL; a term the SKL lacks goes to the steward as an extension request, and the requirement stays blocked until it resolves.</p>
+      ${rows.length?`<div class="tw"><table><thead><tr><th>Slot</th><th>Term</th><th>Resolution</th><th></th></tr></thead><tbody>${rows.map(([k,t])=>{ const st = termState(t), dep = (m.skl.deprecated||{})[t], filed = (m.extensionRequests||[]).find(e=>e.term===t);
+        return `<tr><td>${k}</td><td>${UI.term(m,t)}</td><td>${!st?'Resolves to <b>'+esc(REM.concept(m,t))+'</b>':st==='warn'?'Deprecated; replaced by <code>'+esc(dep)+'</code>':filed?'Extension request <b>'+esc(filed.id)+'</b> filed':'Not in '+esc(m.skl.snapshot)}</td>
+        <td>${st==='warn'?`<button class="btn sm" data-rebind="${esc(t)}|${esc(dep)}">Rebind to ${esc(dep)}</button>`:st==='bad'&&!filed?`<button class="btn sm" data-er="${esc(t)}">File extension request</button>`:''}</td></tr>`; }).join('')}</tbody></table></div>`:'<p class="faint">Add a subject in step 3 first.</p>'}`; },
+    () => `<div class="form">
+        <div class="fld"><label>Class</label><select data-set="cls">${CLS.map(x=>opt(x,d.cls,x.replace('Requirement',''))).join('')}</select></div>
+        <div class="fld w1"><label>Priority</label><select data-set="priority">${['Must','Should','Could'].map(x=>opt(x,d.priority)).join('')}</select></div>
+        <div class="fld w1"><label>Right Value</label><select data-set="rv">${opt('',d.rv,'—')}${['Planet','People','Profit'].map(x=>opt(x,d.rv)).join('')}</select></div>
+        <div class="fld"><label>Domain</label><input value="${esc(m.meta.domain)}" disabled></div>
+        <div class="fld w6"><label>Rationale</label><textarea data-set="rationale" placeholder="Why this requirement exists and what breaks without it">${esc(d.rationale)}</textarea><div class="hint">${d.rationale.length} characters; at least 20 for requirement completeness</div></div>
+      </div>
+      <h3>Governed by policy</h3><div class="pick">${m.policies.map(p=>chk('policies', p.id, d.policies.includes(p.id), `<b class="id">${p.id}</b> ${esc(p.name)}<br><span class="faint">${esc(p.source||'')}</span>`)).join('')}</div>
+      <div class="callout">A Must requirement needs a Right Value alignment (<code>sh:RightValueAlignmentShape</code>). The order of precedence is Planet, then People, then Profit.</div>`,
+    () => { const sib = m.reqs.filter(r=>r.id!==editing && (d.parent ? r.parent===d.parent : !r.parent) && r.status!=='Withdrawn');
+      const fopt = m.features.filter(f=>!f.parent).flatMap(f=>[f, ...m.features.filter(c=>c.parent===f.id)]);
+      return `<div class="form"><div class="fld w3"><label>Feature or sub-feature</label><select data-set="feature">${opt('',d.feature,'Allocate to a feature')}${fopt.map(f=>opt(f.id,d.feature,(f.parent?'  ↳ ':'')+f.id+' · '+f.name)).join('')}</select><div class="hint"><code>req:allocatedTo</code>. Portfolio, initiative and project follow from the feature.</div></div>
+      <div class="fld w3"><label>Parent requirement</label><select data-set="parent" ${editing?'disabled':''}>${opt('',d.parent,'None (top-level)')}${m.reqs.filter(r=>!r.parent&&r.id!==editing).map(r=>opt(r.id,d.parent)).join('')}</select><div class="hint">${editing?'Fixed once the requirement has an ID.':'A child decomposes its parent and may share its design parameter without counting as coupling.'}</div></div></div>
+      <h3>Depends on</h3><div class="pick">${m.reqs.filter(r=>r.id!==editing&&r.status!=='Withdrawn').map(r=>chk('dependsOn', r.id, d.dependsOn.includes(r.id), `<b class="id">${r.id}</b> ${esc(r.statement.slice(0,90))}`)).join('')}</div>
+      <p class="note">${sib.length} sibling requirement${sib.length===1?'':'s'} will be compared for overlap in pre-flight.</p>`; },
+    () => `<p class="muted">Every requirement needs at least one acceptance criterion (<code>req:hasCriterion</code>), which becomes an <code>oslc_qm:TestCase</code> in generation.</p>
+      <div class="pick">${m.acs.map(a=>chk('criteria', a.id, d.criteria.includes(a.id), `<b class="id">${a.id}</b> <span class="chip">${a.method}</span><br>${esc(a.text)}`)).join('')}</div>
+      <h3>Add a criterion</h3><div class="form"><div class="fld w1"><label>Method</label><select id="aMethod">${METHODS.map(x=>opt(x,'')).join('')}</select></div>
+      <div class="fld" style="grid-column:span 5"><label>Pass condition</label><input id="aText" placeholder="Observable, measurable pass condition"></div></div>
+      <button class="btn sm" id="addAc" style="margin-top:8px">Add and link</button>`,
+    () => { const top = m.reqs.filter(r=>!r.parent && r.id!==editing && r.status!=='Withdrawn');
+      return `<p class="muted">The design parameters that satisfy this requirement (<code>req:satisfiedBy</code>), which fill its row of the [A] matrix. A design parameter shared by two top-level requirements couples the design (AD-001).</p>
+      <div class="pick">${m.dps.map(p=>{ const other = d.parent ? [] : top.filter(r=>r.dps.includes(p.id)).map(r=>r.id);
+        return chk('dps', p.id, d.dps.includes(p.id), `<b class="id">${p.id}</b> ${esc(p.name)}${other.length?`<br><span class="chip warn">Also satisfies ${other.join(', ')}</span>`:''}`); }).join('')}</div>
+      <h3>Add a design parameter</h3><div class="form"><div class="fld w3"><label>Name</label><input id="pName" placeholder="What decides how the requirement is met"></div></div>
+      <button class="btn sm" id="addDp" style="margin-top:8px">Add and link</button>
+      <p class="note">Design elements that realize a new parameter are added in the Specification Layer.</p>`; },
+    () => { const pf = preflight(), bl = pf.filter(f=>f.sev==='block'), ad = pf.filter(f=>f.sev!=='block'), id = editing || newId();
+      return `<div class="banner ${bl.length?'bad':'ok'}"><b>${bl.length?bl.length+' blocking finding'+(bl.length>1?'s':''):'No blocking findings'}</b>${bl.length?' This requirement can be saved as a draft, not submitted.':' It can be submitted as Validated. It becomes Active only when a baseline includes it.'}</div>
+      ${pf.length?`<ul class="pf">${pf.map(f=>`<li>${UI.sev(f.sev)} ${esc(f.msg.replace(/FR-DRAFT/g,id))}</li>`).join('')}</ul>`:'<p class="muted">The eleven checks found nothing on this requirement.</p>'}
+      <h3>As it will be written to the REG (<code>regg:requirements</code>)</h3><pre class="ttl">${esc(ttl(id))}</pre>
+      <div class="nav" style="justify-content:flex-end"><button class="btn" data-save="Draft">Save as draft</button><button class="btn pri" data-save="Validated" ${bl.length?'disabled':''}>Submit as Validated</button></div>`; }
+  ];
+  function ttl(id){
+    const r = JSON.parse(JSON.stringify(d)); r.id = id; if (!r.custom) r.statement = compose(r.form,false); delete r.custom;
+    if (!r.parent) delete r.parent; if (!r.form.bound || !r.form.bound.op) delete r.form.bound;
+    return REG.trig({ reqs:[r] }).split('\n').filter(l=>!/^@prefix|^# /.test(l)).join('\n').trim();
+  }
+  function save(status){
+    const id = editing || newId(), r = JSON.parse(JSON.stringify(d)); r.id = id;
+    if (!r.custom) r.statement = compose(r.form,false); delete r.custom;
+    if (!r.parent) delete r.parent; if (!r.form.bound || !r.form.bound.op) delete r.form.bound;
+    const prev = editing && m.reqs.find(x=>x.id===editing);
+    if (prev) { const p = prev.version.split('.').map(Number); r.version = (prev.status==='Active' || prev.status==='Validated') ? p[0]+'.'+(p[1]+1)+'.0' : prev.version; }
+    r.status = status;
+    if (r.ucas.length && r.cls==='FunctionalRequirement') r.cls = 'ControlRequirement';
+    if (prev) m.reqs[m.reqs.indexOf(prev)] = r; else m.reqs.push(r);
+    REM.log(m, prev?'edit':'create', id, `${id} ${prev?'revised to v'+r.version+' and':''} saved as ${status} by the Authoring service.`);
+    REM.save(m); UI.toast(`${id} saved as ${status}`); load(id);
+  }
+  function setMulti(name, val, on){ const a = d[name]; const i = a.indexOf(val); if (on && i<0) a.push(val); if (!on && i>=0) a.splice(i,1); }
+
+  document.addEventListener('input', e=>{
+    const t = e.target;
+    if (t.dataset.form) { d.form[t.dataset.form] = t.value.trim(); refresh(); }
+    if (t.dataset.bound) { d.form.bound = d.form.bound || { op:'', val:'', unit:'' }; d.form.bound[t.dataset.bound] = t.dataset.bound==='val' ? (t.value===''?'':Number(t.value)) : t.value; refresh(); }
+    if (t.dataset.set && t.tagName==='TEXTAREA') { d[t.dataset.set] = t.value; refresh(); }
+  });
+  document.addEventListener('change', e=>{
+    const t = e.target;
+    if (t.dataset.set && t.tagName!=='TEXTAREA') { d[t.dataset.set] = t.value; if (t.dataset.set==='parent' && t.value) { const p = m.reqs.find(r=>r.id===t.value); d.need = p.need; d.dps = d.dps.length?d.dps:p.dps.slice(); d.feature = d.feature || p.feature || ''; d.outcome = d.outcome || p.outcome || ''; } render(); }
+    if (t.dataset.multi) { setMulti(t.dataset.multi, t.value, t.checked); render(); }
+    if (t.id==='custom') { d.custom = t.checked; if (d.custom) d.statement = compose(d.form,false); render(); }
+    if (t.dataset.form==='m' || t.dataset.bound==='op') render();
+  });
+  let rt; function refresh(){ clearTimeout(rt); rt = setTimeout(()=>{ const a = document.activeElement, sel = a && (a.dataset.form ? `[data-form="${a.dataset.form}"]` : a.dataset.bound ? `[data-bound="${a.dataset.bound}"]` : a.dataset.set ? `[data-set="${a.dataset.set}"]` : null), pos = a && a.selectionStart;
+    render(); if (sel) { const n = document.querySelector(sel); if (n) { n.focus(); try { n.setSelectionRange(pos,pos); } catch(_){} } } }, 250); }
+  document.addEventListener('click', e=>{
+    const t = e.target, g = t.closest('[data-goto]'), l = t.closest('[data-load]'), s = t.closest('[data-step]'), sv = t.closest('[data-save]'), rb = t.closest('[data-rebind]'), er = t.closest('[data-er]');
+    if (g) { if (window.top!==window) window.top.postMessage({type:'ke-open',tool:g.dataset.goto},'*'); return; }
+    if (l) return load(l.dataset.load);
+    if (s) { step = +s.dataset.step; return render(); }
+    if (sv) return save(sv.dataset.save);
+    if (t.id==='newBtn') return load(null);
+    if (t.id==='next' && step<8) { step++; return render(); }
+    if (t.id==='back' && step>0) { step--; return render(); }
+    if (rb) { const [from,to] = rb.dataset.rebind.split('|'); ['s','o'].forEach(k=>{ if (d.form[k]===from) d.form[k]=to; }); d.form.cond = (d.form.cond||'').split(from).join(to); UI.toast('Rebound to '+to); return render(); }
+    if (er) { m.extensionRequests = m.extensionRequests || []; const id = 'ER-' + pad(num(m.extensionRequests,'ER-')+1,3);
+      m.extensionRequests.push({ id, term: er.dataset.er, proposed: 'New SKL concept for ' + (editing||'a draft requirement'), status: 'Filed with SKL vocabulary review' });
+      REM.log(m,'extension-request',id,`${id} filed for ${er.dataset.er}.`); REM.save(m); UI.toast(id+' filed'); return render(); }
+    if (t.id==='addNeed') { const text = $('#nText').value.trim(); if (!text) return UI.toast('Write the need first');
+      const id = 'SN-' + pad(num(m.needs,'SN-')+1,3); m.needs.push({ id, persona: $('#nPersona').value, job: $('#nJob').value, step: $('#nStep').value, text });
+      d.need = id; REM.log(m,'create',id,`Stakeholder need ${id} recorded.`); REM.save(m); return render(); }
+    if (t.id==='addUca') { const text = $('#uText').value.trim(); if (!text) return UI.toast('Describe the constraint first');
+      const id = 'UC-' + pad(num(m.ucas,'UC-')+1,2); m.ucas.push({ id, type: $('#uType').value, text, rule: $('#uRule').value.trim(), allocatedTo: null });
+      d.ucas.push(id); REM.log(m,'create',id,`UCA ${id} recorded; allocate it to a design element in the Specification Layer.`); REM.save(m); return render(); }
+    if (t.id==='addAc') { const text = $('#aText').value.trim(); if (!text) return UI.toast('Write the pass condition first');
+      const id = 'AC-' + pad(num(m.acs,'AC-')+1,3); m.acs.push({ id, method: $('#aMethod').value, text }); d.criteria.push(id);
+      REM.log(m,'create',id,`Acceptance criterion ${id} added.`); REM.save(m); return render(); }
+    if (t.id==='addDp') { const name = $('#pName').value.trim(); if (!name) return UI.toast('Name the design parameter first');
+      const id = 'DP-' + pad(num(m.dps,'DP-')+1,2); m.dps.push({ id, name }); d.dps.push(id);
+      REM.log(m,'create',id,`Design parameter ${id} added.`); REM.save(m); return render(); }
+  });
+  UI.resetButton(mm=>{ m = mm; load(null); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('re-author-draft')||'null'); } catch(e){}
+  if (saved && saved.d && (!saved.editing || m.reqs.some(r=>r.id===saved.editing))) { d = saved.d; editing = saved.editing; step = saved.step||0; render(); } else load(null);
+}
+</script>
+</body></html>

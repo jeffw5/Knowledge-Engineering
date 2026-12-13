@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specification Layer</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Specify &amp; bind <span class="sep">•</span> REA v1.0 §6–7</div>
+      <h1>Specification Layer</h1>
+      <p class="lede">The REG ontology at work: requirements in structured form bound to SKL concepts, the <code>spec:</code> design elements and interfaces that realize them, and the Axiomatic Design matrices that keep the design uncoupled. Click a matrix cell to add or remove a link; every edit is a change record.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="consistency">Run checks →</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabsx">
+    <button class="on" data-pane="p-req">Requirements · §6.4</button>
+    <button data-pane="p-de">Design elements &amp; interfaces · §6.2</button>
+    <button data-pane="p-a">[A] FR → DP · §6.3</button>
+    <button data-pane="p-b">[B] DP → PV · §6.3</button>
+    <button data-pane="p-uca">Safety allocation · §8</button>
+    <button data-pane="p-skl">SKL binding · §7</button>
+  </div>
+
+  <div class="pane on" id="p-req"><div class="card"><div class="card-h"><h2>Requirements in structured form</h2><span class="muted">Subject and object must be SKL IRIs; green resolves, amber is deprecated, red does not resolve.</span></div><div class="tw"><table id="reqT"></table></div></div></div>
+
+  <div class="pane" id="p-de">
+    <div class="card"><div class="card-h"><h2>Design elements</h2><span class="muted"><code>spec:DesignElement</code> · <code>spec:realizes</code> a <code>dp:DesignParameter</code></span></div><div class="tw"><table id="deT"></table></div></div>
+    <div class="card"><div class="card-h"><h2>Interfaces</h2><span class="muted"><code>spec:Interface</code>, typed by SKL shapes (§7 rule 5)</span></div><div class="tw"><table id="ifT"></table></div></div>
+  </div>
+
+  <div class="pane" id="p-a"><div class="card"><div class="card-h"><h2>[A] matrix: functional requirements × design parameters</h2><span class="muted"><code>req:satisfiedBy</code> · AD-001 flags a design parameter that satisfies more than one top-level requirement</span></div><div class="tw"><table class="matrix" id="aT"></table></div><p class="note">Child requirements (for example FR-RISK-001.1) decompose their parent, so they share its design parameter without counting as coupling.</p></div></div>
+
+  <div class="pane" id="p-b"><div class="card"><div class="card-h"><h2>[B] matrix: design parameters × process variables</h2><span class="muted"><code>spec:implementedBy</code> · a process variable that implements more than one design parameter couples the design</span></div><div class="tw"><table class="matrix" id="bT"></table></div></div></div>
+
+  <div class="pane" id="p-uca"><div class="card"><div class="card-h"><h2>UCA constraints and the design elements that enforce them</h2><span class="muted"><code>req:UCAConstraint</code> · allocation is required by the STPA completeness check</span></div><div class="tw"><table id="ucaT"></table></div></div></div>
+
+  <div class="pane" id="p-skl">
+    <div class="grid2">
+      <div class="card"><div class="card-h"><h2>Pinned SKL snapshot</h2><span class="chip acc" id="snap"></span></div><div class="tw"><table id="sklT"></table></div></div>
+      <div>
+        <div class="card"><h2>Unresolved terms</h2><div id="unb"></div></div>
+        <div class="card"><h2>Extension requests</h2><p class="muted" style="margin-bottom:8px">Unresolved terms become requests to the SKL vocabulary review screens, never local concepts (§7 rule 2).</p><div id="erq"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI; let m = REM.load();
+  function save(op, target, note){ REM.log(m, op, target, note); REM.save(m); render(); UI.toast(note); }
+  function render(){
+    const live = REM.live(m), F = RECHK.run(m), B = RECHK.blockers(F);
+    const bound = new Set(m.skl.concepts.map(c=>c[0]));
+    const unb = []; live.forEach(r=>['s','o'].forEach(k=>{const t=r.form[k]; if(t && !bound.has(t)) unb.push([r.id,t]);}));
+    m.ifs.forEach(i=>i.concepts.forEach(c=>{ if(!bound.has(c)) unb.push([i.id,c]); }));
+    $('#kpis').innerHTML = [
+      ['Requirements', live.length, `${m.reqs.length - live.length} withdrawn`],
+      ['Design parameters', m.dps.length, `${m.pvs.length} process variables`],
+      ['Design elements', m.des.length, `${m.ifs.length} interfaces`],
+      ['Unresolved terms', unb.length, 'against ' + m.skl.snapshot, unb.length ? 'bad' : 'ok'],
+      ['Blocking findings', B.length, 'from the §8 checks', B.length ? 'bad' : 'ok']
+    ].map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}">${v}</div><div class="s">${esc(s)}</div></div>`).join('');
+
+    $('#reqT').innerHTML = `<thead><tr><th>ID</th><th>Statement</th><th>Class · priority</th><th>Status</th><th>Subject</th><th>Modality · predicate</th><th>Object / bound</th><th>Criteria</th><th>DPs</th></tr></thead><tbody>` +
+      m.reqs.map(r=>`<tr style="${r.status==='Withdrawn'?'opacity:.5':''}"><td><span class="id">${r.id}</span>${r.parent?`<div class="faint" style="font-size:10.5px">child of ${r.parent}</div>`:''}</td>
+      <td style="min-width:260px">${esc(r.statement)}</td><td>${esc(r.cls.replace('Requirement',''))}<div class="faint">${r.priority} · v${r.version}</div></td><td>${UI.status(r.status)}</td>
+      <td>${UI.term(m,r.form.s)}</td><td><code>${esc(r.form.m)}</code> <code>${esc(r.form.p)}</code>${r.form.cond?`<div class="faint" style="font-size:10.5px">${esc(r.form.cond)}</div>`:''}</td>
+      <td>${r.form.o?UI.term(m,r.form.o):''}${r.form.bound?`<span class="chip">${esc(RECHK.fmtBound(r.form.bound))}</span>`:''}</td>
+      <td>${r.criteria.map(c=>`<span class="id">${c}</span>`).join(' ')||'<span class="chip bad">none</span>'}</td><td>${r.dps.map(c=>`<span class="id">${c}</span>`).join(' ')}</td></tr>`).join('') + '</tbody>';
+
+    $('#deT').innerHTML = `<thead><tr><th>ID</th><th>Name</th><th>Kind</th><th>Realizes</th><th>Satisfies (via DPs)</th><th>Enforces</th><th>Exposes</th></tr></thead><tbody>` +
+      m.des.map(e=>{ const reqs = live.filter(r=>r.dps.some(d=>e.dps.includes(d))).map(r=>r.id);
+        const uc = m.ucas.filter(u=>u.allocatedTo===e.id).map(u=>u.id); const ifs = m.ifs.filter(i=>i.from===e.id||i.to===e.id).map(i=>i.id+(i.from===e.id?' →':' ←'));
+        return `<tr><td><span class="id">${e.id}</span></td><td><b>${esc(e.name)}</b></td><td><span class="chip">${e.kind}</span></td><td>${e.dps.map(d=>`<span class="id">${d}</span> <span class="faint">${esc((m.dps.find(x=>x.id===d)||{}).name||'')}</span>`).join('<br>')}</td>
+        <td>${reqs.join(', ')}</td><td>${uc.join(', ')||'<span class="faint">—</span>'}</td><td>${ifs.join('<br>')}</td></tr>`; }).join('') + '</tbody>';
+
+    $('#ifT').innerHTML = `<thead><tr><th>ID</th><th>Interface</th><th>From → to</th><th>SKL concepts carried</th><th>Producer shape</th><th>Consumer shape</th><th>Match</th></tr></thead><tbody>` +
+      m.ifs.map(i=>`<tr><td><span class="id">${i.id}</span></td><td>${esc(i.name)}</td><td>${i.from} → ${i.to}</td><td>${i.concepts.map(c=>UI.term(m,c)).join(' ')}</td>
+      <td><code>${esc(i.producer)}</code></td><td><code>${esc(i.consumer)}</code></td><td>${i.producer===i.consumer?'<span class="chip ok">Match</span>':'<span class="chip bad">Mismatch</span>'}</td></tr>`).join('') + '</tbody>';
+
+    // [A]
+    const top = live.filter(r=>!r.parent);
+    const cplA = new Set(m.dps.filter(d=>top.filter(r=>r.dps.includes(d.id)).length>1).map(d=>d.id));
+    $('#aT').innerHTML = `<thead><tr><th class="rowh">Requirement</th>${m.dps.map(d=>`<th title="${esc(d.name)}">${d.id}${cplA.has(d.id)?' ⚠':''}</th>`).join('')}</tr></thead><tbody>` +
+      live.map(r=>`<tr class="${r.dps.some(d=>cplA.has(d))&&!r.parent?'cplrow':''}"><td class="rowh"><span class="id">${r.id}</span> <span class="faint">${r.parent?'(child)':''}</span></td>${m.dps.map(d=>{const on=r.dps.includes(d.id);
+        return `<td><button class="cell ${on?'x':''} ${on&&cplA.has(d.id)&&!r.parent?'cpl':''}" data-a="${r.id}|${d.id}" title="${on?'Remove':'Add'} req:satisfiedBy">${on?'X':''}</button></td>`;}).join('')}</tr>`).join('') + '</tbody>';
+    // [B]
+    const cplB = new Set(m.pvs.filter(p=>p.dps.length>1).map(p=>p.id));
+    $('#bT').innerHTML = `<thead><tr><th class="rowh">Design parameter</th>${m.pvs.map(p=>`<th title="${esc(p.name)}">${p.id}${cplB.has(p.id)?' ⚠':''}</th>`).join('')}</tr></thead><tbody>` +
+      m.dps.map(d=>`<tr><td class="rowh"><span class="id">${d.id}</span> <span class="faint">${esc(d.name)}</span></td>${m.pvs.map(p=>{const on=p.dps.includes(d.id);
+        return `<td><button class="cell ${on?'x':''} ${on&&cplB.has(p.id)?'cpl':''}" data-b="${d.id}|${p.id}">${on?'X':''}</button></td>`;}).join('')}</tr>`).join('') + '</tbody>' +
+      `<tfoot><tr><td colspan="${m.pvs.length+1}" class="note" style="text-align:left">${m.pvs.map(p=>`<b>${p.id}</b> ${esc(p.name)}`).join(' · ')}</td></tr></tfoot>`;
+
+    $('#ucaT').innerHTML = `<thead><tr><th>ID</th><th>UCA type</th><th>Constraint and safe state</th><th>Runtime rule</th><th>Enforced by</th></tr></thead><tbody>` +
+      m.ucas.map(u=>`<tr><td><span class="id">${u.id}</span></td><td><span class="chip">${u.type}</span></td><td>${esc(u.text)}</td><td><code>${u.rule}</code></td>
+      <td><select class="inp" data-uca="${u.id}"><option value="">Not allocated</option>${m.des.map(e=>`<option value="${e.id}" ${u.allocatedTo===e.id?'selected':''}>${e.id} ${esc(e.name)}</option>`).join('')}</select> ${u.allocatedTo?'':'<span class="chip bad">Unmitigated</span>'}</td></tr>`).join('') + '</tbody>';
+
+    $('#snap').textContent = m.skl.snapshot + ' · pinned';
+    $('#sklT').innerHTML = `<thead><tr><th>Concept IRI</th><th>Label</th><th>Used by</th></tr></thead><tbody>` + m.skl.concepts.map(([iri,l])=>{
+      const users = live.filter(r=>r.form.s===iri||r.form.o===iri).map(r=>r.id).concat(m.ifs.filter(i=>i.concepts.includes(iri)).map(i=>i.id));
+      const dep = m.skl.deprecated[iri];
+      return `<tr><td><code>${iri}</code> ${dep?`<span class="chip warn">Deprecated → ${dep}</span>`:''}</td><td>${esc(l)}</td><td>${users.join(', ')||'<span class="faint">—</span>'}</td></tr>`; }).join('') + '</tbody>';
+    $('#unb').innerHTML = unb.length ? `<table><thead><tr><th>Element</th><th>Term</th></tr></thead><tbody>${unb.map(([e,t])=>`<tr><td class="id">${e}</td><td><span class="chip bad">${esc(t)}</span></td></tr>`).join('')}</tbody></table><div class="callout">Fix these in the Consistency &amp; Conflict Analyzer: each unresolved term blocks the baseline.</div>` : '<span class="chip ok">Every term resolves</span>';
+    $('#erq').innerHTML = m.extensionRequests.length ? `<table><thead><tr><th>ID</th><th>Term</th><th>Proposed</th><th>Status</th></tr></thead><tbody>${m.extensionRequests.map(x=>`<tr><td class="id">${x.id}</td><td>${esc(x.term)}</td><td>${esc(x.proposed)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table>` : '<span class="faint">None filed.</span>';
+  }
+  document.addEventListener('click', e=>{
+    const a = e.target.closest('[data-a]'), b = e.target.closest('[data-b]'), g = e.target.closest('[data-goto]');
+    if (a) { const [rid,did] = a.dataset.a.split('|'); const r = m.reqs.find(x=>x.id===rid); const on = r.dps.includes(did);
+      r.dps = on ? r.dps.filter(x=>x!==did) : r.dps.concat(did); save(on?'unlink':'link', rid, `${rid} ${on?'no longer':'now'} req:satisfiedBy ${did}.`); }
+    if (b) { const [did,pid] = b.dataset.b.split('|'); const p = m.pvs.find(x=>x.id===pid); const on = p.dps.includes(did);
+      p.dps = on ? p.dps.filter(x=>x!==did) : p.dps.concat(did); save(on?'unlink':'link', pid, `${did} ${on?'no longer':'now'} spec:implementedBy ${pid}.`); }
+    if (g) { if (window.top !== window) window.top.postMessage({type:'ke-open', tool:g.dataset.goto}, '*'); else location.href = g.dataset.goto + '.html'; }
+  });
+  document.addEventListener('change', e=>{
+    const s = e.target.closest('[data-uca]'); if (!s) return;
+    const u = m.ucas.find(x=>x.id===s.dataset.uca); u.allocatedTo = s.value || null;
+    save('allocate', u.id, u.allocatedTo ? `${u.id} allocated to ${u.allocatedTo}.` : `${u.id} allocation removed.`);
+  });
+  UI.tabs(document); UI.resetButton(mm=>{ m = mm; render(); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

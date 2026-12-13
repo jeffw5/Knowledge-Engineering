@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REG Explorer</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<style>
+.conn{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.conn{grid-template-columns:1fr}}
+.cstate{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ke-faint);flex:none}
+.dot.ok{background:var(--ke-ok)} .dot.warn{background:var(--ke-warn)} .dot.bad{background:var(--ke-bad)}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 10px;font-size:12px;margin-top:10px}
+.kv dt{color:var(--ke-muted)} .kv dd{margin:0;word-break:break-all}
+.acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.form2 .fld input,.form2 .fld select{width:100%}
+.gwrap{overflow:auto;border:1px solid var(--ke-line);border-radius:8px;background:var(--ke-surface);max-height:640px}
+svg.lg text{font:11px var(--ke-sans);fill:var(--ke-ink2)} svg.lg .hd{font-weight:700;fill:var(--ke-ink);font-size:12px} svg.lg .ty{font-size:9.5px;fill:var(--ke-muted);letter-spacing:.06em;text-transform:uppercase}
+svg.lg .n rect{fill:var(--ke-sunk);stroke:var(--ke-line);rx:5} svg.lg .n{cursor:pointer}
+svg.lg .n.dim{opacity:.25} svg.lg .n.sel rect{stroke:var(--ke-accent);stroke-width:2;fill:var(--ke-accent-soft)} svg.lg .n.on rect{stroke:var(--ke-accent)}
+svg.lg .n.wd text{text-decoration:line-through}
+svg.lg path.e{fill:none;stroke:var(--ke-line);stroke-width:1} svg.lg path.e.on{stroke:var(--ke-accent);stroke-width:1.6} svg.lg path.e.dim{opacity:.15}
+.lgbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.lgbar input{min-width:240px}
+.detail{margin-top:12px}
+.cat td input,.cat td select{width:100%;min-width:90px;font-size:12px;padding:4px 6px;background:var(--ke-sunk);border:1px solid var(--ke-line);border-radius:5px}
+.cat td select[multiple]{min-height:54px}
+.fam{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fam button.on{background:var(--ke-accent-soft);border-color:var(--ke-accent);color:var(--ke-accent)}
+textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:var(--ke-sunk);border:1px solid var(--ke-line);border-radius:6px;padding:10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">REG &amp; lifecycle <span class="sep">•</span> REA v1.0 §5, §6, §7</div>
+      <h1>REG Explorer</h1>
+      <p class="lede">The Requirements Engineering Graph in GraphDB, end to end: portfolio, initiative and project; features and sub-features; personas, jobs, job steps and outcomes; policies, vocabularies and SSOT pinned from the SKL; requirements, design and the agents and services that realize them. Every tool in this workbench reads and writes these named graphs.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button></div>
+  </div>
+
+  <div class="conn">
+    <div class="card">
+      <div class="card-h"><h2>Connection</h2><span id="modeChip"></span></div>
+      <div class="cstate"><span class="dot" id="dot"></span><span id="cmsg">Checking…</span></div>
+      <dl class="kv" id="kv"></dl>
+      <div class="acts2">
+        <button class="btn" id="pullBtn">Pull from GraphDB</button>
+        <button class="btn" id="pushBtn">Push browser copy</button>
+        <button class="btn" id="initBtn">Initialize REG</button>
+        <button class="btn" id="dlTrig">Download TriG</button>
+        <button class="btn" id="dlNq">Download N-Quads</button>
+        <button class="btn" id="dlOnt">Download ontology</button>
+      </div>
+      <p class="note" id="connNote"></p>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="form2" style="margin-top:8px">
+        <div class="fld"><label>Repository</label><input id="sRepo"></div>
+        <div class="fld"><label>Mode</label><select id="sMode"><option value="auto">Use GraphDB when reachable</option><option value="offline">Offline: browser copy only</option></select></div>
+        <div class="fld" style="grid-column:span 2"><label>REG base IRI</label><input id="sBase"></div>
+        <div class="fld" style="grid-column:span 2"><label>SKL namespace (skl:, core: = skl + core#)</label><input id="sSkl"></div>
+      </div>
+      <div class="acts2"><button class="btn pri" id="saveSet">Save and reconnect</button></div>
+      <p class="note">Graph IRIs follow Semantic Architecture v7.1 §6.4: <code>&lt;base&gt;reg/requirements</code> is the current graph, <code>…/requirements/1.0.0</code> a frozen baseline. The default base IRI is a placeholder; set yours before initializing.</p>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="tabsx">
+    <button class="on" data-pane="p-lg">Lineage graph</button>
+    <button data-pane="p-cat">Lifecycle catalog</button>
+    <button data-pane="p-sq">SPARQL</button>
+    <button data-pane="p-ng">Named graphs</button>
+  </div>
+
+  <div class="pane on" id="p-lg">
+    <div class="card">
+      <div class="lgbar"><input class="inp" id="find" list="nodes" placeholder="Find a node: FR-RISK-003, Delivery Monitor, OUT-02…"><datalist id="nodes"></datalist>
+        <button class="btn sm" id="clearSel">Clear selection</button><span class="muted" id="lgNote">Select a node to trace its lineage left to strategy and right to verification.</span></div>
+      <div class="gwrap"><svg class="lg" id="svg"></svg></div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-cat"><div class="card"><div class="fam" id="fam"></div><div id="catBody"></div></div></div>
+
+  <div class="pane" id="p-sq">
+    <div class="card">
+      <div class="card-h"><h2>Query the REG</h2><span class="muted" id="sqNote"></span></div>
+      <div class="presets" id="presets"></div>
+      <textarea class="q" id="q" spellcheck="false"></textarea>
+      <div class="acts2"><button class="btn pri" id="run">Run</button><button class="btn" id="copyQ">Copy query</button></div>
+      <div class="tw" id="res" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-ng"><div class="card"><div class="tw"><table id="ngT"></table></div></div></div>
+</div>
+<script>
+{
+  const {$, esc} = UI;
+  let m = REM.load(), sel = null, fam = 'strategy';
+  const S = {}; REG.schema.forEach(c => S[c.key] = c);
+  const TYPE = { portfolios:'Portfolio', initiatives:'Initiative', projects:'Project', features:'Feature', personas:'Persona', jobs:'Job', jobSteps:'Job step', outcomes:'Outcome',
+    skl:'SKL concept', vocabularies:'Vocabulary', domains:'Domain', policies:'Policy', ssot:'SSOT', needs:'Need', reqs:'Requirement', ucas:'UCA', dps:'Design parameter', pvs:'Process variable',
+    des:'Agent / service', ifs:'Interface', acs:'Criterion', extensionRequests:'SKL update' };
+  const COLS = [['Strategy',['portfolios','initiatives','projects']],['Product',['features']],['Jobs to be done',['personas','jobs','jobSteps','outcomes']],
+    ['Semantics & policy',['domains','vocabularies','ssot','policies','skl']],['Requirements',['needs','reqs','ucas']],['Design',['dps','pvs']],['Build',['des','ifs']],['Verification',['acs']]];
+  const label = (k,o) => o.name || o.text || o.subject || o.statement || o.term || '';
+
+  // ── Graph model for the lineage view ──────────────────────────────────────
+  function graph(){
+    const N = new Map(), E = [];
+    const add = (k,o,col) => N.set(k+':'+o.id, { k, o, col, key:k+':'+o.id });
+    COLS.forEach(([_,ks],ci) => ks.forEach(k => { if (k==='skl') (m.skl.concepts||[]).filter(c=>usedConcept(c[0])).forEach(c=>add('skl',{ id:c[0], name:c[1] },ci)); else (m[k]||[]).forEach(o=>add(k,o,ci)); }));
+    const link = (a,b) => { if (N.has(a) && N.has(b) && a!==b) E.push([a,b]); };
+    REG.schema.forEach(c => (m[c.key]||[]).forEach(o => c.f.forEach(f => {
+      const v = f[0].split('.').reduce((x,y)=>x==null?x:x[y], o); if (v==null || v==='') return;
+      if (f[2]==='ref') link(c.key+':'+o.id, f[3]+':'+v); if (f[2]==='refs') v.forEach(x=>link(c.key+':'+o.id, f[3]+':'+x));
+    })));
+    // SKL mappings: concepts used by requirements and interfaces, and the pinned assets that name them
+    const curie = new Map(); ['vocabularies','policies','domains'].forEach(k=>(m[k]||[]).forEach(o=>{ if (o.sklRef) curie.set(o.sklRef, (curie.get(o.sklRef)||[]).concat(k+':'+o.id)); }));
+    (m.ssot||[]).forEach(o=>{ if (o.authority) curie.set(o.authority, (curie.get(o.authority)||[]).concat('ssot:'+o.id)); });
+    const toConcept = (from, iri) => { link(from, 'skl:'+iri); (curie.get(iri)||[]).forEach(t=>link(from, t)); };
+    m.reqs.forEach(r => [r.form && r.form.s, r.form && r.form.o].filter(Boolean).forEach(i=>toConcept('reqs:'+r.id, i)));
+    m.ifs.forEach(i => (i.concepts||[]).forEach(c=>toConcept('ifs:'+i.id, c)));
+    curie.forEach((nodes, iri) => nodes.forEach(n => link(n, 'skl:'+iri)));
+    return { N, E };
+  }
+  function usedConcept(iri){ return m.reqs.some(r=>r.form && (r.form.s===iri || r.form.o===iri)) || m.ifs.some(i=>(i.concepts||[]).includes(iri)) || (m.vocabularies||[]).some(v=>v.sklRef===iri) || (m.ssot||[]).some(s=>s.authority===iri); }
+  // Lineage: leftward to strategy, rightward to verification. Across columns any link counts; inside a
+  // column, going left follows references up (outcome → step → job → persona, sub-feature → feature) and
+  // going right follows them down, so siblings are never swept in.
+  function lineage(G, start){
+    const out = new Map(), inn = new Map(), push = (mp,a,b) => (mp.get(a)||mp.set(a,[]).get(a)).push(b);
+    G.E.forEach(([a,b]) => { push(out,a,b); push(inn,b,a); });
+    const on = new Set([start]), col = k => G.N.get(k).col;
+    [-1, 1].forEach(dir => { const q = [start], seen = new Set([start]);
+      while (q.length) { const x = q.shift(), up = out.get(x)||[], down = inn.get(x)||[];
+        up.concat(down).forEach(y => { if (seen.has(y)) return; const dc = col(y) - col(x);
+          if (dc*dir < 0) return; if (dc === 0 && !(dir < 0 ? up : down).includes(y)) return;
+          seen.add(y); on.add(y); q.push(y); }); } });
+    return on;
+  }
+  function drawGraph(){
+    const G = graph(), W = 168, H = 24, GX = 54, GY = 7, TOP = 34, cols = COLS.map(()=>[]);
+    G.N.forEach(n => cols[n.col].push(n));
+    const pos = new Map(); let maxY = 0;
+    cols.forEach((list, ci) => { let y = TOP, lastK = null;
+      list.forEach(n => { if (n.k !== lastK) { y += lastK ? 14 : 0; n.head = y; y += 14; lastK = n.k; } pos.set(n.key, { x: 10 + ci*(W+GX), y }); y += H + GY; }); maxY = Math.max(maxY, y); });
+    const on = sel && G.N.has(sel) ? lineage(G, sel) : null;
+    const svg = $('#svg'), width = 20 + COLS.length*(W+GX) - GX;
+    svg.setAttribute('width', width); svg.setAttribute('height', maxY + 10); svg.setAttribute('viewBox', `0 0 ${width} ${maxY + 10}`);
+    let out = COLS.map(([t],ci)=>`<text class="hd" x="${10+ci*(W+GX)}" y="18">${esc(t)}</text>`).join('');
+    G.E.forEach(([a,b]) => { const p = pos.get(a), q = pos.get(b); if (!p || !q) return;
+      const lit = on && on.has(a) && on.has(b), cls = on ? (lit ? 'e on' : 'e dim') : 'e';
+      let d; if (p.x === q.x) { const x = p.x, y1 = p.y + H/2, y2 = q.y + H/2; d = `M${x} ${y1} C${x-26} ${y1} ${x-26} ${y2} ${x} ${y2}`; }
+      else { const [L,R] = p.x < q.x ? [p,q] : [q,p], x1 = L.x+W, y1 = L.y+H/2, x2 = R.x, y2 = R.y+H/2, mx = (x1+x2)/2; d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; }
+      out += `<path class="${cls}" d="${d}"/>`; });
+    G.N.forEach(n => { const p = pos.get(n.key), txt = (n.k==='skl' ? n.o.id : n.o.id + '  ' + label(n.k, n.o)), short = txt.length > 27 ? txt.slice(0,26)+'…' : txt;
+      if (n.head != null) out += `<text class="ty" x="${p.x}" y="${n.head+9}">${esc(TYPE[n.k])}</text>`;
+      const cls = 'n' + (sel===n.key ? ' sel' : on ? (on.has(n.key) ? ' on' : ' dim') : '') + (n.o.status==='Withdrawn' ? ' wd' : '');
+      out += `<g class="${cls}" data-node="${esc(n.key)}"><title>${esc(TYPE[n.k]+' · '+txt)}</title><rect x="${p.x}" y="${p.y}" width="${W}" height="${H}"/><text x="${p.x+7}" y="${p.y+16}">${esc(short)}</text></g>`; });
+    svg.innerHTML = out;
+    $('#nodes').innerHTML = [...G.N.values()].map(n=>`<option value="${esc(n.o.id)}">${esc(TYPE[n.k]+' · '+label(n.k,n.o))}</option>`).join('');
+    $('#lgNote').textContent = on ? `${on.size} nodes in the lineage of ${sel.split(':').slice(1).join(':')}.` : `${G.N.size} nodes and ${G.E.length} links in the REG. Select a node to trace its lineage.`;
+    detail(G, on);
+  }
+  function detail(G, on){
+    if (!sel || !G.N.has(sel)) { $('#detail').innerHTML = ''; return; }
+    const n = G.N.get(sel), o = n.o, iri = n.k==='skl' ? REG.expand(o.id) : REG.node(S[n.k] ? S[n.k].path : n.k, o.id);
+    const rows = Object.keys(o).filter(k=>k!=='id').map(k=>{ const v = o[k]; return `<tr><td class="muted">${esc(k)}</td><td>${esc(typeof v==='object' ? JSON.stringify(v) : v)}</td></tr>`; }).join('');
+    const ln = [...on].filter(k=>k!==sel).map(k=>G.N.get(k)).sort((a,b)=>a.col-b.col);
+    $('#detail').innerHTML = `<div class="grid2"><div><h3 style="margin:0 0 4px">${esc(TYPE[n.k])} ${esc(o.id)}</h3><div class="mono faint" style="font-size:11px;word-break:break-all">${esc(iri)}</div><div class="tw" style="margin-top:8px"><table><tbody>${rows}</tbody></table></div></div>
+      <div><h3 style="margin:0 0 6px">Lineage (${ln.length})</h3><div class="tw"><table><tbody>${ln.map(x=>`<tr><td class="muted" style="white-space:nowrap">${esc(COLS[x.col][0])}</td><td style="white-space:nowrap">${esc(TYPE[x.k])}</td><td><a href="#" data-pick="${esc(x.key)}" class="id">${esc(x.o.id)}</a> ${esc(label(x.k,x.o))}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  }
+
+  // ── Lifecycle catalog ─────────────────────────────────────────────────────
+  const FAMS = [['strategy','Strategy',['portfolios','initiatives','projects']],['product','Product',['features']],['jobs','Jobs to be done',['personas','jobs','jobSteps','outcomes']],
+    ['semantics','Semantics & SSOT',['domains','vocabularies','ssot']],['policy','Policy',['policies']],['build','Agents & services',['des']],['skl','SKL updates',['extensionRequests']]];
+  const PREFIX = { portfolios:['PF-',2], initiatives:['IN-',2], projects:['PRJ-',2], features:['FT-',2], personas:['P-',2], jobs:['JOB-',2], jobSteps:['JS-',2], outcomes:['OUT-',2],
+    domains:['DOM-',2], vocabularies:['VOC-',2], ssot:['SSOT-',2], policies:['POL-',2], des:['DE-',2], extensionRequests:['ER-',3] };
+  const LABEL = { name:'Name', text:'Text', subject:'Subject', owner:'Owner', status:'Status', portfolio:'Portfolio', initiative:'Initiative', project:'Project', parent:'Parent feature', outcomes:'Target outcomes',
+    description:'Description', sklRef:'SKL IRI', persona:'Persona', job:'Job', order:'Order', step:'Job step', direction:'Direction', metric:'Metric', domain:'Domain', version:'Version', repository:'Repository',
+    source:'Source', authority:'Authoritative IRI', steward:'Steward', kind:'Kind', dps:'Realizes', feature:'Feature', term:'Term', proposed:'Proposal', req:'Raised by' };
+  const PLURAL = { portfolios:'Portfolios', initiatives:'Initiatives', projects:'Projects', features:'Features and sub-features', personas:'Personas', jobs:'Jobs', jobSteps:'Job steps', outcomes:'Desired outcomes',
+    domains:'Domains', vocabularies:'Vocabularies', ssot:'SSOT designations', policies:'Policies', des:'Agents and services', extensionRequests:'SKL update requests' };
+  function nextId(k){ const [p,w] = PREFIX[k]; const n = (m[k]||[]).reduce((a,x)=>{ const v = parseInt(String(x.id).replace(p,''),10); return String(x.id).startsWith(p) && !String(x.id).slice(p.length).includes('.') && !isNaN(v) ? Math.max(a,v) : a; },0); return p + String(n+1).padStart(w,'0'); }
+  function refsTo(k, id){ const by = []; REG.schema.forEach(c=>(m[c.key]||[]).forEach(o=>c.f.forEach(f=>{ if (f[3]!==k) return; const v = o[f[0]]; if (v===id || (Array.isArray(v) && v.includes(id))) by.push(o.id); }))); return by; }
+  function cell(k, o, f){
+    const kind = f[2]||'s', v = o[f[0]], at = `data-k="${k}" data-id="${esc(o.id)}" data-f="${f[0]}" data-kind="${kind}"`;
+    if (kind==='ref') return `<select ${at}><option value="">—</option>${(m[f[3]]||[]).filter(x=>!(f[3]===k && x.id===o.id)).map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.id+' · '+label(f[3],x))}</option>`).join('')}</select>`;
+    if (kind==='refs') return `<select multiple ${at}>${(m[f[3]]||[]).map(x=>`<option value="${esc(x.id)}" ${(v||[]).includes(x.id)?'selected':''}>${esc(x.id+' · '+label(f[3],x))}</option>`).join('')}</select>`;
+    if (kind==='enumtype') return `<select ${at}>${Object.keys(f[3]).map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+    return `<input ${at} ${kind==='n'?'type="number"':''} value="${esc(v==null?'':v)}">`;
+  }
+  function drawCatalog(){
+    $('#fam').innerHTML = FAMS.map(f=>`<button class="btn sm ${f[0]===fam?'on':''}" data-fam="${f[0]}">${esc(f[1])}</button>`).join('');
+    const F = FAMS.find(f=>f[0]===fam);
+    $('#catBody').innerHTML = F[2].map(k=>{ const c = S[k], fields = c.f.filter(f=>!/^form\./.test(f[0]) && f[2]!=='subtype');
+      return `<div class="card-h" style="margin-top:6px"><h2>${esc(PLURAL[k])}</h2><span><code class="faint">${esc(c.type)}</code> · <code class="faint">regg:${esc(c.graph)}</code> <button class="btn sm" data-add="${k}">Add</button></span></div>
+      <div class="tw"><table class="cat"><thead><tr><th>ID</th>${fields.map(f=>`<th>${esc(LABEL[f[0]]||f[0])}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${(m[k]||[]).map(o=>`<tr><td class="id">${esc(o.id)}</td>${fields.map(f=>`<td>${cell(k,o,f)}</td>`).join('')}<td><button class="btn sm" data-del="${k}|${esc(o.id)}" title="Delete">×</button></td></tr>`).join('') || `<tr><td colspan="${fields.length+2}" class="faint">None yet.</td></tr>`}
+      </tbody></table></div>`; }).join('');
+  }
+
+  // ── SPARQL ───────────────────────────────────────────────────────────────
+  function prefixes(){ const n = REG.NS(); return Object.keys(n).filter(p=>!['shp'].includes(p)).map(p=>`PREFIX ${p}: <${n[p]}>`).concat([`PREFIX regg: <${REG.base()}reg/>`]).join('\n'); }
+  const PRESETS = [
+    ['Portfolio to service', `SELECT ?portfolio ?initiative ?project ?feature ?requirement ?dp ?element WHERE {
+  GRAPH regg:requirements { ?r a req:Requirement ; dcterms:identifier ?requirement ; req:allocatedTo ?f . OPTIONAL { ?r req:satisfiedBy ?d } }
+  GRAPH regg:lifecycle { ?f rdfs:label ?feature . OPTIONAL { ?f pm:subFeatureOf ?pf } BIND(COALESCE(?pf, ?f) AS ?top)
+    ?top pm:inProject ?p . ?p rdfs:label ?project ; pm:inInitiative ?i . ?i rdfs:label ?initiative ; pm:inPortfolio ?pp . ?pp rdfs:label ?portfolio }
+  OPTIONAL { GRAPH regg:specification { ?d dcterms:identifier ?dp . OPTIONAL { ?e spec:realizes ?d ; rdfs:label ?element } } }
+} ORDER BY ?requirement`],
+    ['Outcomes and requirements', `SELECT ?persona ?job ?step ?outcome ?requirement WHERE {
+  GRAPH regg:lifecycle { ?o a job:Outcome ; rdfs:label ?outcome ; job:outcomeOf ?s . ?s rdfs:label ?step ; job:stepOf ?j . ?j rdfs:label ?job ; job:performedBy ?pp . ?pp rdfs:label ?persona }
+  OPTIONAL { GRAPH regg:requirements { ?r req:addressesOutcome ?o ; dcterms:identifier ?requirement } }
+} ORDER BY ?persona ?job ?step`],
+    ['Missing lineage', `SELECT ?requirement ?status ?noFeature ?noOutcome WHERE {
+  GRAPH regg:requirements { ?r a req:Requirement ; dcterms:identifier ?requirement ; req:status ?status .
+    BIND(NOT EXISTS { ?r req:allocatedTo ?f } AS ?noFeature) BIND(NOT EXISTS { ?r req:addressesOutcome ?o } AS ?noOutcome)
+    FILTER(?noFeature || ?noOutcome) }
+} ORDER BY ?requirement`],
+    ['Policies and SSOT', `SELECT ?policy ?source ?requirement ?ssot ?steward WHERE {
+  GRAPH regg:lifecycle { ?p a gov:Policy ; rdfs:label ?policy ; dcterms:source ?source . OPTIONAL { ?p skos:exactMatch ?iri . ?x a gov:SSOTDesignation ; gov:authority ?iri ; rdfs:label ?ssot ; gov:steward ?steward } }
+  OPTIONAL { GRAPH regg:requirements { ?r req:governedBy ?p ; dcterms:identifier ?requirement } }
+} ORDER BY ?policy`],
+    ['Agents and services', `SELECT ?element ?kind ?feature ?dp ?requirement WHERE {
+  GRAPH regg:specification { ?e a spec:DesignElement ; rdfs:label ?element ; spec:kind ?kind ; spec:realizes ?d . ?d dcterms:identifier ?dp . OPTIONAL { ?e spec:inFeature ?f } }
+  OPTIONAL { GRAPH regg:lifecycle { ?f rdfs:label ?feature } }
+  OPTIONAL { GRAPH regg:requirements { ?r req:satisfiedBy ?d ; dcterms:identifier ?requirement } }
+} ORDER BY ?element`],
+    ['SKL updates', `SELECT ?request ?term ?proposal ?status WHERE {
+  GRAPH regg:governance { ?u a gov:SKLUpdateRequest ; dcterms:identifier ?request ; gov:term ?term ; gov:requestStatus ?status . OPTIONAL { ?u gov:proposal ?proposal } }
+} ORDER BY ?request`],
+    ['Baselines', `SELECT ?baseline ?version ?created ?graph (COUNT(?s) AS ?triples) WHERE {
+  GRAPH regg:governance { ?b a spec:Baseline ; dcterms:identifier ?baseline ; owl:versionInfo ?version ; dcterms:created ?created ; spec:versionGraph ?graph }
+  OPTIONAL { GRAPH ?graph { ?s ?p ?o } }
+} GROUP BY ?baseline ?version ?created ?graph ORDER BY DESC(?created)`]
+  ];
+  function drawPresets(){ $('#presets').innerHTML = PRESETS.map((p,i)=>`<button class="btn sm" data-preset="${i}">${esc(p[0])}</button>`).join(''); if (!$('#q').value) $('#q').value = prefixes() + '\n\n' + PRESETS[0][1]; }
+  async function runQuery(){
+    if (REG.status().mode !== 'graphdb') { $('#res').innerHTML = '<p class="muted">SPARQL runs against GraphDB. Start the workbench with <code>python3 proxy.py</code> next to a running GraphDB, then run the query here; until then, copy it into GraphDB Workbench.</p>'; return; }
+    $('#res').innerHTML = '<p class="muted">Running…</p>';
+    try { const j = await REG.select($('#q').value), v = j.head.vars, rows = j.results.bindings;
+      const show = b => !b ? '' : b.type==='uri' ? REG.compact(b.value) : b.value;
+      $('#res').innerHTML = `<p class="muted">${rows.length} row${rows.length===1?'':'s'}</p><table><thead><tr>${v.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${v.map(x=>`<td>${esc(show(r[x]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    } catch (e) { $('#res').innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; }
+  }
+
+  // ── Named graphs ─────────────────────────────────────────────────────────
+  const OWN = { lifecycle:'REG (portfolio to feature); pinned from Personas & Jobs and the SKL', requirements:'REG', specification:'REG', governance:'REG', verification:'REG', changes:'REG, append-only', ontology:'REG ontology', 'skl-snapshot':'SKL, pinned read-only copy' };
+  async function drawGraphs(){
+    const counts = {}; REG.quads(m).forEach(q=>{ counts[q[3]] = (counts[q[3]]||0)+1; });
+    let live = null;
+    if (REG.status().mode === 'graphdb') { try { const j = await REG.select(`SELECT ?g (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "${REG.base()}reg/")) } GROUP BY ?g`); live = {}; j.results.bindings.forEach(b=>live['<'+b.g.value+'>'] = +b.n.value); } catch(e){} }
+    const keys = [...new Set(Object.keys(counts).concat(live ? Object.keys(live) : []))].sort();
+    const own = g => { const n = g.slice(REG.base().length+5, -1); return OWN[n] || OWN[n.split('/')[0]] && (/\/\d/.test(n) ? 'Baseline version graph: permanent, never edited' : OWN[n.split('/')[0]]) || ''; };
+    $('#ngT').innerHTML = `<thead><tr><th>Named graph</th><th>Owner and role</th><th>Triples in workbench</th><th>Triples in GraphDB</th></tr></thead><tbody>${keys.map(g=>`<tr><td class="mono" style="font-size:11.5px">${esc(g)}</td><td>${esc(own(g))}</td><td>${counts[g]||0}</td><td>${live ? (live[g]||0) : '<span class="faint">offline</span>'}</td></tr>`).join('')}</tbody>`;
+  }
+
+  // ── Status and render ────────────────────────────────────────────────────
+  function drawStatus(){
+    const st = REG.status(), mode = st.mode;
+    $('#dot').className = 'dot ' + (mode==='graphdb' ? (st.empty ? 'warn' : 'ok') : mode==='error' ? 'bad' : mode==='connecting' ? 'warn' : '');
+    $('#cmsg').textContent = st.msg;
+    $('#modeChip').innerHTML = mode==='graphdb' ? '<span class="chip ok">GraphDB is the store</span>' : mode==='error' ? '<span class="chip bad">Error</span>' : '<span class="chip warn">Offline: browser copy</span>';
+    $('#kv').innerHTML = [['Repository', st.repo],['Base IRI', st.base],['Triples', mode==='graphdb' ? st.triples : REG.quads(m).length + ' (browser copy)'],['Last pull', st.lastPull ? st.lastPull.replace('T',' ').slice(0,19) : '—'],['Last save', st.lastPush ? st.lastPush.replace('T',' ').slice(0,19) : '—']]
+      .map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    const g = mode==='graphdb'; $('#pullBtn').disabled = !g; $('#pushBtn').disabled = !g; $('#initBtn').disabled = !g;
+    $('#connNote').innerHTML = g ? 'Edits in any tool are written to GraphDB as they happen (only the triples that change). Initialize replaces the workbench graphs in this repository with the browser copy and loads the ontology.'
+      : 'This page is not connected to GraphDB, so edits stay in this browser. To work on the REG, run <code>python3 proxy.py</code> from the workbench folder with GraphDB running, open <code>http://localhost:8765</code>, and initialize the repository once. Download TriG to load the current model into GraphDB by hand.';
+    $('#sqNote').textContent = g ? 'Runs against ' + st.repo : 'Offline: queries can be copied, not run';
+  }
+  function render(){
+    const c = k => (m[k]||[]).length;
+    $('#kpis').innerHTML = [['Strategy', c('portfolios')+' · '+c('initiatives')+' · '+c('projects'), 'portfolios · initiatives · projects'],['Features', c('features'), m.features.filter(f=>f.parent).length+' sub-features'],
+      ['Jobs to be done', c('personas')+' · '+c('jobs')+' · '+c('jobSteps')+' · '+c('outcomes'), 'personas · jobs · steps · outcomes'],['Requirements', REM.live(m).length, m.reqs.filter(r=>!r.feature||!r.outcome).length+' missing feature or outcome', m.reqs.some(r=>!r.feature||!r.outcome)?'warn':''],
+      ['Agents & services', c('des'), m.des.filter(e=>e.kind==='agent').length+' agents · '+m.des.filter(e=>e.kind==='service').length+' services']]
+      .map(([k,v,s,cl])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${cl||''}" style="font-size:${String(v).length>6?'15px':'22px'}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    drawStatus(); drawGraph(); drawCatalog(); drawPresets(); drawGraphs();
+  }
+  function settings(){ $('#sRepo').value = REG.repo(); $('#sBase').value = REG.base(); $('#sSkl').value = REG.NS().skl; try { $('#sMode').value = localStorage.getItem('re-graph-mode') || 'auto'; } catch(e){} }
+  function change(op, target, note){ REM.log(m, op, target, note); REM.save(m); }
+
+  document.addEventListener('click', async e => {
+    const t = e.target, n = t.closest('[data-node]'), pk = t.closest('[data-pick]'), fb = t.closest('[data-fam]'), ad = t.closest('[data-add]'), dl = t.closest('[data-del]'), ps = t.closest('[data-preset]');
+    if (n) { sel = sel===n.dataset.node ? null : n.dataset.node; return drawGraph(); }
+    if (pk) { e.preventDefault(); sel = pk.dataset.pick; return drawGraph(); }
+    if (t.id==='clearSel') { sel = null; return drawGraph(); }
+    if (fb) { fam = fb.dataset.fam; return drawCatalog(); }
+    if (ad) { const k = ad.dataset.add, id = nextId(k), o = { id }; S[k].f.forEach(f=>{ if (f[2]==='refs') o[f[0]] = []; }); if (k==='des') o.kind = 'service';
+      if (S[k].f.some(f=>f[0]==='name')) o.name = 'New ' + TYPE[k].toLowerCase(); else if (S[k].f.some(f=>f[0]==='text')) o.text = 'New ' + TYPE[k].toLowerCase(); else if (k==='ssot') o.subject = 'New SSOT designation'; else if (k==='extensionRequests') { o.term = ''; o.status = 'Draft'; }
+      m[k].push(o); change('create', id, `${TYPE[k]} ${id} added in REG Explorer.`); return render(); }
+    if (dl) { const [k,id] = dl.dataset.del.split('|'), by = refsTo(k,id); if (by.length) return UI.toast(`${id} is referenced by ${by.slice(0,4).join(', ')}${by.length>4?'…':''}`);
+      m[k] = m[k].filter(o=>o.id!==id); change('delete', id, `${TYPE[k]} ${id} deleted in REG Explorer.`); return render(); }
+    if (ps) { $('#q').value = prefixes() + '\n\n' + PRESETS[+ps.dataset.preset][1]; return runQuery(); }
+    if (t.id==='run') return runQuery();
+    if (t.id==='copyQ') return UI.copy($('#q').value);
+    if (t.id==='dlTrig') return UI.download('REG.trig', REG.trig(m), 'application/trig');
+    if (t.id==='dlNq') return UI.download('REG.nq', REG.nquads(m), 'application/n-quads');
+    if (t.id==='dlOnt') { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); return UI.download('reg-ontology.ttl', ttl.split(REG.DEFAULT_BASE).join(REG.base()), 'text/turtle'); }
+    if (t.id==='pullBtn') { try { const r = await REM.pull(); UI.toast(r ? 'Pulled from ' + REG.repo() : 'The REG is empty'); } catch(err){ UI.toast(err.message); } return; }
+    if (t.id==='pushBtn') { try { const r = await REG.push(m); UI.toast(`Pushed: +${r.ins} / −${r.del} triples`); } catch(err){ UI.toast(err.message); } return; }
+    if (t.id==='initBtn') { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = 'Click again: replaces the REG graphs'; setTimeout(()=>{ delete t.dataset.armed; t.textContent = 'Initialize REG'; }, 4000); return; }
+      delete t.dataset.armed; t.textContent = 'Initialize REG';
+      try { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); const r = await REG.initialize(m, ttl); UI.toast(`REG initialized: ${r.ins} triples`); await REM.pull(); } catch(err){ UI.toast(err.message); } return; }
+    if (t.id==='saveSet') { REG.setRepo($('#sRepo').value.trim() || 'reg'); REG.setBase($('#sBase').value.trim() || REG.DEFAULT_BASE); try { localStorage.setItem('re-skl-ns', $('#sSkl').value.trim()); } catch(err){}
+      REG.setOffline($('#sMode').value==='offline'); const ok = await REG.probe(); if (ok) await REM.pull(); render(); UI.toast('Settings saved'); return; }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t.dataset.k) return;
+    const k = t.dataset.k, o = m[k].find(x=>x.id===t.dataset.id), kind = t.dataset.kind; if (!o) return;
+    const v = kind==='refs' ? [...t.selectedOptions].map(x=>x.value) : kind==='n' ? (t.value===''?undefined:Number(t.value)) : (t.value.trim() || undefined);
+    if (v===undefined) delete o[t.dataset.f]; else o[t.dataset.f] = v;
+    change('edit', o.id, `${o.id} ${LABEL[t.dataset.f]||t.dataset.f} set in REG Explorer.`); drawGraph(); drawStatus();
+  });
+  $('#find').addEventListener('change', () => { const v = $('#find').value.trim(); const G = graph(); const hit = [...G.N.values()].find(n=>n.o.id===v || label(n.k,n.o).toLowerCase()===v.toLowerCase()); if (hit) { sel = hit.key; drawGraph(); } else UI.toast('No node ' + v); });
+  UI.tabs(document); UI.resetButton(mm=>{ m = mm; render(); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  let ngT; REG.onStatus(()=>{ drawStatus(); if ($('#p-ng').classList.contains('on')) { clearTimeout(ngT); ngT = setTimeout(drawGraphs, 150); } });
+  document.querySelector('[data-pane="p-ng"]').addEventListener('click', drawGraphs);
+  settings(); render();
+}
+</script>
+</body></html>

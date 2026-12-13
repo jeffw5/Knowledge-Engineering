@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baseline &amp; Generation</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<style>.spec h4{font-size:13px;margin:12px 0 4px}.spec p,.spec li{font-size:12.5px}.spec ul{padding-left:18px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Baseline &amp; generate <span class="sep">•</span> REA v1.0 §9</div>
+      <h1>Baseline &amp; Generation</h1>
+      <p class="lede">A specification exists only as an output of a released baseline. Freeze the model once no blocking finding is open and every advisory finding is dispositioned; then generate SysML v2 text, OSLC resources, a JSON-LD build packet and a readable specification for any design element. Baselines are immutable: a change means a new version.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="consistency">← Checks</button><button class="btn" data-goto="trace">Trace &amp; verify →</button></div>
+  </div>
+  <div id="gate"></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Freeze a baseline</h2>
+      <p class="muted" style="margin-bottom:10px">Writes an immutable named graph with a pinned SKL snapshot (RE-D1 recommendation) and logs a change record.</p>
+      <div class="row">
+        <div class="fld"><label>Change class</label><select id="kind"><option value="minor">Minor: extends without breaking</option><option value="major">Major: breaks a principle or interface</option><option value="patch">Patch: wording or correction</option></select></div>
+        <div class="fld"><label>Version</label><input id="ver" style="width:90px" readonly></div>
+        <div class="fld"><label>Approver</label><select id="appr"><option>Jeffrey Wallk · Architect</option><option>Domain steward</option><option>Governance council</option></select></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px"><input type="checkbox" id="safety"> STPA analyst sign-off on hazards and UCA constraints (proposed under RE-D4)</label>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="btn pri" id="freeze">Freeze baseline</button><span class="note" id="why" style="margin:0"></span></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Baselines</h2><span class="muted">Newest first</span></div><div class="tw"><table id="blT"></table></div></div>
+  </div>
+  <div class="card" id="outCard">
+    <div class="card-h"><h2>Generated outputs</h2>
+      <div class="row"><div class="fld"><label>Baseline</label><select id="selBl"></select></div><div class="fld"><label>Scope</label><select id="selDe"></select></div></div></div>
+    <div class="tabsx">
+      <button class="on" data-pane="o-spec">Readable specification</button><button data-pane="o-sysml">SysML v2 text</button><button data-pane="o-oslc">OSLC RM/QM (Turtle)</button><button data-pane="o-pkt">Build packet (JSON-LD)</button>
+    </div>
+    <div class="pane on" id="o-spec"><div class="spec" id="specOut"></div></div>
+    <div class="pane" id="o-sysml"><pre class="code" id="sysmlOut"></pre></div>
+    <div class="pane" id="o-oslc"><pre class="code" id="oslcOut"></pre></div>
+    <div class="pane" id="o-pkt"><pre class="code" id="pktOut"></pre></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" id="cpy">Copy</button><button class="btn sm" id="dl">Download</button><span class="note" style="margin:0">Outputs are generated from the frozen baseline, never from the live draft.</span></div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Compare baselines</h2><div class="row"><select class="inp" id="cmpA"></select><span>→</span><select class="inp" id="cmpB"></select></div></div><div id="diff" class="tw"></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI; let m = REM.load();
+  const BASE = 'https://www.insperity.com/reg/';
+  function hash(s){ let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000'+(h>>>0).toString(16)).slice(-8); }
+  function gate(){ const F = RECHK.run(m); return { B: RECHK.blockers(F), open: F.filter(f=>f.sev==='advisory' && !f.disp) }; }
+  function snapshot(){ const live = REM.live(m); const pick = a => JSON.parse(JSON.stringify(a));
+    return { reqs: pick(live), ucas: pick(m.ucas), dps: pick(m.dps), pvs: pick(m.pvs), des: pick(m.des), ifs: pick(m.ifs), acs: pick(m.acs.filter(a=>live.some(r=>r.criteria.includes(a.id)))), needs: pick(m.needs), skl: m.skl.snapshot }; }
+  function cur(){ const id = $('#selBl').value; return m.baselines.find(b=>b.id===id); }
+  function scope(bl){ const de = $('#selDe').value; const s = bl.snap;
+    if (!de) return { title: 'Whole baseline', des: s.des, reqs: s.reqs, dps: s.dps, pvs: s.pvs, ifs: s.ifs, ucas: s.ucas, acs: s.acs };
+    const e = s.des.find(x=>x.id===de); const reqs = s.reqs.filter(r=>r.dps.some(d=>e.dps.includes(d)));
+    return { title: e.id + ' ' + e.name, de: e, des: [e], reqs, dps: s.dps.filter(d=>e.dps.includes(d.id)), pvs: s.pvs.filter(p=>p.dps.some(d=>e.dps.includes(d))),
+      ifs: s.ifs.filter(i=>i.from===e.id||i.to===e.id), ucas: s.ucas.filter(u=>u.allocatedTo===e.id), acs: s.acs.filter(a=>reqs.some(r=>r.criteria.includes(a.id))) }; }
+  const sn = id => id.replace(/[^A-Za-z0-9]/g,'_');
+
+  function genSpec(bl, S){
+    return `<div class="eyebrow">Generated from baseline ${bl.version} · ${esc(bl.at.slice(0,10))} · SKL ${esc(bl.snap.skl)}</div><h2 style="margin-top:4px">${esc(S.title)}</h2>
+    ${S.de?`<p class="muted">${S.de.kind === 'agent' ? 'Agent' : 'Service'} · realizes ${S.dps.map(d=>d.id+' '+esc(d.name)).join('; ')}</p>`:''}
+    <h4>Requirements</h4><ul>${S.reqs.map(r=>`<li><b>${r.id}</b> (${r.priority}, v${r.version}) ${esc(r.statement)} <span class="faint">Rationale: ${esc(r.rationale)}</span></li>`).join('')}</ul>
+    <h4>Design parameters and process variables</h4><ul>${S.dps.map(d=>`<li><b>${d.id}</b> ${esc(d.name)}${S.pvs.filter(p=>p.dps.includes(d.id)).map(p=>` → <b>${p.id}</b> ${esc(p.name)}`).join('')}</li>`).join('')}</ul>
+    ${S.ucas.length?`<h4>Safety constraints enforced</h4><ul>${S.ucas.map(u=>`<li><b>${u.id}</b> ${u.type}: ${esc(u.text)} <code>${u.rule}</code></li>`).join('')}</ul>`:''}
+    <h4>Interfaces</h4><ul>${S.ifs.map(i=>`<li><b>${i.id}</b> ${esc(i.name)}: ${i.from} → ${i.to}, payload <code>${esc(i.consumer)}</code>, concepts ${i.concepts.map(esc).join(', ')}</li>`).join('')||'<li>None</li>'}</ul>
+    <h4>Verification</h4><ul>${S.acs.map(a=>`<li><b>${a.id}</b> (${a.method}) ${esc(a.text)}</li>`).join('')}</ul>`;
+  }
+  function genSysml(bl, S){
+    const L = [`package 'REG Baseline ${bl.version}' {`, `    doc /* Generated from REG baseline ${bl.id} (${bl.at.slice(0,10)}), SKL ${bl.snap.skl}. Scope: ${S.title}. Do not edit: regenerate from the baseline. */`, ''];
+    S.reqs.forEach(r=>{ L.push(`    requirement def <'${r.id}'> ${sn(r.id)} {`, `        doc /* ${r.statement} */`, `        attribute priority : String = "${r.priority}";`, `        attribute rightValue : String = "${r.rv}";`);
+      if (r.form.bound) L.push(`        require constraint { /* ${r.form.s} ${r.form.p} ${r.form.bound.op} ${r.form.bound.val} ${r.form.bound.unit} */ }`);
+      L.push('    }'); });
+    L.push('');
+    S.ifs.forEach(i=>L.push(`    port def ${sn(i.id)}_${sn(i.name)} { doc /* ${i.consumer}; concepts ${i.concepts.join(', ')} */ }`));
+    S.des.forEach(e=>{ L.push(`    part def <'${e.id}'> ${sn(e.name)} {`, `        doc /* ${e.kind}; realizes ${e.dps.join(', ')} */`);
+      bl.snap.ifs.filter(i=>i.from===e.id||i.to===e.id).forEach(i=>L.push(`        port ${sn(i.id).toLowerCase()} : ${i.from===e.id?'':'~'}${sn(i.id)}_${sn(i.name)};`));
+      L.push('    }'); });
+    L.push('');
+    S.reqs.forEach(r=>L.push(`    requirement ${sn(r.id).toLowerCase()} : ${sn(r.id)};`));
+    S.des.forEach(e=>L.push(`    part ${sn(e.id).toLowerCase()} : ${sn(e.name)};`));
+    L.push('');
+    S.reqs.forEach(r=>bl.snap.des.filter(e=>e.dps.some(d=>r.dps.includes(d)) && S.des.includes(e)).forEach(e=>L.push(`    satisfy ${sn(r.id).toLowerCase()} by ${sn(e.id).toLowerCase()};`)));
+    L.push('');
+    S.acs.forEach(a=>{ const rs = S.reqs.filter(r=>r.criteria.includes(a.id)); L.push(`    verification def <'${a.id}'> ${sn(a.id)} {`, `        doc /* ${a.method}: ${a.text} */`, `        objective { ${rs.map(r=>'verify '+sn(r.id).toLowerCase()+';').join(' ')} }`, '    }'); });
+    L.push('}'); return L.join('\n');
+  }
+  const lit = s => '"' + String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"') + '"';
+  function genOslc(bl, S){
+    const L = ['@prefix oslc_rm: <http://open-services.net/ns/rm#> .','@prefix oslc_qm: <http://open-services.net/ns/qm#> .','@prefix dcterms: <http://purl.org/dc/terms/> .',
+      `@prefix reqi: <${BASE}requirement/> .`,`@prefix aci: <${BASE}verification/> .`,`@prefix bli: <${BASE}baseline/> .`,''];
+    L.push(`bli:${bl.version.replace(/\./g,'-')} a oslc_rm:RequirementCollection ;`, `    dcterms:identifier ${lit(bl.id)} ;`, `    dcterms:title ${lit('REG baseline '+bl.version+' · '+S.title)} ;`, `    dcterms:created ${lit(bl.at)} ;`,
+      `    oslc_rm:uses ${S.reqs.map(r=>'reqi:'+r.id).join(', ')} .`, '');
+    S.reqs.forEach(r=>{ const p = [`reqi:${r.id} a oslc_rm:Requirement`, `dcterms:identifier ${lit(r.id)}`, `dcterms:title ${lit(r.statement)}`, `dcterms:description ${lit(r.rationale)}`];
+      if (r.criteria.length) p.push(`oslc_rm:validatedBy ${r.criteria.map(c=>'aci:'+c).join(', ')}`);
+      if (r.parent) p.push(`oslc_rm:decomposes reqi:${r.parent}`);
+      L.push(p.join(' ;\n    ') + ' .', ''); });
+    S.acs.forEach(a=>{ const rs = S.reqs.filter(r=>r.criteria.includes(a.id));
+      L.push(`aci:${a.id} a oslc_qm:TestCase ;\n    dcterms:identifier ${lit(a.id)} ;\n    dcterms:title ${lit(a.method+': '+a.text)} ;\n    oslc_qm:validatesRequirement ${rs.map(r=>'reqi:'+r.id).join(', ')} .`, ''); });
+    (m.results||[]).filter(x=>x.baseline===bl.id && S.acs.some(a=>a.id===x.ac)).forEach(x=>L.push(`<${BASE}result/${x.id}> a oslc_qm:TestResult ;\n    dcterms:identifier ${lit(x.id)} ;\n    oslc_qm:status ${lit(x.outcome)} ;\n    oslc_qm:reportsOnTestCase aci:${x.ac} .`, ''));
+    return L.join('\n');
+  }
+  function genPacket(bl, S){
+    return JSON.stringify({
+      '@context': { spec: BASE + 'spec#', req: 'https://www.insperity.com/rdsg/req#', dp: 'https://www.insperity.com/rdsg/dp#', oslc_qm: 'http://open-services.net/ns/qm#', skl: 'https://www.insperity.com/ontology/core/' },
+      '@id': BASE + 'packet/' + bl.version + '/' + (S.de ? S.de.id : 'all'), '@type': 'spec:BuildPacket',
+      'spec:builtAgainst': { '@id': BASE + 'baseline/' + bl.version, 'spec:hash': bl.hash, 'spec:sklSnapshot': bl.snap.skl },
+      'spec:designElement': S.de ? { '@id': S.de.id, name: S.de.name, kind: S.de.kind, 'spec:realizes': S.de.dps } : null,
+      requirements: S.reqs.map(r=>({ '@id': r.id, '@type': 'req:' + r.cls, statement: r.statement, priority: r.priority, version: r.version, 'req:rightValueAlignment': r.rv,
+        structuredForm: r.form, 'req:hasCriterion': r.criteria, 'req:satisfiedBy': r.dps })),
+      processVariables: S.pvs.map(p=>({ '@id': p.id, name: p.name, implements: p.dps })),
+      safetyConstraints: S.ucas.map(u=>({ '@id': u.id, '@type': 'req:UCAConstraint', 'req:ucaType': u.type, text: u.text, rule: u.rule })),
+      interfaces: S.ifs.map(i=>({ '@id': i.id, name: i.name, from: i.from, to: i.to, shape: i.consumer, concepts: i.concepts })),
+      verificationCases: S.acs.map(a=>({ '@id': a.id, '@type': 'oslc_qm:TestCase', method: a.method, criterion: a.text })),
+      instructions: 'Build against this baseline only. Stamp every artifact with spec:builtAgainst. Post results to the Trace service as oslc_qm:TestResult. File gaps as findings; do not edit the packet.'
+    }, null, 2);
+  }
+  function renderOut(){
+    const bl = cur(); if (!bl) { $('#outCard').style.display = 'none'; return; } $('#outCard').style.display = '';
+    const keep = $('#selDe').value;
+    $('#selDe').innerHTML = `<option value="">Whole baseline</option>` + bl.snap.des.map(e=>`<option value="${e.id}">${e.id} ${esc(e.name)}</option>`).join('');
+    if (keep && bl.snap.des.some(e=>e.id===keep)) $('#selDe').value = keep;
+    const S = scope(bl);
+    $('#specOut').innerHTML = genSpec(bl, S); $('#sysmlOut').textContent = genSysml(bl, S); $('#oslcOut').textContent = genOslc(bl, S); $('#pktOut').textContent = genPacket(bl, S);
+  }
+  function activeOut(){ const p = document.querySelector('#outCard .pane.on').id; const bl = cur(), sc = ($('#selDe').value || 'all');
+    const map = { 'o-spec':[ $('#specOut').innerText, 'spec-'+bl.version+'-'+sc+'.md','text/markdown'], 'o-sysml':[$('#sysmlOut').textContent,'reg-'+bl.version+'-'+sc+'.sysml','text/plain'], 'o-oslc':[$('#oslcOut').textContent,'reg-'+bl.version+'-'+sc+'.ttl','text/turtle'], 'o-pkt':[$('#pktOut').textContent,'build-packet-'+bl.version+'-'+sc+'.jsonld','application/ld+json'] };
+    return map[p]; }
+  function renderDiff(){
+    if (m.baselines.length < 2) { $('#diff').innerHTML = '<p class="faint">Freeze a second baseline to compare.</p>'; return; }
+    const A = m.baselines.find(b=>b.id===$('#cmpA').value), Bb = m.baselines.find(b=>b.id===$('#cmpB').value); if (!A||!Bb) return;
+    const rows = []; ['reqs','dps','pvs','des','ifs','acs','ucas'].forEach(k=>{
+      const a = new Map(A.snap[k].map(x=>[x.id, JSON.stringify(x)])), b = new Map(Bb.snap[k].map(x=>[x.id, JSON.stringify(x)]));
+      b.forEach((v,id)=>{ if (!a.has(id)) rows.push(['Added',k,id]); else if (a.get(id)!==v) rows.push(['Changed',k,id]); });
+      a.forEach((v,id)=>{ if (!b.has(id)) rows.push(['Removed',k,id]); }); });
+    $('#diff').innerHTML = rows.length ? `<table><thead><tr><th>Change</th><th>Collection</th><th>Element</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="chip ${r[0]==='Added'?'ok':r[0]==='Removed'?'bad':'warn'}">${r[0]}</span></td><td>${r[1]}</td><td class="id">${r[2]}</td></tr>`).join('')}</tbody></table>` : '<p class="faint">No differences.</p>';
+  }
+  function render(){
+    const g = gate();
+    $('#gate').innerHTML = g.B.length ? `<div class="banner bad"><b>Baseline blocked.</b> ${g.B.length} blocking finding${g.B.length>1?'s':''} open. Resolve them in the Consistency &amp; Conflict Analyzer.</div>`
+      : g.open.length ? `<div class="banner bad"><b>Advisory findings open.</b> ${g.open.length} must be accepted or acted on before the draft is approved (§9).</div>`
+      : `<div class="banner ok"><b>Gate passed.</b> No blocking findings and every advisory finding is dispositioned.</div>`;
+    $('#ver').value = REM.nextVersion(m, $('#kind').value);
+    const ok = !g.B.length && !g.open.length; $('#freeze').disabled = !ok; $('#why').textContent = ok ? '' : 'Freeze is enabled when the gate passes.';
+    $('#blT').innerHTML = m.baselines.length ? `<thead><tr><th>Baseline</th><th>Frozen</th><th>Approver</th><th>Contents</th><th>Hash</th></tr></thead><tbody>${m.baselines.map(b=>`<tr><td class="id">${b.id}</td><td class="mono">${b.at.replace('T',' ').slice(0,16)}</td><td>${esc(b.approver)}${b.safety?' <span class="chip ok">STPA signed</span>':''}</td><td>${b.snap.reqs.length} req · ${b.snap.des.length} DE · ${b.snap.acs.length} AC</td><td class="mono">${b.hash}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="faint">No baseline yet.</td></tr></tbody>';
+    const opts = m.baselines.map(b=>`<option value="${b.id}">${b.id}</option>`).join('');
+    const sel = $('#selBl').value; $('#selBl').innerHTML = opts; if (sel && m.baselines.some(b=>b.id===sel)) $('#selBl').value = sel;
+    const a = $('#cmpA').value, b = $('#cmpB').value; $('#cmpA').innerHTML = opts; $('#cmpB').innerHTML = opts;
+    if (m.baselines.length > 1) { $('#cmpA').value = a || m.baselines[1].id; $('#cmpB').value = b || m.baselines[0].id; }
+    renderOut(); renderDiff();
+  }
+  $('#freeze').addEventListener('click', ()=>{
+    const v = $('#ver').value, snap = snapshot(), at = new Date().toISOString();
+    const bl = { id: 'BL-' + v, version: v, at, approver: $('#appr').value, safety: $('#safety').checked, kind: $('#kind').value, snap, hash: hash(JSON.stringify(snap)) };
+    m.baselines.unshift(bl); m.reqs.forEach(r=>{ if (snap.reqs.some(s=>s.id===r.id) && r.status !== 'Active') r.status = 'Active'; });
+    REM.log(m, 'baseline', bl.id, `Baseline ${v} frozen (${snap.reqs.length} requirements, ${snap.des.length} design elements, hash ${bl.hash}).`);
+    REM.save(m); $('#selBl').value = bl.id; render(); UI.toast('Baseline ' + v + ' frozen');
+  });
+  ['#kind'].forEach(s=>$(s).addEventListener('change', render));
+  ['#selBl','#selDe'].forEach(s=>$(s).addEventListener('change', renderOut));
+  ['#cmpA','#cmpB'].forEach(s=>$(s).addEventListener('change', renderDiff));
+  $('#cpy').addEventListener('click', ()=>UI.copy(activeOut()[0]));
+  $('#dl').addEventListener('click', ()=>{ const [t,n,ty] = activeOut(); UI.download(n, t, ty); });
+  document.addEventListener('click', e=>{ const g = e.target.closest('[data-goto]'); if (g) { if (window.top !== window) window.top.postMessage({type:'ke-open', tool:g.dataset.goto}, '*'); else location.href = g.dataset.goto + '.html'; } });
+  UI.tabs(document); UI.resetButton(mm=>{ m = mm; render(); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

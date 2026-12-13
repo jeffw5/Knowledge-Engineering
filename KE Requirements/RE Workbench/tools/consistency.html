@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency &amp; Conflict Analyzer</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<style>
+.fl{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--ke-line-soft);border-left:3px solid var(--ke-line);border-radius:0 6px 6px 0;margin-bottom:6px;background:var(--ke-surface)}
+.fl.block{border-left-color:var(--ke-bad)} .fl.advisory{border-left-color:var(--ke-warn)} .fl.accepted{opacity:.6}
+.fl .k{font:11px var(--ke-mono);color:var(--ke-faint);margin-top:3px;word-break:break-all}
+.fl .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ckrow{cursor:pointer} .ckrow:hover td{background:var(--ke-sunk)} .ckrow.sel td{background:var(--ke-accent-soft)}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Assure <span class="sep">•</span> REA v1.0 §8</div>
+      <h1>Consistency &amp; Conflict Analyzer</h1>
+      <p class="lede">Eleven checks run on every draft before it can become a baseline. Deterministic checks block; model-assisted checks advise. Each failure is a <code>req:RequirementsFinding</code> with its RDSG mechanism, and a fix you apply here is logged as a change record.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" id="fixAll">Apply all suggested fixes</button><button class="btn pri" data-goto="baseline">Baseline &amp; generate →</button></div>
+  </div>
+  <div id="gate"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)">
+    <div class="card"><div class="card-h"><h2>The eleven checks</h2><span class="muted">Click a row to filter findings</span></div><div class="tw"><table id="ckT"></table></div></div>
+    <div class="card"><div class="card-h"><h2 id="flH">Findings</h2><button class="btn sm" id="showAll">Show all</button></div><div id="fl"></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Change records</h2><span class="muted">Logged as KGCL change records so DSM-003 change propagation covers them (§11)</span></div><div class="tw"><table id="crT"></table></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI; let m = REM.load(), filter = null;
+  function render(){
+    const F = RECHK.run(m), B = RECHK.blockers(F), A = F.filter(f=>f.sev==='advisory'), open = A.filter(f=>!f.disp);
+    $('#gate').innerHTML = B.length
+      ? `<div class="banner bad"><b>Baseline blocked.</b> ${B.length} blocking finding${B.length>1?'s':''} must be resolved before a baseline can be released.</div>`
+      : `<div class="banner ok"><b>Ready to baseline.</b> No blocking findings. ${open.length ? open.length+' advisory finding'+(open.length>1?'s':'')+' still need a person to accept or act on them.' : 'All advisory findings are dispositioned.'}</div>`;
+    $('#kpis').innerHTML = [['Blocking', B.length, 'deterministic checks', B.length?'bad':'ok'],['Advisory open', open.length, A.length+' raised in total', open.length?'warn':'ok'],
+      ['Checks passing', RECHK.CHECKS.filter(c=>!F.some(f=>f.check===c.id&&f.sev==='block')).length+' / 11', 'with no blocking finding'],
+      ['Change records', m.changes.length, 'this session']].map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}">${v}</div><div class="s">${esc(s)}</div></div>`).join('');
+    $('#ckT').innerHTML = `<thead><tr><th>Check</th><th>Existing RDSG mechanism</th><th>Effect</th><th>Result</th></tr></thead><tbody>` + RECHK.CHECKS.map(c=>{
+      const f = F.filter(x=>x.check===c.id), b = f.filter(x=>x.sev==='block').length, a = f.filter(x=>x.sev==='advisory' && !x.disp).length;
+      const res = b ? `<span class="chip bad">${b} blocking</span>` : a ? `<span class="chip warn">${a} advisory</span>` : '<span class="chip ok">Pass</span>';
+      return `<tr class="ckrow ${filter===c.id?'sel':''}" data-ck="${c.id}"><td><b>${c.name}</b><div class="faint" style="font-size:11px">${esc(c.ext)}</div></td><td style="font-size:11.5px"><code>${esc(c.mech)}</code></td><td style="font-size:11.5px">${esc(c.effect)}</td><td>${res}</td></tr>`; }).join('') + '</tbody>';
+    const list = F.filter(f=>!filter || f.check===filter).sort((x,y)=>(x.sev==='block'?0:1)-(y.sev==='block'?0:1));
+    $('#flH').textContent = filter ? 'Findings · ' + RECHK.CHECKS.find(c=>c.id===filter).name : 'Findings';
+    $('#fl').innerHTML = list.length ? list.map(f=>`<div class="fl ${f.sev} ${f.disp?'accepted':''}">
+        <div>${UI.sev(f.sev)}<div class="k">${esc(RECHK.CHECKS.find(c=>c.id===f.check).name)}</div></div>
+        <div><div>${esc(f.msg)}</div><div class="k">${f.elems.map(esc).join(' · ')}${f.disp?' · accepted by Jeffrey Wallk':''}</div></div>
+        <div class="acts">${f.fix?`<button class="btn sm pri" data-fix="${f.fix.id}" title="${esc(f.fix.label)}">Fix</button>`:''}${f.sev==='advisory'&&!f.disp?`<button class="btn sm" data-acc="${esc(f.key)}">Accept</button>`:''}</div>
+        ${f.fix?`<div></div><div class="faint" style="font-size:11px;grid-column:2/4">Suggested fix: ${esc(f.fix.label)}</div>`:''}</div>`).join('')
+      : '<span class="chip ok">No findings</span>';
+    $('#crT').innerHTML = m.changes.length ? `<thead><tr><th>Record</th><th>When</th><th>Operation</th><th>Target</th><th>Change</th><th>By</th></tr></thead><tbody>${m.changes.map(c=>`<tr><td class="id">${c.id}</td><td class="mono" style="white-space:nowrap">${c.at.replace('T',' ').slice(0,16)}</td><td>${esc(c.op)}</td><td class="id">${esc(c.target)}</td><td>${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="faint">No changes yet. Apply a fix to record one.</td></tr></tbody>';
+  }
+  document.addEventListener('click', e=>{
+    const fx = e.target.closest('[data-fix]'), ac = e.target.closest('[data-acc]'), ck = e.target.closest('[data-ck]'), g = e.target.closest('[data-goto]');
+    if (fx) { RECHK.applyFix(m, fx.dataset.fix); REM.save(m); render(); UI.toast(m.changes[0].note); }
+    if (ac) { m.dispositions[ac.dataset.acc] = 'accepted'; REM.log(m, 'accept', ac.dataset.acc.split(':')[1]||'', 'Advisory finding accepted: ' + ac.dataset.acc); REM.save(m); render(); }
+    if (ck) { filter = filter === ck.dataset.ck ? null : ck.dataset.ck; render(); }
+    if (g) { if (window.top !== window) window.top.postMessage({type:'ke-open', tool:g.dataset.goto}, '*'); else location.href = g.dataset.goto + '.html'; }
+  });
+  $('#showAll').addEventListener('click', ()=>{ filter = null; render(); });
+  $('#fixAll').addEventListener('click', ()=>{ let n = 0, guard = 0; let f;
+    while (guard++ < 20 && (f = RECHK.run(m).find(x=>x.fix))) { RECHK.applyFix(m, f.fix.id); n++; }
+    REM.save(m); render(); UI.toast(n ? n + ' fixes applied' : 'No suggested fixes left'); });
+  UI.resetButton(mm=>{ m = mm; filter = null; render(); });
+  REM.onChange(()=>{ m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

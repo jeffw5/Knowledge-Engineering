@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RE Gateway Console</title><script src="../assets/ke-bridge.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap');
+:root{
+  --navy:#1B3A6B;--blue:#1F6FBF;--teal:#0A6E6E;--purple:#534AB7;
+  --amber:#C55A11;--green:#375623;--red:#C00000;
+  --bg:#0F1B2D;--bg2:#162033;--bg3:#1D2B42;--border:#2A3F5F;--border-soft:rgba(42,63,95,.5);
+  --f-rdsg:#1F6FBF;--f-stamp:#C55A11;--f-zone6:#E07020;--f-incose:#0A9A9A;--f-iso:#7A6FE0;--f-sse:#2E9E6B;
+  --rv-planet:#1F8A6E;--rv-people:#B03A5B;--rv-profit:#B8862E;
+
+  --body-text:#E2ECF8;
+  --text-1:#FFFFFF;--text-2:#C3D8EF;--text-3:#6E90B2;--text-4:#3D5C80;--text-node:#D0E4F8;
+  --badge-navy-bg:rgba(27,58,107,.7);--badge-navy-text:#8BAFD4;--badge-navy-border:#2A4A7A;
+  --amber-text:#D4874A;--amber-strong:#F5A165;--amber-bg:rgba(197,90,17,.1);--amber-border:rgba(197,90,17,.25);
+  --sse-text:#9BC9AE;--sse-tag-text:#6FE0AB;--sse-tag-bg:rgba(46,158,107,.22);
+  --rv-gold:#C9A96A;--rv-gold-strong:#E0BE7E;--rvtag-bg:rgba(184,134,46,.22);--rvtag-text:#E0BE7E;
+
+  --fc-rdsg-t:#7BB8E8;--fc-rdsg-bg:rgba(31,111,191,.18);--fc-rdsg-b:#2A5A9A;--fc-rdsg-p:rgba(31,111,191,.25);
+  --fc-stamp-t:#F5A165;--fc-stamp-bg:rgba(197,90,17,.18);--fc-stamp-b:#8B4020;--fc-stamp-p:rgba(197,90,17,.25);
+  --fc-zone6-t:#FFAA60;--fc-zone6-bg:rgba(224,112,32,.2);--fc-zone6-b:#9A4010;--fc-zone6-p:rgba(224,112,32,.25);
+  --fc-incose-t:#5ADADA;--fc-incose-bg:rgba(10,154,154,.2);--fc-incose-b:#0A6A6A;--fc-incose-p:rgba(10,154,154,.25);
+  --fc-iso-t:#C0BBFF;--fc-iso-bg:rgba(122,111,224,.2);--fc-iso-b:#5A50B0;--fc-iso-p:rgba(122,111,224,.25);
+  --fc-sse-t:#6FE0AB;--fc-sse-bg:rgba(46,158,107,.2);--fc-sse-b:#1F7A50;--fc-sse-p:rgba(46,158,107,.25);
+
+  --appbar-h:52px;
+  --card-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+:root[data-mode="light"]{
+  --bg:#F4F7FB;--bg2:#FFFFFF;--bg3:#EBF1F8;--border:#D7E1EC;--border-soft:rgba(120,145,175,.35);
+
+  --body-text:#1B2A3F;
+  --text-1:#0F1B2D;--text-2:#233A52;--text-3:#54708A;--text-4:#93A7BC;--text-node:#16283D;
+  --badge-navy-bg:rgba(31,111,191,.1);--badge-navy-text:#1B3A6B;--badge-navy-border:#9CC0E8;
+  --amber-text:#8B4A14;--amber-strong:#B85A16;--amber-bg:rgba(197,90,17,.08);--amber-border:rgba(197,90,17,.32);
+  --sse-text:#1F6B4A;--sse-tag-text:#146B44;--sse-tag-bg:rgba(46,158,107,.14);
+  --rv-gold:#8A6A2A;--rv-gold-strong:#6B4F1A;--rvtag-bg:rgba(184,134,46,.14);--rvtag-text:#6B4F1A;
+
+  --fc-rdsg-t:#14528F;--fc-rdsg-bg:rgba(31,111,191,.1);--fc-rdsg-b:#6FA8DE;--fc-rdsg-p:rgba(31,111,191,.16);
+  --fc-stamp-t:#9A4A12;--fc-stamp-bg:rgba(197,90,17,.1);--fc-stamp-b:#D99A66;--fc-stamp-p:rgba(197,90,17,.16);
+  --fc-zone6-t:#A34E0E;--fc-zone6-bg:rgba(224,112,32,.1);--fc-zone6-b:#E0A570;--fc-zone6-p:rgba(224,112,32,.16);
+  --fc-incose-t:#0A6A6A;--fc-incose-bg:rgba(10,154,154,.1);--fc-incose-b:#5EC2C2;--fc-incose-p:rgba(10,154,154,.16);
+  --fc-iso-t:#4A3FA0;--fc-iso-bg:rgba(122,111,224,.1);--fc-iso-b:#9C92E0;--fc-iso-p:rgba(122,111,224,.16);
+  --fc-sse-t:#146B44;--fc-sse-bg:rgba(46,158,107,.1);--fc-sse-b:#6FCB9E;--fc-sse-p:rgba(46,158,107,.16);
+
+  --card-shadow:0 10px 30px rgba(27,58,107,.08);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--body-text);min-height:100vh;overflow-x:hidden;transition:background .2s,color .2s;}
+h1,h2,h3{font-family:'DM Serif Display',serif;color:var(--text-1);text-wrap:balance;font-weight:400;}
+a{color:inherit;}
+.view[hidden]{display:none !important;}
+
+/* APP BAR */
+.appbar{position:sticky;top:0;z-index:50;background:#0B1628;border-bottom:1px solid rgba(255,255,255,.08);height:52px;display:flex;align-items:center;gap:16px;padding:0 18px;}
+.appbar-brand{font-family:'DM Serif Display',serif;font-size:15px;color:#fff;white-space:nowrap;display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.appbar-brand .dot{width:7px;height:7px;border-radius:50%;background:#1F6FBF;flex-shrink:0;}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto;}
+.tab-btn{background:transparent;border:1px solid transparent;color:#7C9BC0;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;padding:7px 14px;border-radius:16px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;flex-shrink:0;}
+.tab-btn:hover{color:#D7E9FF;background:rgba(255,255,255,.07);}
+.tab-btn.active{background:rgba(31,111,191,.3);color:#BFE0FF;border-color:rgba(31,111,191,.55);}
+
+.icon-btn{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#BFE0FF;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .15s;flex-shrink:0;}
+.icon-btn:hover{background:rgba(255,255,255,.15);}
+.icon-btn:active{transform:scale(.92);}
+.icon-btn svg{width:16px;height:16px;}
+
+/* ===== SHARED ESSAY-PAGE COMPONENTS (Overview + Architecture) ===== */
+.eyebrow {font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.6px;color:var(--amber);}
+/* HEADER */
+.ehdr {background:linear-gradient(135deg,#0B1628 0%,#1B3A6B 60%,#0A4E8A 100%);border-bottom:1px solid var(--border);padding:26px 32px 22px;position:relative;overflow:hidden;}
+.ehdr::before {content:'';position:absolute;top:-70px;right:-70px;width:320px;height:320px;background:radial-gradient(circle,rgba(31,111,191,.2) 0%,transparent 70%);pointer-events:none;}
+.ehdr-inner {max-width:880px;margin:0 auto;position:relative;}
+.ehdr-eyebrow {font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:#7BB8E8;margin-bottom:8px;}
+.ehdr h1 {font-size:32px;color:#fff;line-height:1.15;letter-spacing:-.4px;max-width:640px;}
+.ehdr-sub {font-size:13px;color:#9BBAD8;margin-top:10px;max-width:560px;line-height:1.6;font-weight:300;}
+.ehdr-byline {font-size:11px;color:#5C82A8;margin-top:16px;}
+/* IN-PAGE NAV */
+.subnav {position:sticky;top:var(--appbar-h,52px);z-index:20;background:var(--bg2);border-bottom:1px solid var(--border);}
+.subnav-inner {max-width:880px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 32px;}
+.subnav a {flex-shrink:0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--text-3);text-decoration:none;padding:12px 10px;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;}
+.subnav a:hover {color:var(--text-1);}
+/* PAGE */
+.page {max-width:880px;margin:0 auto;padding:0 32px;}
+section {padding:48px 0;border-bottom:1px solid var(--border);}
+section:last-of-type {border-bottom:none;}
+section h2 {font-size:24px;margin-bottom:4px;}
+.sec-num {font-family:'DM Serif Display',serif;font-size:13px;color:var(--text-4);margin-bottom:6px;}
+.lead {font-size:15px;line-height:1.75;color:var(--text-2);max-width:66ch;}
+.lead + .lead {margin-top:14px;}
+p.body-text {font-size:13.5px;line-height:1.75;color:var(--text-2);max-width:66ch;}
+p.body-text + p.body-text {margin-top:12px;}
+.analogy {margin-top:22px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:8px;padding:16px 20px;max-width:66ch;box-shadow:var(--card-shadow);}
+.analogy .tag {font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:6px;}
+.analogy p {font-size:13px;line-height:1.65;color:var(--text-2);font-style:italic;}
+/* FLOW */
+.flow {display:flex;flex-direction:column;margin-top:28px;}
+.fstep {display:flex;gap:16px;position:relative;}
+.fstep-rail {display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.fstep-icon {width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;border:1px solid var(--sc);}
+.fstep-line {width:1px;flex:1;background:var(--border);margin:4px 0;}
+.fstep-body {padding-bottom:26px;flex:1;min-width:0;}
+.fstep:last-child .fstep-body {padding-bottom:0;}
+.fstep-top {display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;}
+.fstep-n {font-size:10px;font-weight:700;color:var(--text-4);}
+.fstep-name {font-size:14.5px;font-weight:700;color:var(--text-1);}
+.fstep-tech {font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 7px;border-radius:8px;background:var(--bg3);color:var(--text-3);border:1px solid var(--border);}
+.fstep-desc {font-size:12.5px;color:var(--text-3);line-height:1.6;margin-top:5px;max-width:58ch;}
+/* RIGHT VALUE */
+.rvstack {display:flex;flex-direction:column;gap:10px;margin-top:26px;max-width:640px;}
+.rvrow {display:flex;align-items:center;gap:14px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:13px 16px;box-shadow:var(--card-shadow);}
+.rvrow .rvn {font-family:'DM Serif Display',serif;font-size:20px;color:var(--rc);flex-shrink:0;width:26px;}
+.rvrow .rvname {font-size:13.5px;font-weight:700;color:var(--text-1);}
+.rvrow .rvdesc {font-size:12px;color:var(--text-3);margin-top:2px;line-height:1.55;}
+.rvrow .rvdot {width:9px;height:9px;border-radius:50%;background:var(--rc);flex-shrink:0;}
+.rvarrow {text-align:center;color:var(--text-4);font-size:12px;margin:-2px 0;}
+.rvnote {margin-top:16px;font-size:12px;color:var(--text-3);font-style:italic;max-width:60ch;line-height:1.6;}
+/* TWO COL */
+.twocol {display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;}
+@media (max-width:640px){.twocol{grid-template-columns:1fr;}}
+.pcard {background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;box-shadow:var(--card-shadow);}
+.pcard .ptag {font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--pc);margin-bottom:8px;}
+.pcard h3 {font-size:15px;color:var(--text-1);margin-bottom:6px;font-family:'DM Sans',sans-serif;font-weight:700;}
+.pcard p {font-size:12.5px;color:var(--text-3);line-height:1.65;}
+/* TRACE CHAIN */
+.chain {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:24px;}
+.chain-node {font-size:11px;font-weight:600;padding:7px 13px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);color:var(--text-2);}
+.chain-arrow {color:var(--text-4);font-size:13px;}
+/* GOV RISK */
+.riskgrid {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;}
+@media (max-width:640px){.riskgrid{grid-template-columns:1fr;}}
+.rcard {background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px 16px;box-shadow:var(--card-shadow);}
+.rcard .rlvl {font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:2px 8px;border-radius:9px;display:inline-block;margin-bottom:8px;}
+.rcard p {font-size:11.5px;color:var(--text-3);line-height:1.6;}
+/* CTA */
+.cta {background:linear-gradient(135deg,#0B1628 0%,#1B3A6B 60%,#0A4E8A 100%);border-radius:14px;padding:32px 34px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.cta h3 {font-size:19px;color:#fff;font-family:'DM Serif Display',serif;font-weight:400;}
+.cta p {font-size:12.5px;color:#9BBAD8;margin-top:6px;max-width:46ch;line-height:1.6;}
+.cta-btn {background:#fff;color:#12233F;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:22px;border:none;cursor:pointer;flex-shrink:0;transition:transform .15s;display:inline-block;}
+.cta-btn:hover {transform:translateY(-1px);}
+footer {padding:26px 32px 40px;text-align:center;}
+footer p {font-size:10.5px;color:var(--text-4);}
+
+/* ARCHITECTURE: ZONE MAP */
+.zonemap{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;}
+@media (max-width:700px){.zonemap{grid-template-columns:1fr 1fr;}}
+@media (max-width:460px){.zonemap{grid-template-columns:1fr;}}
+.zonecard{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--zc);border-radius:9px;padding:14px 16px;box-shadow:var(--card-shadow);}
+.zonecard .zn{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--zc);margin-bottom:6px;}
+.zonecard h3{font-size:14px;color:var(--text-1);font-family:'DM Sans',sans-serif;font-weight:700;margin-bottom:5px;}
+.zonecard p{font-size:11.5px;color:var(--text-3);line-height:1.6;}
+
+/* ARCHITECTURE: STAMP LOOP */
+.loop{display:flex;flex-direction:column;gap:0;margin-top:26px;max-width:640px;}
+.loopnode{display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:13px 16px;box-shadow:var(--card-shadow);}
+.loopnode .ln-badge{flex-shrink:0;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:8px;background:var(--lc-bg);color:var(--lc);white-space:nowrap;margin-top:1px;}
+.loopnode .ln-body strong{font-size:13px;color:var(--text-1);display:block;margin-bottom:3px;}
+.loopnode .ln-body span{font-size:11.5px;color:var(--text-3);line-height:1.6;}
+.loopedge{padding:7px 0 7px 20px;color:var(--text-4);font-size:11px;font-style:italic;}
+
+/* ARCHITECTURE: HOLONIC STACK */
+.stack{display:flex;flex-direction:column;gap:0;margin-top:24px;max-width:640px;}
+.stacklayer{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:13px 18px;box-shadow:var(--card-shadow);position:relative;}
+.stacklayer .sl-t{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--slc);margin-bottom:4px;}
+.stacklayer .sl-n{font-size:13.5px;font-weight:700;color:var(--text-1);}
+.stacklayer .sl-d{font-size:11.5px;color:var(--text-3);margin-top:3px;line-height:1.6;}
+.stackconnect{text-align:center;color:var(--text-4);font-size:11px;padding:5px 0;}
+
+/* ARCHITECTURE: STANDARDS TABLE */
+.spectable{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px;min-width:480px;}
+.spectable th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-3);padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg3);}
+.spectable td{padding:9px 10px;border-bottom:1px solid var(--border-soft);color:var(--text-2);vertical-align:top;line-height:1.55;}
+.spectable td.std{font-weight:700;color:var(--text-1);white-space:nowrap;}
+
+/* ===== SCROLLBAR (global) ===== */
+::-webkit-scrollbar-track {background:transparent;}
+::-webkit-scrollbar-thumb {background:var(--border);border-radius:3px;}
+
+/* ===== CONSOLE VIEW (scoped) ===== */
+/* HEADER */
+#view-console .hdr {background:linear-gradient(135deg,#0B1628 0%,#1B3A6B 60%,#0A4E8A 100%);border-bottom:1px solid var(--border);padding:20px 32px 16px;position:relative;overflow:hidden;}
+#view-console .hdr::before {content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(31,111,191,.18) 0%,transparent 70%);pointer-events:none;}
+#view-console .hdr-top {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+#view-console .hdr-title h1 {font-family:'DM Serif Display',serif;font-size:24px;color:#fff;line-height:1.2;letter-spacing:-.3px;}
+#view-console .hdr-title p {font-size:11px;color:#8BAFD4;margin-top:3px;font-weight:300;}
+#view-console .stats {display:flex;gap:24px;flex-wrap:wrap;}
+#view-console .stat {display:flex;flex-direction:column;gap:2px;}
+#view-console .stat-v {font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1;}
+#view-console .stat-l {font-size:9px;color:#6B8BAE;text-transform:uppercase;letter-spacing:.8px;}
+/* FILTER ROW */
+#view-console .frow {display:flex;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap;align-items:center;}
+#view-console .flabel {font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#3A5A7A;margin-right:4px;}
+#view-console .fbtn {font-size:10px;font-weight:600;padding:5px 12px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;border:1px solid transparent;transition:all .18s;user-select:none;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);color:#4A6B8A;border-color:rgba(255,255,255,.08);}
+#view-console .fbtn:hover {background:rgba(255,255,255,.09);color:#7AABCA;}
+#view-console .fbtn .dot {width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+#view-console .fbtn.on-rdsg {background:rgba(31,111,191,.22);color:#7BB8E8;border-color:#2A5A9A;}
+#view-console .fbtn.on-stamp {background:rgba(197,90,17,.22); color:#F5A165;border-color:#8B4020;}
+#view-console .fbtn.on-zone6 {background:rgba(224,112,32,.2);  color:#FFAA60;border-color:#9A4010;}
+#view-console .fbtn.on-incose {background:rgba(10,154,154,.2);  color:#5ADADA;border-color:#0A6A6A;}
+#view-console .fbtn.on-iso {background:rgba(122,111,224,.2); color:#C0BBFF;border-color:#5A50B0;}
+#view-console .fbtn.on-sse {background:rgba(46,158,107,.2);  color:#6FE0AB;border-color:#1F7A50;}
+#view-console .fclr {font-size:10px;color:#3A5A7A;cursor:pointer;padding:4px 8px;border-radius:4px;transition:color .15s;display:none;}
+#view-console .fclr:hover {color:#7AABCA;}
+/* FILTER BAR */
+#view-console .fbar {height:0;overflow:hidden;transition:height .2s,background .2s,color .2s;background:var(--amber-bg);border-bottom:1px solid var(--amber-border);display:flex;align-items:center;gap:10px;padding:0 32px;font-size:11px;color:var(--amber-text);}
+#view-console .fbar.on {height:32px;}
+#view-console .fbar strong {color:var(--amber-strong);}
+#view-console .ftag {display:inline-flex;align-items:center;gap:3px;font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 7px;border-radius:8px;}
+/* LAYOUT */
+#view-console .main {display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 192px - var(--appbar-h));min-height:540px;}
+/* FLOW PANEL */
+#view-console .fpanel {background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:3px;}
+#view-console .fp-title {font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-3);margin-bottom:10px;padding-left:4px;}
+#view-console .fnode {position:relative;border-radius:8px;padding:9px 11px;cursor:pointer;transition:all .18s;border:1px solid transparent;display:flex;align-items:center;gap:9px;}
+#view-console .fnode:hover {transform:translateX(3px);}
+#view-console .fnode.is-active {box-shadow:0 0 0 1px var(--nc);}
+#view-console .fnode.is-hit {box-shadow:0 0 0 1.5px rgba(197,90,17,.6) !important;}
+#view-console .fnode.is-dim {opacity:.3;}
+#view-console .fnode-icon {width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+#view-console .fnode-txt {flex:1;min-width:0;}
+#view-console .fnode-lbl {font-size:11px;font-weight:600;color:var(--text-node);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#view-console .fnode-sub {font-size:9px;color:var(--text-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#view-console .fnode-ct {font-size:9px;font-weight:700;padding:2px 6px;border-radius:9px;flex-shrink:0;}
+#view-console .fnode-match {font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:7px;background:rgba(197,90,17,.25);color:#F5A165;border:1px solid rgba(197,90,17,.4);flex-shrink:0;}
+#view-console .connector {display:flex;align-items:center;justify-content:center;height:14px;color:var(--text-4);font-size:12px;margin-left:24px;}
+#view-console .split-wrap {display:flex;gap:4px;margin-top:4px;}
+#view-console .split-wrap .fnode {flex:1;}
+#view-console .split-lbl {font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-3);text-align:center;margin-bottom:3px;margin-left:24px;}
+/* DETAIL PANEL */
+#view-console .dpanel {overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;}
+#view-console .dplaceholder {display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--text-4);padding:40px;text-align:center;}
+#view-console .dplaceholder h3 {font-family:'DM Serif Display',serif;font-size:20px;color:var(--text-3);}
+#view-console .dplaceholder p {font-size:12px;max-width:300px;line-height:1.6;}
+/* DETAIL HEADER */
+#view-console .dhdr {padding:22px 26px 16px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:10;}
+#view-console .dhdr-top {display:flex;align-items:flex-start;gap:13px;}
+#view-console .d-icon {width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+#view-console .d-title h2 {font-family:'DM Serif Display',serif;font-size:19px;color:var(--text-1);line-height:1.2;}
+#view-console .d-title p {font-size:11px;color:var(--text-3);margin-top:2px;}
+#view-console .dbadges {display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;}
+#view-console .badge {font-size:9px;font-weight:600;padding:2px 8px;border-radius:16px;letter-spacing:.4px;text-transform:uppercase;}
+#view-console .b-navy {background:var(--badge-navy-bg);color:var(--badge-navy-text);border:1px solid var(--badge-navy-border);}
+#view-console .b-zone {color:#fff;}
+#view-console .fstatus {display:none;margin-top:8px;padding:6px 11px;border-radius:6px;background:var(--amber-bg);border:1px solid var(--amber-border);font-size:10.5px;color:var(--amber-text);align-items:center;gap:7px;flex-wrap:wrap;}
+#view-console .fstatus.on {display:flex;}
+#view-console .fstatus strong {color:var(--amber-strong);}
+/* DETAIL BODY */
+#view-console .dbody {padding:18px 26px;display:flex;flex-direction:column;gap:18px;}
+#view-console .sec-hdr {font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--text-3);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+#view-console .sec-hdr::after {content:'';flex:1;height:1px;background:var(--border);}
+/* DELIVERABLE CARDS */
+#view-console .dgrid {display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;}
+#view-console .dcard {background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 13px;position:relative;transition:all .2s;}
+#view-console .dcard:hover {border-color:var(--ca,#2A4A6A);}
+#view-console .dcard::before {content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:9px 0 0 9px;background:var(--ca,#2A4A6A);}
+#view-console .dcard.is-hit {border-color:var(--ca) !important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ca) 40%,transparent);}
+#view-console .dcard.is-dim {opacity:.18;pointer-events:none;}
+#view-console .dcard.is-dim::before {background:#2A3F5F !important;}
+#view-console .d-type {font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+#view-console .d-name {font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:5px;}
+#view-console .d-desc {font-size:10px;color:var(--text-3);line-height:1.55;}
+#view-console .d-owner {display:inline-flex;align-items:center;gap:4px;font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:2px 6px;border-radius:9px;margin-top:7px;}
+#view-console .d-fpills {display:flex;gap:3px;flex-wrap:wrap;margin-top:6px;}
+#view-console .d-fpill {font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:1px 5px;border-radius:7px;opacity:.7;transition:opacity .15s;}
+#view-console .d-fpill.pill-active {opacity:1;box-shadow:0 0 0 1px currentColor;}
+/* RESP TABLE */
+#view-console .rtable {width:100%;border-collapse:collapse;font-size:11px;}
+#view-console .rtable th {background:var(--bg3);color:var(--text-3);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);}
+#view-console .rtable td {padding:7px 10px;border-bottom:1px solid var(--border-soft);color:var(--text-2);vertical-align:top;}
+#view-console .rtable tr:last-child td {border-bottom:none;}
+#view-console .rpill {display:inline-block;font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:9px;letter-spacing:.3px;text-transform:uppercase;}
+/* INSIGHTS */
+#view-console .igrid {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#view-console .icard {background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px 12px;}
+#view-console .ic-t {font-size:9.5px;font-weight:600;color:var(--text-2);margin-bottom:4px;}
+#view-console .ic-b {font-size:10px;color:var(--text-3);line-height:1.5;}
+/* SSE / RIGHT VALUE */
+#view-console .rvband {margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#view-console .rvband-lbl {font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#3A5A7A;}
+#view-console .rvchip {display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#B9D6C4;background:rgba(46,158,107,.12);border:1px solid rgba(46,158,107,.3);border-radius:14px;padding:3px 10px 3px 6px;}
+#view-console .rvchip b {color:#6FE0AB;font-weight:700;}
+#view-console .rvchip .rvdot {width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+#view-console .rvmission {font-size:10.5px;color:#7A98B8;font-style:italic;line-height:1.5;max-width:560px;}
+#view-console .ssebox {background:rgba(46,158,107,.07);border:1px solid rgba(46,158,107,.25);border-left:3px solid #2E9E6B;border-radius:6px;padding:10px 13px;display:flex;flex-direction:column;gap:8px;}
+#view-console .ssebox-row {display:flex;gap:8px;align-items:flex-start;}
+#view-console .ssebox-tag {flex-shrink:0;font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 7px;border-radius:8px;background:var(--sse-tag-bg);color:var(--sse-tag-text);border:1px solid rgba(46,158,107,.4);margin-top:1px;}
+#view-console .ssebox p {font-size:11px;color:var(--sse-text);line-height:1.6;}
+#view-console .ssebox .rv-line {font-size:10.5px;color:var(--rv-gold);line-height:1.55;}
+#view-console .ssebox .rv-line b {color:var(--rv-gold-strong);}
+/* EMPTY */
+#view-console .fempty {padding:28px;text-align:center;color:var(--text-4);font-size:12px;font-style:italic;}
+/* SCROLLBAR */
+#view-console ::-webkit-scrollbar {width:4px;height:4px;}
+/* ANIMATIONS */
+@keyframes fsi {from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+#view-console .dbody>* {animation:fsi .2s ease both;}
+#view-console .dbody>*:nth-child(2) {animation-delay:.04s;}
+#view-console .dbody>*:nth-child(3) {animation-delay:.08s;}
+#view-console .dbody>*:nth-child(4) {animation-delay:.12s;}
+#view-console .dbody>*:nth-child(5) {animation-delay:.16s;}
+@keyframes cardpop{from{transform:scale(.97);opacity:.6;}to{transform:scale(1);opacity:1;}}
+#view-console .dcard.is-hit {animation:cardpop .18s ease;}
+
+</style>
+</head>
+<body>
+<script>(function(){try{var m=localStorage.getItem('rdsg-theme');document.documentElement.setAttribute('data-mode',m==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-mode','dark');}})();</script>
+<div class="appbar">
+  <div class="appbar-brand"><span class="dot"></span>RE Gateway</div>
+  <div class="tabs">
+    <button class="tab-btn" data-view="overview" onclick="showView('overview')">Overview</button>
+    <button class="tab-btn" data-view="architecture" onclick="showView('architecture')">Architecture</button>
+    <button class="tab-btn" data-view="console" onclick="showView('console')">Console</button>
+  </div>
+  <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light and dark theme" aria-pressed="false" title="Toggle light / dark theme"></button>
+</div>
+
+<div id="view-console" class="view">
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-title">
+      <h1>Requirements Engineering Gateway &nbsp;·&nbsp; End-to-End Flow, Deliverables &amp; Social Systems Engineering</h1>
+      <p>The Value Enablement Group, LLC &nbsp;·&nbsp; RDSG STPA/STAMP Edition v2.0 · SSE-Integrated &nbsp;·&nbsp; Click a stage to explore &nbsp;·&nbsp; Use filter lenses to highlight artifacts across the pipeline</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-v">11</span><span class="stat-l">Stages</span></div>
+      <div class="stat"><span class="stat-v">59</span><span class="stat-l">Deliverables</span></div>
+      <div class="stat"><span class="stat-v">5</span><span class="stat-l">Zones</span></div>
+      <div class="stat"><span class="stat-v">4</span><span class="stat-l">UCA Types</span></div>
+      <div class="stat"><span class="stat-v">10</span><span class="stat-l">AcceptCriteria</span></div>
+      <div class="stat"><span class="stat-v">3</span><span class="stat-l">SSE Functions</span></div>
+    </div>
+  </div>
+  <div class="rvband">
+    <span class="rvband-lbl">Anchored on the Right Value:</span>
+    <span class="rvchip"><span class="rvdot" style="background:var(--rv-planet);"></span><b>Planet</b> &nbsp;&gt;&nbsp; <b>People</b> &nbsp;&gt;&nbsp; <b>Profit</b></span>
+    <span class="rvmission">Delivering the right value by helping organizations change responsibly — balancing human needs with planetary impact to create the greatest good with the least harm. <em>The Value Enablement Group</em> · every governance decision in this pipeline is ordered by this constraint hierarchy, not merely aligned with it.</span>
+  </div>
+  <div class="frow">
+    <span class="flabel">Filter:</span>
+    <button class="fbtn" id="btn-rdsg"   onclick="toggle('rdsg')"   title="Show RDSG v2.0 additions — new artifacts in the STPA/STAMP hardened edition"><span class="dot" style="background:var(--f-rdsg);"></span>RDSG v2.0</button>
+    <button class="fbtn" id="btn-stamp"  onclick="toggle('stamp')"  title="Show STAMP/STPA artifacts — UCA records, hazard events, safety constraints"><span class="dot" style="background:var(--f-stamp);"></span>STAMP / STPA</button>
+    <button class="fbtn" id="btn-zone6"  onclick="toggle('zone6')"  title="Show Zone 6 / Simplex Gateway artifacts — reversibility classification, handshake protocol, audit log"><span class="dot" style="background:var(--f-zone6);"></span>Zone 6 Hardened</button>
+    <button class="fbtn" id="btn-incose" onclick="toggle('incose')" title="Show INCOSE RM artifacts — traceability records, verification criteria, ICD ownership, stakeholder needs"><span class="dot" style="background:var(--f-incose);"></span>INCOSE RM</button>
+    <button class="fbtn" id="btn-iso"    onclick="toggle('iso')"    title="Show ISO Standards artifacts — ISO 8000, ISO/IEC 25010, ISO/IEC/IEEE 24765 constraint mappings"><span class="dot" style="background:var(--f-iso);"></span>ISO 8000 · 25010</button>
+    <button class="fbtn" id="btn-sse"    onclick="toggle('sse')"    title="Show Social Systems Engineering artifacts — cross-scale coupling, homeostatic feedback, and reversibility governance mapped to Planet &gt; People &gt; Profit"><span class="dot" style="background:var(--f-sse);"></span>SSE · Right Value</button>
+    <span class="fclr" id="fclr" onclick="clearFilters()">✕ Clear</span>
+  </div>
+</div>
+
+<div class="fbar" id="fbar"><span id="fbar-txt"></span></div>
+
+<div class="main">
+  <div class="fpanel">
+    <div class="fp-title">Pipeline Stages</div>
+    <div id="flow"></div>
+  </div>
+  <div class="dpanel" id="dpanel">
+    <div class="dplaceholder">
+      <svg width="52" height="52" viewBox="0 0 64 64" fill="none"><rect x="8" y="8" width="48" height="48" rx="8" style="stroke:var(--text-4);" stroke-width="2" stroke-dasharray="4 3"/><circle cx="32" cy="28" r="8" style="stroke:var(--text-4);" stroke-width="2"/><path d="M20 46c0-6.627 5.373-12 12-12s12 5.373 12 12" style="stroke:var(--text-4);" stroke-width="2" stroke-linecap="round"/></svg>
+      <h3>Select a stage</h3>
+      <p>Click any stage to explore its deliverables, or use the filter lenses above to highlight specific artifact types across the whole pipeline.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="view-overview" class="view" hidden>
+<div class="ehdr">
+  <div class="ehdr-inner">
+    <div class="ehdr-eyebrow">Business Overview · Non-Technical Briefing</div>
+    <h1>The RE Gateway, plainly explained</h1>
+    <p class="ehdr-sub">What it is, why it exists, and how it turns "we said we'd do the right thing" into something an AI system can actually be held to — for SMEs, business analysts, and anyone who has to explain this pipeline to a stakeholder who doesn't read SHACL.</p>
+    <div class="ehdr-byline">The Value Enablement Group, LLC &nbsp;·&nbsp; Companion to the RE Gateway Console &nbsp;·&nbsp; RDSG STPA/STAMP Edition v2.0</div>
+  </div>
+</div>
+
+<nav class="subnav"><div class="subnav-inner">
+  <a href="#what">What It Is</a>
+  <a href="#flow">How It Works</a>
+  <a href="#rv">Planet · People · Profit</a>
+  <a href="#hsga">HSGA 4.0</a>
+  <a href="#change4">Change4</a>
+  <a href="#trace">Traceability</a>
+  <a href="#gov">Governance &amp; Risk</a>
+</div></nav>
+
+<main class="page">
+
+  <section id="what">
+    <div class="sec-num">01</div>
+    <h2>What the RE Gateway is</h2>
+    <p class="lead" style="margin-top:14px;">The Requirements Engineering (RE) Gateway is the checkpoint every AI-assisted interaction passes through before it's allowed to act, and again before its answer is allowed to reach anyone. It sits between "someone asked the AI to do something" and "the AI did it" — and its only job is to make sure that whatever happens next is grounded in an actual, current, traceable business requirement, not just in what a model felt like generating.</p>
+    <p class="lead">In practice that means the Gateway resolves every request against a living rulebook — the organization's actual compliance, safety, ethical, and outcome requirements, stored as data rather than buried in a policy PDF — checks the AI's proposed response against that rulebook, and blocks or holds anything that fails, is unclear, or can't be undone without a person signing off on it first.</p>
+    <div class="analogy">
+      <div class="tag">Think of it like&hellip;</div>
+      <p>An air-traffic control tower for AI-assisted work: nothing takes off without a filed flight plan, nothing lands without clearance, and anything irreversible gets a human controller's explicit go-ahead — while every decision along the way is logged, so if something goes wrong later, you can replay exactly why the tower cleared it.</p>
+    </div>
+  </section>
+
+  <section id="flow">
+    <div class="sec-num">02</div>
+    <h2>How it works, end to end</h2>
+    <p class="lead" style="margin-top:14px;">Seven checkpoints, in order. Each one is enforced automatically, every time — no request skips the line, and nothing downstream can quietly bypass a step upstream missed.</p>
+    <div class="flow">
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#64748B;background:rgba(100,116,139,.15);">📨</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">1</span><span class="fstep-name">The request is captured, structured</span><span class="fstep-tech">SPO</span></div>
+          <p class="fstep-desc">Who's asking, what outcome they actually need, which part of the business it touches, and the situation around it — captured as structured data, not a loose sentence the system has to guess the intent of.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#534AB7;background:rgba(83,74,183,.15);">🔍</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">2</span><span class="fstep-name">Every relevant rule is pulled, live</span><span class="fstep-tech">RCB</span></div>
+          <p class="fstep-desc">Before anything else happens, the Gateway assembles the complete, current set of requirements that govern this exact request — compliance rules, safety limits, scope boundaries, the outcomes that actually matter to this stakeholder.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#1F6FBF;background:rgba(31,111,191,.12);">🛡️</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">3</span><span class="fstep-name">Meaning and rules are checked</span><span class="fstep-tech">SHACL · SWRL</span></div>
+          <p class="fstep-desc">Terms are resolved against the organization's own definitions (so "customer," "incident," or "material change" mean one consistent thing), and the request is tested against every constraint that applies — silently, automatically, before a response is even drafted.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#1F6FBF;background:rgba(31,111,191,.12);">🔐</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">4</span><span class="fstep-name">Anything irreversible gets flagged early</span><span class="fstep-tech">Reversibility PEP</span></div>
+          <p class="fstep-desc">If what's being proposed can't be undone — sending money, deleting a record, notifying a regulator — that's decided <em>before</em> the AI ever attempts it, not discovered after the fact.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#534AB7;background:rgba(83,74,183,.15);">📋</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">5</span><span class="fstep-name">One governed instruction set is compiled</span><span class="fstep-tech">CAD</span></div>
+          <p class="fstep-desc">Every check, flag, and rule from the steps above is compiled into a single directive the AI must operate under — what it's allowed to do, what it must watch for, and what it can't touch without approval.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#0A6E6E;background:rgba(10,110,110,.12);">✅</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">6</span><span class="fstep-name">The output is graded before it's shown to anyone</span><span class="fstep-tech">Service Facade</span></div>
+          <p class="fstep-desc">A ten-point scorecard — did it address the actual outcome, cite what it should, stay in scope, respect the persona's access — has to pass. If it doesn't, the AI is sent back with specific, structured corrections. Repeated failures trigger a formal review automatically.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#C55A11;background:rgba(197,90,17,.12);">🔒</div><div class="fstep-line"></div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">7</span><span class="fstep-name">Irreversible action waits for a named human</span><span class="fstep-tech">Simplex Gateway</span></div>
+          <p class="fstep-desc">For anything flagged in step 4, the system pauses. A specific, authorized person sees exactly what will happen and what can't be undone, and must approve it — with an identity, a timestamp, and an immutable record — before it executes.</p>
+        </div>
+      </div>
+
+      <div class="fstep">
+        <div class="fstep-rail"><div class="fstep-icon" style="--sc:#64748B;background:rgba(100,116,139,.12);">👤</div></div>
+        <div class="fstep-body">
+          <div class="fstep-top"><span class="fstep-n">8</span><span class="fstep-name">A governed answer arrives, with its receipts</span><span class="fstep-tech">Delivery</span></div>
+          <p class="fstep-desc">The stakeholder gets the substantive answer <em>and</em> a plain view of what shaped it: which requirements applied, what passed validation, and — surfaced openly, not buried — anything that's still a gap.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="rv">
+    <div class="sec-num">03</div>
+    <h2>Stakeholder needs, in a fixed order: Planet, People, Profit</h2>
+    <p class="lead" style="margin-top:14px;">The Gateway doesn't treat "the business case," "the people affected," and "the planet this all happens on" as three inputs to be balanced case by case. They're ranked, in this order, without exception — and every governance decision the pipeline makes is a live expression of that ranking, not just a value statement on a wall somewhere.</p>
+    <div class="rvstack">
+      <div class="rvrow"><div class="rvn" style="--rc:var(--rv-planet);">1</div><span class="rvdot" style="--rc:var(--rv-planet);"></span><div><div class="rvname" style="color:var(--rv-planet);">Planet</div><div class="rvdesc">The shared, physical world everything else depends on. Enforced hardest at the points where an action can't be undone — nothing with irreversible planetary- or societal-scale consequences proceeds without a named, accountable human sign-off.</div></div></div>
+      <div class="rvarrow">▾ outranks</div>
+      <div class="rvrow"><div class="rvn" style="--rc:var(--rv-people);">2</div><span class="rvdot" style="--rc:var(--rv-people);"></span><div><div class="rvname" style="color:var(--rv-people);">People</div><div class="rvdesc">The humans actually affected — the practitioner asking, the customer downstream, the public. Enforced through terminology checks that catch exclusionary or harmful language, and timing rules that stop an AI from going silent, acting too early, or overstaying its scope.</div></div></div>
+      <div class="rvarrow">▾ outranks</div>
+      <div class="rvrow"><div class="rvn" style="--rc:var(--rv-profit);">3</div><span class="rvdot" style="--rc:var(--rv-profit);"></span><div><div class="rvname" style="color:var(--rv-profit);">Profit</div><div class="rvdesc">Only after the first two are honored does the system optimize for efficiency and return — shown up in the pipeline as resilience (constraints that make sure the system lasts) and reinvestment (failures that turn into structural fixes, not repeated losses).</div></div></div>
+    </div>
+    <p class="rvnote">In other words: Profit is real and tracked, but it never buys its way around a Planet or People constraint. That ordering is architecture here, not a slogan — it's built into which checks run first and which flags halt the pipeline outright.</p>
+  </section>
+
+  <section id="hsga">
+    <div class="sec-num">04</div>
+    <h2>How it plugs into HSGA 4.0</h2>
+    <p class="lead" style="margin-top:14px;">The Holonic Semantic Governance Architecture (HSGA) is the organization's master rulebook — written once, at the enterprise level, defining what "safe," "compliant," "on-brand," and "in line with our values" actually mean, in terms specific enough that a machine can check against them. "Holonic" means it's built the same way at every scale: a single interaction, a team, a business unit, and the whole enterprise each have their own self-contained version of the same governance pattern, nested inside one another.</p>
+    <p class="body-text" style="margin-top:14px;">The RE Gateway is where HSGA 4.0 stops being a document and starts being enforced. It's the runtime layer: it takes the definitions and constraints written at the HSGA level and turns them into live, per-interaction checks — so a policy someone approved at the top of the organization doesn't just sit in a binder, it actually gates the next AI-assisted action taken in the business's name, the same way, every time, regardless of which team or system is asking.</p>
+    <div class="twocol">
+      <div class="pcard" style="--pc:#7A6FE0;">
+        <div class="ptag">HSGA 4.0 — defines</div>
+        <h3>The enterprise rulebook</h3>
+        <p>Standards, ontologies, and policy written once at the top: what "good" means, organization-wide, expressed precisely enough to be machine-checkable rather than left to interpretation.</p>
+      </div>
+      <div class="pcard" style="--pc:#1F6FBF;">
+        <div class="ptag">RE Gateway — enforces</div>
+        <h3>The runtime checkpoint</h3>
+        <p>Takes HSGA's definitions and applies them live, interaction by interaction — the point where enterprise policy either actually governs behavior, or doesn't.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="change4">
+    <div class="sec-num">05</div>
+    <h2>The front end of the Change4 investment pipeline</h2>
+    <p class="lead" style="margin-top:14px;">Change4 is where the organization decides what to fund: which change initiatives get prioritized, in what order, with what urgency. The question that decides all of that is simple to ask and usually hard to answer well — <em>where is the organization actually falling short of what its people need, right now, and how do we know?</em></p>
+    <p class="body-text" style="margin-top:14px;">The RE Gateway is the front end of that supply chain because it's where the answer first becomes visible. Every interaction the Gateway governs produces structured evidence — not opinions: a requirement with no control in place yet, a specific kind of failure recurring often enough to trip an automatic review, a gap between what a stakeholder actually needed and what a system currently delivers. That evidence flows upstream into Change4 as a prioritized, sourced backlog of real operational need, so investment decisions are made against what's actually breaking and for whom — not against whoever argued loudest in the last planning meeting.</p>
+    <div class="chain">
+      <span class="chain-node">Live interaction</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Governance gap / finding</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Evidenced change need</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Change4 investment decision</span>
+    </div>
+  </section>
+
+  <section id="trace">
+    <div class="sec-num">06</div>
+    <h2>End-to-end traceability &amp; explainability for causality</h2>
+    <p class="lead" style="margin-top:14px;">Every output the Gateway governs carries a chain back to the specific requirement or stakeholder need that shaped it. Not "the AI said X" — but "the AI said X because Requirement R, which exists to serve Stakeholder Need N, required it, and it passed Check C to get here." That chain is preserved for every response, every gap, and every irreversible action, from the moment a request arrives to the moment it's delivered.</p>
+    <p class="body-text" style="margin-top:14px;">That's what makes the pipeline explainable rather than just logged. A log tells you what happened. A causal chain tells you <em>why</em> — which specific rule fired, which requirement it traced to, and which check it either passed or failed — so when something needs to be defended to a regulator, debugged after an incident, or simply understood by someone who wasn't in the room, the organization can point to the exact link in the chain instead of reconstructing a guess.</p>
+  </section>
+
+  <section id="gov">
+    <div class="sec-num">07</div>
+    <h2>Governance and risk, integrated dynamically</h2>
+    <p class="lead" style="margin-top:14px;">The rules the Gateway enforces aren't a static policy binder reviewed once a year. They're live and queryable — evaluated fresh, for the specific request in front of it, at the moment it happens — including a real-time read on how risky and how reversible the proposed action actually is. That's what lets the pipeline guide a decision in the moment, rather than only judge it afterward.</p>
+    <div class="riskgrid">
+      <div class="rcard"><span class="rlvl" style="background:rgba(46,158,107,.16);color:var(--rv-planet);">Reversible</span><p>Can be undone cleanly. Proceeds under standard checks — no hold required.</p></div>
+      <div class="rcard"><span class="rlvl" style="background:rgba(197,90,17,.16);color:var(--amber);">Conditionally reversible</span><p>Proceeds, but within a defined undo window — the accountable person is notified and can still reverse it.</p></div>
+      <div class="rcard"><span class="rlvl" style="background:rgba(192,0,0,.14);color:var(--red);">Irreversible</span><p>Cannot proceed without a named human's verified, logged authorization first. No exceptions, no override.</p></div>
+    </div>
+    <p class="body-text" style="margin-top:20px;">And because every check is evaluated in real time against current evidence, the same mechanism that governs a single interaction also watches for patterns across many of them — so when the same kind of failure keeps recurring, that's not left to be noticed eventually. It automatically triggers a formal review, which is also what feeds the evidenced case for change described above.</p>
+  </section>
+
+  <section style="border-bottom:none;padding-bottom:20px;">
+    <div class="cta">
+      <div>
+        <h3>Want the full technical pipeline?</h3>
+        <p>The RE Gateway Console breaks down all 11 stages, 59 deliverables, and every STAMP/STPA, INCOSE, ISO, and SSE mapping behind this overview.</p>
+      </div>
+      <button class="cta-btn" type="button" onclick="showView('console')">Open the Console →</button>
+    </div>
+  </section>
+
+</main>
+
+<footer><p>The Value Enablement Group, LLC &nbsp;·&nbsp; RE Gateway Overview &nbsp;·&nbsp; A companion briefing to the RE Gateway Console</p></footer>
+</div>
+
+<div id="view-architecture" class="view" hidden>
+<div class="ehdr">
+  <div class="ehdr-inner">
+    <div class="ehdr-eyebrow" style="color:#B8AEFF;">Architecture Overview · Technical Briefing</div>
+    <h1>RE Gateway Architecture</h1>
+    <p class="ehdr-sub">The system design behind the console: the six-zone control structure, the STAMP safety loop it implements, the ontology substrate it queries, and where RDSG v2.0, HSGA 4.0, INCOSE RM, ISO, and SSE each attach.</p>
+    <div class="ehdr-byline">The Value Enablement Group, LLC &nbsp;·&nbsp; Companion to the RE Gateway Console &nbsp;·&nbsp; RDSG STPA/STAMP Edition v2.0</div>
+  </div>
+</div>
+
+<nav class="subnav"><div class="subnav-inner">
+  <a href="#zonemap">Zone Map</a>
+  <a href="#loop">Control Loop</a>
+  <a href="#substrate">Knowledge Substrate</a>
+  <a href="#standards">Standards</a>
+  <a href="#holon">Holonic Layering</a>
+  <a href="#reversibility">Reversibility</a>
+  <a href="#archtrace">Traceability</a>
+</div></nav>
+
+<main class="page">
+
+  <section id="zonemap">
+    <div class="sec-num">01</div>
+    <h2>Six zones, one control structure</h2>
+    <p class="lead" style="margin-top:14px;">The console groups its eleven pipeline stages into six architectural zones. Each zone is a distinct trust boundary: requests only move forward, never around, and every zone hands off a specific, typed artifact to the next.</p>
+    <div class="zonemap">
+      <div class="zonecard" style="--zc:#64748B;"><div class="zn">Zone 1</div><h3>Elicitation Interface</h3><p>Prompt-engineering layer. Personas issue a Structured Prompt Object (SPO) — identity, intent, domain, and scenario as typed fields, not free text.</p></div>
+      <div class="zonecard" style="--zc:#534AB7;"><div class="zn">Zone 2</div><h3>Semantic Gateway</h3><p>Requirement Context Bundle assembly, PEP authorization, and Compiled AI Directive compilation. The Gateway's own control logic lives here.</p></div>
+      <div class="zonecard" style="--zc:#1F6FBF;"><div class="zn">Zone 3</div><h3>Ontology &amp; Rules Store</h3><p>Entity resolution, SHACL constraint evaluation, and SWRL rule execution — the constraint-enforcement engine the Gateway queries against.</p></div>
+      <div class="zonecard" style="--zc:#0A6E6E;"><div class="zn">Zone 4</div><h3>Service Facade</h3><p>The ten-criterion AcceptanceCriteria pipeline. Validates agent output before delivery and closes the STAMP feedback loop.</p></div>
+      <div class="zonecard" style="--zc:#2E9E6B;"><div class="zn">Zone 5</div><h3>AI Agents + Vector&nbsp;DBs</h3><p>The controlled process. Executes under CAD directive; retrieval is governed by the RDQE; behavior is watched by the UCA monitoring profile.</p></div>
+      <div class="zonecard" style="--zc:#C55A11;"><div class="zn">Zone 6</div><h3>Simplex Action Gateway</h3><p>The actuator boundary to the physical/external world. No Irreversible action executes without a verified human handshake.</p></div>
+    </div>
+  </section>
+
+  <section id="loop">
+    <div class="sec-num">02</div>
+    <h2>The STAMP control loop</h2>
+    <p class="lead" style="margin-top:14px;">The Gateway is modeled directly on Leveson's STAMP (Systems-Theoretic Accident Model and Processes) control structure — a controller acting on a process model, issuing control actions to a controlled process, and correcting itself from feedback. Every node below maps to a named artifact the console tracks.</p>
+    <div class="loop">
+      <div class="loopnode"><span class="ln-badge" style="--lc:#7BB8E8;--lc-bg:rgba(31,111,191,.18);">Controller</span><div class="ln-body"><strong>RE Gateway (Zones 2–3)</strong><span>Owns the control logic — what's allowed, what's flagged, what's compiled — for every interaction.</span></div></div>
+      <div class="loopedge">↓ synchronizes its view via</div>
+      <div class="loopnode"><span class="ln-badge" style="--lc:#C0BBFF;--lc-bg:rgba(122,111,224,.18);">Process Model</span><div class="ln-body"><strong>Requirement Context Bundle (RCB)</strong><span>The complete set of active requirements, UCA profiles, and safe-state indexes governing this exact interaction.</span></div></div>
+      <div class="loopedge">↓ compiled into</div>
+      <div class="loopnode"><span class="ln-badge" style="--lc:#F5A165;--lc-bg:rgba(197,90,17,.18);">Control Action</span><div class="ln-body"><strong>Compiled AI Directive (CAD)</strong><span>A single, requirement-anchored governance object dispatched to the controlled process.</span></div></div>
+      <div class="loopedge">↓ executed by</div>
+      <div class="loopnode"><span class="ln-badge" style="--lc:#6FE0AB;--lc-bg:rgba(46,158,107,.18);">Controlled Process</span><div class="ln-body"><strong>AI Agents + Vector DBs (Zone 5)</strong><span>Governed execution — retrieval biased by the RDQE, behavior watched independently by the UCA monitors.</span></div></div>
+      <div class="loopedge">↓ observed and scored by</div>
+      <div class="loopnode"><span class="ln-badge" style="--lc:#5ADADA;--lc-bg:rgba(10,154,154,.18);">Feedback</span><div class="ln-body"><strong>Service Facade Validation (Zone 4)</strong><span>Ten-criterion AcceptanceCriteria pass/fail. Failures recycle to the controlled process with structured corrections.</span></div></div>
+      <div class="loopedge">↓ gates real-world effect at</div>
+      <div class="loopnode"><span class="ln-badge" style="--lc:#FFAA60;--lc-bg:rgba(224,112,32,.2);">Actuator</span><div class="ln-body"><strong>Simplex Action Gateway (Zone 6)</strong><span>The boundary where control actions become irreversible physical or external-system effects.</span></div></div>
+      <div class="loopedge">↻ findings and gap flags feed back into the Controller's next process-model refresh</div>
+    </div>
+
+    <div class="twocol" style="margin-top:30px;">
+      <div class="pcard" style="--pc:#F5A165;">
+        <div class="ptag">UCA framework</div>
+        <h3>Four unsafe control action types</h3>
+        <p><strong>Missing</strong> — no control action when one was required. <strong>Hazardous</strong> — a control action issued that creates a hazard. <strong>MisTimed</strong> — issued too early, too late, or out of sequence. <strong>WrongDuration</strong> — held too briefly or too long, i.e. scope exceeded. Each has a defined safe-state response, injected into the CAD as TMP (temporal monitor) and UCA rule activations at Step 3.</p>
+      </div>
+      <div class="pcard" style="--pc:#F5A165;">
+        <div class="ptag">Defense in depth</div>
+        <h3>The same hazard class, checked twice</h3>
+        <p>UCA/TMP rules fire at compile time (Step 3–4) as the first layer. Zone 5's runtime monitors and Zone 4's AcceptanceCriteria form a second, independent layer at execution and delivery — so one missed check doesn't silently become a delivered failure.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="substrate">
+    <div class="sec-num">03</div>
+    <h2>The knowledge &amp; constraint substrate</h2>
+    <p class="lead" style="margin-top:14px;">Every check the Gateway runs is a live query against a triplestore, not a lookup in a document. That's what makes "the rulebook" something a pipeline can actually enforce rather than merely reference.</p>
+    <div class="twocol">
+      <div class="pcard" style="--pc:#1F6FBF;">
+        <div class="ptag">Requirement individuals</div>
+        <h3>Requirements as queryable objects</h3>
+        <p>PersonaRequirements, JobRequirements, ComplianceRequirements, ControlRequirements, and ScenarioRequirements are first-class individuals in the triplestore — resolved fresh into the RCB for every interaction, not compiled once and left stale.</p>
+      </div>
+      <div class="pcard" style="--pc:#1F6FBF;">
+        <div class="ptag">SHACL shapes</div>
+        <h3>Structural constraint validation</h3>
+        <p>A dynamically-assembled shape set, scoped to this persona/job/domain, evaluated against the annotated entity map. Must-priority failures halt compilation; Should-priority failures produce governance warnings.</p>
+      </div>
+      <div class="pcard" style="--pc:#7A6FE0;">
+        <div class="ptag">SWRL rule families</div>
+        <h3>REQ · TMP · UCA</h3>
+        <p>REQ rules (8) translate requirement class membership into behavior. TMP rules (6, RDSG v2.0) govern time-based failure modes. UCA rules (5, RDSG v2.0) encode STPA unsafe-control-action constraints directly as runtime enforcement logic.</p>
+      </div>
+      <div class="pcard" style="--pc:#C55A11;">
+        <div class="ptag">Hazard &amp; safe-state individuals</div>
+        <h3>UCARecord · SafeStateDefinition</h3>
+        <p>Every FunctionalJob carries a full UCA profile — four hazard records with timeouts and safe-state actions — pre-fetched into the RCB's Safe-State Index so a mid-pipeline failure resolves instantly, without another triplestore round-trip.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="standards">
+    <div class="sec-num">04</div>
+    <h2>Standards alignment</h2>
+    <p class="lead" style="margin-top:14px;">The architecture doesn't reference these standards loosely — each one is mapped to a specific mechanism in the pipeline.</p>
+    <div style="overflow-x:auto;">
+    <table class="spectable">
+      <thead><tr><th style="width:170px;">Standard</th><th>How it's implemented here</th></tr></thead>
+      <tbody>
+        <tr><td class="std">STPA / STAMP<br><span style="font-weight:400;color:var(--text-3);font-size:10.5px;">Leveson</span></td><td>The Gateway's entire control structure — controller, process model, control actions, feedback, actuator — plus the UCA hazard-analysis framework enforced as runtime rules.</td></tr>
+        <tr><td class="std">INCOSE RM</td><td>L1–L4 traceability: L1 stakeholder need resolution (RCB) → L3 verification criterion execution (SHACL) → L4 validation measure execution (AcceptanceCriteria) → delivery closes the loop back to the original need.</td></tr>
+        <tr><td class="std">ISO 8000 · ISO/IEC 25010 · ISO/IEC/IEEE 24765</td><td>Data-quality, product-quality, and systems-engineering-vocabulary requirements, each mapped directly into SHACL shapes so a conformance claim is a testable, not asserted, statement.</td></tr>
+        <tr><td class="std">Wymore System Model</td><td>Provides the formal systems-theoretic grounding for what counts as a well-defined system, interface, and boundary — the theoretical basis the zone model and CAD schema are built on.</td></tr>
+        <tr><td class="std">Social Systems Engineering</td><td>The cross-scale coupling and homeostatic-feedback model connecting fast-cycle AI execution (milliseconds) to slow-cycle social and governance norms (months–years) — see Holonic Layering, next.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="holon">
+    <div class="sec-num">05</div>
+    <h2>Holonic layering &amp; HSGA 4.0</h2>
+    <p class="lead" style="margin-top:14px;">HSGA (Holonic Semantic Governance Architecture) defines governance the same way at every organizational scale: each layer is a <em>holon</em> — simultaneously a complete, self-governing whole and a part of the layer above it. The RE Gateway is the runtime holon: the layer where enterprise-level definitions stop being documents and start being enforced.</p>
+    <div class="stack">
+      <div class="stacklayer" style="--slc:#C0BBFF;"><div class="sl-t">Enterprise</div><div class="sl-n">HSGA 4.0 — governance definitions</div><div class="sl-d">The master rulebook: standards, ontologies, and policy defined once, precisely enough to be machine-checkable.</div></div>
+      <div class="stackconnect">↓ instantiated within</div>
+      <div class="stacklayer" style="--slc:#7BB8E8;"><div class="sl-t">Domain</div><div class="sl-n">Business-unit governance holon</div><div class="sl-d">Domain Gov-authored SHACL invariants, SWRL declarations, and requirement individuals — HSGA's definitions specialized to this domain.</div></div>
+      <div class="stackconnect">↓ enforced by</div>
+      <div class="stacklayer" style="--slc:#5ADADA;"><div class="sl-t">Interaction</div><div class="sl-n">RE Gateway — runtime enforcement holon</div><div class="sl-d">Where domain-scoped definitions become a live, per-interaction gate. This is the console's own six-zone pipeline.</div></div>
+      <div class="stackconnect">↓ composed of</div>
+      <div class="stacklayer" style="--slc:#6E90B2;"><div class="sl-t">Atomic</div><div class="sl-n">Individual requirement / control</div><div class="sl-d">A single Requirement, SHACL shape, or SWRL rule — the smallest holon, still a complete, evaluable unit on its own.</div></div>
+    </div>
+    <p class="body-text" style="margin-top:18px;">Because every layer shares the same pattern, a governance change made once at the HSGA level propagates through domain and interaction layers without a separate integration project — the Gateway just resolves a different set of individuals on its next query.</p>
+  </section>
+
+  <section id="reversibility">
+    <div class="sec-num">06</div>
+    <h2>Reversibility architecture</h2>
+    <p class="lead" style="margin-top:14px;">Zone 6 implements the Simplex Architecture principle directly: once an irreversible action executes, post-action feedback is useless, so verification has to happen before dispatch, not after.</p>
+    <div class="chain" style="margin-top:22px;">
+      <span class="chain-node">Classify</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Flag (HANDSHAKE_REQUIRED)</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Authorize (Approval Token)</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Validate token</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Execute + immutable audit</span>
+    </div>
+    <div class="riskgrid" style="margin-top:20px;">
+      <div class="rcard"><span class="rlvl" style="background:rgba(46,158,107,.16);color:var(--rv-planet);">Reversible</span><p>No handshake required. Standard SHACL/SWRL checks apply.</p></div>
+      <div class="rcard"><span class="rlvl" style="background:rgba(197,90,17,.16);color:var(--amber);">Conditionally reversible</span><p>ALLOW_WITH_CONDITIONS: proceeds inside a defined undo-window TTL, with the owner notified.</p></div>
+      <div class="rcard"><span class="rlvl" style="background:rgba(192,0,0,.14);color:var(--red);">Irreversible</span><p>HANDSHAKE_REQUIRED. Compilation halts until a valid, scoped, fresh Approval Token is presented.</p></div>
+    </div>
+    <p class="body-text" style="margin-top:18px;">Two independent layers enforce this: the Step 4 Reversibility PEP catches it at <em>compile time</em>, before the CAD is even assembled. UCA-005 is the runtime backstop — if an Irreversible Zone 6 call somehow arrives without a HANDSHAKE_REQUIRED flag, it fires unconditionally and raises a control-structure-failure alert. An unowned Irreversible ControlRequirement (no valid approver role) halts CAD compilation outright — an unowned irreversible action cannot be governed, so it isn't allowed to exist.</p>
+  </section>
+
+  <section id="archtrace" style="border-bottom:none;">
+    <div class="sec-num">07</div>
+    <h2>The technical traceability chain</h2>
+    <p class="lead" style="margin-top:14px;">Every delivered response — and every artifact along the way — resolves back through this exact chain. This is what a "governance context block" or an audit request is actually reading off of.</p>
+    <div class="chain" style="margin-top:22px;">
+      <span class="chain-node">Requirement individual</span><span class="chain-arrow">→</span>
+      <span class="chain-node">SHACL / SWRL enforcement</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Compiled AI Directive</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Zone 5 execution + RDQE provenance</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Service Facade Validation Record</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Zone 6 audit (if irreversible)</span><span class="chain-arrow">→</span>
+      <span class="chain-node">Delivered governance context</span>
+    </div>
+  </section>
+
+  <section style="border-bottom:none;padding-bottom:20px;">
+    <div class="cta">
+      <div>
+        <h3>See it running, or read the plain-language version</h3>
+        <p>The Console lets you click through all 11 stages and 59 deliverables live. The Overview explains all of this without the acronyms.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="cta-btn" type="button" onclick="showView('console')">Open the Console →</button>
+        <button class="cta-btn" type="button" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);" onclick="showView('overview')">Read the Overview →</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer><p>The Value Enablement Group, LLC &nbsp;·&nbsp; RE Gateway Architecture &nbsp;·&nbsp; A technical companion to the RE Gateway Console</p></footer>
+</div>
+
+<script>
+
+// ── FILTER CONFIG ─────────────────────────────────────────────────────────────
+const F={
+  rdsg:  {label:'RDSG v2.0',    color:'var(--fc-rdsg-t)',  bg:'var(--fc-rdsg-bg)',   border:'var(--fc-rdsg-b)',  pill:'var(--fc-rdsg-p)'},
+  stamp: {label:'STAMP/STPA',   color:'var(--fc-stamp-t)', bg:'var(--fc-stamp-bg)',  border:'var(--fc-stamp-b)', pill:'var(--fc-stamp-p)'},
+  zone6: {label:'Zone 6',       color:'var(--fc-zone6-t)', bg:'var(--fc-zone6-bg)',  border:'var(--fc-zone6-b)', pill:'var(--fc-zone6-p)'},
+  incose:{label:'INCOSE RM',    color:'var(--fc-incose-t)',bg:'var(--fc-incose-bg)', border:'var(--fc-incose-b)',pill:'var(--fc-incose-p)'},
+  iso:   {label:'ISO Standards',color:'var(--fc-iso-t)',   bg:'var(--fc-iso-bg)',    border:'var(--fc-iso-b)',   pill:'var(--fc-iso-p)'},
+  sse:   {label:'SSE · Right Value',color:'var(--fc-sse-t)',bg:'var(--fc-sse-bg)',   border:'var(--fc-sse-b)',   pill:'var(--fc-sse-p)'},
+};
+
+let active=new Set(), stageId=null;
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const STAGES=[
+  {id:'spo',label:'Structured Prompt Object',sub:'Entry point · Zone 1',icon:'📨',color:'#64748B',bg:'rgba(100,116,139,.15)',zone:'Zone 1',
+   stamp:'Initiating input — typed metadata for RCB construction',
+   desc:'The SPO is the formal input contract between a persona and the Semantic Gateway. It carries identity, intent, domain, and scenario context as typed metadata fields — enabling Stage 0 to execute triplestore queries rather than interpret free text.',
+   uca:'JTBD mismatch between intent tag and SPO content triggers Human-System Misalignment detection (H-RDSG-HSM-001) before the pipeline proceeds.',
+   resp:[{team:'RE Gateway',role:'O',act:'Defines SPO schema and required fields per the holonic interface specification'},{team:'Domain Gov',role:'I',act:'Provides domain signal taxonomy and scenario context vocabulary'},{team:'CoE',role:'E',act:'Implements SPO construction in the elicitation interface'},{team:'Practice Leaders',role:'I',act:'Provides practitioner-grounded intent tag vocabulary'}],
+   incose:'Stakeholder interaction layer — the elicitation interface is the requirements capture surface where persona-holon WHO intents originate.',
+   sse:'Cross-scale coupling — this is where the social layer first enters the artificial system: the SPO carries persona, intent, domain, and scenario as the SSE 7C framework\'s Stakeholder Needs Model in miniature, before any triplestore query executes.',
+   rv:'People — "who we serve." Persona and intent grounding is the practitioner-facing half of the Right Value mission, engaged before Profit or Planet considerations enter the pipeline.',
+   dels:[
+     {name:'Persona Identity Token',type:'Input Artifact',owner:'RE Gateway',desc:'Authenticated persona ID — Stage 0 queries all active PersonaRequirements, JobRequirements, and UCA profiles.',accent:'#1F6FBF',tags:['incose']},
+     {name:'Intent Tag',type:'Input Artifact',owner:'RE Gateway',desc:'Resolved semantic label mapped to a FunctionalJob class. Determines which DesiredOutcome metrics become AI success criteria in the CAD.',accent:'#1F6FBF',tags:['incose']},
+     {name:'Domain Signal',type:'Input Artifact',owner:'RE Gateway',desc:'Business domain context activating relevant SHACL shapes, vector DB partitions, and ComplianceRequirements.',accent:'#1F6FBF',tags:['incose','iso']},
+     {name:'Scenario Context',type:'Input Artifact',owner:'RE Gateway',desc:'Situational metadata matched against active ScenarioRequirements. When matched, REQ-006 fires and scenario-pinned chunks are priority-retrieved.',accent:'#534AB7',tags:['incose']},
+     {name:'req_context_query Flag',type:'v2.0 Addition',owner:'RE Gateway',desc:'New in v2.0: signals Stage 0 to load the full UCA profile for the matched FunctionalJob — all four UCA types with timeouts, safe-state actions, and reversibility flags.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'Stakeholder Needs Model (7C)',type:'SSE Addition',owner:'RE Gateway / SSE',desc:'Operational context and socio-technical constraints surfaced through the 7C framework (Comprehension, Communication, Coordination, Cooperation, Collaboration, Continuity, Catalyst) — the SSE structural pipeline that feeds intent and scenario context into the SPO before Stage 0 ever queries the triplestore.',accent:'#2E9E6B',tags:['sse','incose']},
+   ]},
+
+  {id:'stage0',label:'Stage 0 — Requirement Resolution',sub:'Process model construction · Zones 2–3',icon:'🔍',color:'#534AB7',bg:'rgba(83,74,183,.15)',zone:'Zones 2–3',
+   stamp:'Process model construction — synchronizes controller\'s view with current triplestore state',
+   desc:'Stage 0 fires three simultaneous triplestore queries to build the Requirement Context Bundle (RCB) — the complete set of active requirements, UCA profiles, and safe-state indexes governing every subsequent stage. In STAMP terms, this is where the controller\'s process model is constructed.',
+   uca:'If the resolved FunctionalJob does not match the SPO\'s semantic content (JTBD mismatch), Stage 0 fires H-RDSG-HSM-001 and presents the conflict to the persona before proceeding.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns RCB assembly protocol and triplestore query specification'},{team:'RE Gateway',role:'O',act:'Owns UCA profile loading specification and safe-state index protocol'},{team:'Domain Gov',role:'C',act:'Maintains active Requirements and UCARecord individuals in triplestore'},{team:'CoE',role:'E',act:'Executes triplestore queries and assembles RCB at runtime'}],
+   incose:'L1 Stakeholder Need resolution. The RCB is the active requirements baseline for this interaction — analogous to the requirements baseline document in INCOSE RM.',
+   sse:'Cross-scale coupling — the RCB operationalizes the Stakeholder Needs Model: Domain Gov-authored socio-technical norms become Requirement individuals a machine can query, the exact coupling mechanism the SSE membrane role requires.',
+   rv:'People &amp; Profit — the RCB balances practitioner need against governed, ethical delivery (Profit: Generation) before any output is compiled.',
+   dels:[
+     {name:'Requirement Context Bundle (RCB)',type:'Core Artifact',owner:'RE Gateway',desc:'Complete set of active Requirement individuals — PersonaRequirements, JobRequirements, ComplianceRequirements, ControlRequirements, ScenarioRequirements — governing this interaction. Travels through all stages.',accent:'#534AB7',tags:['rdsg','incose']},
+     {name:'UCA Profile',type:'v2.0 Safety Addition',owner:'RE Gateway',desc:'All four UCARecord individuals for the matched FunctionalJob: Missing, Hazardous, MisTimed, WrongDuration — each with context description, timeout value, safe-state action, and reversibility classification.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'Safe-State Index',type:'v2.0 Safety Addition',owner:'RE Gateway',desc:'Pre-fetched SafeStateDefinition URIs. Enables instant safe-state guidance retrieval if a TMP or UCA rule fires mid-pipeline without additional triplestore roundtrip.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'JTBD Mismatch Report',type:'Exception Artifact',owner:'RE Gateway',desc:'Generated when the resolved FunctionalJob\'s embedding diverges from the SPO semantic content beyond threshold. Presented to persona for confirmation before pipeline proceeds.',accent:'#0A6E6E',tags:['stamp','incose']},
+     {name:'Human-System Misalignment Event (H-RDSG-HSM-001)',type:'Hazard Record',owner:'RE Gateway',desc:'Formal hazard event raised when stakeholder intent does not match the active control structure. Routes to governance queue for domain steward resolution.',accent:'#C00000',tags:['rdsg','stamp']},
+   ]},
+
+  {id:'step1',label:'Step 1 — Ontology Resolution',sub:'Entity grounding · Zone 3',icon:'🧩',color:'#1F6FBF',bg:'rgba(31,111,191,.12)',zone:'Zone 3',
+   stamp:'Entity grounding — establishes factual basis for constraint evaluation',
+   desc:'Step 1 resolves every entity reference in the SPO against the federated ontology stack. The RCB drives three behavioral modifications: property visibility filtering, outcome priority weighting, and barrier context elevation with UCA-002 watch placement.',
+   uca:'Entities flagged by a JobBarrier with barrier_type=TerminologyInconsistency receive UCA-002 watch markers that persist through all stages and into the Service Facade.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns entity resolution protocol, visibility filter specification, and UCA-002 watch placement rules'},{team:'Domain Gov',role:'C',act:'Maintains domain ontology individuals and JobBarrier definitions driving filter and watch logic'},{team:'CoE',role:'E',act:'Executes ontology resolution and annotated map construction at runtime'}],
+   incose:'System Requirement verification preparation — entity resolution confirms the system can interpret requirements in the current ontological context.',
+   sse:'Homeostatic feedback — barrier-driven visibility filters and UCA-002 watch placement keep the entity map in a regulated state rather than optimizing retrieval for relevance alone; TerminologyInconsistency is caught before it can distort downstream meaning.',
+   rv:'Planet &amp; People — ontology grounding prevents the kind of terminology harm (exclusion, misinformation) that compounds invisibly if left uncorrected.',
+   dels:[
+     {name:'Annotated Entity Map',type:'Stage Output',owner:'RE Gateway / Domain Gov',desc:'Every entity reference replaced with its ontology URI, property profile, domain membership, and job-context visibility filters applied.',accent:'#1F6FBF',tags:['incose','iso']},
+     {name:'Property Visibility Filters',type:'Governance Artifact',owner:'RE Gateway',desc:'JobContext-derived filters suppressing entity properties outside the active job context from reaching the agent. Prevents context bleed across persona/job boundaries.',accent:'#1F6FBF',tags:['incose']},
+     {name:'HIGH_RELEVANCE Flags',type:'Governance Artifact',owner:'RE Gateway',desc:'Priority markers on entity properties corresponding to active DesiredOutcome metric labels. Used by Zone 5 RDQE to bias vector DB retrieval toward outcome-relevant chunks.',accent:'#375623',tags:['incose']},
+     {name:'UCA-002 Watch Records',type:'v2.0 Hazard Artifact',owner:'RE Gateway',desc:'Watch markers on entities flagged by TerminologyInconsistency barriers. Persist through all stages. Service Facade SPARQL ASK query checks these — failure triggers ONTOLOGY_RESOLUTION_FAILURE.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'Disambiguation Tags',type:'Governance Artifact',owner:'RE Gateway',desc:'Tags on barrier-flagged entities requiring forced ontology disambiguation before SHACL evaluation proceeds. Ensures shapes evaluate against canonical form.',accent:'#0A6E6E',tags:['iso','incose']},
+   ]},
+
+  {id:'step2',label:'Step 2 — SHACL Evaluation',sub:'Constraint enforcement · Zone 3',icon:'🛡️',color:'#1F6FBF',bg:'rgba(31,111,191,.12)',zone:'Zone 3',
+   stamp:'Safety constraint enforcement — checks entity map against active constraint set before directive compilation',
+   desc:'Step 2 evaluates the annotated entity map against a dynamically-built constraint set drawn from the RCB. Only shapes relevant to this persona/job/domain are loaded. Must-priority failures halt the pipeline; Should-priority failures produce governance warnings.',
+   uca:'UCAConstraint individuals from the v2.0 UCA profile inject targeted hazard-specific SHACL shapes — testing for the exact structural conditions constituting a hazardous control action for this job.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns active constraint set construction protocol, evaluation ordering, and GOVERNANCE_GAP detection specification'},{team:'RE Gateway',role:'O',act:'Owns ISO standard → SHACL constraint mappings (ISO 8000, ISO/IEC 25010, ISO/IEC/IEEE 24765)'},{team:'Domain Gov',role:'C',act:'Authors domain-specific SHACL invariants and maintains shape library'},{team:'CoE',role:'E',act:'Executes SHACL evaluation engine and validates ISO conformance claims at Steps 1–4'},{team:'CoE',role:'V',act:'Validates that ISO conformance claims are expressed as testable shapes'}],
+   incose:'L3 Verification criterion execution — SHACL shapes are the engineering specification; evaluation is the verification criterion pass/fail in the INCOSE RM traceability model.',
+   sse:'Homeostatic feedback — SHACL evaluation is Ashby\'s Law of Requisite Variety made operational: the active constraint set\'s complexity is scaled to match the complexity of the disturbance (persona, job, domain) it must govern.',
+   rv:'Profit (Resilience) — constraint enforcement is how the system "lasts": GOVERNANCE_GAP flags surface Must-priority holes rather than letting them ship silently.',
+   dels:[
+     {name:'Active Constraint Set',type:'Stage Artifact',owner:'RE Gateway',desc:'Dynamically assembled SHACL shapes for this interaction, drawn from ControlRequirement enforcedBy linkages, UCAConstraint individuals, and ScenarioRequirement AcceptanceCriteria.',accent:'#1F6FBF',tags:['incose','iso']},
+     {name:'Shape Evaluation Record',type:'Traceability Artifact',owner:'RE Gateway',desc:'Pass/fail result for every shape evaluated, each annotated with the Requirement ID that activated it. Foundational traceability artifact linking response constraint to stakeholder need.',accent:'#1F6FBF',tags:['incose','iso']},
+     {name:'GOVERNANCE_GAP Flags',type:'Governance Artifact',owner:'RE Gateway',desc:'Generated when a Must-priority FunctionalRequirement in the RCB has no enforcedBy linkage. Attached to the CAD and surfaced to the user. Routes to domain steward for remediation.',accent:'#C55A11',tags:['incose']},
+     {name:'Violation Reports',type:'Exception Artifact',owner:'RE Gateway',desc:'Structured violation reports for Must-priority shape failures: which shape, which entity, which ControlRequirement activated it, and required corrective action.',accent:'#C00000',tags:['incose','iso']},
+     {name:'UCA-Derived Shape Activations',type:'v2.0 Hazard Artifact',owner:'RE Gateway',desc:'Shape results from UCAConstraint-derived shapes annotated with the originating UCARecord. Full chain: hazard analysis → constraint enforcement.',accent:'#C55A11',tags:['rdsg','stamp']},
+   ]},
+
+  {id:'step3',label:'Step 3 — SWRL Rule Execution',sub:'Behavioral governance · Zone 3',icon:'⚡',color:'#1F6FBF',bg:'rgba(31,111,191,.12)',zone:'Zone 3',
+   stamp:'Behavioral control — translates requirement class membership into active governance instructions',
+   desc:'Step 3 fires three rule families: REQ series (requirement-driven behaviors, 8 rules), TMP series (temporal safety monitors, 6 rules, new in v2.0), and UCA series (unsafe control action enforcement, 5 rules, new in v2.0).',
+   uca:'TMP-001 through TMP-006 govern time-based UCA failure modes (Missing, MisTimed, WrongDuration). UCA-001 through UCA-005 directly encode STPA UCA constraints as runtime enforcement logic.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns REQ, TMP, and UCA rule specifications; owns rule firing priority order'},{team:'RE Gateway',role:'O',act:'Owns temporal constraint calibration thresholds and MTBH_WHEN trip conditions'},{team:'Domain Gov',role:'C',act:'Authors domain-specific SWRL rule declarations within Gateway-defined rule patterns'},{team:'CoE',role:'E',act:'Executes SWRL inference engine; monitors TMP rule fires for calibration feedback'}],
+   incose:'System behavior derivation — SWRL rules translate requirements into behavioral specifications, mirroring INCOSE functional decomposition from system requirements to behavioral allocations.',
+   sse:'Homeostatic feedback — REQ, TMP, and UCA rule families are the negative-feedback loops that hold the interaction in a regulated state across time, rather than letting the agent optimize monotonically toward a single objective.',
+   rv:'People — TMP/UCA rules exist to protect the human on the other end of the interaction from missing, mistimed, or wrong-duration harm.',
+   dels:[
+     {name:'REQ Rule Firing Record',type:'Governance Artifact',owner:'RE Gateway',desc:'Record of all REQ-001 through REQ-008 rule firings, consequences inferred, and behavioral instructions written. Includes REQUIREMENT_CONFLICT records when REQ-008 fires.',accent:'#1F6FBF',tags:['incose']},
+     {name:'Temporal Monitor Declarations (TMP Series)',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'TMP-001 through TMP-006 activations with timeout values, sequence constraints, governing job steps, safe-state actions — embedded in the CAD for Zone 5 runtime enforcement without gateway roundtrips.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'UCA Enforcement Activations',type:'v2.0 Hazard Artifact',owner:'RE Gateway',desc:'UCA-001 through UCA-005 activations encoding identified unsafe control action constraints as behavioral governors — each maps a UCA context pattern to a consequence.',accent:'#C00000',tags:['rdsg','stamp']},
+     {name:'DesiredOutcome Success Criteria',type:'Governance Artifact',owner:'RE Gateway',desc:'REQ-001 output: each active DesiredOutcome metric formalized as a named criterion. Agent must address all; Service Facade checks coverage as an AcceptanceCriterion.',accent:'#375623',tags:['incose']},
+     {name:'Scenario Retrieval Priority Instructions',type:'Governance Artifact',owner:'RE Gateway',desc:'REQ-006 output: scenario-specific vector DB retrieval priority instructions written into the CAD. Scenario-pinned chunks retrieved first regardless of similarity rank.',accent:'#0A6E6E',tags:['incose']},
+     {name:'REQUIREMENT_CONFLICT Records',type:'Exception Artifact',owner:'RE Gateway',desc:'Generated by REQ-008 when two active Must-priority requirements conflict. Halts pipeline compilation and routes to governance queue for domain steward resolution with SLA.',accent:'#C00000',tags:['incose']},
+   ]},
+
+  {id:'step4',label:'Step 4 — PEP Orchestration',sub:'Authorization & reversibility · Zone 2',icon:'🔐',color:'#1F6FBF',bg:'rgba(31,111,191,.12)',zone:'Zone 2',
+   stamp:'Authorization control — evaluates compliance posture and gates Irreversible Zone 6 actions at compile time',
+   desc:'Step 4 evaluates whether the system is authorized to proceed and transforms any Irreversible Zone 6 execution instructions into HANDSHAKE_REQUIRED flags before the CAD is compiled. The Reversibility PEP (new in v2.0) enforces the Simplex Architecture principle at compile time.',
+   uca:'The Reversibility PEP enforces irreversibility constraints at compile time (Step 4), not just execution time (UCA-005). This is the first defense-in-depth layer — prevention before dispatch.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns reversibility classification framework and Reversibility PEP specification'},{team:'RE Gateway',role:'O',act:'Owns HANDSHAKE_REQUIRED flag specification and handshake protocol design'},{team:'Domain Gov',role:'I',act:'Populates req:reversibilityClass on Zone 6 ControlRequirements; designates owner roles'},{team:'CoE',role:'E',act:'Executes PEP evaluation engine; maintains approver role registry in Identity Ontology'}],
+   incose:'Interface control — PEP orchestration enforces the ICD boundary conditions the RE Gateway Team owns as Systems Architect of the L2-to-L3 interface.',
+   sse:'Reversibility governance — the Reversibility PEP is the direct, compile-time implementation of SSE\'s third membrane function: irreversibility is made a first-class design constraint, not an afterthought discovered at execution time.',
+   rv:'Planet &gt; People &gt; Profit — this is where the constraint hierarchy is enforced literally: actions with planetary- or social-scale, irreversible consequences are gated before economic throughput is allowed to proceed.',
+   dels:[
+     {name:'PEP Verdict Record',type:'Core Artifact',owner:'RE Gateway',desc:'ALLOW, DENY, or ALLOW_WITH_CONDITIONS verdict from each PEP (Compliance, Identity, Data Governance, AI Governance, Reversibility), each annotated with the activating Requirement.',accent:'#1F6FBF',tags:['incose']},
+     {name:'HANDSHAKE_REQUIRED Flags',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'Reversibility PEP output for Irreversible Zone 6 actions: designates authorized approver role, token specification, consequence payload, and audit log destination.',accent:'#C55A11',tags:['rdsg','stamp','zone6','sse']},
+     {name:'CONDITIONALLY_REVERSIBLE Notifications',type:'v2.0 Artifact',owner:'RE Gateway',desc:'ALLOW_WITH_CONDITIONS for Conditionally-Reversible actions: undo window TTL, notification target, and undo mechanism. Action proceeds while authorized role is informed.',accent:'#0A6E6E',tags:['rdsg','zone6','sse']},
+     {name:'IRREVERSIBLE_UNOWNED Gap Record',type:'Exception Artifact',owner:'RE Gateway',desc:'Generated when an Irreversible ControlRequirement has no designated owner or unrecognized role. Halts CAD compilation — an unowned irreversible action cannot be governed.',accent:'#C00000',tags:['rdsg','stamp','zone6','sse']},
+   ]},
+
+  {id:'step5',label:'Step 5 — CAD Compilation',sub:'Control action assembly · Zone 2',icon:'📋',color:'#534AB7',bg:'rgba(83,74,183,.15)',zone:'Zone 2',
+   stamp:'Control action issuance — the CAD is the gateway\'s formal control action dispatched to the controlled process',
+   desc:'Step 5 assembles all upstream pipeline products into the Compiled AI Directive — a formally structured, requirement-anchored governance object. Every element is traceable to the requirement that mandated it. The CAD is the architectural expression of controllability rather than reliability.',
+   uca:'The CAD carries the complete UCA monitoring profile, temporal constraint declarations, and Zone 6 reversibility flags — making Zone 5 and Zone 6 self-governing without gateway roundtrips.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns CAD schema, assembly protocol, and all mandatory CAD elements'},{team:'RE Gateway',role:'O',act:'Owns RDQE specification and Zone 6 reversibility flag protocol'},{team:'CoE',role:'E',act:'Executes CAD assembly and dispatches to Service Facade'}],
+   incose:'ORSD instantiation — the CAD is the operational instantiation of the ORSD for this specific interaction, carrying system requirements as executable constraints.',
+   sse:'Cross-scale coupling — the RDQE is, by name, the "semantic gateway" the SSE Integration Proposal identifies as the concrete coupling mechanism that makes sustainability- and compliance-grounded requirements legible to a fast-cycle AI agent.',
+   rv:'All three — the CAD is the compiled expression of "the right value": every directive it carries is traceable to a stated human or governance need, not to engagement or throughput alone.',
+   dels:[
+     {name:'Compiled AI Directive (CAD)',type:'Core Deliverable',owner:'RE Gateway',desc:'The primary gateway output: a formally structured, requirement-anchored governance object specifying how the interaction must be executed, validated, and constrained. Every element traceable to a requirement individual.',accent:'#534AB7',tags:['rdsg','incose']},
+     {name:'Requirements-Derived Query Envelope (RDQE)',type:'Core Artifact',owner:'RE Gateway',desc:'Zone 5 retrieval governance: job embedding bias, outcome keyword boosts, scenario pinning, compliance mandatory fetch, barrier suppression, persona access filters, and NFR retrieval budget.',accent:'#1F6FBF',tags:['rdsg','incose','sse']},
+     {name:'UCA Monitoring Profile',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'Complete set of active UCARecords with context descriptions, timeouts, safe-state actions, and RequirementsFinding templates. The runtime hazard watch embedded in the CAD.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'Temporal Constraint Declarations',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'All TMP rule activations with timeout values, sequence constraints, and safe-state actions embedded in the CAD so Zone 5 is self-governing in time.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'AcceptanceCriteria Pipeline',type:'Governance Artifact',owner:'RE Gateway',desc:'Ordered set of 10 AcceptanceCriteria for Service Facade evaluation: Structural Completeness, Ontology Consistency, Outcome Metric Coverage, Compliance Citation, Persona Scope, UCA-Missing, UCA-MisTimed, UCA-WrongDuration, Irreversibility Gate, NFR Quality.',accent:'#375623',tags:['rdsg','incose','iso']},
+     {name:'Zone 6 Reversibility Flags',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'Every Zone 6 dispatch instruction labeled PROCEED, PROCEED_WITH_NOTIFICATION, or HANDSHAKE_REQUIRED. Simplex Action Gateway reads these without making its own reversibility judgment.',accent:'#C00000',tags:['rdsg','stamp','zone6']},
+     {name:'CAD Provenance Record',type:'Traceability Artifact',owner:'RE Gateway',desc:'Full RCB attached as audit provenance. Every downstream validation and Zone 6 action is traceable to requirements individuals in the triplestore via this record.',accent:'#0A6E6E',tags:['incose']},
+   ]},
+
+  {id:'facade',label:'Service Facade',sub:'Delivery gate · Zone 4',icon:'✅',color:'#0A6E6E',bg:'rgba(10,110,110,.12)',zone:'Zone 4',
+   stamp:'Feedback actuator — evaluates agent outputs against AcceptanceCriteria; closes the STAMP control loop',
+   desc:'The Service Facade is the last enforcement boundary before a response reaches the user. It executes the 10-criterion AcceptanceCriteria pipeline, recycles failures with structured correction objects, and gates all Irreversible Zone 6 dispatches. In STAMP terms, it closes the control loop.',
+   uca:'UCA-type criteria enforce timing and scope safety: UCA-Missing triggers TMP-001 safe-state on timeout; UCA-MisTimed blocks premature delivery; Irreversibility Gate validates human approval tokens before Zone 6 dispatch.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns AcceptanceCriteria specification, correction object schema, and RequirementsReview trigger thresholds'},{team:'RE Gateway',role:'O',act:'Owns failure classification by UCA type and MTBH dimensional attribution'},{team:'CoE',role:'E',act:'Executes AcceptanceCriteria pipeline at runtime and maintains RequirementsFindings log'},{team:'Domain Gov',role:'C',act:'Authors domain-specific AcceptanceCriteria content within Gateway-defined criterion types'}],
+   incose:'L4 Validation Measure execution — AcceptanceCriteria evaluation provides the operational verification that maps to MTBH dimensional scores in the INCOSE RM traceability model.',
+   sse:'Homeostatic feedback — the AcceptanceCriteria pipeline is the run-time review SSE calls for: RequirementsFindings and the RequirementsReview trigger are exactly the "socio-technical threshold indicators" recommended as SSE\'s run-time contribution.',
+   rv:'Profit (Reinvestment) — RequirementsReview turns repeated failure into structural learning, fueling the purpose rather than quietly absorbing the drift.',
+   dels:[
+     {name:'Validation Record',type:'Core Artifact',owner:'RE Gateway / CoE',desc:'Pass/fail result for every AcceptanceCriterion evaluated, each annotated with the Requirement ID that mandated it. Primary audit evidence for compliance officers reviewing delivered responses.',accent:'#0A6E6E',tags:['incose','iso']},
+     {name:'Structured Correction Objects',type:'Governance Artifact',owner:'RE Gateway',desc:'Typed correction instructions returned to the agent on criterion failure: criterion type, specific finding, Requirement ID, correction instruction, and failure count. Machine-interpretable.',accent:'#1F6FBF',tags:['incose']},
+     {name:'RequirementsFindings Log',type:'Governance Artifact',owner:'RE Gateway',desc:'UCA-classified failure records. After 3 Must-priority failures within 30 days, a RequirementsReview is automatically triggered with root cause triage options.',accent:'#C55A11',tags:['rdsg','stamp','incose']},
+     {name:'RequirementsReview Trigger',type:'Governance Artifact',owner:'RE Gateway',desc:'Formal review initiated when Must-priority criterion failure threshold is reached. Routes to domain steward: requirements specification defect, AI capability defect, or operational calibration issue.',accent:'#C55A11',tags:['incose','sse']},
+     {name:'Socio-Technical Threshold Indicator',type:'SSE Addition',owner:'RE Gateway / SSE',desc:'Defines what socio-technical drift looks like at this facade and the level at which it triggers governance review — the run-time contribution the SSE Integration Proposal calls for, expressed here as a testable AcceptanceCriterion rather than a normative guideline.',accent:'#2E9E6B',tags:['sse','incose']},
+     {name:'Delivery Package',type:'Core Deliverable',owner:'RE Gateway / CoE',desc:'Validated response with governance context block (provenance summary, validation certification, governance gap flags), retrieval provenance record, UCA monitoring log, and Zone 6 audit trail.',accent:'#0A6E6E',tags:['incose','iso']},
+     {name:'Safe-State Response',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'Delivered when TMP-001 fires on timeout (Missing UCA). Governed partial output with explicit completion status — delivered immediately from pre-fetched safe-state index.',accent:'#C00000',tags:['rdsg','stamp']},
+   ]},
+
+  {id:'zone5',label:'AI Agents + Vector DBs',sub:'Controlled process · Zone 5',icon:'🤖',color:'#375623',bg:'rgba(55,86,35,.12)',zone:'Zone 5',
+   stamp:'Controlled process — executes under CAD directive; retrieval governed by RDQE; monitored by UCA profile',
+   desc:'Zone 5 is where governed intent becomes executed intelligence. The AI agent translates the CAD into operational instructions. The execution environment monitors agent behavior against the UCA monitoring profile independently of the agent itself.',
+   uca:'The Missing UCA monitor fires TMP-001 if no response token arrives within req:timeout — independently of the agent. Hazardous UCA monitor checks entity references near-real-time. WrongDuration monitor injects SCOPE_EXCEEDED at the defined scope boundary.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns RDQE specification governing all vector DB retrieval — embedding bias, scenario pinning, compliance mandatory fetch, persona access filters, NFR budget'},{team:'RE Gateway',role:'O',act:'Owns UCA monitoring profile specification and scope boundary enforcement protocol'},{team:'CoE',role:'E',act:'Deploys and operates AI agents and vector DB infrastructure; executes RDQE-governed retrieval'},{team:'Domain Gov',role:'C',act:'Maintains vector DB content with required requirements metadata envelope (persona_classes, job_ids, uca_type_tags, safe_state_ids)'}],
+   incose:'Component execution under governed interface — AI agents are controlled components operating under the interface specification the RE Gateway Team owns as Systems Architect.',
+   sse:'Cross-scale coupling — RDQE-governed retrieval keeps fast-cycle execution (milliseconds-to-years) coupled to upstream social and compliance signals in near real time, the exact coupling problem markets structurally fail to solve on their own.',
+   rv:'People — RDQE keeps retrieval biased toward the outcomes and scope the persona actually needs, not toward whatever content maximizes engagement or throughput.',
+   dels:[
+     {name:'Agent Response',type:'Primary Output',owner:'AI Agents (governed)',desc:'The agent\'s generated response, produced under CAD directive. Not delivered to user until Service Facade validates it against all active AcceptanceCriteria.',accent:'#375623',tags:[]},
+     {name:'Retrieval Provenance Record',type:'Traceability Artifact',owner:'RE Gateway (spec) / CoE (exec)',desc:'Which chunks were retrieved, from which vector DB partitions, under which RDQE modifications, tagged with which Requirement IDs. Enables compliance officers to trace any response claim to its knowledge source.',accent:'#0A6E6E',tags:['incose','iso']},
+     {name:'UCA Monitoring Log',type:'v2.0 Safety Artifact',owner:'RE Gateway (spec) / CoE (exec)',desc:'Record of all UCA monitoring events during agent execution — timeouts, entity resolution failures, scope boundary hits. Enriches Service Facade correction instructions with generation-point context.',accent:'#C55A11',tags:['rdsg','stamp']},
+     {name:'Scope Boundary Status',type:'v2.0 Artifact',owner:'RE Gateway (specified)',desc:'Explicit Complete/Partial marker when WrongDuration UCA scope boundary is reached. Feeds directly into UCA-WrongDuration AcceptanceCriterion at the Service Facade.',accent:'#1F6FBF',tags:['rdsg','stamp']},
+   ]},
+
+  {id:'zone6',label:'Simplex Action Gateway',sub:'Irreversibility enforcement · Zone 6',icon:'🔒',color:'#C55A11',bg:'rgba(197,90,17,.12)',zone:'Zone 6',
+   stamp:'Actuator boundary — enforces Simplex Architecture principle: no Irreversible action executes without verified human authorization',
+   desc:'Zone 6 is where the RDSG control structure meets the physical world. The Simplex Action Gateway enforces Prof. Leveson\'s principle: once an irreversible action executes, post-action feedback is useless. The five-step handshake ensures no Irreversible action executes without verified human authorization.',
+   uca:'UCA-005 is the runtime backstop: if an Irreversible Zone 6 call arrives without a HANDSHAKE_REQUIRED flag (Step 4 PEP failure), UCA-005 fires unconditionally and generates a control structure failure alert — the second defense-in-depth layer.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns reversibility classification framework, handshake protocol specification, and immutable audit log schema'},{team:'RE Gateway',role:'O',act:'Owns UCA-005 specification and control structure failure alert when Step 4 Reversibility PEP is bypassed'},{team:'Domain Gov',role:'I',act:'Populates req:reversibilityClass and req:handshakeRequired on Zone 6 ControlRequirements; designates authorized approver roles'},{team:'CoE',role:'E',act:'Operates Simplex Action Gateway infrastructure; maintains immutable audit log; manages approval token lifecycle'}],
+   incose:'System boundary enforcement — the Simplex Action Gateway enforces the external interface contract separating the governed system from irreversible real-world consequences.',
+   sse:'Reversibility governance — the Simplex Action Gateway is the canonical implementation of SSE\'s reversibility principle: once an irreversible action executes, feedback is useless, so the handshake must happen before execution, not after.',
+   rv:'Planet &amp; People first — "least harm" as an architectural constraint, not a policy aspiration: no Irreversible action proceeds without a human accountable for consequences that cannot be undone.',
+   dels:[
+     {name:'Reversibility Classification Decision',type:'Governance Artifact',owner:'RE Gateway (framework) / Domain Gov (classification)',desc:'Every Zone 6 action classified as Reversible, Conditionally-Reversible, or Irreversible per sh:IrreversibilityGate. Validated during requirements capture before status=Active.',accent:'#C55A11',tags:['rdsg','zone6','iso','sse']},
+     {name:'HANDSHAKE_REQUIRED Event',type:'Safety Artifact',owner:'RE Gateway',desc:'Generated when Irreversible action is dispatched without valid token. Contains action description, ControlRequirement traceability chain, consequence payload, and designated approver role.',accent:'#C55A11',tags:['rdsg','stamp','zone6','sse']},
+     {name:'Approval Token',type:'Authorization Artifact',owner:'Authorized Human',desc:'Issued by authorized role after reviewing consequence payload. Contains: verified identity, timestamp, mandatory attestation field, override rationale (optional). Action-specific and time-bounded (TTL).',accent:'#C00000',tags:['zone6']},
+     {name:'Immutable Audit Record',type:'Compliance Artifact',owner:'RE Gateway (spec) / CoE (maintained)',desc:'Append-only record for every Irreversible execution: approver identity, token hash, action payload hash, Zone 6 endpoint, full Requirement ID chain, timestamps, attestation content.',accent:'#0A6E6E',tags:['zone6','incose','iso','sse']},
+     {name:'APPROVAL_INVALID Record',type:'Exception Artifact',owner:'RE Gateway',desc:'Generated on token validation failure (identity, scope, or freshness). Action remains suspended. Re-routes HANDSHAKE_REQUIRED with specific failure described. No execution under any circumstances.',accent:'#C00000',tags:['rdsg','stamp','zone6']},
+     {name:'Undo Window Record',type:'Governance Artifact',owner:'RE Gateway (specified)',desc:'For Conditionally-Reversible actions: start time, expiry, undo mechanism reference, and notification confirmation. Human cancellation within window initiates paired reversal event.',accent:'#1F6FBF',tags:['zone6']},
+   ]},
+
+  {id:'user',label:'Delivered Response → User',sub:'Governed output · End state',icon:'👤',color:'#64748B',bg:'rgba(100,116,139,.12)',zone:'End State',
+   stamp:'System output — requirement-grounded, governance-certified, auditable response',
+   desc:'A delivered RDSG response is a governed output. The user receives substantive content, a governance context block showing the requirements that shaped the response, a validation certification, governance gap flags, and for irreversible actions, a pending authorization notice with consequence payload visible before execution.',
+   uca:'Partial responses (WrongDuration UCA scope boundary) carry explicit PARTIAL_RESPONSE markers. Irreversible Zone 6 actions appear as pending authorizations — governance weight of irreversibility visible before execution, not in an audit log afterward.',
+   resp:[{team:'RE Gateway',role:'O',act:'Owns governance context block specification, gap flag surfacing policy, and partial response marker protocol'},{team:'CoE',role:'E',act:'Assembles and delivers the final response package; surfaces governance context to the user interface'},{team:'Practice Leaders',role:'I',act:'Provides input on appropriate governance context presentation for practitioner audiences'}],
+   incose:'Stakeholder delivery — closes the requirements loop from persona need to validated system output, completing the L1→L4 traceability chain.',
+   sse:'Upward signal propagation — the governance context block is the return half of the coupling loop: operational reality flows back to the persona and, in aggregate, to the social layer that set the norms in the first place.',
+   rv:'Closing the loop — a delivered response makes governance visible to the person it serves, which is what both the Right Value mission and the SSE membrane role require of a well-formed system.',
+   dels:[
+     {name:'Validated Response Content',type:'Primary Deliverable',owner:'RE Gateway (governed)',desc:'Substantive answer shaped by DesiredOutcome metrics, scenario-specific knowledge, and compliance citation requirements. All active DesiredOutcome metrics confirmed by Service Facade.',accent:'#64748B',tags:['incose']},
+     {name:'Governance Context Block',type:'Transparency Artifact',owner:'RE Gateway',desc:'Visible to user: (1) Requirement provenance summary, (2) Validation certification — which criteria passed, (3) Governance gap flags surfaced explicitly rather than suppressed.',accent:'#1F6FBF',tags:['incose','iso','sse']},
+     {name:'Pending Authorization Notice',type:'v2.0 Safety Artifact',owner:'RE Gateway',desc:'For Irreversible Zone 6 actions: action not executed. User sees consequence payload, what will happen, what cannot be reversed, and who must authorize — before execution.',accent:'#C55A11',tags:['rdsg','stamp','zone6']},
+     {name:'PARTIAL_RESPONSE Marker',type:'v2.0 Artifact',owner:'RE Gateway',desc:'Explicit marker when WrongDuration UCA scope boundary reached before job completion. Includes: what was covered, what remains, scope boundary definition, and continuation path.',accent:'#C00000',tags:['rdsg','stamp']},
+   ]},
+];
+
+const RC={O:{bg:'#1B3A6B',tx:'#7AABDB',lbl:'Owns'},C:{bg:'#1F4878',tx:'#7AABDB',lbl:'Co-owns'},I:{bg:'#2A3F5F',tx:'#6B8BAE',lbl:'Input'},E:{bg:'#1A3520',tx:'#5A9A5A',lbl:'Executes'},V:{bg:'#0A3A3A',tx:'#3ABABA',lbl:'Validates'},S:{bg:'#3A2A1A',tx:'#D4874A',lbl:'Supports'},M:{bg:'#3A1A1A',tx:'#CC6666',lbl:'Monitors'}};
+
+// ── FILTER HELPERS ────────────────────────────────────────────────────────────
+function matches(d){return active.size===0||[...active].some(f=>d.tags.includes(f));}
+function stageHits(s){return s.dels.filter(d=>matches(d)).length;}
+function stageHasHit(s){return active.size>0&&stageHits(s)>0;}
+
+// ── FILTER TOGGLE ─────────────────────────────────────────────────────────────
+function toggle(k){active.has(k)?active.delete(k):active.add(k);syncUI();}
+function clearFilters(){active.clear();syncUI();}
+
+function syncUI(){
+  const has=active.size>0;
+  ['rdsg','stamp','zone6','incose','iso','sse'].forEach(k=>{
+    const btn=document.getElementById('btn-'+k);
+    btn.className=active.has(k)?'fbtn on-'+k:'fbtn';
+  });
+  document.getElementById('fclr').style.display=has?'inline':'none';
+
+  const bar=document.getElementById('fbar');
+  const txt=document.getElementById('fbar-txt');
+  if(has){
+    bar.classList.add('on');
+    let total=0,stages=0;
+    STAGES.forEach(s=>{const h=stageHits(s);if(h>0){total+=h;stages++;}});
+    const tags=[...active].map(k=>`<span class="ftag" style="background:${F[k].bg};color:${F[k].color};border:1px solid ${F[k].border};">${F[k].label}</span>`).join(' ');
+    txt.innerHTML=`<strong>${total} deliverables</strong> across <strong>${stages} stages</strong> matching: ${tags}`;
+  } else {
+    bar.classList.remove('on');
+  }
+  renderFlow();
+  if(stageId) renderDetail(stageId);
+}
+
+// ── FLOW ─────────────────────────────────────────────────────────────────────
+function renderFlow(){
+  let h='';
+  STAGES.forEach((s,i)=>{
+    const isActive=stageId===s.id;
+    const hit=stageHasHit(s);
+    const dim=active.size>0&&!hit;
+    const mc=stageHits(s);
+
+    let cls='fnode';
+    if(isActive)cls+=' is-active';
+    if(hit)cls+=' is-hit';
+    if(dim)cls+=' is-dim';
+
+    let bgS=`background:${s.bg};`;
+    if(isActive)bgS+=`border-color:${s.color} !important;`;
+
+    if(i>0&&s.id!=='zone6'){
+      if(s.id==='zone5'){h+=`<div class="split-lbl">Dispatch split</div><div class="split-wrap">`;}
+      else h+=`<div class="connector">↓</div>`;
+    }
+
+    h+=`<div class="${cls}" style="--nc:${s.color};${bgS}" onclick="select('${s.id}')">
+      <div class="fnode-icon" style="background:${s.bg};border:1px solid ${s.color}44;">${s.icon}</div>
+      <div class="fnode-txt">
+        <div class="fnode-lbl" style="color:${isActive?s.color:'var(--text-node)'};">${s.label}</div>
+        <div class="fnode-sub">${s.sub}</div>
+      </div>
+      <div class="fnode-ct" style="background:${s.bg};color:${s.color};border:1px solid ${s.color}44;">${s.dels.length}</div>
+      ${hit?`<div class="fnode-match">${mc}✦</div>`:''}
+    </div>`;
+
+    if(s.id==='zone6')h+=`</div>`;
+  });
+  document.getElementById('flow').innerHTML=h;
+}
+
+// ── DETAIL ────────────────────────────────────────────────────────────────────
+function select(id){stageId=id;renderFlow();renderDetail(id);}
+
+function renderDetail(id){
+  const s=STAGES.find(x=>x.id===id);
+  if(!s)return;
+  const has=active.size>0;
+  const total=s.dels.length;
+  const matched=s.dels.filter(d=>matches(d)).length;
+
+  function dpill(tags){
+    return tags.map(k=>{
+      const on=active.has(k);
+      return `<span class="d-fpill${on?' pill-active':''}" style="background:${F[k].pill};color:${F[k].color};">${F[k].label}</span>`;
+    }).join('');
+  }
+
+  function dcard(d){
+    const hit=matches(d);
+    const cls='dcard'+(has?(hit?' is-hit':' is-dim'):'');
+    return `<div class="${cls}" style="--ca:${d.accent};">
+      <div class="d-type">${d.type}</div>
+      <div class="d-name">${d.name}</div>
+      <div class="d-desc">${d.desc}</div>
+      <span class="d-owner" style="background:${d.accent}22;color:${d.accent};border:1px solid ${d.accent}44;">${d.owner}</span>
+      ${d.tags.length?`<div class="d-fpills">${dpill(d.tags)}</div>`:''}
+    </div>`;
+  }
+
+  const cards=s.dels.map(dcard).join('');
+
+  const rows=s.resp.map(r=>{
+    const rc=RC[r.role]||RC.I;
+    return `<tr><td><strong style="color:#C8DCEF;">${r.team}</strong></td><td><span class="rpill" style="background:${rc.bg};color:${rc.tx};">${r.role} — ${rc.lbl}</span></td><td>${r.act}</td></tr>`;
+  }).join('');
+
+  const fstatus=has?`<div class="fstatus on">🔍 <strong>${matched} of ${total}</strong> deliverables match the active filter${matched===0?' — no matches at this stage':''}</div>`:'';
+
+  const zoneDesc={
+    'Zone 1':'Prompt Engineering — elicitation interface layer',
+    'Zones 2–3':'Semantic Gateway — requirement resolution and compilation',
+    'Zone 3':'Ontology & Rules Store — constraint enforcement engine',
+    'Zone 2':'Semantic Gateway — authorization and directive compilation',
+    'Zone 4':'Service Facade — response validation and feedback',
+    'Zone 5':'AI Agents + Vector DBs — governed execution environment',
+    'Zone 6':'Legacy Integration — external system boundary with Simplex gate',
+    'End State':'End-state — validated, governed delivery to persona',
+  };
+
+  document.getElementById('dpanel').innerHTML=`
+    <div class="dhdr">
+      <div class="dhdr-top">
+        <div class="d-icon" style="background:${s.bg};border:1px solid ${s.color}44;">${s.icon}</div>
+        <div class="d-title">
+          <h2>${s.label}</h2>
+          <p>${s.sub} &nbsp;·&nbsp; ${total} deliverables ${has&&matched>0?`· <strong style="color:${s.color};">${matched} match active filter</strong>`:''}</p>
+        </div>
+      </div>
+      <div class="dbadges">
+        <span class="badge b-zone" style="background:${s.bg};color:${s.color};border:1px solid ${s.color}44;">${s.zone}</span>
+        <span class="badge b-navy">STAMP: ${s.stamp.split('—')[0].trim()}</span>
+      </div>
+      ${fstatus}
+    </div>
+
+    <div class="dbody">
+      <div>
+        <div class="sec-hdr">Stage Overview</div>
+        <p style="font-size:12px;color:#8BAFD4;line-height:1.65;">${s.desc}</p>
+      </div>
+      <div>
+        <div class="sec-hdr">STPA / UCA Relevance</div>
+        <div style="background:rgba(197,90,17,.08);border:1px solid rgba(197,90,17,.25);border-left:3px solid #C55A11;border-radius:6px;padding:10px 13px;">
+          <p style="font-size:11px;color:#D4874A;line-height:1.6;">${s.uca}</p>
+        </div>
+      </div>
+      <div>
+        <div class="sec-hdr">Social Systems Engineering &amp; Right Value</div>
+        <div class="ssebox">
+          <div class="ssebox-row">
+            <span class="ssebox-tag">SSE Coupling</span>
+            <p>${s.sse}</p>
+          </div>
+          <div class="ssebox-row">
+            <span class="ssebox-tag" style="background:var(--rvtag-bg);color:var(--rvtag-text);border-color:rgba(184,134,46,.4);">Right Value</span>
+            <p class="rv-line">${s.rv}</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-hdr">${total} Deliverables ${has?`<span style="font-size:8.5px;font-weight:400;color:#4A6B8A;text-transform:none;letter-spacing:0;">(${matched} matching, ${total-matched} dimmed)</span>`:''}</div>
+        <div class="dgrid">${cards}</div>
+        ${has&&matched===0?`<div class="fempty">No deliverables at this stage match the active filter lenses. Try another stage or adjust your filters.</div>`:''}
+      </div>
+      <div>
+        <div class="sec-hdr">Team Responsibilities</div>
+        <table class="rtable"><thead><tr><th style="width:120px;">Team</th><th style="width:140px;">Role</th><th>Responsibility</th></tr></thead><tbody>${rows}</tbody></table>
+      </div>
+      <div>
+        <div class="sec-hdr">STAMP Control Structure Context</div>
+        <div class="igrid">
+          <div class="icard"><div class="ic-t">STAMP Element</div><div class="ic-b">${s.stamp}</div></div>
+          <div class="icard"><div class="ic-t">Architectural Zone</div><div class="ic-b">${s.zone} — ${zoneDesc[s.zone]||''}</div></div>
+          <div class="icard"><div class="ic-t">RE Gateway Authority</div><div class="ic-b">${s.resp.filter(r=>r.role==='O').map(r=>r.act).join(' · ')||'Specification authority carried from upstream stages.'}</div></div>
+          <div class="icard"><div class="ic-t">INCOSE RM Connection</div><div class="ic-b">${s.incose}</div></div>
+          <div class="icard"><div class="ic-t">SSE Membrane Function</div><div class="ic-b">${s.sse}</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderFlow();
+select('stage0');
+
+
+// ── THEME TOGGLE (global) ────────────────────────────────────────────────────
+const SUN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-mode',mode);
+  try{localStorage.setItem('rdsg-theme',mode);}catch(e){}
+  const btn=document.getElementById('themeToggle');
+  if(btn){
+    btn.innerHTML=mode==='light'?MOON_SVG:SUN_SVG;
+    btn.setAttribute('aria-pressed',mode==='light'?'true':'false');
+    btn.title=mode==='light'?'Switch to dark theme':'Switch to light theme';
+  }
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-mode')==='light'?'light':'dark';
+  applyTheme(cur==='light'?'dark':'light');
+}
+document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+applyTheme(document.documentElement.getAttribute('data-mode')==='light'?'light':'dark');
+
+// ── VIEW / TAB SWITCHING (global) ────────────────────────────────────────────
+function showView(name){
+  ['console','overview','architecture'].forEach(v=>{
+    const el=document.getElementById('view-'+v);
+    if(el) el.hidden = (v!==name);
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
+  window.scrollTo(0,0);
+}
+(function(){
+  showView('overview');
+})();
+
+</script>
+</body>
+</html>

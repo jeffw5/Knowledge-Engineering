@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE Workbench — Overview</title>
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<script src="../assets/re-registry.js"></script>
+<script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script>
+<script src="../assets/re-checks.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ke-sans);background:var(--ke-bg);color:var(--ke-ink);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--ke-accent)}
+code,.mono{font-family:var(--ke-mono);font-size:.88em}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 32px 64px}
+.eyebrow{font:700 11px/1.5 var(--ke-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ke-accent)}
+.eyebrow .sep{margin:0 6px}
+.eyebrow .sep{color:var(--ke-faint)}
+h1{font-size:34px;line-height:1.12;letter-spacing:-.015em;font-weight:700;margin:10px 0 6px;text-wrap:balance}
+.subtitle{font-size:17px;color:var(--ke-accent);margin-bottom:14px}
+.lede{font-size:15px;color:var(--ke-ink2);max-width:760px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--ke-line);font-size:12.5px;color:var(--ke-muted)}
+.meta b{color:var(--ke-ink)}
+.draft{color:var(--ke-draft);font-weight:700;letter-spacing:.08em}
+
+/* status band */
+.band{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:0;margin-top:28px;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);overflow:hidden}
+.cellx{padding:14px 18px;border-left:1px solid var(--ke-line-soft);min-width:0}
+.cellx:first-child{border-left:0}
+.cellx .k{font:700 10px/1.2 var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted)}
+.cellx .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cellx .s{font-size:11.5px;color:var(--ke-muted);margin-top:2px}
+.conn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-top:6px}
+.conn .dot{width:8px;height:8px;border-radius:50%;background:var(--ke-warn)}
+.conn.ok .dot{background:var(--ke-ok);box-shadow:0 0 0 3px var(--ke-ok-soft)}
+.kind-voc{color:var(--ke-kind-voc)} .kind-tax{color:var(--ke-kind-tax)} .kind-ont{color:var(--ke-kind-ont)} .kind-oth{color:var(--ke-warn)}
+
+section{margin-top:48px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+h2{font-size:22px;letter-spacing:-.01em;margin-top:6px}
+h3{font-size:15px;color:var(--ke-accent);margin:22px 0 8px}
+.sec-lede{color:var(--ke-ink2);max-width:760px;margin-top:4px}
+
+/* tool groups */
+.groups{display:grid;gap:18px}
+.group{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:18px 18px 8px}
+.group-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--ke-line-soft)}
+.group-h .t{font-size:16px;font-weight:700}
+.group-h .b{font-size:12.5px;color:var(--ke-muted)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 22px}
+.tool{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--ke-line-soft);text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%;align-content:start}
+.tool:hover .tn{color:var(--ke-accent)}
+.tool .code{grid-row:span 3;width:34px;height:26px;border-radius:5px;border:1px solid var(--ke-line);display:grid;place-items:center;font:700 10.5px/1 var(--ke-mono);color:var(--ke-muted);background:var(--ke-sunk)}
+.tool .tn{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool .td{font-size:12.5px;color:var(--ke-ink2);line-height:1.5}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{font:600 10px/1 var(--ke-sans);padding:3px 6px;border-radius:3px;background:var(--ke-band);color:var(--ke-ink2);letter-spacing:.02em}
+.chip.live{background:var(--ke-ok-soft);color:var(--ke-ok)}
+.chip.new{background:var(--ke-accent-soft);color:var(--ke-accent)}
+.chip.std{background:transparent;border:1px solid var(--ke-line);color:var(--ke-muted);font-family:var(--ke-mono);font-weight:400}
+
+/* document tables (matches the guide) */
+.doc{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:6px 22px 22px}
+.tw{overflow-x:auto;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--ke-band);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--ke-line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--ke-line-soft);vertical-align:top}
+td code{color:var(--ke-ink2);word-break:break-all}
+td .lnk{background:none;border:0;color:var(--ke-accent);font-weight:600;padding:0;text-align:left}
+td .lnk:hover{text-decoration:underline}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.states{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.state{padding:5px 10px;border:1px solid var(--ke-line);border-radius:4px;font-size:12px;font-weight:600;background:var(--ke-sunk)}
+.arrow{color:var(--ke-faint)}
+ul.tight{padding-left:18px;font-size:13px;color:var(--ke-ink2)}
+ul.tight li{margin:4px 0}
+ul.tight b{color:var(--ke-ink)}
+.callout{margin-top:14px;padding:12px 14px;border-left:3px solid var(--ke-accent);background:var(--ke-accent-soft);font-size:13px;color:var(--ke-ink2);border-radius:0 6px 6px 0}
+.pre{font-family:var(--ke-mono);font-size:11.5px;background:var(--ke-sunk);border:1px solid var(--ke-line-soft);border-radius:6px;padding:12px 14px;white-space:pre;overflow-x:auto;color:var(--ke-ink2);margin-top:10px;line-height:1.5}
+.tabsx{display:flex;gap:2px;border-bottom:1px solid var(--ke-line);margin:12px 0 4px;overflow-x:auto}
+.tabsx button{background:none;border:0;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--ke-muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabsx button.on{color:var(--ke-accent);border-bottom-color:var(--ke-accent)}
+.pane{display:none}.pane.on{display:block}
+footer{margin-top:56px;padding-top:14px;border-top:1px solid var(--ke-line);font-size:11.5px;color:var(--ke-muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .wrap{padding:24px 16px 48px}
+  h1{font-size:27px}
+  .band{grid-template-columns:repeat(2,1fr)}
+  .cellx:first-child{grid-column:span 2;border-bottom:1px solid var(--ke-line-soft)}
+  .cellx:nth-child(2n+2){border-left:0}
+  .cellx:nth-child(n+2){border-top:1px solid var(--ke-line-soft)}
+  .two{grid-template-columns:1fr}
+  .tools{grid-template-columns:1fr}
+}
+
+.relv{font:700 13px var(--ke-mono);color:var(--ke-accent);white-space:nowrap}
+ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:var(--ke-ink2)}
+.v.bad{color:var(--ke-bad)}.v.ok{color:var(--ke-ok)}.v.warn{color:var(--ke-warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Requirements engineering <span class="sep">•</span> Workbench release <span id="ver">1.0.0</span></div>
+    <h1>Requirements Engineering Workbench</h1>
+    <div class="subtitle">Elicit, specify, assure, baseline and verify requirements in one governed model</div>
+    <p class="lede">The workbench brings RE Authoring and the REG Explorer together with new tools for the specification layer that <i>Requirements Engineering Architecture v1.0</i> adds below the requirements: SKL binding, design elements and interfaces, the [A] and [B] design matrices, the eleven consistency checks, immutable baselines, generated specifications and build packets, and L1–L4 trace closure.</p>
+    <div class="meta">
+      <span>Architecture <b>Requirements Engineering Architecture v1.0</b> · <span class="draft">DRAFT</span> · December 11, 2026</span>
+      <span>Graph <b class="mono">REG</b>, separate from the SKL</span>
+      <span><a href="#" data-tool="rea-pdf">Open the architecture</a></span>
+    </div>
+  </header>
+
+  <div class="band" id="band" aria-live="polite">
+    <div class="cellx"><div class="k">REG store</div><div class="conn" id="conn"><span class="dot"></span><span id="connT">Loading…</span></div><div class="s" id="connS">&nbsp;</div></div>
+    <div class="cellx"><div class="k">Requirements</div><div class="v" id="nReq">—</div><div class="s" id="sReq">live in the REG</div></div>
+    <div class="cellx"><div class="k">Design elements</div><div class="v" id="nDe">—</div><div class="s" id="sDe">&nbsp;</div></div>
+    <div class="cellx"><div class="k">Blocking findings</div><div class="v" id="nBlk">—</div><div class="s" id="sBlk">&nbsp;</div></div>
+    <div class="cellx"><div class="k">Latest baseline</div><div class="v" id="nBl">—</div><div class="s" id="sBl">&nbsp;</div></div>
+  </div>
+
+  <section id="tools">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Workbench map</div>
+        <h2>Tools by job</h2>
+        <p class="sec-lede">Each tool opens in its own tab and keeps its state while you switch. The new tools share one REG sample model, so a fix made in one shows up in all of them. Section chips point to <i>Requirements Engineering Architecture v1.0</i>.</p>
+      </div>
+    </div>
+    <div class="groups" id="groups"></div>
+  </section>
+
+  <section id="coverage">
+    <div class="eyebrow">Architecture coverage <span class="sep">•</span> REA v1.0 §3–14</div>
+    <h2>Where each section lives</h2>
+    <p class="sec-lede">What the architecture requires, and the tool that carries it in this release.</p>
+    <div class="doc" style="margin-top:14px"><div class="tw"><table>
+      <thead><tr><th style="width:24%">Section</th><th>What it requires</th><th style="width:30%">In this workbench</th></tr></thead>
+      <tbody id="covRows"></tbody></table></div></div>
+  </section>
+
+  <section id="checklist">
+    <div class="eyebrow">Baseline gate <span class="sep">•</span> REA v1.0 §8</div>
+    <h2>The eleven checks</h2>
+    <p class="sec-lede">A baseline is frozen only when no blocking finding is open and every advisory finding is dispositioned. Current results come from the shared sample model.</p>
+    <div class="doc" style="margin-top:14px"><div class="tw"><table>
+      <thead><tr><th style="width:22%">Check</th><th>Existing RDSG mechanism</th><th style="width:16%">Effect</th><th style="width:14%">Now</th></tr></thead>
+      <tbody id="ckRows"></tbody></table></div></div>
+  </section>
+
+  <section id="releases">
+    <div class="eyebrow">Version control</div>
+    <h2>Release notes and versioning</h2>
+    <p class="sec-lede">The workbench is versioned alongside the architecture it implements. Never edit a past release row; add a new row at the top.</p>
+    <div class="doc" style="margin-top:14px">
+      <div class="tabsx" role="tablist">
+        <button class="on" data-pane="p-notes">Release notes</button>
+        <button data-pane="p-rules">Versioning rules</button>
+        <button data-pane="p-model">Model lifecycle</button>
+      </div>
+      <div class="pane on" id="p-notes"><div class="tw"><table>
+        <thead><tr><th style="width:10%">Release</th><th style="width:11%">Date</th><th style="width:14%">Class</th><th style="width:10%">REA</th><th>What changed</th></tr></thead>
+        <tbody id="relRows"></tbody></table></div></div>
+      <div class="pane" id="p-rules">
+        <h3>Workbench release numbers</h3>
+        <ul class="tight">
+          <li><b>MAJOR.MINOR.PATCH.</b> MAJOR follows the major version of the Requirements Engineering Architecture: REA v1.x is implemented by workbench 1.x.x, and REA v2.0 starts workbench 2.0.0.</li>
+          <li><b>Minor.</b> A new or retired tool, or a new capability in a tool, that implements an existing REA section without changing a principle, the <code>spec:</code> vocabulary, a blocking check or the service contract.</li>
+          <li><b>Patch.</b> A correction, wording fix or visual change. No behavior a reader depends on changes.</li>
+          <li><b>Major.</b> Required when the architecture takes a major version, or when a tool changes a blocking check or the build-packet format.</li>
+        </ul>
+        <h3>Where the number lives</h3>
+        <ul class="tight">
+          <li>The release number and notes are kept in <code>assets/re-registry.js</code>; the shell, this page and the tool cards read them from there.</li>
+          <li>Every tool states the REA sections it implements in its eyebrow, so a reader can check it against the architecture.</li>
+          <li>The architecture PDF in the Reference group is the edition this release was built against.</li>
+        </ul>
+      </div>
+      <div class="pane" id="p-model">
+        <h3>Requirement lifecycle (RDSG)</h3>
+        <div class="states"><span class="state">Draft</span><span class="arrow">→</span><span class="state">Validated</span><span class="arrow">→</span><span class="state">Active</span><span class="arrow">→</span><span class="state">Deprecated</span></div>
+        <h3>Baseline versions (REG)</h3>
+        <ul class="tight">
+          <li><b>Immutable.</b> A released baseline is never edited, only superseded by a new version.</li>
+          <li><b>Major</b> when a principle or an interface contract breaks; <b>minor</b> when the model extends without breaking; <b>patch</b> for wording and corrections.</li>
+          <li>Each baseline pins its SKL snapshot and records its approver, a content hash and a change record.</li>
+          <li>Build artifacts carry <code>spec:builtAgainst</code>; a build against a superseded baseline is rejected.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>RE Workbench <span id="ver2"></span> · built to Requirements Engineering Architecture v1.0 (Draft)</span><span>The Value Enablement Group, LLC</span></footer>
+</div>
+<script>
+(function(){
+  const R = window.KE_REGISTRY, T = window.KE_TOOLS, $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('#ver').textContent = R.version; $('#ver2').textContent = R.version;
+  function open(id){ if (window.top !== window) window.top.postMessage({ type:'ke-open', tool:id }, '*'); else location.href = '../' + T[id].file; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) { e.preventDefault(); open(b.dataset.tool); } });
+
+  $('#groups').innerHTML = R.groups.map((g, i) => `<div class="group">
+    <div class="group-h"><div><div class="eyebrow">${String(i+1).padStart(2,'0')}<span class="sep">•</span>${esc(g.eyebrow)}</div><div class="t">${esc(g.label)}</div></div><div class="b">${esc(g.blurb)}</div></div>
+    <div class="tools">${g.tools.map(t => `<button class="tool" data-tool="${t.id}" title="Open ${esc(t.title)}"><span class="code">${t.code}</span><span class="tn">${esc(t.title)}</span><span class="td">${esc(t.desc||'')}</span>
+      <span class="chips">${t.isNew?'<span class="chip new">New</span>':''}${(t.std||[]).map(s=>`<span class="chip std">§${esc(s)}</span>`).join('')}</span></button>`).join('')}</div></div>`).join('');
+
+  const COV = [
+    ['§3–4 Purpose and principles', 'Requirements and engineering intent in one governed graph; generated views, immutable baselines, two-way traceability', ['spec-layer','baseline','trace']],
+    ['§5 Graph topology', 'A separate REG repository in GraphDB, one named graph per asset, that refers to SKL concepts by IRI and pins an SKL snapshot per baseline', ['explorer','baseline']],
+    ['§6.1 What the REG reuses', 'The RDSG Requirements Ontology, extended across the lifecycle: portfolio to feature, persona to outcome, policy and SSOT, agents and services', ['authoring','explorer']],
+    ['§6.2–6.3 Specification layer', 'Design elements, process variables, interfaces; the [A] and [B] matrices checked for coupling', ['spec-layer']],
+    ['§6.4 Structured requirement form', 'Subject, modality, predicate, object, condition and bound, with SKL IRIs', ['spec-layer']],
+    ['§7 Rationalization against the SKL', 'Six binding rules: terms resolve, extension requests, labels stay in the SKL, typed interfaces, impact analysis', ['spec-layer','consistency']],
+    ['§8 Consistency, overlap and conflict', 'Eleven checks; deterministic checks block, model-assisted checks advise', ['consistency']],
+    ['§9 Specification pipeline', 'Generate SysML v2, OSLC, readable specifications and build packets only from a released baseline', ['baseline']],
+    ['§10 Error containment', 'Runtime: Service Facade, TMP and UCA rules, Simplex gateway; design time: build provenance and verified release', ['trace']],
+    ['§11 Services and governance', 'Six semantic services, personas, restricted agents, change control, naming and provenance', ['governance']],
+    ['§12 KE Virtual Team integration', 'Request, receive, build, verify, close the trace; propose, do not edit', ['trace']],
+    ['§13 Pilot and roadmap', 'Five phases and four pass-or-fail gates', ['governance']],
+    ['§14 Decision register', 'RE-D1 to RE-D9; version 1.0 is not Approved while any is open', ['governance']]
+  ];
+  $('#covRows').innerHTML = COV.map(([s, r, ids]) => `<tr><td><b>${esc(s)}</b></td><td>${esc(r)}</td><td>${ids.map(id => `<button class="lnk" data-tool="${id}">${esc(T[id].title)}</button>`).join(', ')}</td></tr>`).join('');
+
+  $('#relRows').innerHTML = R.releases.map(r => `<tr><td class="relv">${esc(r.version)}</td><td>${esc(r.date)}</td><td>${esc(r.cls)}</td><td>v${esc(r.rea)}</td><td><ul class="rel">${r.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></td></tr>`).join('');
+
+  document.querySelectorAll('.tabsx button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabsx button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.pane));
+  }));
+
+  function status(){
+    const m = REM.load(), F = RECHK.run(m), B = RECHK.blockers(F), open = F.filter(f=>f.sev==='advisory'&&!f.disp), live = REM.live(m);
+    const st = REG.status(), g = st.mode === 'graphdb';
+    $('#conn').classList.toggle('ok', g && !st.empty);
+    $('#connT').textContent = g ? 'GraphDB · ' + st.repo : st.mode === 'connecting' ? 'Connecting…' : 'Offline · browser copy';
+    $('#connS').innerHTML = (B.length ? 'Baseline blocked' : open.length ? 'Advisory open' : 'Ready to baseline') + ' · ' + esc(m.skl.snapshot);
+    $('#nReq').textContent = live.length; $('#sReq').textContent = (m.reqs.length - live.length) + ' withdrawn';
+    $('#nDe').textContent = m.des.length; $('#sDe').textContent = m.ifs.length + ' interfaces';
+    $('#nBlk').textContent = B.length; $('#nBlk').className = 'v ' + (B.length ? 'bad' : 'ok'); $('#sBlk').textContent = open.length + ' advisory open';
+    $('#nBl').textContent = m.baselines.length ? m.baselines[0].version : '—'; $('#sBl').textContent = m.baselines.length ? m.baselines.length + ' frozen' : 'none frozen yet';
+    $('#ckRows').innerHTML = RECHK.CHECKS.map(c => { const f = F.filter(x=>x.check===c.id), b = f.filter(x=>x.sev==='block').length, a = f.filter(x=>x.sev==='advisory'&&!x.disp).length;
+      return `<tr><td><b>${esc(c.name)}</b></td><td><code>${esc(c.mech)}</code></td><td>${esc(c.effect)}</td><td>${b?`<button class="lnk" data-tool="consistency" style="color:var(--ke-bad)">${b} blocking</button>`:a?`<button class="lnk" data-tool="consistency" style="color:var(--ke-warn)">${a} advisory</button>`:'<span style="color:var(--ke-ok);font-weight:600">Pass</span>'}</td></tr>`; }).join('');
+  }
+  status(); REG.onStatus(status); REM.onChange(status);
+  window.addEventListener('storage', e => { if (e.key === REM.KEY) status(); });
+})();
+</script>
+</body>
+</html>

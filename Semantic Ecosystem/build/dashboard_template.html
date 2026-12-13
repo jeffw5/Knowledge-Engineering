@@ -218,7 +218,6 @@ var D=JSON.parse(document.getElementById('model').textContent);
 var M=D.doc;
 var $=function(s){return document.querySelector(s)};
 var DET={};
-var LOCAL=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 /* ---------- model access ---------- */
@@ -332,34 +331,27 @@ function openQuestions(){var l=lists(sub('14.4'))[0];return l?l.items.filter(fun
 function docStatus(){var r=rowStarting(tables(sec('1'))[0],'Status');return r?strip(r.html[1]).split('.')[0]:''}
 
 /* ---------- reference links ---------- */
-function refLinks(r){
-  var h='';
-  if(r.path){
-    if(LOCAL)h+='<a href="'+r.href+'" target="_blank" rel="noopener">Open in repository</a>';
-    else h+='<span class="path">'+esc(r.path)+'</span><button class="cp" data-copy="'+esc(r.path)+'">Copy path</button>';
-  }
-  if(r.url)h+=(h?'<br>':'')+'<a href="'+r.url+'" target="_blank" rel="noopener">Open online</a>';
-  return '<span class="acts">'+h+'</span>';
-}
 var EXT='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13H3V4.5h3.5"/></svg>';
-function htmlTarget(h){return LOCAL?h.href:(h.url||null)}
+function htmlTarget(h){return h.href}
 function htmlPagesRow(m){
   var h='<div class="hpages"><span class="k">HTML pages</span>';
-  m.html.forEach(function(x){var t=htmlTarget(x);
-    if(t)h+='<a class="hbtn" href="'+t+'" target="_blank" rel="noopener" title="'+esc(x.path)+'">'+esc(x.label)+EXT+(x.wb&&LOCAL?' <small>needs proxy.py</small>':'')+'</a>';
-    else h+='<span class="hbtn" title="Opens from the repository copy of this page">'+esc(x.label)+' <span class="path">'+esc(x.path)+'</span><button class="cp" data-copy="'+esc(x.path)+'">Copy path</button></span>'});
+  m.html.forEach(function(x){
+    h+='<a class="hbtn" href="'+htmlTarget(x)+'" target="_blank" rel="noopener" title="'+esc(x.path)+' on GitHub Pages">'+esc(x.label)+EXT+(x.wb?' <small>live data needs proxy.py</small>':'')+'</a>'});
   return h+'</div>';
 }
+function refLinks(r){
+  var gh=r.href.indexOf(D.pages)===0;
+  return '<span class="acts"><a href="'+r.href+'" target="_blank" rel="noopener">'+(gh?'Open page':'Open on GitHub')+'</a></span>';
+}
 function refsTable(list,showMember){
-  var h='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr>'+(showMember?'<th>Architecture</th>':'')+'<th>Document</th><th>Kind</th><th>Where</th></tr></thead><tbody>';
+  var h='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr>'+(showMember?'<th>Architecture</th>':'')+'<th>Document</th><th>Kind</th><th>GitHub</th></tr></thead><tbody>';
   list.forEach(function(r){var m=r.m==='sae'?null:mbByKey(r.m);
     h+='<tr data-m="'+r.m+'" data-k="'+r.kind+'">'+(showMember?'<td>'+(m?memChip(m,esc(m.short)):'<span class="mem"><i style="background:var(--coral)"></i>SAE</span>')+'</td>':'')+
-      '<td>'+esc(r.title)+(LOCAL&&r.path?'<div class="path">'+esc(r.path)+'</div>':'')+'</td><td><span class="pl '+r.kind+'">'+r.kind+'</span></td><td>'+refLinks(r)+'</td></tr>'});
+      '<td>'+esc(r.title)+'<div class="path">'+esc(r.path)+'</div></td><td><span class="pl '+r.kind+'">'+r.kind+'</span></td><td>'+refLinks(r)+'</td></tr>'});
   return h+'</tbody></table></div>';
 }
 function whereNote(){
-  return LOCAL?'<div class="banner info">Opened from the repository: document links open the files beside this page in <b>Knowledge-Engineering</b>.</div>'
-    :'<div class="banner info">Repository files open from the copy of this page in <b>Knowledge-Engineering/Semantic Ecosystem</b>. Here, each shows its path in the repository; documents with an online version open directly.</div>';
+  return '<div class="banner info">Every link opens the file in the <a href="'+D.repo+'" target="_blank" rel="noopener">Knowledge-Engineering repository on GitHub</a>. HTML pages open on its published site, <a href="'+D.pages+'" target="_blank" rel="noopener">'+D.pages.replace(/^https:\/\/|\/$/g,'')+'</a>; documents open in the repository, where they can be viewed or downloaded.</div>';
 }
 
 /* ---------- pages ---------- */
@@ -513,7 +505,7 @@ function pMember(m){
   if(lc){var t92=tables(sub('9.2'))[0];h+='<h2>Its states on the meta-lifecycle</h2><p class="note">How its own lifecycle maps onto the five shared states (SAE 9.2). <a href="#lifecycle">Meta-lifecycle →</a></p>'+
     '<div class="chips">'+t92.head.slice(1).map(function(k,i){return '<span class="chip"><b>'+strip(k)+':</b> '+lc.html[i+1]+'</span>'}).join('')+'</div>'}
   if(adopt)h+='<h2>Adopting the SAE</h2><p class="note">Its row in section 13 of the SAE.</p><div class="tblwrap"><table class="tbl"><tbody>'+adopt.head.slice(1).map(function(k,i){return '<tr><td style="width:190px">'+k+'</td><td>'+adopt.html[i+1]+'</td></tr>'}).join('')+'</tbody></table></div>';
-  h+='<h2>Required changes</h2><p class="note">From the SAE architecture change list: '+m.done+' of '+m.total+' done. <a href="'+D.online.changes+'" target="_blank" rel="noopener">Open the change list</a></p><ul class="cl">'+
+  h+='<h2>Required changes</h2><p class="note">From the SAE architecture change list: '+m.done+' of '+m.total+' done. <a href="'+D.changes+'" target="_blank" rel="noopener">Open the change list</a></p><ul class="cl">'+
     m.items.map(function(i){return '<li class="'+(i.done?'done':'')+'"><span class="bx" aria-label="'+(i.done?'Done':'Open')+'">'+(i.done?'✓':'')+'</span><span><span class="tag">'+i.tag+'</span>'+i.text+'</span></li>'}).join('')+'</ul>';
   var kw=KEYWORDS[m.key],dec=decisionsAll().filter(function(d){return kw.test(strip(d.text)+' '+strip(d.note))});
   if(dec.length)h+='<h2>Decisions that mention it</h2><p class="note">Decisions in SAE 14.2 whose text or note names this architecture or its store.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>ID</th><th>Decision</th><th>Status</th><th>Note</th></tr></thead><tbody>'+
@@ -652,7 +644,7 @@ function pReleases(){
 function pWaves(){
   var h=head('Release notes','Update waves','How the five members adopted the SAE: each wave issued new versions of member documents, recorded in the SAE architecture change list.');
   h+='<div class="panel">'+D.waves.map(function(w){return '<div class="wave"><b>Wave '+w.n+'<small>'+esc(w.date)+'</small></b><div>'+w.text+'</div></div>'}).join('')+'</div>';
-  h+='<div class="links" style="margin-top:14px"><a href="'+D.online.changes+'" target="_blank" rel="noopener">Open the change list →</a><a href="#versions">Member versions →</a></div>';
+  h+='<div class="links" style="margin-top:14px"><a href="'+D.changes+'" target="_blank" rel="noopener">Open the change list →</a><a href="#versions">Member versions →</a></div>';
   return h;
 }
 
@@ -670,7 +662,7 @@ function nav(cur){
     if(p.dot){var m=MB.filter(function(x){return x.page===p.id})[0];extra='<span class="wb-cnt" title="Required changes done">'+m.done+'/'+m.total+'</span>'+extra}
     var item='<a class="wb-item'+(p.id===cur?' on':'')+'" href="#'+p.id+'" title="'+esc(p.n)+'"'+(p.id===cur?' aria-current="page"':'')+'><span class="wb-code">'+p.c+'</span><span class="wb-nm">'+esc(p.n)+'</span>'+extra+'</a>';
     if(p.dot){var mm=MB.filter(function(x){return x.page===p.id})[0],x0=mm.html[0],t=htmlTarget(x0);
-      item='<div class="wb-row">'+item+'<a class="wb-ext" href="'+(t||'#'+p.id)+'"'+(t?' target="_blank" rel="noopener"':'')+' title="Open '+esc(x0.label)+(t?'':' (path on its page)')+'" aria-label="Open '+esc(x0.label)+'">'+EXT+'</a></div>'}
+      item='<div class="wb-row">'+item+'<a class="wb-ext" href="'+t+'" target="_blank" rel="noopener" title="Open '+esc(x0.label)+' on GitHub Pages" aria-label="Open '+esc(x0.label)+'">'+EXT+'</a></div>'}
     h+=item;
   });
   $('#nav').innerHTML=h+'</div>';

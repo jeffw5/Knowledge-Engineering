@@ -74,7 +74,8 @@ REFS = [
     ('sae', 'SAE, version 1.2 (PDF)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf', ONLINE['sae']),
     ('sae', 'SAE, version 1.2 (Word)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.docx', None),
     ('sae', 'SAE, version 1.2 (Markdown master export)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.md', None),
-    ('sae', 'SAE architecture change list', 'Companion', None, ONLINE['changes']),
+    ('sae', 'SAE architecture change list (Markdown export)', 'Companion', 'Semantic Ecosystem/SAE_architecture_change_list.md', None),
+    ('sae', 'SAE Dashboard (this page)', 'Companion', 'Semantic Ecosystem/SAE Dashboard.html', None),
     ('sae', 'Semantic architecture ecosystem deck', 'Companion', 'Semantic Ecosystem/Semantic architecture ecosystem.pptx', ONLINE['deck']),
     ('sae', 'SAE, version 1.1 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.1.pdf', None),
     ('sae', 'SAE, version 1.0 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.0.pdf', None),
@@ -123,20 +124,46 @@ HTML_PAGES = {
 WORKBENCH = {'KE Requirements/RE Workbench/index.html', 'KE Realization/index.html'}
 
 
+# GitHub: the repository, and the GitHub Pages site the repository publishes (.github/workflows/pages.yml, CNAME)
+GH_REPO = 'https://github.com/jeffw5/Knowledge-Engineering/blob/main/'
+GH_PAGES = 'https://ke.enablingvalue.com/'
+
+
 def href(path):
-    return '../' + '/'.join(quote(p) for p in path.split('/'))
+    """GitHub address of a repository file: HTML pages open on the published site, other files in the repository."""
+    enc = '/'.join(quote(p) for p in path.split('/'))
+    return (GH_PAGES if path.lower().endswith('.html') else GH_REPO) + enc
 
 
-refs = [{'m': m, 'title': t, 'kind': k, 'path': p, 'href': href(p) if p else None, 'url': u} for m, t, k, p, u in REFS]
+refs = [{'m': m, 'title': t, 'kind': k, 'path': p, 'href': href(p)} for m, t, k, p, u in REFS if p]
 versions = [{'m': m, 'doc': d, 'cur': c, 'date': dt, 'prev': p, 'pdate': pd} for m, d, c, dt, p, pd in VERSIONS]
 for mb in MEMBERS:
-    mb['html'] = [{'label': l, 'path': p, 'href': href(p), 'url': u, 'wb': p in WORKBENCH} for l, p, u in HTML_PAGES[mb['key']]]
+    mb['html'] = [{'label': l, 'path': p, 'href': href(p), 'wb': p in WORKBENCH} for l, p, u in HTML_PAGES[mb['key']]]
     cl = next((c for c in members_cl if c['name'] == mb['cl']), {'items': []})
     mb['items'] = cl['items']
 
-data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions, 'online': ONLINE,
+data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions,
+        'changes': href('Semantic Ecosystem/SAE_architecture_change_list.md'), 'repo': GH_REPO.replace('/blob/main/', ''), 'pages': GH_PAGES,
         'repo_paths': sorted({r['path'] for r in refs if r['path']} | {p for v in HTML_PAGES.values() for _, p, _ in v})}
-model = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+# links in the SAE text point at claude.ai copies; point them at the same documents on GitHub
+TO_GITHUB = {
+    ONLINE['sae']: 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf',
+    ONLINE['changes']: 'Semantic Ecosystem/SAE_architecture_change_list.md',
+    ONLINE['deck']: 'Semantic Ecosystem/Semantic architecture ecosystem.pptx',
+    ONLINE['rea']: 'KE Requirements/Requirements Engineering Architecture v1.1.pdf',
+    ONLINE['era']: 'KE Realization/Engineering Realization Architecture v2.0.pdf',
+    ONLINE['catalog']: 'Semantic Architecture/Governance SSOT/SSOT_Catalog_v1.1.pdf',
+    ONLINE['sa_explorer']: 'Semantic Architecture/Semantic Architecture Explorer.html',
+    ONLINE['sa_walk']: 'Semantic Architecture/Semantic Architecture Walkthrough.html',
+    'https://claude.ai/artifact/2YkytWQznzakLdsVE38rxk': 'Semantic Ecosystem/SAE Dashboard.html',
+}
+model = json.dumps(data, ensure_ascii=False)
+for url, path in TO_GITHUB.items():
+    model = model.replace(url, href(path))
+left = re.findall(r'https://claude\.ai/artifact/\w+', model)
+if left:
+    print('warning: claude.ai links with no GitHub file:', sorted(set(left)))
+model = model.replace('</', '<\\/')
 m = re.search(r'Version (\d+\.\d+)', sae['title'])
 version = m.group(1) if m else '?'
 

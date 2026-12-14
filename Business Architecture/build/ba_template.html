@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Architecture</title>
+<meta name="claude:search" content="The Business Architecture: strategy, the portfolio of portfolios and the business model of a PEO, connected as one causal graph on the SKL. A left-hand navigator opens each section of the Business Architecture document and ten interactive views: metamodel, strategy map, service offerings, operational services, metrics model, multi-dimensional portfolio, activities and dependencies, decision network, change impact simulator and SKL binding. Built from the document and versioned with it.">
+<script>try{var t=localStorage.getItem('ba-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+/* ---- KE Workbench design tokens (KE Workbench/assets/ke-theme.css) ---- */
+__KETHEME__
+/* ---- content styles shared with the Semantic Architecture Explorer (sa_style.css) ---- */
+__CSS__
+/* ---- map the Explorer's variables onto the KE Workbench tokens ---- */
+:root[data-theme]{--bg:var(--ke-bg);--surface:var(--ke-surface);--ink:var(--ke-ink);--ink2:var(--ke-ink2);--muted:var(--ke-muted);
+  --line:var(--ke-line);--soft:var(--ke-band);--accent:var(--ke-accent);--accent-ink:var(--ke-accent-ink);
+  --font:var(--ke-sans);--mono:var(--ke-mono);
+  --m1:#2a6fdb;--m2:#0f8a7a;--m3:#b97708;--m4:#6a4bc4;--m5:#2f8a3e;--track:#e3e7ec;--good:var(--ke-ok);--warn:var(--ke-warn);--crit:var(--ke-bad)}
+:root[data-theme="dark"]{--blue:#6fa3f5;--blue-bg:#16243d;--teal:#3cc4b0;--teal-bg:#10302c;--amber:#e5ad3a;--amber-bg:#33290f;
+  --purple:#a58ff0;--purple-bg:#261f42;--red:#ef7777;--red-bg:#3a1a1a;--green:#5cc66d;--green-bg:#142d19;
+  --coral:#ef8f62;--coral-bg:#3a2216;--gray:#98a3b0;--gray-bg:#222830;
+  --m1:#4a86e8;--m2:#1ea592;--m3:#c98c1e;--m4:#8468d8;--m5:#3fa252;--track:#2b3541}
+:root[data-theme="light"]{--blue:#2a6fdb;--blue-bg:#e6effc;--teal:#0f8a7a;--teal-bg:#e2f5f2;--amber:#b97708;--amber-bg:#fdf1d8;
+  --purple:#6a4bc4;--purple-bg:#eee9fb;--red:#c93c3c;--red-bg:#fbe7e7;--green:#2f8a3e;--green-bg:#e5f4e7;
+  --coral:#c75a2c;--coral-bg:#fbebe3;--gray:#5b6572;--gray-bg:#eceff3}
+html,body{height:100%}
+body{font-size:14.5px;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* ---- KE Workbench shell ---- */
+.wb{display:grid;grid-template-columns:var(--sb-w,288px) minmax(0,1fr);height:100vh;height:100dvh}
+.wb.collapsed{--sb-w:56px}
+.wb-sb{position:relative;background:var(--ke-surface);border-right:1px solid var(--ke-line);display:flex;flex-direction:column;min-width:0;overflow:hidden;font-size:13px;line-height:1.45}
+.wb-grip{position:absolute;top:0;right:-3px;bottom:0;width:8px;cursor:col-resize;z-index:6;touch-action:none}
+.wb-grip::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .12s}
+.wb-grip:hover::after,.wb-grip.drag::after{background:var(--ke-accent)}
+.collapsed .wb-grip{display:none}
+body.resizing{cursor:col-resize;user-select:none}
+.wb-brand{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid var(--ke-line-soft);min-height:58px}
+.wb-mark{width:28px;height:28px;border-radius:6px;background:var(--ke-ink);color:var(--ke-surface);display:grid;place-items:center;font:700 10.5px/1 var(--ke-sans);letter-spacing:.04em;flex:none}
+.wb-bt{font-weight:700;font-size:14px;letter-spacing:-.005em;white-space:nowrap}
+.wb-bs{font-size:10.5px;color:var(--ke-muted);white-space:nowrap}
+.wb-bs .draft{color:var(--ke-draft);font-weight:700;letter-spacing:.08em}
+.wb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 8px 16px}
+.wb-grp{margin-top:14px}.wb-grp:first-child{margin-top:4px}
+.wb-eye{font:700 10px/1.2 var(--ke-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ke-accent);padding:0 8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-eye span{color:var(--ke-faint);font-weight:400}
+.wb-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:6px;text-align:left;color:var(--ke-ink2);position:relative;white-space:nowrap;text-decoration:none;background:none;border:0;cursor:pointer;font:inherit;font-size:13px}
+.wb-item:hover{background:var(--ke-band);color:var(--ke-ink)}
+.wb-item.on{background:var(--ke-accent-soft);color:var(--ke-ink);font-weight:600}
+.wb-item.on::before{content:"";position:absolute;left:-8px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--ke-accent)}
+.wb-code{width:26px;height:20px;flex:none;border-radius:4px;border:1px solid var(--ke-line);display:grid;place-items:center;font:700 9.5px/1 var(--ke-mono);color:var(--ke-muted);background:var(--ke-sunk);letter-spacing:.02em}
+.wb-item.on .wb-code{border-color:var(--ke-accent);color:var(--ke-accent)}
+.wb-nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.wb-dot{width:7px;height:7px;border-radius:2px;flex:none}
+.wb-cnt{font:700 9.5px/1 var(--ke-mono);color:var(--ke-faint);flex:none}
+.wb-row{display:flex;align-items:center;gap:2px}
+.wb-row .wb-item{flex:1;min-width:0}
+.wb-ext{width:24px;height:24px;flex:none;border-radius:5px;display:grid;place-items:center;color:var(--ke-faint);text-decoration:none}
+.wb-ext:hover,.wb-ext:focus-visible{background:var(--ke-band);color:var(--ke-accent)}
+.wb-ext svg{width:13px;height:13px}
+.collapsed .wb-ext{display:none}
+.hpages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 18px}
+.hpages .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--ink);text-decoration:none}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.hbtn svg{width:12px;height:12px}
+.hbtn small{color:var(--muted);font-size:11px}
+.collapsed .wb-bx,.collapsed .wb-eye,.collapsed .wb-nm,.collapsed .wb-dot,.collapsed .wb-cnt{display:none}
+.collapsed .wb-item{justify-content:center;padding:6px 0}
+.collapsed .wb-grp{margin-top:10px;padding-top:10px;border-top:1px solid var(--ke-line-soft)}
+.collapsed .wb-grp:first-child{border-top:0;padding-top:0}
+.collapsed .wb-brand{justify-content:center;padding:14px 0 12px}
+.wb-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.wb-top{display:flex;align-items:stretch;height:44px;background:var(--ke-surface);border-bottom:1px solid var(--ke-line);flex:none;font-size:13px}
+.wb-ib{width:38px;display:grid;place-items:center;color:var(--ke-muted);flex:none;background:none;border:0;cursor:pointer}
+.wb-ib:hover{color:var(--ke-ink);background:var(--ke-band)}
+.wb-ib svg{width:16px;height:16px}
+.wb-tabs{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0}
+.wb-tabs::-webkit-scrollbar{display:none}
+.wb-tab{display:flex;align-items:center;gap:7px;padding:0 6px 0 12px;max-width:230px;min-width:0;border-right:1px solid var(--ke-line-soft);color:var(--ke-muted);position:relative;flex:none;cursor:pointer;user-select:none}
+.wb-tab:hover{color:var(--ke-ink);background:var(--ke-sunk)}
+.wb-tab.on{color:var(--ke-ink);background:var(--ke-bg)}
+.wb-tab.on::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--ke-accent)}
+.wb-tab .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.wb-tab .tc{font:700 9px/1 var(--ke-mono);color:var(--ke-faint)}
+.wb-tab.on .tc{color:var(--ke-accent)}
+.wb-tab .x{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:var(--ke-faint);font-size:14px;line-height:1;background:none;border:0;cursor:pointer}
+.wb-tab .x:hover{background:var(--ke-line-soft);color:var(--ke-ink)}
+.wb-tab.pinned{padding-right:12px}
+.wb-ctrls{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none;border-left:1px solid var(--ke-line-soft)}
+.wb-lens{display:inline-flex;height:28px;border:1px solid var(--ke-line);border-radius:14px;overflow:hidden;background:var(--ke-surface)}
+.wb-lens button{border:0;background:none;padding:0 11px;font-size:11.5px;color:var(--ke-ink2);cursor:pointer}
+.wb-lens button[aria-pressed="true"]{background:var(--ke-accent);color:var(--ke-accent-ink)}
+.wb-theme{display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--ke-line);color:var(--ke-ink2);font-size:11.5px;background:var(--ke-surface);cursor:pointer}
+.wb-theme:hover{border-color:var(--ke-accent);color:var(--ke-ink)}
+.wb-theme svg{width:14px;height:14px}
+.wb-theme .sun{display:none}[data-theme="dark"] .wb-theme .sun{display:block}[data-theme="dark"] .wb-theme .moon{display:none}
+.wb-stage{flex:1;overflow:auto;background:var(--ke-bg);min-height:0}
+main#main{max-width:1160px;margin:0 auto;padding:26px 32px 64px}
+.wb-scrim{position:fixed;inset:0;z-index:20;display:none}
+@media (max-width:860px){
+  .wb,.wb.collapsed{grid-template-columns:minmax(0,1fr)}
+  .wb-sb{position:fixed;inset:0 auto 0 0;width:270px;z-index:25;transform:translateX(-100%);transition:transform .2s ease}
+  .wb.drawer .wb-sb{box-shadow:0 0 40px rgba(0,0,0,.25)}
+  .wb.drawer .wb-sb{transform:none}
+  .wb.drawer .wb-scrim{display:block;background:rgba(0,0,0,.25)}
+  .collapsed .wb-bx,.collapsed .wb-eye,.collapsed .wb-nm,.collapsed .wb-dot,.collapsed .wb-cnt{display:revert}
+  .wb-theme .lbl,.wb-lens .full{display:none}
+  main#main{padding:20px 16px 56px}
+}
+@media (min-width:861px){.wb-lens .short{display:none}}
+
+/* ---- dashboard panels ---- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filters input[type=text]{max-width:280px}
+button.tab{font-size:13px;padding:6px 13px}
+.st{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 9px;border-radius:99px;border:1px solid var(--line)}
+.st.Proposed{border-color:var(--amber);color:var(--amber)}.st.Open{border-color:var(--red);color:var(--red)}.st.Decided{border-color:var(--green);color:var(--green)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+ol.flow{padding-left:20px;color:var(--ink2);max-width:76ch}ol.flow li{margin-bottom:6px}
+main:focus{outline:none}
+.finding{font-size:28px;line-height:1.18;font-weight:650;max-width:32ch;margin:4px 0 10px}
+.grid{display:grid;gap:16px}
+.g5{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;min-width:0;box-shadow:var(--ke-shadow)}
+.panel h2{font-size:16px;margin:0 0 4px}.panel .note{margin:0 0 14px}
+.panel.tile{padding:14px 16px}.panel.tile .v{font-size:28px;font-weight:650;line-height:1.1;margin-top:4px}.panel.tile .v.txt{font-size:17px;line-height:1.3;margin-top:6px}.panel.tile .d{font-size:12.5px;color:var(--ink2);margin-top:4px}
+section{margin-top:22px}
+.bars .r{display:grid;grid-template-columns:130px minmax(0,1fr) 84px;align-items:center;gap:12px;padding:6px 0}
+.bars a.r{text-decoration:none;color:inherit;border-radius:6px}
+.bars a.r:hover .lab{color:var(--accent)}
+.bars .lab{font-size:14px}.bars .val{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.track{height:14px;background:var(--track);border-radius:4px;display:flex;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.dseg{display:flex;height:28px;gap:2px;border-radius:6px;overflow:hidden;margin:8px 0 10px}
+.dseg div{height:100%}
+.legend{color:var(--ink2);font-size:13px}.legend i{border:0;border-radius:2px;width:10px;height:10px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:8px 10px;border-radius:8px;max-width:340px;z-index:50;display:none;line-height:1.45}
+.mem{display:inline-flex;align-items:center;gap:8px}.mem i{width:10px;height:10px;border-radius:2px;flex:none}
+.pl{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pl.Proposed{color:var(--warn)}.pl.Open{color:var(--crit)}.pl.Decided{color:var(--good)}.pl.Blocks{color:var(--crit)}.pl.Warns{color:var(--warn)}
+.pl.Current{color:var(--good)}.pl.Previous{color:var(--ke-faint)}.pl.Companion{color:var(--accent)}.pl.Tool{color:var(--ke-kind-ont)}
+ul.open{margin:0;padding-left:18px}ul.open li{margin:4px 0;color:var(--ink2)}
+.wave{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.wave:first-child{border-top:0}.wave b{font-size:13px}.wave small{display:block;color:var(--muted);font-size:11.5px}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.chkc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}.chkc b{display:block;font-size:13px}
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mhead .wb-code{width:34px;height:26px;font-size:11px}
+.mhead .bar{width:6px;align-self:stretch;border-radius:3px}
+ul.cl{list-style:none;margin:6px 0 0;padding:0;max-width:86ch}
+ul.cl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:7px 0;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
+ul.cl li:first-child{border-top:0}
+ul.cl .bx{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--muted);margin-top:3px;display:grid;place-items:center;font-size:11px;line-height:1}
+ul.cl li.done .bx{background:var(--good);border-color:var(--good);color:var(--surface)}
+ul.cl .tag{margin-right:6px}
+.path{font-family:var(--mono);font-size:11.5px;color:var(--muted);word-break:break-all}
+.cp{border:1px solid var(--line);background:var(--surface);border-radius:6px;font-size:11.5px;padding:2px 8px;cursor:pointer;color:var(--ink2);margin-left:6px}
+.cp:hover{border-color:var(--accent)}
+.acts a{white-space:nowrap;margin-right:10px;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--ink2);background:var(--surface)}
+.chip b{color:var(--ink)}
+.banner.info{background:var(--ke-accent-soft);border-color:var(--ke-accent)}
+@media (max-width:600px){.finding{font-size:22px}.bars .r{grid-template-columns:96px minmax(0,1fr) 64px}.g2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- the Atlas views, scoped under .atlas ---- */
+__ATLAS_CSS__
+.atlas{--navy:#0B1F3A;--navy2:#12305A;--navy-soft:#1C3A63;--gold:#C8A951;--gold-hi:#E4C572;
+  --surface:var(--ke-surface);--ink:var(--ke-ink);--muted:var(--ke-muted);--hair:var(--ke-line);--ice:var(--ke-bg);--ice2:var(--ke-sunk);
+  --go:#2E7D5B;--go-bg:#E6F1EC;--rev:#B8842B;--rev-bg:#F7EEDD;--nogo:#B23A3A;--nogo-bg:#F7E7E6;--inf:#7A5AA6;--inf-bg:#EDE7F4;
+  --serif:var(--ke-sans);--sans:var(--ke-sans);--mono:var(--ke-mono);--radius:10px;font-size:13.5px;line-height:1.5;color:var(--ke-ink)}
+:root[data-theme="dark"] .atlas{--navy:#1C3A63;--navy2:#A9C1E0;--navy-soft:#3B5A86;--go:#4FC283;--rev:#E2B04A;--nogo:#EE7B70;--inf:#A68CF0;
+  --go-bg:#14301F;--rev-bg:#352A10;--nogo-bg:#3A1C1A;--inf-bg:#261F42}
+:root[data-theme="dark"] .atlas .canvas,:root[data-theme="dark"] .atlas #pfchart{--ink:#20344B;--muted:#5E7188;--navy:#0B1F3A;--navy2:#12305A;--hair:#D8E1EC;
+  --surface:#fff;--ice:#EDF2F8;--ice2:#F6F9FC;--rev:#B8842B;--go:#2E7D5B;--nogo:#B23A3A;--inf:#7A5AA6;--rev-bg:#F7EEDD;--go-bg:#E6F1EC;--nogo-bg:#F7E7E6;--inf-bg:#EDE7F4;color:#20344B}
+:root[data-theme="dark"] .atlas #pfchart{background:#fff;border-radius:8px;padding:6px}
+.atlas section.hero{margin:0 0 16px;background:var(--ke-surface);color:var(--ke-ink);border:1px solid var(--ke-line);border-radius:10px;padding:18px 20px;box-shadow:var(--ke-shadow)}
+.atlas .hero .wrap{max-width:none;margin:0;padding:0}
+.atlas .hero .eyebrow{color:var(--ke-accent);font-family:var(--ke-mono);font-size:11px;letter-spacing:.12em}
+.atlas .hero h1{font-family:var(--ke-sans);font-size:26px;font-weight:650;color:var(--ke-ink)}
+.atlas .hero p{color:var(--ke-ink2);font-size:14.5px}
+.atlas .metric .v{color:var(--ke-ink)}.atlas .metric .l{color:var(--ke-muted)}
+.atlas .side{top:12px;max-height:calc(100vh - 80px)}
+.atlas h3{font-size:16px}
+.atlas .card{border-radius:10px;box-shadow:var(--ke-shadow)}
+.atlas .note-ill{font-size:12px;color:var(--ke-muted);margin:18px 0 0;max-width:96ch}
+.mfig{background:var(--ke-surface)}.mfig figcaption{color:var(--ke-muted)}
+.relc{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px 18px;margin:0 0 14px;box-shadow:var(--ke-shadow)}
+.relc h3{font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.relc h3 small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.relc p{color:var(--ink2);margin:8px 0 0;max-width:88ch}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.secs a{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.secs a:hover{border-color:var(--accent)}
+.secs a b{display:block;font-size:13.5px}.secs a span.s{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.wb-view{font:700 8.5px/1 var(--ke-mono);letter-spacing:.06em;color:var(--ke-accent);border:1px solid var(--ke-accent-soft);background:var(--ke-accent-soft);border-radius:3px;padding:2px 4px;flex:none}
+.collapsed .wb-view{display:none}
+.atlas{min-width:0}.atlas .split>*,.atlas .grid2>*,.atlas .grid3>*,.atlas .grid5>*,.atlas .persp>*{min-width:0}
+.atlas pre.code{max-width:100%;overflow-x:auto}.atlas .canvas,.atlas .tbl-wrap,.atlas #pfchart{max-width:100%}
+.atlas .toolbar select{max-width:100%}
+.vlinks{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+</style>
+</head>
+<body data-aud="biz">
+<div class="wb" id="wb">
+  <aside class="wb-sb" aria-label="Business Architecture navigation">
+    <div class="wb-brand">
+      <div class="wb-mark" aria-hidden="true">BA</div>
+      <div class="wb-bx">
+        <div class="wb-bt">Business Architecture</div>
+        <div class="wb-bs">Version __VERSION__ · SAE member (proposed) <span class="draft" id="draftMark">DRAFT</span></div>
+      </div>
+    </div>
+    <nav class="wb-nav" id="nav"></nav>
+    <div class="wb-grip" id="grip" role="separator" aria-orientation="vertical" aria-label="Resize navigation" title="Drag to resize · double-click to reset" tabindex="0"></div>
+  </aside>
+  <div class="wb-scrim" id="scrim"></div>
+  <div class="wb-main">
+    <div class="wb-top">
+      <button class="wb-ib" id="sbToggle" title="Toggle navigation" aria-label="Toggle navigation">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      </button>
+      <div class="wb-tabs" id="tabs" role="tablist" aria-label="Open pages"></div>
+      <div class="wb-ctrls">
+        
+        <button class="wb-theme" id="themeBtn" aria-label="Toggle light / dark mode">
+          <svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"/></svg>
+          <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>
+          <span class="lbl" id="themeLbl">Light</span>
+        </button>
+      </div>
+    </div>
+    <div class="wb-stage" id="stage"><main id="main" tabindex="-1"></main></div>
+  </div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script id="model" type="application/json">__MODEL__</script>
+<script>__ATLAS_JS__</script>
+<script>
+(function(){
+"use strict";
+var D=JSON.parse(document.getElementById('model').textContent);
+var M=D.doc;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function strip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent}
+function sec(n){return M.sections.filter(function(s){return s.title.indexOf(n+'.')===0||s.title.indexOf(n+' ')===0})[0]}
+function sub(n){var top=sec(n.split('.')[0]);if(!top)return null;return top.subs.filter(function(s){return s.title.indexOf(n+' ')===0})[0]}
+function subNamed(top,name){var s=sec(top);return s?s.subs.filter(function(x){return x.title.indexOf(name)===0})[0]:null}
+function tables(x){return x?x.blocks.filter(function(b){return b.t==='table'}):[]}
+function paras(x){return x?x.blocks.filter(function(b){return b.t==='p'}):[]}
+function firstP(x){var p=paras(x)[0];return p?p.html:''}
+function addendum(){return M.sections.filter(function(x){return x.title.indexOf('Addendum A')===0})[0]}
+
+/* ---------- renderers ---------- */
+var STATUS=/^(Proposed|Open|Decided|Draft)$/;
+function tableHtml(t,opts){
+  opts=opts||{};var si=t.head.map(strip).indexOf('Status');
+  var h='<div class="tblwrap"><table class="tbl"'+(opts.id?' id="'+opts.id+'"':'')+'><thead><tr>';
+  t.head.forEach(function(c){h+='<th>'+c+'</th>'});h+='</tr></thead><tbody>';
+  t.rows.forEach(function(r,i){h+='<tr'+(si>=0?' data-st="'+esc(strip(r[si]))+'"':'')+'>';
+    r.forEach(function(c,j){var v=c;if(j===si&&STATUS.test(strip(c)))v='<span class="pl '+esc(strip(c))+'">'+c+'</span>';h+='<td>'+v+'</td>'});h+='</tr>'});
+  return h+'</tbody></table></div>';
+}
+function blockHtml(b){
+  if(b.t==='p'){var m=/^!\[([^\]]*)\]\(([^)]+)\)$/.exec(b.raw||'');
+    if(m)return '<figure class="mfig"><img src="'+esc(m[2])+'" alt="'+esc(m[1])+'" loading="lazy"><figcaption>'+esc(m[1])+'</figcaption></figure>';
+    return '<p class="prose">'+b.html+'</p>'}
+  if(b.t==='table')return tableHtml(b);
+  var tag=b.t==='ol'?'ol':'ul';
+  return '<'+tag+' class="flow">'+b.items.map(function(i){return '<li>'+i+'</li>'}).join('')+'</'+tag+'>';
+}
+function sectionHtml(x,opts){if(!x)return '';opts=opts||{};var h=opts.noTitle?'':'<h2>'+x.title+'</h2>';
+  x.blocks.forEach(function(b,i){if(opts.skipFirst&&i===0&&b.t==='p')return;h+=blockHtml(b)});return h}
+function head(eyebrow,title,lede){return '<div class="eyebrow">'+eyebrow+'</div><h1 class="page">'+title+'</h1>'+(lede?'<p class="lede">'+lede+'</p>':'')}
+function stamp(){return '<div class="mstamp">Built from <b>'+M.title+'</b>, the master document. This page is generated: change the master, then rebuild.</div>'}
+function vlinks(ids){return ids&&ids.length?'<div class="vlinks"><span class="eyebrow" style="margin:6px 4px 0 0">Interactive</span>'+ids.map(function(k){var p=pageById(k);return '<a class="hbtn" href="#'+k+'">'+esc(p.n)+' →</a>'}).join('')+'</div>':''}
+function docPage(n,g,views){return function(){var s=sec(n);var t=s.title.replace(/^\d+\. /,'');
+  return '<div class="eyebrow">'+g+' · section '+n+'</div><h1 class="page">'+esc(t)+'</h1>'+(firstP(s)?'<p class="lede">'+firstP(s)+'</p>':'')+vlinks(views)+stamp()+
+    sectionHtml(s,{noTitle:true,skipFirst:true})+s.subs.map(function(x){return sectionHtml(x)}).join('')}}
+var NOTE='Mission wording, goals, FY26 objectives, KPI baselines, OKR groupings, systems, service-level figures and PD-series decisions are the Atlas demo\'s illustrative content, to be replaced with governed values (decision B6). Causal weights marked estimated are uncalibrated.';
+function atlasPage(k,docN){return function(){return '<div class="atlas"><div id="hero"></div><div id="view"></div><p class="note-ill">'+NOTE+(docN?' Described in section '+docN+' of the document.':'')+'</p></div>'}}
+
+/* ---------- pages ---------- */
+var PAGES=[
+ {id:'home',g:'Overview',n:'Business Architecture at a glance',c:'HM',r:pHome,pin:true},
+ {id:'d3',g:'Overview',n:'Purpose and scope',c:'03',r:docPage('3','Overview')},
+ {id:'d4',g:'Overview',n:'Metamodel',c:'04',r:docPage('4','Overview',['overview'])},
+ {id:'overview',g:'Overview',n:'Metamodel explorer',c:'MM',r:atlasPage('overview','4'),atlas:1},
+ {id:'d5',g:'Strategy',n:'Strategy',c:'05',r:docPage('5','Strategy',['strategy'])},
+ {id:'strategy',g:'Strategy',n:'Strategy map',c:'SM',r:atlasPage('strategy','5'),atlas:1},
+ {id:'d6',g:'Execution',n:'Portfolio of portfolios',c:'06',r:docPage('6','Execution',['portfolio','activities'])},
+ {id:'portfolio',g:'Execution',n:'Multi-dimensional portfolio',c:'PF',r:atlasPage('portfolio','6'),atlas:1},
+ {id:'activities',g:'Execution',n:'Activities and dependencies',c:'AC',r:atlasPage('activities','6.4'),atlas:1},
+ {id:'d7',g:'Operations',n:'Service offerings and operations',c:'07',r:docPage('7','Operations',['offerings','operations'])},
+ {id:'offerings',g:'Operations',n:'Service offerings',c:'SO',r:atlasPage('offerings','7.1'),atlas:1},
+ {id:'operations',g:'Operations',n:'Operational services',c:'OS',r:atlasPage('operations','7.2'),atlas:1},
+ {id:'d8',g:'Measurement',n:'Three measurement lanes',c:'08',r:docPage('8','Measurement',['metrics'])},
+ {id:'metrics',g:'Measurement',n:'Metrics model',c:'MX',r:atlasPage('metrics','8'),atlas:1},
+ {id:'d9',g:'Decisions and change',n:'Decisions, risks and the cycle',c:'09',r:docPage('9','Decisions and change',['decisions'])},
+ {id:'decisions',g:'Decisions and change',n:'Decision network',c:'DN',r:atlasPage('decisions','9.1'),atlas:1},
+ {id:'d10',g:'Decisions and change',n:'Change impact simulation',c:'10',r:docPage('10','Decisions and change',['simulate'])},
+ {id:'simulate',g:'Decisions and change',n:'Impact simulator',c:'SI',r:atlasPage('simulate','10'),atlas:1},
+ {id:'d11',g:'Architecture',n:'Touchpoints with the SAE members',c:'11',r:docPage('11','Architecture')},
+ {id:'d12',g:'Architecture',n:'Place in the SAE',c:'12',r:docPage('12','Architecture')},
+ {id:'d13',g:'Architecture',n:'SKL binding',c:'13',r:docPage('13','Architecture',['skl'])},
+ {id:'skl',g:'Architecture',n:'SKL binding explorer',c:'SK',r:atlasPage('skl','13'),atlas:1},
+ {id:'d14',g:'Roadmap and decisions',n:'Roadmap, decisions and risks',c:'14',r:docPage('14','Roadmap and decisions')},
+ {id:'register',g:'Roadmap and decisions',n:'Decision register',c:'DR',r:pRegister},
+ {id:'versioning',g:'Versioning',n:'Document control and versioning',c:'VR',r:pVersioning},
+ {id:'history',g:'Versioning',n:'Version history',c:'VH',r:pHistory},
+ {id:'library',g:'Reference docs',n:'Document library',c:'RD',r:pLibrary},
+ {id:'d16',g:'Reference docs',n:'Sources and related documents',c:'16',r:docPage('16','Reference docs')},
+ {id:'glossary',g:'Reference docs',n:'Glossary',c:'GL',r:pGlossary},
+ {id:'d15',g:'Reference docs',n:'Maintenance guide',c:'15',r:docPage('15','Reference docs')},
+ {id:'releases',g:'Release notes',n:'Releases',c:'RN',r:pReleases}
+];
+function pageById(id){return PAGES.filter(function(p){return p.id===id})[0]}
+
+function decisions(){var t=tables(sub('14.2'))[0];return t?t.raw.map(function(r,i){return {id:r[0],text:t.rows[i][1],status:r[2],note:t.rows[i][3]}}):[]}
+function docStatus(){var r=(tables(sec('1'))[0]||{raw:[]}).raw.filter(function(x){return x[0]==='Status'})[0];return r?r[1].split('.')[0]:''}
+
+function pHome(){
+  var A=window.ATLAS,by=A.byType,dec=decisions(),cnt=function(s){return dec.filter(function(d){return d.status===s}).length};
+  var sl=by('serviceline'),below=sl.filter(function(s){return s.sle<s.sleTarget}).length;
+  var dep=A.EDGES.filter(function(e){return e.r==='precedes'}).length;
+  var h='<div class="eyebrow">Business Architecture · version '+esc(M.title.replace(/.*Version /,''))+' · '+esc(docStatus())+'</div>';
+  h+='<h1 class="finding">One graph connects '+by('mission').length+' mission to '+by('project').length+' projects in '+by('portfolio').length+' portfolios and the '+sl.length+' service lines they change.</h1>';
+  h+='<p class="sub">'+A.DATA.N.length+' governed resources and '+A.EDGES.length+' typed relations from the PEO Business Architecture Atlas, organized by the Business Architecture document. '+cnt('Proposed')+' of its '+dec.length+' decisions are proposed and '+cnt('Open')+' open; B1 and B2 settle first.</p>';
+  h+='<div class="banner">'+NOTE+'</div>';
+  h+='<div class="grid g5" style="margin-top:6px">'+
+    btile('Strategy',by('goal').length+' goals',by('objective').length+' FY26 objectives, '+by('kpi').length+' strategic KPIs, '+by('capability').length+' capabilities')+
+    btile('Execution',by('project').length+' projects',by('portfolio').length+' portfolios under 1, '+dep+' dependencies')+
+    btile('Operations',sl.length+' service lines',below+' below their SLE; '+by('service').length+' services in '+by('subdomain').length+' contexts')+
+    btile('Measurement',by('kpi').length+' KPIs',by('okr').length+' OKRs, '+by('indicator').length+' value indicators')+
+    btile('Decisions',dec.length+' (B1 to B'+dec.length+')',cnt('Proposed')+' proposed, '+cnt('Open')+' open, '+cnt('Decided')+' decided')+'</div>';
+  var img=null;(sec('4').subs[0]||{blocks:[]}).blocks.concat(sec('4').blocks).forEach(function(b){if(!img&&b.t==='p'&&/^!\[/.test(b.raw||''))img=b});
+  M.sections.forEach(function(s){s.subs.forEach(function(x){x.blocks.forEach(function(b){if(!img&&b.t==='p'&&/^!\[/.test(b.raw||''))img=b})})});
+  h+='<h2>The metamodel</h2>'+(img?blockHtml(img):'');
+  h+='<h2>Sections</h2><div class="secs">'+PAGES.filter(function(p){return p.id!=='home'}).map(function(p){
+    var n=/^d(\d+)$/.exec(p.id),s=n?sec(n[1]):null,line=s?strip(firstP(s)).split('. ')[0]:(p.atlas?'Interactive view over the Atlas graph':'');
+    return '<a href="#'+p.id+'"><span class="wb-code">'+p.c+'</span><span><b>'+esc(p.n)+'</b><span class="s">'+esc(line.length>110?line.slice(0,108)+'…':line)+'</span></span></a>'}).join('')+'</div>';
+  return h;
+}
+function btile(k,v,d){return '<div class="panel tile"><div class="k">'+k+'</div><div class="v txt">'+v+'</div><div class="d">'+d+'</div></div>'}
+function pRegister(){
+  var d=decisions(),t=tables(sub('14.2'))[0];
+  var h=head('Roadmap and decisions','Decision register',firstP(sub('14.2'))||'Every decision the Business Architecture depends on, with its status.')+stamp();
+  h+='<div class="filters"><button class="tab" data-df="" aria-pressed="true">All ('+d.length+')</button>';
+  ['Proposed','Open','Decided'].forEach(function(x){var n=d.filter(function(y){return y.status===x}).length;h+='<button class="tab" data-df="'+x+'" aria-pressed="false">'+x+' ('+n+')</button>'});
+  h+='<input type="text" id="dq" placeholder="Search decisions" aria-label="Search decisions"></div>';
+  return h+tableHtml(t,{id:'dt'})+'<p class="note">Architecture decisions of the other members (D-series, E-series) stay in their own registers (B8); the Decision network view shows how they constrain projects.</p>'+vlinks(['decisions']);
+}
+function pVersioning(){var s=sec('1');return head('Versioning','Document control and versioning',firstP(s))+stamp()+tables(s).map(function(t){return tableHtml(t)}).join('')+sectionHtml(subNamed('1','Versioning rules'))+sectionHtml(sub('15.1'))+sectionHtml(sub('15.2'))}
+function pHistory(){var s=sec('2');return head('Versioning','Version history',firstP(s))+stamp()+tables(s).map(function(t){return tableHtml(t)}).join('')+paras(s).slice(1).map(function(p){return '<p class="prose">'+p.html+'</p>'}).join('')+'<div class="links"><a href="#releases">Release notes for each version →</a></div>'}
+function pReleases(){
+  var s=sec('2'),t=tables(s)[0];
+  var h=head('Release notes','Releases','What each version of the Business Architecture changed, newest first. Revision notes record fixes that take no new number.')+stamp();
+  paras(s).slice(1).forEach(function(p){var m=p.html.match(/^((?:Revision note)[^.(]*(?:\([^)]*\))?)\.?\s*/);
+    h+='<div class="relc"><h3>'+(m?esc(m[1]):'Revision note')+'</h3><p>'+(m?p.html.slice(m[0].length):p.html)+'</p></div>'});
+  t.raw.forEach(function(r,i){h+='<div class="relc"><h3>Version '+esc(r[0])+' <small>'+esc(r[1])+' · '+esc(r[2])+'</small></h3><p>'+t.rows[i][3]+'</p><p class="note">Sources: '+t.rows[i][4]+'</p></div>'});
+  return h;
+}
+function pLibrary(){
+  var h=head('Reference docs','Document library','The current issue of the Business Architecture, this page, the sources it is built from and the related documents.');
+  h+='<div class="banner info">Every link opens the file in the <a href="'+D.repo+'" target="_blank" rel="noopener">Knowledge-Engineering repository on GitHub</a>. HTML pages open on its published site, <a href="'+D.pages+'" target="_blank" rel="noopener">'+D.pages.replace(/^https:\/\/|\/$/g,'')+'</a>; documents open in the repository.</div>';
+  h+='<div class="filters"><button class="tab" data-rk="" aria-pressed="true">Any kind</button>'+['Current','Superseded','Companion','Source','Related'].map(function(k){return '<button class="tab" data-rk="'+k+'" aria-pressed="false">'+k+'</button>'}).join('')+'<input type="text" id="rq" placeholder="Search documents" aria-label="Search documents"></div>';
+  h+='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr><th>Document</th><th>Kind</th><th>GitHub</th></tr></thead><tbody>'+D.refs.map(function(r){var pg=r.href.indexOf(D.pages)===0;
+    return '<tr data-k="'+r.kind+'"><td>'+esc(r.title)+'<div class="path">'+esc(r.path)+'</div></td><td><span class="pl '+(r.kind==='Source'?'Tool':r.kind==='Related'?'Previous':r.kind)+'">'+r.kind+'</span></td><td class="acts"><a href="'+r.href+'" target="_blank" rel="noopener">'+(pg?'Open page':'Open on GitHub')+'</a></td></tr>'}).join('')+'</tbody></table></div>';
+  return h;
+}
+function pGlossary(){var s=addendum();return head('Reference docs','Glossary','')+stamp()+'<div class="filters"><input type="text" id="gq" placeholder="Search terms" aria-label="Search terms"></div>'+tables(s).map(function(t){return tableHtml(t,{id:'gt'})}).join('')}
+
+/* ---------- shell: navigator and tabs ---------- */
+var TABS_KEY='ba-tabs',tabs=['home'];
+try{var st=JSON.parse(localStorage.getItem(TABS_KEY)||'null');if(Array.isArray(st))tabs=st.filter(function(id){return pageById(id)})}catch(e){}
+if(tabs.indexOf('home')<0)tabs.unshift('home');
+function saveTabs(){try{localStorage.setItem(TABS_KEY,JSON.stringify(tabs))}catch(e){}}
+function nav(cur){
+  var h='',g='',counts={};PAGES.forEach(function(p){counts[p.g]=(counts[p.g]||0)+1});
+  PAGES.forEach(function(p){
+    if(p.g!==g){if(g)h+='</div>';g=p.g;h+='<div class="wb-grp"><div class="wb-eye">'+g+' <span>· '+counts[g]+'</span></div>'}
+    h+='<a class="wb-item'+(p.id===cur?' on':'')+'" href="#'+p.id+'" title="'+esc(p.n)+'"'+(p.id===cur?' aria-current="page"':'')+'><span class="wb-code">'+p.c+'</span><span class="wb-nm">'+esc(p.n)+'</span>'+(p.atlas?'<span class="wb-view" title="Interactive view">VIEW</span>':'')+'</a>';
+  });
+  $('#nav').innerHTML=h+'</div>';
+}
+function renderTabs(cur){
+  $('#tabs').innerHTML=tabs.map(function(id){var p=pageById(id);var pin=p.pin;
+    return '<div class="wb-tab'+(id===cur?' on':'')+(pin?' pinned':'')+'" role="tab" aria-selected="'+(id===cur)+'" data-tab="'+id+'" tabindex="0" title="'+esc(p.n)+'"><span class="tc">'+p.c+'</span><span class="tt">'+esc(p.n)+'</span>'+(pin?'':'<button class="x" data-close="'+id+'" aria-label="Close '+esc(p.n)+'">×</button>')+'</div>'}).join('');
+  var on=document.querySelector('.wb-tab.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+$('#tabs').addEventListener('click',function(e){
+  var x=e.target.closest('[data-close]');
+  if(x){e.stopPropagation();var id=x.getAttribute('data-close'),i=tabs.indexOf(id);tabs.splice(i,1);saveTabs();
+    if(currentId()===id)location.hash='#'+tabs[Math.max(0,i-1)];else renderTabs(currentId());return}
+  var t=e.target.closest('[data-tab]');if(t)location.hash='#'+t.getAttribute('data-tab');
+});
+$('#tabs').addEventListener('keydown',function(e){var t=e.target.closest('[data-tab]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='#'+t.getAttribute('data-tab')}});
+function currentId(){var id=(location.hash||'#home').slice(1);return pageById(id)?id:'home'}
+function go(){
+  var id=currentId(),i=PAGES.findIndex(function(p){return p.id===id}),p=PAGES[i];
+  if(tabs.indexOf(id)<0){tabs.push(id);while(tabs.length>9)tabs.splice(1,1);saveTabs()}
+  var h;try{h=p.r()}catch(err){h=head('Error','This page could not be built','The master document may have changed shape: '+esc(err.message))}
+  var prev=PAGES[i-1],next=PAGES[i+1];
+  var tail='<div class="pager">'+(prev?'<a href="#'+prev.id+'"><small>Previous · '+prev.g+'</small>'+esc(prev.n)+'</a>':'<span></span>')+(next?'<a href="#'+next.id+'"><small>Next · '+next.g+'</small>'+esc(next.n)+'</a>':'<span></span>')+'</div>'+
+    '<p class="foot">Business Architecture page, generated from '+M.title+' and the PEO Business Architecture Atlas graph. It states nothing those sources do not: change them, then rebuild.</p>';
+  $('#main').innerHTML=h+tail;
+  if(p.atlas){try{window.ATLAS.render(id)}catch(err){document.getElementById('view').innerHTML='<p class="banner">This view could not be drawn: '+esc(err.message)+'</p>'}}
+  nav(id);renderTabs(id);
+  document.title=p.n+' · Business Architecture';
+  $('#stage').scrollTop=0;$('#main').focus({preventScroll:true});
+  $('#wb').classList.remove('drawer');
+  wire();
+}
+function wire(){
+  var dq=$('#dq');
+  function fd(){var on=document.querySelector('[data-df][aria-pressed="true"]');var st=on?on.getAttribute('data-df'):'';var q=(dq&&dq.value||'').toLowerCase();
+    document.querySelectorAll('#dt tbody tr').forEach(function(r){var ok=(!st||r.getAttribute('data-st')===st)&&(!q||r.textContent.toLowerCase().indexOf(q)>=0);r.style.display=ok?'':'none'})}
+  document.querySelectorAll('[data-df]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-df]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});fd()})});
+  if(dq)dq.addEventListener('input',fd);
+  var gq=$('#gq');if(gq)gq.addEventListener('input',function(){var q=gq.value.toLowerCase();document.querySelectorAll('#gt tbody tr').forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>=0?'':'none'})});
+  var rq=$('#rq');
+  function fr(){var k=document.querySelector('[data-rk][aria-pressed="true"]');k=k?k.getAttribute('data-rk'):'';var q=(rq&&rq.value||'').toLowerCase();
+    document.querySelectorAll('#rt tbody tr').forEach(function(r){var ok=(!k||r.getAttribute('data-k')===k)&&(!q||r.textContent.toLowerCase().indexOf(q)>=0);r.style.display=ok?'':'none'})}
+  document.querySelectorAll('[data-rk]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-rk]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});fr()})});
+  if(rq)rq.addEventListener('input',fr);
+}
+
+/* ---------- theme, sidebar ---------- */
+function themeLabel(){$('#themeLbl').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'Dark':'Light'}
+$('#themeBtn').addEventListener('click',function(){var r=document.documentElement;var nt=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',nt);themeLabel();try{localStorage.setItem('ba-theme',nt)}catch(e){}});
+var wb=$('#wb');
+$('#sbToggle').addEventListener('click',function(){
+  if(matchMedia('(max-width:860px)').matches){wb.classList.toggle('drawer');return}
+  wb.classList.toggle('collapsed');try{localStorage.setItem('ba-sb-collapsed',wb.classList.contains('collapsed')?'1':'0')}catch(e){}
+});
+$('#scrim').addEventListener('click',function(){wb.classList.remove('drawer')});
+(function(){var g=$('#grip'),drag=false;
+  function setW(w){w=Math.max(200,Math.min(420,w));wb.style.setProperty('--sb-w',w+'px');try{localStorage.setItem('ba-sb-w',w)}catch(e){}}
+  g.addEventListener('pointerdown',function(e){drag=true;g.classList.add('drag');document.body.classList.add('resizing');g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',function(e){if(drag)setW(e.clientX)});
+  g.addEventListener('pointerup',function(){drag=false;g.classList.remove('drag');document.body.classList.remove('resizing')});
+  g.addEventListener('dblclick',function(){wb.style.removeProperty('--sb-w');try{localStorage.removeItem('ba-sb-w')}catch(e){}});
+  g.addEventListener('keydown',function(e){var cur=$('.wb-sb').getBoundingClientRect().width;if(e.key==='ArrowLeft')setW(cur-16);if(e.key==='ArrowRight')setW(cur+16)});
+  try{var w=localStorage.getItem('ba-sb-w');if(w)wb.style.setProperty('--sb-w',w+'px');if(localStorage.getItem('ba-sb-collapsed')==='1')wb.classList.add('collapsed')}catch(e){}
+})();
+themeLabel();
+if(!/^Draft/i.test(docStatus()))$('#draftMark').style.display='none';
+window.addEventListener('hashchange',go);
+go();
+})();
+</script>
+</body>
+</html>

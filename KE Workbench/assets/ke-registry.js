@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.9.1',
+  version: '4.10.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -52,7 +52,7 @@ window.KE_REGISTRY = {
       blurb: 'The governed rules, constraints, calculations and decision questions that processes and policies depend on. Every tool here reads and stores its data only in GraphDB.',
       tools: [
         { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'SSOT Rules & Standards Map', live: true,
-          desc: 'How rules, standards and logic connect across the SSOT — families, keel and north-star alignment, and what is new.',
+          desc: 'How rules, standards and logic connect across the SSOT — families, keel and north-star alignment, what is new, and how each is classified in the SKL.',
           functions: ['Impact visualization'], std: ['3.5'] },
         { id: 'ssot-editor', code: 'SE', file: 'tools/ssot-editor.html', title: 'SSOT Editor', live: true,
           desc: 'Edit rules, constraints and logic with change records, impact analysis and generated policy stubs.',
@@ -64,7 +64,7 @@ window.KE_REGISTRY = {
           desc: 'Baseline of the decision and competency questions the knowledge must answer, with obligations, permissions and prohibitions.',
           functions: ['Governance workflow'], std: ['A.4'] },
         { id: 'compliance-map', code: 'CM', file: 'tools/compliance-map.html', title: 'Standards & Compliance Map', live: true, isNew: true,
-          desc: 'Policies, regulations, standards, rules, constraints, calculations and logic in one graph: applicability check with a logic-gate trace, live calculations read from the SSOT, and in-page SHACL validation.',
+          desc: 'Policies, regulations, standards, rules, constraints, calculations and logic in one graph, each found through its relations to governed SKL concepts: applicability check with a logic-gate trace, live calculations read from the SSOT, and in-page SHACL validation.',
           functions: ['Impact visualization', 'Governance workflow'], std: ['3.5'] },
         { id: 'compliance-map-guide', code: 'CG', file: 'tools/compliance-map-guide.html', title: 'Standards & Compliance Guide', live: true, isNew: true,
           desc: 'Role-based guide to the compliance map for executives, legal, compliance, risk and technical leaders.',

@@ -2,6 +2,22 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.10.0', date: '2026-12-15', title: 'Governed artifacts identified by relations to SKL concepts',
+    groups: [
+      { kind: 'new', items: [
+        'Policies, standards, guidelines, rules, constraints, logic, calculations and measures are now identified in the SKL by their relations to governed concepts, never by an attribute value or an rdf:type: ccl:hasArtifactKind (what it is), ccl:hasDeonticModality (obligation, prohibition, permission), ccl:hasRuleForm (threshold, timing, derivation, guardrail, kind of calculation) and ccl:aboutSubject (rule domain). The relations live in the graph https://www.insperity.com/resource/governance-artifact/.',
+        'Measures are built from calculations: every published calculation publishes a measure (MSR-nnn) related to it by ccl:calculatedBy, and to the metric rules that define how it counts by ccl:definedBy. 35 measures today.',
+        'Four governed assets, loaded once by python3 ingest/classify_governance.py: the core classification ontology (ontology/core-classification/), the rule domain taxonomy (taxonomy/rule-domain/, 23 domains and 166 sub-categories), the SSOT classification mapping (mapping/ssot-classification/: which stored value stands for which concept) and SHACL shapes (shapes/governance-artifact/).',
+        'assets/ke-classify.ru rebuilds the instance graph from the SSOT store and the mapping alone; the workbench runs it after every SSOT Editor save, and peo_ssot_load.py, ssot_tools_load.py and classify_governance.py run it after they load. A new stored value is classified by adding a mapping, never by changing code.'
+      ] },
+      { kind: 'changed', items: [
+        'Standards & Compliance Map: policies, business rules, calculations, logic rules, laws and standards are selected through their SKL classification (hasArtifactKind closed over skos:broader) instead of their rdf:type. The map shows the same 388 nodes and 1,076 links; the source line reports how many were found through the SKL, and says how to fix it when the classification is missing.',
+        'SSOT Rules & Standards Map: every rule, constraint and calculation shows an In the SKL row with its kind, norm, form, subject and measure links, and each register has an SKL concept filter (a concept or anything narrower, e.g. Obligation, Payroll & Tax, Threshold rule). Which view an ID opens in comes from its SKL kind, no longer from its ID prefix.',
+        'SSOT Editor: saving the register rebuilds the SKL classification and reports it in the banner.'
+      ] }
+    ]
+  },
+  {
     version: '4.9.1', date: '2026-12-06', title: 'Semantic Architecture v7.1: phased adoption roadmap with IT',
     groups: [
       { kind: 'changed', items: [

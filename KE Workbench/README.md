@@ -18,7 +18,7 @@ Always open the workbench through `http://localhost:3000/`, never by double-clic
 
 The Overview shows the workbench release (currently **4.9.0**); click it, or open *Reference › Release Notes*, for the change log. To record a release, add an entry at the top of `assets/ke-releases.js` and bump `version` in `assets/ke-registry.js`.
 
-Without GraphDB, the static tools still work: dashboards, personas, HSGA, and Standards Conformance in Turtle-file mode. The Rules & logic tools (SSOT Rules & Standards Map, SSOT Editor, Rules, Constraints & Logic, Decision Question Baseline, Standards & Compliance Map) read and store only in GraphDB; load them with `python3 ingest/ssot_tools_load.py` and `python3 ingest/peo_ssot_load.py`. The pill in the top bar shows the connection.
+Without GraphDB, the static tools still work: dashboards, personas, HSGA, and Standards Conformance in Turtle-file mode. The Rules & logic tools (SSOT Rules & Standards Map, SSOT Editor, Rules, Constraints & Logic, Decision Question Baseline, Standards & Compliance Map) read and store only in GraphDB; load them with `python3 ingest/ssot_tools_load.py` and `python3 ingest/peo_ssot_load.py`. Then run `python3 ingest/classify_governance.py` once, so every policy, standard, rule, constraint, calculation and measure is classified in the SKL (see *Governed artifacts in the SKL* below). The pill in the top bar shows the connection.
 
 ## Layout
 
@@ -37,6 +37,9 @@ Without GraphDB, the static tools still work: dashboards, personas, HSGA, and St
 | `assets/ke-sparql.js` | SPARQL helpers shared by the Model Editors (all calls go through the proxy) |
 | `assets/ke-turtle.js`, `ke-rules.js`, `ke-sample.js` | Turtle parser, conformance rules, sample file |
 | `docs/` | The standards guide (PDF) |
+| `assets/ke-classify.ru`, `assets/ke-classify.js` | Builds and reads the governed-artifact classification in the SKL (see *Governed artifacts in the SKL*) |
+| `data/governance-classification/` | The four governed classification assets: ontology, rule domain taxonomy, mapping, SHACL shapes |
+| `ingest/classify_governance.py` | Loads those assets, rebuilds the classification and verifies it |
 | `legacy/` | Superseded versions kept for reference (`operational_dashboard.html`, `model-metadata.html`) |
 
 ## What changed in your tools
@@ -344,3 +347,36 @@ The architecture document is the master (Semantic Architecture v7.1, titled HSGA
 - **Semantic Architecture Walkthrough** (guided overview) and **Semantic Architecture Explorer** (engineering reference), authored in `../Semantic Architecture/` as `Semantic Architecture Walkthrough.html` and `Semantic Architecture Explorer.html`.
 
 To change any of them, change the master first, then run the scripts in `../Semantic Architecture/build/` (see its CHANGELOG-v7.1.md): `build71.py` for the master, `build_html.py` for the master page, `build_walkthrough.py` and `build_explorer.py` for the two pages. Then run `python3 ingest/hsga_sync.py`: it publishes the Walkthrough and Explorer to `tools/hsga-walkthrough.html` and `tools/hsga-explorer.html` with the workbench bridge and keeps the copy it replaces in `legacy/hsga/<name>-<date>.html`. The earlier `tools/hsga-overview.html` is hidden but kept.
+
+## Governed artifacts in the SKL (4.10.0)
+
+**Design rule.** A policy, standard, guideline, rule, constraint, logic, calculation or measure is identified by its **relations to governed SKL concepts**, never by an attribute value (such as `Rule_Type`) or an `rdf:type`. Re-labelling or re-structuring a concept never means editing instances, and one query works across the SSOT, `peo-es` and anything added later.
+
+| Relation | Points at | Example |
+|---|---|---|
+| `ccl:hasArtifactKind` | core policy, rules, requirements, logic and measure taxonomies | `rul:business-rule`, `req:constraint`, `msr:calculation`, `msr:derived-measure`, `pol:organizational-policy`, `pol:international-standard`, `pol:guideline` |
+| `ccl:hasDeonticModality` | core policy taxonomy, Norm branch | `pol:obligation`, `pol:prohibition`, `pol:permission` |
+| `ccl:hasRuleForm` | core rules and core measure taxonomies | `rul:threshold-rule`, `rul:timing-rule`, `rul:guardrail-rule`, `msr:ratio-calculation` |
+| `ccl:aboutSubject` | rule domain taxonomy (`taxonomy/rule-domain/`) | `rd:payroll-and-tax--wage-and-hour` (its domain is reachable by `skos:broader`) |
+| `ccl:calculatedBy`, `ccl:calculates`, `ccl:definedBy` | other artifacts | MSR-048 *Client retention* is calculated by CALC-048 and defined by MET-001 to MET-005 |
+| `ccl:relatedArtifact` | other artifacts | from the SSOT `Related_Rules` field |
+| `ccl:recordedIn` | the SSOT store record | the full text (logic, trigger, precedence, notes) stays in the store |
+
+All of these are sub-properties of `ccl:classifiedBy`. Find everything that is a kind of standard with `?x ccl:hasArtifactKind/skos:broader* pol:standard`.
+
+**Graphs** (all additive; no SSOT store graph, `peo-es` graph or core graph is changed):
+
+| Graph | What | Built by |
+|---|---|---|
+| `https://www.insperity.com/ontology/core-classification/` | the relations above and the mapping vocabulary | `data/governance-classification/` |
+| `https://www.insperity.com/taxonomy/rule-domain/` | 23 domains, 166 sub-categories (Draft 0.1.0) | `data/governance-classification/` |
+| `https://www.insperity.com/mapping/ssot-classification/` | which store graph supplies artifacts; which stored value stands for which concept | `data/governance-classification/` |
+| `https://www.insperity.com/shapes/governance-artifact/` | SHACL: every artifact has a kind; every classification is a SKOS concept; every measure is built from a calculation (Violations); subject and form (Warnings) | `data/governance-classification/` |
+| `https://www.insperity.com/resource/governance-artifact/` | the governed artifacts and their relations | `assets/ke-classify.ru` — never edit by hand |
+
+**How it stays current.** `assets/ke-classify.ru` is one generic SPARQL Update that reads only the mapping. The workbench runs it after every SSOT Editor save (`assets/ke-ssot-store.js` → `KeClassify.refresh()`); `ingest/peo_ssot_load.py` and `ingest/ssot_tools_load.py` run it after they load; `python3 ingest/classify_governance.py` runs it and verifies the result. When a new value appears in the SSOT (a new domain, rule type or category), the verifier warns; add the concept and a `ccl:ValueMapping` to the mapping file and reload it with `--replace`.
+
+**What reads it.** The Standards & Compliance Map selects policies, rules, calculations, logic, laws and standards through `hasArtifactKind` + `skos:broader*`. The SSOT Rules & Standards Map shows each item's classification (*In the SKL*), filters each register by any SKL concept, and decides which view an ID opens in from its kind.
+
+**Not yet populated** (declared, phase 2): `ccl:derivesFrom` (the regulation or standard an artifact implements) and `ccl:appliesInJurisdiction`, because the SSOT holds both as free text. Guideline is a kind ready for use; no artifact is a guideline today. `rul:guideline` in the core rules vocabulary (a rule that only warns) is a different concept from `pol:guideline` (a non-mandatory governance document).
+

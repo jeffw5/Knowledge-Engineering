@@ -244,8 +244,29 @@ const KINDS = {
     extra:r=>[['Inputs', esc(r.inputs)], ['Exclusions and treatment', esc(r.excl)], ['Unit', esc(r.unit)], ['Computed by', esc(r.by)],
       ['Published', r.pub==='Y' ? 'Yes, as <span class="mono">'+esc(metricName(r))+'</span>' : 'No, internal only'], ['Downstream consumers', esc(r.down)], ['Refresh', esc(r.refresh)]] },
 };
-const KST = {}; Object.keys(KINDS).forEach(k=>KST[k]={fnSel:new Set(), q:'', dom:'', type:'', st:'', open:null});
-const kindOfId = id => /^CON-/.test(id)?'con':/^CALC-/.test(id)?'calc':'rule';
+const KST = {}; Object.keys(KINDS).forEach(k=>KST[k]={fnSel:new Set(), q:'', dom:'', type:'', st:'', skl:'', open:null});
+// What an artifact is comes from its relation to a governed SKL concept (ccl:hasArtifactKind), not from its ID;
+// until the classification has loaded, the register list it belongs to decides.
+const ECON_IDS = new Set(ECON.map(r=>r.id)), ECALC_IDS = new Set(ECALC.map(r=>r.id));
+const kindOfId = id => { const k = window.KeClassify && KeClassify.kindOf(id); if (k==='con'||k==='calc') return k; if (k==='rule') return 'rule';
+  return ECON_IDS.has(id)?'con':ECALC_IDS.has(id)?'calc':'rule'; };
+// ---------- SKL classification (relations to governed concepts) ----------
+let sklErr = null;
+const SCHEME = c => { const m=/\/taxonomy\/([^/]+)\//.exec(c); return m?m[1]:'other'; };
+const SCHEMENAME = {'core-rules':'Rules taxonomy','core-policy':'Policy taxonomy','core-measure':'Measure taxonomy','core-requirements':'Requirements taxonomy','core-logic':'Logic taxonomy','rule-domain':'Rule domain taxonomy'};
+function sklCell(id){
+  if(!window.KeClassify) return '—';
+  if(sklErr) return `<span class="ke-skl-none">Could not read the SKL classification: ${esc(sklErr)}</span>`;
+  return KeClassify.chips(id).replace(/<span class="rid" data-r="([^"]+)"[^>]*>/g,(m,x)=>ALL[x]?m:'<span class="rid" title="'+esc(x)+'">');
+}
+function fillSkl(kind){
+  const K = KINDS[kind], S = KST[kind], sel = $('v-'+K.view).querySelector('[data-k="skl"]'), c = window.KeClassify && KeClassify.cached();
+  if(!sel || !c) return;
+  const n = {}; K.list.forEach(r=>{ const x=c.byId[r.id]; if(x) x.anc.forEach(a=>n[a]=(n[a]||0)+1); });
+  const by = {}; Object.keys(n).forEach(a=>{ (by[SCHEME(a)]=by[SCHEME(a)]||[]).push(a); });
+  sel.innerHTML = '<option value="">Any SKL concept</option>' + Object.keys(by).sort().map(g=>`<optgroup label="${esc(SCHEMENAME[g]||g)}">`
+    + by[g].sort((a,b)=>(c.labels[a]||a).localeCompare(c.labels[b]||b)).map(a=>`<option value="${esc(a)}"${S.skl===a?' selected':''}>${esc(c.labels[a]||a)} (${n[a]})</option>`).join('') + '</optgroup>').join('');
+}
 const edHref = id => ED_URL + '#' + id;
 const ridLink = id => ALL[id] ? `<span class="rid ${isNew(ALL[id])?'new':''}" data-r="${id}" role="button" tabindex="0" title="${esc(ALL[id].name)}">${id}</span>` : `<span class="rid">${esc(id)}</span>`;
 function linkify(s){ return esc(s).replace(/\b([A-Z]{3,4}-\d{3})\b/g, m=>ALL[m]?ridLink(m):m); }
@@ -261,13 +282,14 @@ function regSkeleton(kind){
       <select data-k="dom" aria-label="Domain"><option value="">All domains</option>${[...new Set(L.map(r=>r.dom))].map(d=>`<option>${esc(d)}</option>`).join('')}</select>
       <select data-k="type" aria-label="Type"><option value="">All types</option>${[...new Set(L.map(r=>r.type))].sort().map(d=>`<option>${esc(d)}</option>`).join('')}</select>
       <select data-k="st" aria-label="Status"><option value="">All statuses</option>${[...new Set(L.map(r=>r.st))].map(d=>`<option>${esc(d)}</option>`).join('')}</select>
+      <select data-k="skl" aria-label="SKL concept" title="Classified in the SKL as this concept or a narrower one"><option value="">Any SKL concept</option></select>
       <a class="edbtn ghost" href="${edHref(K.newHash)}" target="_blank" rel="noopener">+ New ${K.one} in SSOT Editor</a>
     </div>
     <div class="toolbar" style="margin-top:8px"><div class="chips" data-k="fn"></div><span class="count" data-k="count"></span></div></div>
     <div class="tw" style="max-height:70vh"><table data-k="tbl"></table></div>`;
   const S = KST[kind];
   el.querySelector('[data-k="q"]').addEventListener('input', e=>{ S.q = e.target.value.toLowerCase(); renderReg(kind); });
-  ['dom','type','st'].forEach(f=>el.querySelector(`[data-k="${f}"]`).addEventListener('change', e=>{ S[f] = e.target.value; renderReg(kind); }));
+  ['dom','type','st','skl'].forEach(f=>el.querySelector(`[data-k="${f}"]`).addEventListener('change', e=>{ S[f] = e.target.value; renderReg(kind); }));
 }
 function renderFnChipsFor(kind){
   const S = KST[kind], box = $('v-'+KINDS[kind].view).querySelector('[data-k="fn"]');
@@ -277,6 +299,7 @@ function renderFnChipsFor(kind){
 function renderReg(kind){
   const K = KINDS[kind], S = KST[kind], el = $('v-'+K.view), Lb = K.labels;
   const rows = K.list.filter(r=> (!S.fnSel.size || [...S.fnSel].every(k=>r.fn.includes(k))) && (!S.dom || r.dom===S.dom) && (!S.type || r.type===S.type) && (!S.st || r.st===S.st)
+    && (!S.skl || (window.KeClassify && KeClassify.isA(r.id, S.skl)))
     && (!S.q || [r.id,r.name,r.dom,r.sub,r.src,r.logic,r.trig,r.use,r.form,r.inputs,r.rel].join(' ').toLowerCase().includes(S.q)));
   el.querySelector('[data-k="count"]').textContent = rows.length + ' of ' + K.list.length + ' ' + K.noun;
   const tbl = el.querySelector('[data-k="tbl"]');
@@ -294,6 +317,7 @@ function renderReg(kind){
         ${kind==='rule'?`<b>Advisor use</b><span>${linkify(r.use)}</span>`:''}${r.rel?`<b>${Lb.rel}</b><span>${String(r.rel).split(/;\s*/).filter(Boolean).map(ridLink).join('')}</span>`:''}
         ${r.notes?`<b>Notes</b><span>${linkify(r.notes)}</span>`:''}<b>${Lb.doc}</b><span>${esc(r.doc)}</span>
         <b>Implements</b><span>${stdsOf(r,kind).map(esc).join(' · ')||'—'}</span>
+        <b>In the SKL</b><span>${sklCell(r.id)}</span>
         <b>Consumed by</b><span>${consumersOf(r.id).map(esc).join(' · ')||'Through the Rule Binding Agent and Policy Decision Service when a claim or question binds to it'}</span>
       </div><div class="det-acts"><a class="edbtn" href="${edHref(r.id)}" target="_blank" rel="noopener">Edit in SSOT Editor</a><button type="button" class="edbtn ghost" data-cons="${r.id}">Show consumers</button></div></td></tr>`:''}`).join('') + '</tbody>';
   tbl.querySelectorAll('tr.rule').forEach(t=>t.addEventListener('click',ev=>{ if(ev.target.closest('a')) return; S.open = S.open===t.dataset.id ? null : t.dataset.id; renderReg(kind); }));
@@ -302,13 +326,17 @@ function renderReg(kind){
 }
 function goArt(id){
   const kind = kindOfId(id), K = KINDS[kind], S = KST[kind], el = $('v-'+K.view);
-  S.fnSel.clear(); S.dom=''; S.type=''; S.st=''; S.q=id.toLowerCase(); S.open=id;
-  el.querySelector('[data-k="q"]').value=id; ['dom','type','st'].forEach(f=>el.querySelector(`[data-k="${f}"]`).value='');
+  S.fnSel.clear(); S.dom=''; S.type=''; S.st=''; S.skl=''; S.q=id.toLowerCase(); S.open=id;
+  el.querySelector('[data-k="q"]').value=id; ['dom','type','st','skl'].forEach(f=>el.querySelector(`[data-k="${f}"]`).value='');
   renderFnChipsFor(kind); renderReg(kind); show(K.view);
 }
 const goRule = goArt;
 function bindRid(root){ root.querySelectorAll('.rid[data-r]').forEach(e=>{ const go=ev=>{ ev.stopPropagation(); goArt(e.dataset.r); }; e.addEventListener('click',go); e.addEventListener('keydown',ev=>{ if(ev.key==='Enter') go(ev); }); }); }
 Object.keys(KINDS).forEach(k=>{ regSkeleton(k); renderFnChipsFor(k); renderReg(k); });
+function loadSkl(){ if(!window.KeClassify) return;
+  KeClassify.load().then(()=>{ sklErr=null; Object.keys(KINDS).forEach(k=>{ fillSkl(k); renderReg(k); }); })
+    .catch(e=>{ sklErr=e.message; Object.keys(KINDS).forEach(k=>renderReg(k)); }); }
+loadSkl(); window.addEventListener('ke-classified', loadSkl);
 const artLink = id => ridLink(id);
 function bindArt(root){ bindRid(root); }
 
@@ -373,6 +401,7 @@ const h = (location.hash||'').slice(1); if(VIEWS.includes(h)) st = h; show(st);
 })();
 </script>
 
+<script src="../assets/ke-classify.js"></script>
 <script src="../assets/ke-ssot-store.js"></script>
 <script>KeSsot.boot({"tool":"rules-map","title":"the SSOT rules map","consts":["DATA"],"optional":[]});</script>
 </body></html>

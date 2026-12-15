@@ -77,6 +77,20 @@ def counts(base, repo, graphs):
     return have
 
 
+def reclassify(base, repo):
+    """Rebuild the governed-artifact classification in the SKL (assets/ke-classify.ru) after a load,
+    so every policy, rule, constraint, calculation and measure stays related to its governed concepts.
+    Skipped when the classification assets are not loaded yet (run ingest/classify_governance.py once)."""
+    m = 'https://www.insperity.com/mapping/ssot-classification/'
+    rows = sparql(base, repo, f"SELECT (COUNT(*) AS ?n) WHERE {{ GRAPH <{m}> {{ ?s ?p ?o }} }}")
+    if not rows or not int(rows[0]['n']['value']):
+        print("  SKL classification: not set up yet, run python3 ingest/classify_governance.py")
+        return
+    ru = os.path.join(ROOT, 'assets', 'ke-classify.ru')
+    http('POST', f"{base}/repositories/{urllib.parse.quote(repo)}/statements", open(ru, 'rb').read(), 'application/sparql-update')
+    print("  SKL classification rebuilt (assets/ke-classify.ru)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--url', default=os.environ.get('GRAPHDB_URL', 'http://localhost:7200'))
@@ -96,6 +110,8 @@ def main():
                 print(f"  loaded  ssot/{tool}/{name:28} {n:7} triples")
             if not todo:
                 print("  nothing to load: GraphDB already holds every graph (use --replace to reset them)")
+            else:
+                reclassify(a.url, a.repo)
             have = counts(a.url, a.repo, [s[2] for s in S])
         ok = True
         for tool, title in TOOLS.items():

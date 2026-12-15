@@ -78,6 +78,20 @@ def load(base, repo, text):
         print(f"  loaded  {f:26} -> <{g}>")
 
 
+def reclassify(base, repo):
+    """Rebuild the governed-artifact classification in the SKL (assets/ke-classify.ru) after a load,
+    so every policy, rule, constraint, calculation and measure stays related to its governed concepts.
+    Skipped when the classification assets are not loaded yet (run ingest/classify_governance.py once)."""
+    m = 'https://www.insperity.com/mapping/ssot-classification/'
+    rows = sparql(base, repo, f"SELECT (COUNT(*) AS ?n) WHERE {{ GRAPH <{m}> {{ ?s ?p ?o }} }}")
+    if not rows or not int(rows[0]['n']['value']):
+        print("  SKL classification: not set up yet, run python3 ingest/classify_governance.py")
+        return
+    ru = os.path.join(ROOT, 'assets', 'ke-classify.ru')
+    http('POST', f"{base}/repositories/{urllib.parse.quote(repo)}/statements", open(ru, 'rb').read(), 'application/sparql-update')
+    print("  SKL classification rebuilt (assets/ke-classify.ru)")
+
+
 def verify(base, repo, exp, skl):
     ok = True
     vals = ' '.join(f'<{g}>' for g in GRAPHS.values())
@@ -121,6 +135,7 @@ def main():
     try:
         if not a.verify_only:
             load(a.url, a.repo, text)
+            reclassify(a.url, a.repo)
         ok = verify(a.url, a.repo, exp, skl)
     except urllib.error.HTTPError as e:
         sys.exit(f"GraphDB answered {e.code} {e.reason}: {e.read()[:300].decode('utf-8', 'replace')}")

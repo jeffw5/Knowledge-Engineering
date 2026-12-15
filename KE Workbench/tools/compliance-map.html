@@ -467,17 +467,24 @@ const typesOf=i=>{const s=new Set(); objs(i,TYPE).forEach(t=>{ if(typeof t!=='st
 const inds=subsOf(TYPE,OWL+'NamedIndividual');
 const is=(i,c)=>typesOf(i).has(c);
 const ENUMS=new Set([PES+'DeonticModality',PES+'LegalStatus',PES+'ResponsibleParty']);
-const laws=inds.filter(i=>is(i,PES+'EmploymentStandard'));
+/* Governed artifacts are found by their relation to SKL concepts (ccl:hasArtifactKind + skos:broader*),
+   read from https://www.insperity.com/resource/governance-artifact/ — never by rdf:type. */
+const SKLT='https://www.insperity.com/taxonomy/';
+const KINDROOT={policy:SKLT+'core-policy/organizational-policy',brule:SKLT+'core-rules/business-rule',calc:SKLT+'core-measure/calculation',
+  logic:SKLT+'core-logic/reasoning-logic',law:SKLT+'core-policy/legal-norm-source',std:SKLT+'core-policy/standard'};
+const KINDOF=new Map(); (SOURCE.kinds||[]).forEach(b=>{ const i=b.i.value; if(!KINDOF.has(i)) KINDOF.set(i,new Set()); KINDOF.get(i).add(b.k.value) });
+const ofKind=(i,k)=>!!(KINDOF.get(i)&&KINDOF.get(i).has(KINDROOT[k]));
+const laws=inds.filter(i=>ofKind(i,'law'));
 const reqs=inds.filter(i=>is(i,PES+'Requirement'));
 const juris=inds.filter(i=>is(i,PES+'Jurisdiction'));
 const agencies=inds.filter(i=>is(i,PES+'GovernmentAgency'));
 const rates=inds.filter(i=>is(i,PES+'WageRate'));
 const examples=inds.filter(i=>i.startsWith(EX));
 const topics=subsOf(TYPE,SKOS+'Concept').filter(c=>c.startsWith(TOP));
-const isoStd=[...subsOf(TYPE,KE+'Standard'),...subsOf(TYPE,KE+'StandardSeries'),...subsOf(TYPE,KE+'Specification')];
+const isoStd=[...bySub.keys()].filter(x=>typeof x==='string'&&ofKind(x,'std'));
 const keConcepts=subsOf(TYPE,SKOS+'Concept').filter(c=>objs(c,SKOS+'inScheme').includes(KE+'Scheme')&&!isoStd.includes(c));
-const policies=inds.filter(i=>is(i,PES+'Policy')), brules=inds.filter(i=>is(i,PES+'BusinessRule')),
-      calcs=inds.filter(i=>is(i,PES+'Calculation')), logicRules=inds.filter(i=>is(i,PES+'LogicRule')), shapes=subsOf(TYPE,SH+'NodeShape');
+const policies=inds.filter(i=>ofKind(i,'policy')), brules=inds.filter(i=>ofKind(i,'brule')),
+      calcs=inds.filter(i=>ofKind(i,'calc')), logicRules=inds.filter(i=>ofKind(i,'logic')), shapes=subsOf(TYPE,SH+'NodeShape');
 const LOGICKIND={gate:'Applicability gate',axiom:'OWL axiom',precedence:'Precedence principle',completeness:'Completeness check'};
 const GATES=logicRules.filter(l=>lit(l,PES+'logicKind')==='gate').sort((a,b)=>num(a,PES+'gateOrder')-num(b,PES+'gateOrder'));
 
@@ -1246,7 +1253,9 @@ function renderSource(){ const el=document.getElementById('src'); const files=Ob
   const cls=g.length===files.length?'ok':g.length?'part':'off';
   el.innerHTML=`<span><span class="dg ${cls}"></span>GraphDB repository <b>${esc(SOURCE.repo)}</b> · ${g.length} of ${files.length} SSOT graphs</span>`
     +(e.length?`<span style="color:var(--l-preempted)">missing from GraphDB: ${esc(e.join(', '))} — run python3 ingest/peo_ssot_load.py</span>`:'')
-    +`<span><span class="dg ${sklConcepts.length&&found===sklConcepts.length?'ok':found?'part':'off'}"></span>SKL concepts in GraphDB: <b>${found} of ${sklConcepts.length}</b></span>`;
+    +`<span><span class="dg ${sklConcepts.length&&found===sklConcepts.length?'ok':found?'part':'off'}"></span>SKL concepts in GraphDB: <b>${found} of ${sklConcepts.length}</b></span>`
+    +(SOURCE.kindErr||!KINDOF.size?`<span style="color:var(--l-preempted)">Policies, rules, calculations, logic, laws and standards are found through their SKL classification, which ${SOURCE.kindErr?'could not be read ('+esc(SOURCE.kindErr)+')':'is missing'} — run python3 ingest/classify_governance.py</span>`
+      :`<span title="ccl:hasArtifactKind in https://www.insperity.com/resource/governance-artifact/"><span class="dg ok"></span>Classified in the SKL: <b>${policies.length+brules.length+calcs.length+logicRules.length+laws.length+isoStd.length}</b> policies, rules, calculations, logic, laws and standards</span>`);
   el.title=files.map(f=>`${f}: ${FILESTAT[f]||0} triples ${FROM[f]==='graphdb'?'from GraphDB':'— missing from GraphDB'}`).join('\n') }
 
 /* ============ Extra detail sections for laws, rules and calculations ============ */
@@ -1462,7 +1471,13 @@ else{
     const iris=new Set(); rows.forEach(b=>{ if(b.o.type==='uri'&&b.o.value.indexOf('https://www.insperity.com/')===0) iris.add(b.o.value) });
     let skl=[], sklErr=null;
     if(iris.size){ try{ skl=await q('PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?g ?s ?p ?o WHERE { VALUES ?s { '+[...iris].map(i=>'<'+i+'>').join(' ')+' } VALUES ?p { skos:prefLabel skos:altLabel skos:definition skos:broader skos:inScheme <http://www.w3.org/2000/01/rdf-schema#label> <http://www.w3.org/2000/01/rdf-schema#comment> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> } GRAPH ?g { ?s ?p ?o } }') }catch(e){ sklErr=e.message } }
-    run({mode:'graphdb',repo,rows,skl,sklAsked:[...iris],sklErr});
+    /* What each policy, rule, calculation, logic rule, law and standard IS comes from its relation to a
+       governed SKL concept (ccl:hasArtifactKind, closed over skos:broader), not from its rdf:type. */
+    let kinds=[], kindErr=null;
+    try{ kinds=await q('PREFIX ccl: <https://www.insperity.com/ontology/core-classification/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n'
+      +'SELECT DISTINCT ?i ?k WHERE { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?i ccl:hasArtifactKind ?k0 } ?k0 skos:broader* ?k }') }
+    catch(e){ kindErr=e.name==='AbortError'?'timed out':e.message }
+    run({mode:'graphdb',repo,rows,skl,sklAsked:[...iris],sklErr,kinds,kindErr});
   })();
 })();
 </script>

@@ -134,8 +134,12 @@
     Object.keys(by).sort().forEach(function (g) { docs.push({ id: decodeURIComponent(g.slice(pre.length)), value: decode(g, by[g]) }); });
     return docs;
   }
-  async function saveConst(name, value) { await putGraph(BASE + TOOL + '/' + name, encode(BASE + TOOL + '/' + name, value)); DATA[name] = value; }
-  async function dropConst(name) { await dropGraph(BASE + TOOL + '/' + name); delete DATA[name]; }
+  /* After the SSOT register changes, rebuild the governed-artifact classification in the SKL
+     (assets/ke-classify.ru), so every rule, constraint, calculation and measure stays related to
+     its governed concepts. A failed rebuild is reported in the banner and never blocks the save. */
+  function reclassify() { if (TOOL === 'editor' && window.KeClassify) window.KeClassify.refresh().catch(function (e) { try { console.warn('SKL classification not rebuilt: ' + e.message); } catch (x) {} }); }
+  async function saveConst(name, value) { await putGraph(BASE + TOOL + '/' + name, encode(BASE + TOOL + '/' + name, value)); DATA[name] = value; reclassify(); }
+  async function dropConst(name) { await dropGraph(BASE + TOOL + '/' + name); delete DATA[name]; reclassify(); }
 
   /* ---------- document store with the API the SSOT Editor uses ---------- */
   function db(tool) {

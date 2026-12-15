@@ -216,6 +216,20 @@
   .skos-prop{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px;padding:9px 0;border-bottom:1px solid #F1F2F4;}
   .skos-prop .p{color:var(--gold);font-family:monospace;font-size:11.5px;font-weight:700;}
   .skos-prop .v a{color:var(--navy);cursor:pointer;text-decoration:underline dotted;margin-right:8px;}
+  .skos-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;}
+  .skos-bar input[type=search]{flex:1;min-width:240px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);font-size:13px;background:var(--card);color:var(--text);}
+  .sk-scope{font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;}
+  .sk-in{font-size:11.5px;color:var(--muted);}
+  .skos-tree details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:2px;}
+  .skos-tree details>summary::before{content:"▸";font-size:10px;color:var(--muted);width:12px;flex-shrink:0;}
+  .skos-tree details[open]>summary::before{content:"▾";}
+  .skos-tree details>summary::-webkit-details-marker{display:none;}
+  .sk-leaf{padding-left:12px;}
+  .sk-leaf .sk-in{padding:0 8px 4px;}
+  .skos-tree .skos-node{display:inline-flex;}
+  .sk-n{font-size:10px;font-weight:700;background:var(--navy-bg);color:var(--navy);border-radius:8px;padding:0 6px;}
+  .sk-kids{font-size:10px;color:var(--muted);}
+  .sk-iri{font-family:monospace;font-size:11px;color:var(--muted);word-break:break-all;margin:-6px 0 8px;}
   .skos-chip{display:inline-block;background:var(--gray-bg);color:var(--text);border-radius:5px;padding:1px 7px;font-size:11px;margin-right:5px;}
   /* Testing detail */
   .test-case-row td{font-size:12px;}
@@ -594,9 +608,14 @@
 
     <!-- SKOS VOCABULARY -->
     <div class="section" id="sec-skos">
-      <div class="topbar"><div><h2>SKOS Vocabulary</h2><p>The same governed concepts, presented as a standards-based SKOS concept scheme — prefLabel, broader/narrower, related, and cross-scheme matches.</p></div></div>
+      <div class="topbar"><div><h2>SKOS Vocabulary</h2><p>Every governed concept scheme in the SKL (GraphDB): vocabularies, taxonomies, the rule domain and jurisdiction taxonomies and the KE governance scheme, with prefLabel, broader/narrower, related and cross-scheme matches, and the register items each concept classifies.</p></div></div>
+      <div class="card skos-bar">
+        <input type="search" id="skos-q" placeholder="Search every scheme by label or notation…" aria-label="Search concepts">
+        <label class="sk-scope"><input type="checkbox" id="skos-scope"> Only concepts used by my Rules, Constraints &amp; Logic filter <span id="skos-scope-n"></span></label>
+        <span id="skos-status" class="sk-in"></span>
+      </div>
       <div class="skos-grid">
-        <div class="skos-tree" id="skos-tree"></div>
+        <div class="skos-tree"><select id="skos-scheme" aria-label="Concept scheme" style="width:100%;margin-bottom:8px"></select><div id="skos-tree"></div></div>
         <div class="skos-detail" id="skos-detail"></div>
       </div>
     </div>
@@ -745,7 +764,6 @@ let dmState = { types: new Set(['constraint','rule','logic']), domains: new Set(
 let dmView = { scale:1, tx:0, ty:0 };
 let dmPositions = {}, dmClusters = null, dmLayerInfo = null, dmVisibleIds = [];
 let dmDragState = null, dmPanState = null;
-let skosSelected = 'c-employee';
 
 /* ============================= NAV ============================= */
 function goSection(name){
@@ -755,6 +773,7 @@ function goSection(name){
   el.classList.add('active');
   document.getElementById('sec-'+name).classList.add('active');
   if(name==='changes') renderChanges();
+  if(name==='skos') renderSkos();
 }
 document.querySelectorAll('.navitem').forEach(el=>{
   el.addEventListener('click', ()=>{ goSection(el.dataset.section); window.scrollTo(0,0); });
@@ -1614,74 +1633,147 @@ function renderDependencyMap(){
   renderDepSelection();
 }
 
-/* ============================= SKOS VOCABULARY ============================= */
 function resolveCoreTerm(targetStr){
   const name = (targetStr||'').replace(/^core:/,'');
   return CONCEPTS.find(c=>c.namespace==='core' && c.term===name);
 }
-function selectSkos(id){ skosSelected = id; renderSkosTree(); renderSkosDetail(); }
 
-function renderSkosTree(){
-  const schemes = {};
-  CONCEPTS.forEach(c=>{ (schemes[c.namespace] = schemes[c.namespace]||[]).push(c); });
-  let html = '';
-  Object.keys(schemes).forEach(ns=>{
-    html += '<div class="skos-scheme-title">Scheme: '+nsLabel(ns)+'</div>';
-    const list = schemes[ns];
-    const tops = list.filter(c=>c.kind==='entity');
-    tops.forEach(t=>{
-      html += '<div class="skos-node'+(skosSelected===t.id?' active':'')+'" onclick="selectSkos(\''+t.id+'\')">'+t.term+' <span class="notation">'+(t.notation||'')+'</span></div>';
-      const children = list.filter(c=>c.parent===t.id);
-      if(children.length){
-        html += '<div class="skos-children">';
-        children.forEach(ch=>{
-          html += '<div class="skos-node'+(skosSelected===ch.id?' active':'')+'" onclick="selectSkos(\''+ch.id+'\')">'+ch.term+' <span class="notation">'+(ch.notation||'')+'</span></div>';
-        });
-        html += '</div>';
-      }
-    });
-  });
-  document.getElementById('skos-tree').innerHTML = html;
+/* ============================= SKOS VOCABULARY (from the SKL) =============================
+   Reads every skos:ConceptScheme and skos:Concept in GraphDB (the SKL), not the editor's sample
+   CONCEPTS. Usage comes from the governed-artifact classification (KeClassify): a concept is used
+   by a register item when the item is related to it, or to a narrower concept, through any
+   ccl: classification or derivesFrom. "Only concepts used by my filter" applies the current
+   Rules, Constraints & Logic filters (prFilteredRows). */
+const SK = { loaded:false, loading:null, err:null, schemes:[], byS:{}, idx:{}, broader:{}, usage:{}, scheme:null, sel:null, q:'' };
+const SKP = 'PREFIX skos:<http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n';
+const SKNS = [['http://www.w3.org/2004/02/skos/core#','skos:'],['http://www.w3.org/2000/01/rdf-schema#','rdfs:'],['http://www.w3.org/1999/02/22-rdf-syntax-ns#','rdf:'],
+  ['http://purl.org/dc/terms/','dcterms:'],['http://www.w3.org/2002/07/owl#','owl:'],['https://www.insperity.com/ontology/core-classification/','ccl:'],
+  ['https://www.insperity.com/ontology/core/','core:'],['https://enablingvalue.com/ontology/ke-scheme#','ke:'],['https://enablingvalue.com/ontology/peo-es#','pes:']];
+const skQName = u => { for(const [n,p] of SKNS) if(u.startsWith(n)) return p+u.slice(n.length); return u; };
+async function skSelect(q){
+  const r = await fetch('/graphdb/repositories/'+encodeURIComponent(KeSsot.repo())+'?infer=false', {method:'POST', headers:{'Content-Type':'application/sparql-query', Accept:'application/sparql-results+json'}, body:SKP+q});
+  if(!r.ok) throw new Error('GraphDB answered HTTP '+r.status);
+  return (await r.json()).results.bindings;
 }
-
-function skosLinkList(ids){
-  if(!ids || !ids.length) return '<span class="ci-na">—</span>';
-  return ids.map(id=>{ const c=findConcept(id); return c ? '<a onclick="selectSkos(\''+id+'\')">'+c.term+'</a>' : id; }).join(' ');
+const skPick = (cur, b) => (!cur || (b['xml:lang']==='en' && cur.lang!=='en')) ? {v:b.value, lang:b['xml:lang']||''} : cur;
+async function skosLoad(){
+  if(SK.loaded) return; if(SK.loading) return SK.loading;
+  SK.loading = (async()=>{
+    const [sch, con, br] = await Promise.all([
+      skSelect('SELECT ?s ?l WHERE { ?s a skos:ConceptScheme OPTIONAL { ?s skos:prefLabel|rdfs:label|<http://purl.org/dc/terms/title> ?l } }'),
+      skSelect('SELECT ?c ?s ?l ?n WHERE { ?c skos:inScheme|skos:topConceptOf ?s . OPTIONAL { ?c skos:prefLabel ?l } OPTIONAL { ?c skos:notation ?n } }'),
+      skSelect('SELECT DISTINCT ?c ?b WHERE { ?c skos:broader ?b }')]);
+    const sl = {}; sch.forEach(b=>{ sl[b.s.value] = skPick(sl[b.s.value], b.l||{value:b.s.value}); });
+    const lab = {};
+    con.forEach(b=>{ const c=b.c.value, s=b.s.value;
+      const x = SK.idx[c] || (SK.idx[c] = {c, schemes:new Set(), n:null});
+      x.schemes.add(s); if(b.n && !x.n) x.n = b.n.value; if(b.l) lab[c] = skPick(lab[c], b.l);
+      (SK.byS[s] = SK.byS[s] || new Set()).add(c); });
+    Object.values(SK.idx).forEach(x=>{ x.l = lab[x.c] ? lab[x.c].v : x.c.replace(/^.*[#/](?=[^#/]+\/?$)/,'').replace(/\/$/,''); });
+    br.forEach(b=>{ (SK.broader[b.c.value] = SK.broader[b.c.value] || []).push(b.b.value); });
+    SK.schemes = Object.keys(sl).filter(s=>SK.byS[s]).map(s=>({s, l:sl[s].v}));
+    SK.loaded = true;
+  })().catch(e=>{ SK.err = e.message; }).finally(()=>{ SK.loading = null; });
+  return SK.loading;
 }
+async function skosUsage(){
+  SK.usage = {};
+  if(!window.KeClassify) return;
+  const cl = await KeClassify.load();
+  EFF.forEach(r=>{ const x = cl.byId[r.Rule_ID]; if(!x) return; x.anc.forEach(c=>{ (SK.usage[c] = SK.usage[c] || new Set()).add(r.Rule_ID); }); });
+}
+function skosScopeIds(){ return document.getElementById('skos-scope').checked ? new Set(prFilteredRows().map(r=>r.Rule_ID)) : null; }
+function skUsedBy(c, ids){ const u = SK.usage[c]; if(!u) return []; return [...u].filter(i=>!ids || ids.has(i)).sort(); }
 
-function renderSkosDetail(){
-  const c = findConcept(skosSelected);
-  const box = document.getElementById('skos-detail');
-  if(!c){ box.innerHTML = '<p style="color:var(--muted);">Select a concept from the tree.</p>'; return; }
-  const children = CONCEPTS.filter(x=>x.parent===c.id).map(x=>x.id);
-  let html = '<h3 style="margin-top:0;color:var(--navy);">'+c.term+'</h3>';
-  html += '<div class="skos-prop"><div class="p">skos:prefLabel</div><div class="v">'+c.term+'</div></div>';
-  if(c.altLabels && c.altLabels.length) html += '<div class="skos-prop"><div class="p">skos:altLabel</div><div class="v">'+c.altLabels.map(l=>'<span class="skos-chip">'+l+'</span>').join('')+'</div></div>';
-  html += '<div class="skos-prop"><div class="p">skos:notation</div><div class="v">'+(c.notation||'—')+'</div></div>';
-  html += '<div class="skos-prop"><div class="p">skos:definition</div><div class="v">'+c.definition+'</div></div>';
-  if(c.scopeNote) html += '<div class="skos-prop"><div class="p">skos:scopeNote</div><div class="v">'+c.scopeNote+'</div></div>';
-  html += '<div class="skos-prop"><div class="p">skos:inScheme</div><div class="v">'+nsLabel(c.namespace)+'</div></div>';
-  if(c.kind==='entity'){
-    html += '<div class="skos-prop"><div class="p">skos:topConceptOf</div><div class="v">'+nsLabel(c.namespace)+'</div></div>';
+async function renderSkos(){
+  const tree = document.getElementById('skos-tree'), stat = document.getElementById('skos-status');
+  const nf = prFilteredRows().length; document.getElementById('skos-scope-n').textContent = '('+nf+' of '+EFF.length+' items)';
+  if(!SK.loaded){
+    tree.innerHTML = '<p style="color:var(--muted);padding:8px">Loading concept schemes from GraphDB…</p>';
+    await skosLoad(); if(SK.err){ tree.innerHTML = '<p style="color:var(--red);padding:8px">Could not read the SKL: '+esc(SK.err)+'</p>'; return; }
+    try { await skosUsage(); } catch(e){ stat.textContent = 'Usage not available: '+e.message; }
   }
-  if(c.parent){
-    const p = findConcept(c.parent);
-    html += '<div class="skos-prop"><div class="p">skos:broader</div><div class="v"><a onclick="selectSkos(\''+p.id+'\')">'+p.term+'</a></div></div>';
-  }
-  if(c.mapsTo){
-    const target = resolveCoreTerm(c.mapsTo.target);
-    html += '<div class="skos-prop"><div class="p">'+c.mapsTo.relation+'</div><div class="v">'+(target ? '<a onclick="selectSkos(\''+target.id+'\')">'+c.mapsTo.target+'</a>' : c.mapsTo.target)+' <span style="color:var(--muted);font-size:11px;">(cross-scheme match)</span></div></div>';
-  }
-  if(children.length) html += '<div class="skos-prop"><div class="p">skos:narrower</div><div class="v">'+skosLinkList(children)+'</div></div>';
-  if(c.related && c.related.length) html += '<div class="skos-prop"><div class="p">skos:related</div><div class="v">'+skosLinkList(c.related)+'</div></div>';
-  if(c.valueConstraint) html += '<div class="skos-prop"><div class="p">ex:valueConstraint</div><div class="v">'+formatConstraint(c.valueConstraint)+'</div></div>';
-  html += '<div class="skos-prop"><div class="p">ex:governedBy</div><div class="v">'+c.owner+'</div></div>';
-  if(c.artifactRef){
-    const art = ARTIFACTS.find(a=>a.id===c.artifactRef);
-    if(art) html += '<div class="skos-prop"><div class="p">ex:definedIn</div><div class="v"><a onclick="openDetail(\''+art.id+'\')">'+art.name+'</a></div></div>';
-  }
+  const ids = skosScopeIds();
+  /* schemes: the ones the register (or the filter) uses first, then the rest */
+  const used = s => [...SK.byS[s.s]].filter(c=>skUsedBy(c, ids).length).length;
+  const rows = SK.schemes.map(s=>({...s, n:SK.byS[s.s].size, u:used(s)}));
+  const inUse = rows.filter(s=>s.u).sort((a,b)=>b.u-a.u || a.l.localeCompare(b.l)), rest = rows.filter(s=>!s.u).sort((a,b)=>a.l.localeCompare(b.l));
+  const pool = ids ? inUse : inUse.concat(rest);
+  if(!SK.scheme || !pool.some(s=>s.s===SK.scheme)) SK.scheme = (pool[0]||{}).s || null;
+  const opt = s => '<option value="'+esc(s.s)+'"'+(s.s===SK.scheme?' selected':'')+'>'+esc(s.l)+' ('+(s.u?s.u+' of ':'')+s.n+')</option>';
+  document.getElementById('skos-scheme').innerHTML =
+    (inUse.length ? '<optgroup label="'+(ids?'Used by your filtered items':'Used by the register')+' — used of total">'+inUse.map(opt).join('')+'</optgroup>' : '<option value="">No concept is used by the filtered items</option>')
+    + (!ids && rest.length ? '<optgroup label="Other schemes in the SKL">'+rest.map(opt).join('')+'</optgroup>' : '');
+  const conc = Object.keys(SK.idx).length;
+  stat.textContent = SK.schemes.length+' schemes · '+conc.toLocaleString()+' concepts in the SKL' + (ids ? ' · '+inUse.length+' schemes used by your '+ids.size+' filtered items' : '');
+  SK.q = (document.getElementById('skos-q').value||'').trim().toLowerCase();
+  if(SK.q) renderSkosSearch(ids); else renderSkosTreeSKL(ids);
+  renderSkosDetailSKL(ids);
+}
+function skNode(c, ids){ const x = SK.idx[c], u = skUsedBy(c, ids).length;
+  return '<span class="skos-node'+(SK.sel===c?' active':'')+'" data-c="'+esc(c)+'">'+esc(x.l)+(x.n?' <span class="notation">'+esc(x.n)+'</span>':'')+(u?' <span class="sk-n" title="'+u+' register items use this concept or a narrower one">'+u+'</span>':'')+'</span>'; }
+function renderSkosTreeSKL(ids){
+  const tree = document.getElementById('skos-tree'); if(!SK.scheme){ tree.innerHTML = '<p style="color:var(--muted);padding:8px">Nothing to show.</p>'; return; }
+  const inS = SK.byS[SK.scheme], keep = c => !ids || skUsedBy(c, ids).length;
+  const kids = {}, roots = [];
+  [...inS].filter(keep).forEach(c=>{ const ps = (SK.broader[c]||[]).filter(p=>inS.has(p) && keep(p)); if(ps.length) ps.forEach(p=>(kids[p]=kids[p]||[]).push(c)); else roots.push(c); });
+  const byL = (a,b)=>{ const x=SK.idx[a], y=SK.idx[b]; return (x.n||'').localeCompare(y.n||'',undefined,{numeric:true}) || x.l.localeCompare(y.l); };
+  const selPath = new Set(); (function up(c, d){ if(!c || d>12) return; selPath.add(c); (SK.broader[c]||[]).forEach(p=>up(p, d+1)); })(SK.sel, 0);
+  let n = 0;
+  const draw = (c, d, seen) => { if(seen.has(c) || n>4000) return ''; n++; const ch = (kids[c]||[]).sort(byL), s2 = new Set(seen).add(c);
+    if(!ch.length) return '<div class="sk-leaf">'+skNode(c, ids)+'</div>';
+    return '<details'+((d<1 || ids || selPath.has(c))?' open':'')+'><summary>'+skNode(c, ids)+' <span class="sk-kids">'+ch.length+'</span></summary><div class="skos-children">'+ch.map(x=>draw(x, d+1, s2)).join('')+'</div></details>'; };
+  tree.innerHTML = roots.sort(byL).map(c=>draw(c, 0, new Set())).join('') || '<p style="color:var(--muted);padding:8px">No concepts.</p>';
+  tree.querySelectorAll('.skos-node').forEach(el=>el.addEventListener('click', e=>{ e.preventDefault(); selectSkosIri(el.dataset.c); }));
+}
+function renderSkosSearch(ids){
+  const tree = document.getElementById('skos-tree'), q = SK.q;
+  const hits = Object.values(SK.idx).filter(x=>(x.l+' '+(x.n||'')).toLowerCase().includes(q) && (!ids || skUsedBy(x.c, ids).length))
+    .sort((a,b)=>skUsedBy(b.c, ids).length-skUsedBy(a.c, ids).length || a.l.localeCompare(b.l));
+  const sname = s => (SK.schemes.find(x=>x.s===s)||{l:s}).l;
+  tree.innerHTML = '<div class="skos-scheme-title">'+hits.length+' matching concept'+(hits.length===1?'':'s')+' across all schemes</div>'
+    + hits.slice(0,300).map(x=>'<div class="sk-leaf">'+skNode(x.c, ids)+'<div class="sk-in">'+esc([...x.schemes].map(sname).join(' · '))+'</div></div>').join('')
+    + (hits.length>300?'<p style="color:var(--muted);padding:8px">Showing the first 300; refine the search.</p>':'');
+  tree.querySelectorAll('.skos-node').forEach(el=>el.addEventListener('click', ()=>selectSkosIri(el.dataset.c)));
+}
+function selectSkosIri(c){
+  SK.sel = c; const x = SK.idx[c];
+  if(x && !x.schemes.has(SK.scheme)) SK.scheme = [...x.schemes][0];
+  renderSkos();
+}
+let skDetailSeq = 0;
+async function renderSkosDetailSKL(ids){
+  const box = document.getElementById('skos-detail'), c = SK.sel, seq = ++skDetailSeq;
+  if(!c){ box.innerHTML = '<p style="color:var(--muted);">Select a concept from the tree, or search across every scheme. Numbers next to a concept count the register items related to it or to a narrower concept.</p>'; return; }
+  box.innerHTML = '<p style="color:var(--muted);">Loading…</p>';
+  let rows; try { rows = await skSelect('SELECT ?p ?o ?ol ?g WHERE { GRAPH ?g { <'+c+'> ?p ?o } OPTIONAL { ?o skos:prefLabel|rdfs:label ?ol } }'); }
+  catch(e){ box.innerHTML = '<p style="color:var(--red)">'+esc(e.message)+'</p>'; return; }
+  if(seq!==skDetailSeq) return;
+  const props = {}, graphs = new Set();
+  rows.forEach(b=>{ graphs.add(b.g.value); const p = b.p.value, o = b.o; const k = o.type==='uri' ? o.value : o.value+'@'+(o['xml:lang']||'')+'^'+(o.datatype||'');
+    const m = (props[p] = props[p] || {}); if(!m[k]) m[k] = {o, l:null}; if(b.ol && (!m[k].l || b.ol['xml:lang']==='en')) m[k].l = b.ol.value; });
+  const narrower = Object.keys(SK.broader).filter(x=>SK.broader[x].includes(c)).map(x=>({o:{type:'uri', value:x}, l:null}));
+  const S = 'http://www.w3.org/2004/02/skos/core#', ORDER = ['prefLabel','altLabel','hiddenLabel','notation','definition','scopeNote','example','note','editorialNote','changeNote','historyNote','inScheme','topConceptOf','broader','narrower','related','exactMatch','closeMatch','broadMatch','narrowMatch','relatedMatch'].map(x=>S+x);
+  const val = v => { const o = v.o;
+    if(o.type==='uri'){ const x = SK.idx[o.value]; const label = (x&&x.l) || v.l || skQName(o.value);
+      return x ? '<a onclick="selectSkosIri(\''+esc(o.value).replace(/'/g,"\\'")+'\')" title="'+esc(o.value)+'">'+esc(label)+'</a>' : '<span title="'+esc(o.value)+'">'+esc(label)+'</span>'; }
+    if(o.type==='bnode') return '<span style="color:var(--muted)">[blank node]</span>';
+    return esc(o.value)+(o['xml:lang']?' <span class="notation">@'+esc(o['xml:lang'])+'</span>':''); };
+  const line = (p, vs) => '<div class="skos-prop"><div class="p" title="'+esc(p)+'">'+esc(skQName(p))+'</div><div class="v">'+vs.map(val).join(p.startsWith(S)&&/Label$|notation$/.test(p)?' · ':' ')+'</div></div>';
+  const x = SK.idx[c] || {l:c};
+  let html = '<h3 style="margin-top:0;color:var(--navy);">'+esc(x.l)+'</h3><div class="sk-iri">'+esc(c)+'</div>';
+  const used = skUsedBy(c, ids);
+  html += '<div class="skos-prop"><div class="p">used by</div><div class="v">'+(used.length ? used.map(i=>'<a class="rid" onclick="openPolicyRuleDetail(\''+esc(i)+'\')" title="'+esc((EFFBY[i]||{}).Rule_Name||'')+'">'+esc(i)+'</a>').join(' ')
+    : '<span style="color:var(--muted)">No '+(ids?'filtered ':'')+'register item is related to this concept'+(ids?'':' yet')+'.</span>')+'</div></div>';
+  ORDER.forEach(p=>{ const vs = p===S+'narrower' ? (props[p] ? Object.values(props[p]) : narrower) : (props[p] ? Object.values(props[p]) : []); if(vs.length) html += line(p, vs); });
+  Object.keys(props).filter(p=>!ORDER.includes(p)).sort((a,b)=>skQName(a).localeCompare(skQName(b))).forEach(p=>{ html += line(p, Object.values(props[p])); });
+  html += '<p class="sk-in" style="margin-top:12px">From graph'+(graphs.size>1?'s':'')+' '+[...graphs].map(g=>'<code>'+esc(g)+'</code>').join(', ')+'</p>';
   box.innerHTML = html;
 }
+document.getElementById('skos-scheme').addEventListener('change', e=>{ SK.scheme = e.target.value; SK.sel = null; document.getElementById('skos-q').value=''; renderSkos(); });
+document.getElementById('skos-q').addEventListener('input', ()=>renderSkos());
+document.getElementById('skos-scope').addEventListener('change', ()=>renderSkos());
+window.addEventListener('ke-classified', ()=>{ if(SK.loaded) skosUsage().then(()=>{ if(document.getElementById('sec-skos').classList.contains('active')) renderSkos(); }).catch(()=>{}); });
 
 /* ============================= COMPONENTS ============================= */
 let compFilter = { type:'', phase:'' };
@@ -1906,11 +1998,11 @@ function renderPrLifecycleFilter(){
 function stBadge(s){ return s ? '<span class="st-badge st-'+s+'">'+s+'</span>' : ''; }
 function statusTag(s){ return '<span class="stat-tag'+(s==='Proposed (Sales Advisor)'?' new':'')+'">'+esc((s||'Register').replace('Proposed ','').replace(/[()]/g,''))+'</span>'; }
 function kindBadge(r){ const k = kindOf(r); return '<span class="badge '+KIND[k].badge+'">'+KIND[k].short+'</span>'; }
-function renderPolicyRulesTable(){
+function prFilteredRows(){
   const q = (document.getElementById('pr-search').value || '').trim().toLowerCase();
   const lf = document.getElementById('pr-lifecycle-filter').value;
   const sf = document.getElementById('pr-status-filter').value;
-  const rows = EFF.filter(r=>{
+  return EFF.filter(r=>{
     if(prState.kind!=='all' && kindOf(r)!==prState.kind) return false;
     if(prState.domain!=='all' && r.Domain!==prState.domain) return false;
     if(prState.ruleType!=='all' && r.Rule_Type!==prState.ruleType) return false;
@@ -1919,6 +2011,9 @@ function renderPolicyRulesTable(){
     if(q){ const hay = [r.Rule_ID,r.Rule_Name,r.Regulatory_Standards_Source,r.Business_Logic_Threshold,r.Sub_Category,r.Related_Rules].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
     return true;
   });
+}
+function renderPolicyRulesTable(){
+  const rows = prFilteredRows();
   document.getElementById('pr-count').textContent = rows.length+' of '+EFF.length;
   document.querySelector('#pr-table tbody').innerHTML = rows.map(r=>{
     const oc = openChange(r.Rule_ID), id = esc(r.Rule_ID);
@@ -2392,8 +2487,6 @@ renderVocabulary();
 renderRelations();
 renderCalcLibrary();
 renderDependencyMap();
-renderSkosTree();
-renderSkosDetail();
 renderChanges();
 /* Deep links: #<ID> opens that item in the editor (e.g. #CON-001); #new-rule, #new-constraint, #new-calc start a new item; #changes opens the change requests */
 (function(){
@@ -2424,6 +2517,24 @@ html[data-theme="dark"] .b-released,html[data-theme="dark"] .b-structural,html[d
 html[data-theme="dark"] .linkbtn,html[data-theme="dark"] .map-box.core,html[data-theme="dark"] .editbtn:hover{background:#1E3352!important;border-color:#2E4A70!important;color:#fff}
 html[data-theme="dark"] .sidebar{border-right:1px solid var(--ke-line)}
 html[data-theme="dark"] .edtag{color:#1E3352}
+/* Dark mode: fields and the panels that hold them (the base styles set background:#fff, which left light text on white) */
+html[data-theme="dark"] select,html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=search],
+html[data-theme="dark"] input[type=number],html[data-theme="dark"] input[type=date],html[data-theme="dark"] input:not([type]),
+html[data-theme="dark"] textarea,html[data-theme="dark"] .fld input[type=text],html[data-theme="dark"] .fld textarea,
+html[data-theme="dark"] .fld select{background:#0B1016;color:#EEF2F6;border-color:#3A4A5C}
+html[data-theme="dark"] .fld textarea.code{background:#0B1622;color:#CFE3FF}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8C9BAB;opacity:1}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] textarea:focus,html[data-theme="dark"] select:focus{outline:none;border-color:#7FA6D9;box-shadow:0 0 0 3px rgba(127,166,217,.30)}
+html[data-theme="dark"] input[readonly],html[data-theme="dark"] textarea[readonly],html[data-theme="dark"] input:disabled,
+html[data-theme="dark"] textarea:disabled,html[data-theme="dark"] select:disabled{background:#18212C;color:#B8C4D0;border-style:dashed}
+html[data-theme="dark"] select option{background:#161D25;color:#EEF2F6}
+html[data-theme="dark"] .fgroup,html[data-theme="dark"] .modal,html[data-theme="dark"] .ed-foot,html[data-theme="dark"] .ci-cell,
+html[data-theme="dark"] .hist .h,html[data-theme="dark"] .ed-body table,html[data-theme="dark"] .map-box,html[data-theme="dark"] .subtab.active,
+html[data-theme="dark"] .chip,html[data-theme="dark"] .fns label,html[data-theme="dark"] .step:not(.done):not(.current) .dot,
+html[data-theme="dark"] .linkbtn.secondary,html[data-theme="dark"] .editbtn{background:var(--ke-surface)}
+html[data-theme="dark"] .fld label{color:#DCE4EC}
+html[data-theme="dark"] .fld label .k{color:#9FB0C2}
+html[data-theme="dark"] .skos-prop{border-bottom-color:var(--ke-line)}
 </style>
 <script src="../assets/ke-classify.js"></script>
 <script src="../assets/ke-ssot-store.js"></script>

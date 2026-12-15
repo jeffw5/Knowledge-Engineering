@@ -2,6 +2,44 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.15.0', date: '2026-12-15', title: 'Policies and their authorities; Relations Editor',
+    groups: [
+      { kind: 'new', items: [
+        'Laws and regulations derive from the Policy concept: the core policy taxonomy (0.2.0) has Policy as the top concept over legal norm sources, standards, organizational policies, guidelines, procedures and contractual instruments, formalized by core:policy. Norm (obligation, permission, prohibition, right) stays a separate branch.',
+        'Authorities derive from the Party concept: the core party taxonomy (0.2.0) adds Authority, with external authorities (legislature, government agency, court, standards body) and internal authorities (governance body, policy owner). Change record 2026-12-15T180000Z; the 0.1.0 files are in KE Baseline/Archive Baseline Core v0.1/pre-policy-party-2026-12-15/.',
+        'Core relations ontology (ontology/core-relations/): issued by, enforced by and owned by, with inverses, between a policy and a party; pes:enforcedBy is a sub-property of enforced by.',
+        'Authority registry (resource/authority/): 66 legislatures, agencies, standards bodies and committees, governance bodies and policy owners, plus the 20 peo-es agencies and Insperity, each classified by has party kind; committees are members of their parent body.',
+        'Policy registry (resource/policy/, renamed from the governance authority registry): 145 of the 190 policies that artifacts derive from now name their issuer, all 7 peo-es organizational policies name their owner, and enforcement reuses the 43 peo-es enforced-by links.',
+        'Checks: every issuer, enforcer and owner is an authority and every owner is internal (Violations, all pass); policies with no issuer (45), laws and regulations with no enforcing authority (87) and policies with no internal owner (183) are reported as Warnings — the lines of ownership still to assign.',
+        'Relations Editor (tools/relations-editor.html): all 407 relations in GraphDB, colour-coded by source; filters for source, kind, OWL characteristics, domain and range (optionally with superclasses) and quality (no definition, unused, no parent, no domain or range, inverse, declared twice, deprecated, editable); table or sub-property hierarchy; detail with usage examples; edit label, definition, domain, range, super-properties, inverse, characteristics and deprecation of the organization’s own relations, saved to GraphDB with a change record; declare new relations; download an ontology graph as Turtle.',
+        'Searchable pull-downs for building ontologies (assets/ke-relations.js): type-ahead over every relation or class, grouped and colour-coded by source with family chips, domain → range under each relation, and the candidates whose domain and range fit listed first.'
+      ] },
+      { kind: 'changed', items: [
+        'Model Editor (Ontology): the relation picker now also offers every object property in the SKL (grouped by source), shows each relation’s colour, qualified name and domain → range, and searches definitions too.',
+        'Core classification ontology 0.3.0 adds has party kind; governance artifact shapes 0.3.0 add the lines-of-authority shapes.'
+      ] }
+    ]
+  },
+  {
+    version: '4.14.0', date: '2026-12-15', title: 'SSOT Editor: the SKOS Vocabulary page reads the SKL',
+    groups: [
+      { kind: 'changed', items: [
+        'SKOS Vocabulary now reads every concept scheme in GraphDB (88 schemes, 3,215 concepts) instead of the editor’s 18-term sample vocabulary. Schemes the register uses come first, with how many of their concepts are used (for example Rule domain taxonomy, Jurisdiction taxonomy, the KE governance scheme); the rest follow. The tree shows broader/narrower with notations and, for each concept, how many register items are related to it or to a narrower concept.',
+        'Concept details show every property from the SKL (prefLabel, altLabel, notation, definition, scheme, broader, narrower, related and cross-scheme matches, plus any other properties), the graph it comes from, and the register items that use it; click an item to open it.',
+        'Search finds concepts by label or notation across all schemes.'
+      ] },
+      { kind: 'new', items: [
+        'Only concepts used by my Rules, Constraints & Logic filter: a toggle, off by default, that narrows the schemes, tree, search and counts to the items your current filters on the Rules, Constraints & Logic page select (kind, domain, rule type, lifecycle, status and search). Usage follows the SKL classification, so it updates after every save.'
+      ] }
+    ]
+  },
+  {
+    version: '4.13.1', date: '2026-12-15', title: 'SSOT Editor: readable fields in dark mode',
+    groups: [ { kind: 'fixed', items: [
+      'SSOT Editor in dark mode: inputs, selects, text areas, the search box and the panels that hold them (field groups, dialogs, the editor footer, chips) kept a white background, so their light text was close to invisible (contrast 1.2:1). They now use dark field colours with a visible border, focus ring and placeholder; read-only fields are marked with a dashed border. The lowest text contrast in the editor is now 6.1:1. Light mode is unchanged.'
+    ] } ]
+  },
+  {
     version: '4.13.0', date: '2026-12-15', title: 'Clauses & controls view: ISO 9001, ISO/IEC 27001 and ISO/IEC 42001 in one place',
     groups: [
       { kind: 'new', items: [

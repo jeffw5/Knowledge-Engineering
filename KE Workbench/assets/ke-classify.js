@@ -11,7 +11,7 @@
      ccl:appliesInJurisdiction / ccl:appliesAtJurisdictionLevel / ccl:appliesAtLocationType
                              jurisdiction taxonomy; core location taxonomy (levels, site types)
      ccl:derivesFrom         the regulation, statute, standard, policy or rule it derives from
-                             (governance authority registry, peo-es laws, ke-scheme standards)
+                             (policy registry, peo-es laws, ke-scheme standards)
      ccl:calculatedBy / ccl:calculates / ccl:definedBy / ccl:relatedArtifact
    The relations live in the graph https://www.insperity.com/resource/governance-artifact/,
    built from the SSOT store by assets/ke-classify.ru (the same update

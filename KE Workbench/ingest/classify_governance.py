@@ -12,7 +12,9 @@ or an rdf:type.
      ontology-core-classification     https://www.insperity.com/ontology/core-classification/
      taxonomy-rule-domain             https://www.insperity.com/taxonomy/rule-domain/
      taxonomy-jurisdiction            https://www.insperity.com/taxonomy/jurisdiction/
-     registry-governance-authority    https://www.insperity.com/resource/governance-authority/
+     ontology-core-relations          https://www.insperity.com/ontology/core-relations/
+     registry-policy                  https://www.insperity.com/resource/policy/
+     registry-authority               https://www.insperity.com/resource/authority/
      mapping-ssot-classification      https://www.insperity.com/mapping/ssot-classification/
      shapes-governance-artifact       https://www.insperity.com/shapes/governance-artifact/
 2. Runs assets/ke-classify.ru (the same update the workbench runs after an SSOT save),
@@ -38,16 +40,20 @@ UPDATE = os.path.join(ROOT, 'assets', 'ke-classify.ru')
 ISP = 'https://www.insperity.com/'
 INST = ISP + 'resource/governance-artifact/'
 ASSETS = [
-    ('ontology-core-classification-0.2.0.ttl', ISP + 'ontology/core-classification/'),
+    ('ontology-core-classification-0.3.0.ttl', ISP + 'ontology/core-classification/'),
+    ('ontology-core-relations-0.1.0.ttl', ISP + 'ontology/core-relations/'),
     ('taxonomy-rule-domain-0.1.0.ttl', ISP + 'taxonomy/rule-domain/'),
     ('taxonomy-jurisdiction-0.1.0.ttl', ISP + 'taxonomy/jurisdiction/'),
-    ('registry-governance-authority-0.2.0.ttl', ISP + 'resource/governance-authority/'),
+    ('registry-policy-0.3.0.ttl', ISP + 'resource/policy/'),
+    ('registry-authority-0.1.0.ttl', ISP + 'resource/authority/'),
     ('mapping-ssot-classification-0.2.0.ttl', ISP + 'mapping/ssot-classification/'),
-    ('shapes-governance-artifact-0.2.0.ttl', ISP + 'shapes/governance-artifact/'),
+    ('shapes-governance-artifact-0.3.0.ttl', ISP + 'shapes/governance-artifact/'),
 ]
 P = """PREFIX ccl: <https://www.insperity.com/ontology/core-classification/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rel: <https://www.insperity.com/ontology/core-relations/>
+PREFIX pes: <https://enablingvalue.com/ontology/peo-es#>
 """
 G = f'<{INST}>'
 # (name, severity, SPARQL returning ?x for each failing node)
@@ -67,7 +73,7 @@ CHECKS = [
     ('every jurisdiction and location is a SKOS concept in the SKL', 'Violation',
      f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?x ?p ?c }} VALUES ?p {{ ccl:appliesInJurisdiction ccl:appliesAtJurisdictionLevel ccl:appliesAtLocationType }} '
      f'FILTER NOT EXISTS {{ GRAPH ?cg {{ ?c a skos:Concept }} }} }}'),
-    ('every rule, constraint, calculation, logic and measure derives from an authority', 'Warning',
+    ('every rule, constraint, calculation, logic and measure derives from a policy', 'Warning',
      f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?x ccl:hasArtifactKind ?k FILTER NOT EXISTS {{ ?x ccl:derivesFrom ?s }} }} '
      f'VALUES ?root {{ <{ISP}taxonomy/core-rules/business-rule> <{ISP}taxonomy/core-requirements/constraint> <{ISP}taxonomy/core-measure/calculation> '
      f'<{ISP}taxonomy/core-measure/derived-measure> <{ISP}taxonomy/core-logic/reasoning-logic> }} GRAPH ?kg {{ ?k skos:broader* ?root }} }}'),
@@ -80,6 +86,21 @@ CHECKS = [
      f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?x ccl:recordedIn ?r ; ccl:hasArtifactKind ?k '
      f'FILTER (?k IN (<{ISP}taxonomy/core-rules/business-rule>, <{ISP}taxonomy/core-requirements/constraint>)) '
      f'FILTER NOT EXISTS {{ ?x ccl:hasRuleForm ?f }} FILTER NOT EXISTS {{ ?x ccl:hasDeonticModality ?d }} }} }}'),
+    ('every issuer, enforcer and owner is a party classified as an authority', 'Violation',
+     f'SELECT DISTINCT ?x WHERE {{ ?p rel:issuedBy|rel:enforcedBy|rel:ownedBy|pes:enforcedBy ?x '
+     f'FILTER NOT EXISTS {{ ?x ccl:hasPartyKind ?pk . ?pk skos:broader* <{ISP}taxonomy/core-party/authority> }} }}'),
+    ('every policy owner is an internal authority', 'Violation',
+     f'SELECT DISTINCT ?x WHERE {{ ?p rel:ownedBy ?x '
+     f'FILTER NOT EXISTS {{ ?x ccl:hasPartyKind ?pk . ?pk skos:broader* <{ISP}taxonomy/core-party/internal-authority> }} }}'),
+    ('every policy artifacts derive from has an issuer', 'Warning',
+     f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?a ccl:derivesFrom ?x }} ?x ccl:hasArtifactKind ?k GRAPH ?pg {{ ?k skos:broader* <{ISP}taxonomy/core-policy/policy> }} '
+     f'FILTER NOT EXISTS {{ ?x rel:issuedBy ?i }} }}'),
+    ('every law or regulation artifacts derive from has an enforcing authority', 'Warning',
+     f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?a ccl:derivesFrom ?x }} ?x ccl:hasArtifactKind ?k GRAPH ?pg {{ ?k skos:broader* <{ISP}taxonomy/core-policy/legal-norm-source> }} '
+     f'FILTER NOT EXISTS {{ ?x rel:enforcedBy|pes:enforcedBy ?e }} }}'),
+    ('every policy artifacts derive from has an internal owner', 'Warning',
+     f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?a ccl:derivesFrom ?x }} ?x ccl:hasArtifactKind ?k GRAPH ?pg {{ ?k skos:broader* <{ISP}taxonomy/core-policy/policy> }} '
+     f'FILTER NOT EXISTS {{ ?x rel:ownedBy ?o }} }}'),
 ]
 
 
@@ -135,7 +156,7 @@ def main():
         print("Artifacts by kind (hasArtifactKind):")
         for r in rows:
             print(f"  {int(r['n']['value']):5}  {r['label']['value']}")
-        for title, prop in [('Derives from (top authorities)', 'derivesFrom'), ('Applies in jurisdiction', 'appliesInJurisdiction'),
+        for title, prop in [('Derives from (top policies)', 'derivesFrom'), ('Applies in jurisdiction', 'appliesInJurisdiction'),
                             ('Applies at jurisdiction level', 'appliesAtJurisdictionLevel'), ('Applies at location type', 'appliesAtLocationType')]:
             rows = sparql(a, f"""SELECT ?label (COUNT(DISTINCT ?x) AS ?n) WHERE {{ GRAPH {G} {{ ?x ccl:{prop} ?t }}
   GRAPH ?lg {{ ?t skos:prefLabel|rdfs:label ?label }} }} GROUP BY ?label ORDER BY DESC(?n) LIMIT 12""")

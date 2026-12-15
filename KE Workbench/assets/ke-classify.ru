@@ -8,8 +8,8 @@
 # This update is generic: it reads only the mapping asset
 #   https://www.insperity.com/mapping/ssot-classification/
 # (which store graph supplies artifacts, which concept each stored value stands for, which text
-# names which authority, and which chains derive further relations) and the authority registry
-#   https://www.insperity.com/resource/governance-authority/
+# names which policy, and which chains derive further relations) and the policy registry
+#   https://www.insperity.com/resource/policy/
 # and rebuilds
 #   https://www.insperity.com/resource/governance-artifact/
 # Run it after the SSOT changes. The workbench runs it after the SSOT Editor saves
@@ -140,7 +140,7 @@ WHERE {
   BIND (IRI(CONCAT("https://www.insperity.com/resource/governance-artifact/", ENCODE_FOR_URI(?id))) AS ?i)
 } ;
 
-# 11. What an artifact derives from: the authorities (regulations, statutes, standards, policies,
+# 11. What an artifact derives from: the policies (regulations, statutes, standards, organizational policies,
 #     contractual instruments) whose ccl:matchPattern matches one of its text fields.
 INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?i ccl:derivesFrom ?auth } }
 WHERE {
@@ -151,7 +151,7 @@ WHERE {
   FILTER (!BOUND(?tg) || ?tg = ?g)
   FILTER (!BOUND(?alt) || NOT EXISTS { GRAPH ?alt { ?ax ?ay ?az } })
   GRAPH ?g { ?r ?f ?text ; ?idf ?rawId }
-  GRAPH <https://www.insperity.com/resource/governance-authority/> { ?auth ccl:matchPattern ?pat }
+  GRAPH <https://www.insperity.com/resource/policy/> { ?auth ccl:matchPattern ?pat }
   FILTER (REGEX(STR(?text), ?pat, "i"))
   BIND (IF(BOUND(?slug) && ?slug, REPLACE(REPLACE(LCASE(STR(?rawId)), "[^a-z0-9]+", "-"), "^-|-$", ""), STR(?rawId)) AS ?id)
   BIND (IRI(CONCAT("https://www.insperity.com/resource/governance-artifact/", ENCODE_FOR_URI(?id))) AS ?i)

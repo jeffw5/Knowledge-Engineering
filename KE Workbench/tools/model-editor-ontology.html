@@ -10,6 +10,7 @@
 <title>Model Editor · Ontology</title>
 <script src="../assets/ke-guide.js"></script>
 <script src="../assets/ke-sparql.js"></script>
+<script src="../assets/ke-relations.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -93,7 +94,7 @@
   .cvhelp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;color:var(--ke-faint);pointer-events:none;max-width:380px;line-height:1.6}
   .cvhelp b{color:var(--ke-muted)}
   /* picker */
-  .picker{position:fixed;z-index:70;width:340px;max-height:430px;display:none;flex-direction:column;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .picker{position:fixed;z-index:70;width:400px;max-height:430px;display:none;flex-direction:column;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);box-shadow:0 8px 30px rgba(0,0,0,.25)}
   .picker.open{display:flex}
   .picker .hd{padding:10px 12px 8px;border-bottom:1px solid var(--ke-line-soft);font-size:12px}
   .picker .hd b{font-weight:700}
@@ -101,6 +102,8 @@
   .picker .r{padding:4px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .picker .r:hover,.picker .r.hi{background:var(--ke-accent-soft)}
   .picker .r .id{font-family:var(--ke-mono);font-size:10px;color:var(--ke-faint);margin-left:6px}
+  .picker .r .kd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .picker .r .dr{display:block;font-size:10.5px;color:var(--ke-muted);margin-left:14px;overflow:hidden;text-overflow:ellipsis}
   .picker .def{padding:8px 12px;border-top:1px solid var(--ke-line-soft);font-size:11px;color:var(--ke-muted);min-height:38px;max-height:80px;overflow:auto}
   .picker .pat{display:flex;gap:10px;padding:8px 12px;border-top:1px solid var(--ke-line-soft);font-size:12px;flex-wrap:wrap}
   .picker .pat label{display:flex;gap:4px;align-items:center;cursor:pointer}
@@ -346,6 +349,7 @@
   const loaded = new Map();        // model iri -> {iri,kind,label,terms:[{iri,depth}], open}
   const termInfo = new Map();      // term iri -> {label, model, kind}
   let relations = [];              // [{iri,label,parent,def,depth}]
+  let keRel = null;                // every relation in the SKL, from assets/ke-relations.js (colour, domain → range)
   const relLabel = new Map();
   let nodes = new Map();           // iri -> {x,y}
   let edges = new Map();           // key -> {s,p,o,pat}
@@ -434,6 +438,7 @@
     await loadImportGraph();
     renderModels();
     await loadRelations();
+    if (window.KeRelations) KeRelations.load().then(c => { keRel = c; }).catch(() => {});
     const p = S.param('ontology') || S.lsGet('ke-ont-last');
     if (p && onts.some(a => a.iri === p)) { $('ontSel').value = p; await openOntology(p, S.param('graph')); }
   }
@@ -1224,12 +1229,15 @@
     LINKS().forEach(r => { if (!seen.has(r.iri)) { seen.add(r.iri); out.push({ ...r, depth: 0, group: 'Links to primitives and concepts', link: true }); } });
     const rg = $('relSrc').value ? 'Relations of ' + mLabel($('relSrc').value) : 'BFO and RO relations';
     relations.forEach(r => { if (!seen.has(r.iri)) { seen.add(r.iri); out.push({ ...r, group: rg }); } });
+    // then every other object property in the SKL, grouped and colour-coded by where it comes from (Relations Editor index)
+    if (keRel) keRel.list.filter(r => r.kind === 'object' && !r.dep).forEach(r => { if (!seen.has(r.iri)) { seen.add(r.iri); out.push({ iri: r.iri, label: r.label, def: r.def, depth: 0, group: 'In the SKL · ' + KeRelations.FAM[r.fam].label }); } });
+    if (keRel) out.forEach(o => { const k = keRel.byIri[o.iri]; if (k) { o.color = k.color; o.dr = KeRelations.domainRange(k, keRel.classLabels); o.qn = k.qname; } });
     return out;
   }
   const relInfo = (p) => allRelations().find(r => r.iri === p);
   function pickerItems() {
     const q = $('pkSearch').value.trim().toLowerCase();
-    return allRelations().filter(r => !q || r.label.toLowerCase().includes(q) || S.localName(r.iri).toLowerCase().includes(q));
+    return allRelations().filter(r => !q || r.label.toLowerCase().includes(q) || S.localName(r.iri).toLowerCase().includes(q) || (r.qn || '').toLowerCase().includes(q) || (r.def || '').toLowerCase().includes(q));
   }
   function renderPicker() {
     const items = pickerItems(); const q = $('pkSearch').value.trim();
@@ -1237,7 +1245,7 @@
     let g = null; const html = [];
     items.forEach((r, i) => {
       if (r.group !== g) { g = r.group; if (g) html.push(`<div class="grp">${esc(g)}</div>`); }
-      html.push(`<div class="r${i === pk.hi ? ' hi' : ''}" data-i="${i}" style="padding-left:${12 + (q ? 0 : (r.depth || 0) * 14)}px">${esc(r.label)}<span class="id">${esc(r.iri === SUBCLASS ? 'rdfs' : S.localName(r.iri))}</span></div>`);
+      html.push(`<div class="r${i === pk.hi ? ' hi' : ''}" data-i="${i}" style="padding-left:${12 + (q ? 0 : (r.depth || 0) * 14)}px" title="${esc(r.iri)}"><span class="kd" style="background:${r.color || 'var(--ke-line)'}"></span>${esc(r.label)}<span class="id">${esc(r.iri === SUBCLASS ? 'rdfs' : (r.qn || S.localName(r.iri)))}</span>${r.dr ? `<span class="dr">${r.dr}</span>` : ''}</div>`);
     });
     $('pkList').innerHTML = (items.length ? html.join('') : '<div class="hint">No relation matches.</div>')
       + (relations.length ? '' : '<div class="warn">No BFO/RO relations loaded. Load them on the Ingestion page under Reference ontologies.</div>');

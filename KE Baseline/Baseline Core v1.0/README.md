@@ -101,3 +101,14 @@ It then runs the lineage checks. `ttl/` holds the same assets as plain Turtle, f
 ## 2026-10-20: core taxonomies imported
 
 The core domain ontology now imports the 23 core taxonomies (`owl:imports`), so it includes every core taxonomy and its concepts. Nothing else changed; the version stays 0.1.0 (Draft). Change record: `ttl/change-record-2026-10-20T121500Z.ttl` (and `.trig`); `graphdb-rebuild.command` loads it with the others. The previous ontology files are in `Archive Baseline Core v0.1/pre-taxonomy-imports-2026-10-20/`.
+
+## Policy and Authority concepts (2026-12-15)
+
+The core policy taxonomy and the core party taxonomy are now at 0.2.0 (Draft); every other asset is unchanged.
+
+- **Core policy taxonomy 0.2.0** adds **Policy** (`policytax:policy`, formalized by `core:policy`) as the top concept over legal norm sources (statute, regulation, executive order, agency guidance, court decision), standards, organizational policies, guidelines, procedures and contractual instruments, so laws and regulations derive from the Policy concept. **Norm** (obligation, permission, prohibition, right) stays a separate top concept: it classifies what a policy says, not what kind of instrument it is.
+- **Core party taxonomy 0.2.0** adds **Authority** under Party: external authorities (legislature, government agency, court, standards body) and internal authorities (governance body, policy owner).
+- New concepts link to existing vocabulary terms (`dct:subject`, `core:hasPrimaryTerm`); no vocabulary changed.
+- The relations between a policy and its authorities (issued by, enforced by, owned by) are in the core relations ontology, kept with the governed classification assets in the KE Workbench (`data/governance-classification/ontology-core-relations-0.1.0.ttl`), together with the policy and authority registries.
+- Change record: `ttl/change-record-2026-12-15T180000Z.ttl` (and `.trig`). The 0.1.0 files are in `../Archive Baseline Core v0.1/pre-policy-party-2026-12-15/`.
+

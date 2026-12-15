@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ke-workbench:head -->
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<!-- /ke-workbench:head -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relations Editor</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.45 var(--ke-sans);background:var(--ke-bg);color:var(--ke-ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--ke-surface);border-bottom:1px solid var(--ke-line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar h1{font-size:15px;margin:0 8px 0 0;white-space:nowrap}
+.bar .search{flex:1;min-width:240px;padding:7px 10px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
+.seg{display:inline-flex;border:1px solid var(--ke-line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 10px;cursor:pointer;color:var(--ke-muted);font-weight:600;font-size:12px}
+.seg button.on{background:var(--ke-accent);color:var(--ke-accent-ink)}
+.btn{border:1px solid var(--ke-line);background:var(--ke-surface);border-radius:6px;padding:6px 11px;cursor:pointer;font-weight:600;font-size:12px}
+.btn.primary{background:var(--ke-accent);border-color:var(--ke-accent);color:var(--ke-accent-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 8px;font-size:11px}
+.cnt{color:var(--ke-muted);font-size:12px;white-space:nowrap}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr) 420px;height:calc(100vh - 52px)}
+.main.nodetail{grid-template-columns:260px minmax(0,1fr) 0}
+.side{border-right:1px solid var(--ke-line);background:var(--ke-surface);overflow:auto;padding:12px}
+.side h3{font:700 10.5px var(--ke-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted);margin:14px 0 6px}
+.side h3:first-child{margin-top:0}
+.fam{display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:5px;cursor:pointer;font-size:12.5px}
+.fam:hover{background:var(--ke-band)}
+.fam input{margin:0}
+.fam .n{margin-left:auto;color:var(--ke-muted);font-size:11px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.ck{display:flex;gap:7px;align-items:center;font-size:12.5px;padding:2px 4px;cursor:pointer}
+.ck .n{margin-left:auto;color:var(--ke-muted);font-size:11px}
+.links{font-size:11.5px;margin-top:4px}.links a{color:var(--ke-accent);cursor:pointer;margin-right:8px}
+.chipf{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ke-line);border-radius:99px;padding:1px 8px;font-size:11.5px;background:var(--ke-sunk)}
+.chip .x{cursor:pointer;color:var(--ke-muted);font-weight:700}
+.list{overflow:auto;position:relative}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--ke-band);text-align:left;font:600 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);padding:8px;border-bottom:1px solid var(--ke-line);cursor:pointer;white-space:nowrap;z-index:1}
+td{padding:6px 8px;border-bottom:1px solid var(--ke-line-soft);vertical-align:top}
+tr.r{cursor:pointer}
+tr.r:hover td{background:var(--ke-band)}
+tr.r.sel td{background:var(--ke-accent-soft)}
+td.c{width:6px;padding:0}
+.q{font:11.5px var(--ke-mono);color:var(--ke-muted)}
+.dr{font-size:11.5px;color:var(--ke-ink2)}
+.badge{display:inline-block;font:600 10px var(--ke-mono);border-radius:4px;padding:0 5px;margin:1px 2px 1px 0;border:1px solid var(--ke-line);color:var(--ke-muted);white-space:nowrap}
+.badge.k-object{color:var(--ke-kind-ont);border-color:currentColor}.badge.k-datatype{color:var(--ke-kind-tax);border-color:currentColor}.badge.k-annotation{color:var(--ke-kind-voc);border-color:currentColor}
+.badge.dep{color:var(--ke-bad);border-color:currentColor}.badge.ed{color:var(--ke-ok);border-color:currentColor}
+.use0{color:var(--ke-faint)}
+.tree .tn{display:flex;gap:6px;align-items:center;padding:3px 8px;cursor:pointer;border-radius:4px}
+.tree .tn:hover{background:var(--ke-band)}.tree .tn.sel{background:var(--ke-accent-soft)}
+.tree .kids{margin-left:16px;border-left:1px dashed var(--ke-line)}
+.detail{border-left:1px solid var(--ke-line);background:var(--ke-surface);overflow:auto;padding:16px}
+.detail h2{margin:0 0 2px;font-size:16px;display:flex;gap:8px;align-items:center}
+.iri{font:11px var(--ke-mono);color:var(--ke-muted);word-break:break-all}
+.fr{margin-top:12px}
+.fr label.h{display:block;font:700 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);margin-bottom:4px}
+.fr input[type=text],.fr textarea,.fr select{width:100%;padding:6px 8px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
+.fr textarea{min-height:76px;resize:vertical}
+.fr input:read-only,.fr textarea:read-only{border-style:dashed;color:var(--ke-ink2)}
+.vals{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.vals .chip{background:var(--ke-surface)}
+.vals .chip a{cursor:pointer;color:inherit;text-decoration:underline dotted}
+.chars{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.ro{background:var(--ke-warn-soft);color:var(--ke-warn);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:10px}
+.ok{background:var(--ke-ok-soft);color:var(--ke-ok);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:10px}
+.err{background:var(--ke-bad-soft);color:var(--ke-bad);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:10px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12px;margin-top:10px}
+.meta b{font:600 10.5px var(--ke-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ke-muted)}
+.uses{font-size:11.5px;margin-top:6px}.uses div{padding:2px 0;border-bottom:1px solid var(--ke-line-soft)}
+.empty{padding:30px;color:var(--ke-muted)}
+dialog{border:1px solid var(--ke-line);border-radius:10px;background:var(--ke-surface);color:var(--ke-ink);width:480px;max-width:94vw;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+@media (max-width:1100px){.main{grid-template-columns:220px minmax(0,1fr)}.detail{position:fixed;right:0;top:52px;bottom:0;width:min(420px,96vw);box-shadow:var(--ke-shadow);z-index:6}.main.nodetail .detail{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Relations Editor</h1>
+  <input id="q" class="search" type="search" placeholder="Search relations by label, name, definition, domain or range…" aria-label="Search relations">
+  <div class="seg" id="kindSeg" title="Kind of property">
+    <button data-k="" class="on">All</button><button data-k="object">Object</button><button data-k="datatype">Datatype</button><button data-k="annotation">Annotation</button>
+  </div>
+  <div class="seg" id="viewSeg" title="How to show the relations">
+    <button data-v="table" class="on">Table</button><button data-v="tree">Hierarchy</button>
+  </div>
+  <span class="cnt" id="cnt">Loading…</span>
+  <button class="btn" id="btnNew" title="Declare a new relation in one of the organization's ontologies">+ New relation</button>
+  <button class="btn" id="btnReload" title="Read the relations from GraphDB again">Reload</button>
+</div>
+<div class="main nodetail" id="main">
+  <aside class="side">
+    <h3>Where they come from</h3>
+    <div id="fams"></div>
+    <div class="links"><a id="famAll">All</a><a id="famOwn">Organization's own</a><a id="famNone">None</a></div>
+    <h3>Characteristics</h3>
+    <div id="chars"></div>
+    <h3>Domain and range</h3>
+    <button class="btn sm" id="btnDom">Domain is…</button> <button class="btn sm" id="btnRng">Range is…</button>
+    <div class="chipf" id="drf"></div>
+    <label class="ck" style="margin-top:6px" title="Also match relations whose domain or range is a superclass of the chosen class"><input type="checkbox" id="drInherit" checked> include superclasses</label>
+    <h3>Quality</h3>
+    <div id="qual"></div>
+  </aside>
+  <section class="list" id="list"></section>
+  <aside class="detail" id="detail"></aside>
+</div>
+<dialog id="dlgNew">
+  <h3 style="margin-top:0">New relation</h3>
+  <div class="fr"><label class="h" for="nOnt">Ontology (named graph)</label><select id="nOnt"></select></div>
+  <div class="fr"><label class="h" for="nKind">Kind</label><select id="nKind"><option value="object">Object property (relates two things)</option><option value="datatype">Datatype property (relates a thing to a value)</option><option value="annotation">Annotation property</option></select></div>
+  <div class="fr"><label class="h" for="nLabel">Label</label><input type="text" id="nLabel" placeholder="e.g. issued by"></div>
+  <div class="fr"><label class="h" for="nName">Local name</label><input type="text" id="nName" placeholder="lowerCamelCase, e.g. issuedBy"></div>
+  <div class="fr"><label class="h" for="nDef">Definition</label><textarea id="nDef" placeholder="Relates a … to …"></textarea></div>
+  <div id="nMsg"></div>
+  <div class="acts"><button class="btn primary" id="nOk">Create</button><button class="btn" id="nCancel">Cancel</button></div>
+</dialog>
+<script src="../assets/ke-sparql.js"></script>
+<script src="../assets/ke-relations.js"></script>
+<script>
+(function () {
+  const S = window.KE_SPARQL, R = window.KeRelations, NS = S.NS;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ISP = 'https://www.insperity.com/', PROV = 'http://www.w3.org/ns/prov#';
+  let D = null, sel = null, view = 'table', sort = { k: 'label', dir: 1 };
+  const F = { q: '', kind: '', fams: {}, chars: {}, qual: {}, dom: null, rng: null };
+  let classSup = {};   // class → direct superclasses (for "include superclasses")
+  let edit = null;     // working copy of the selected relation
+
+  async function boot(force) {
+    $('cnt').textContent = 'Loading…';
+    try {
+      if (force) R.invalidate();
+      D = await R.load({ force: !!force });
+      const rows = await S.select('SELECT DISTINCT ?c ?s WHERE { ?c rdfs:subClassOf ?s FILTER(isIRI(?c) && isIRI(?s)) }').catch(() => []);
+      classSup = {}; rows.forEach(r => (classSup[r.c] = classSup[r.c] || []).push(r.s));
+      if (!Object.keys(F.fams).length) R.FAMILIES.forEach(f => F.fams[f.id] = true);
+      renderSide(); render();
+      const h = decodeURIComponent((location.hash || '').slice(1)); if (h && D.byIri[h]) select(h);
+    } catch (e) { $('list').innerHTML = '<div class="empty err">Could not read relations from GraphDB (repository <b>' + esc(S.repo()) + '</b>): ' + esc(e.message) + '</div>'; $('cnt').textContent = ''; }
+  }
+  /* ---------------- filters */
+  const QUAL = [
+    ['nodef', 'No definition', x => !x.def],
+    ['unused', 'Never used in data', x => !x.usage],
+    ['unaligned', 'Object property with no parent', x => x.kind === 'object' && !x.sup.length && !['bfo', 'ro', 'obo', 'w3c'].includes(x.fam)],
+    ['nodr', 'Object property with no domain or range', x => x.kind === 'object' && (!x.domain.length || !x.range.length)],
+    ['inv', 'Has an inverse', x => x.inv.length > 0],
+    ['multi', 'Declared in more than one graph', x => x.graphs.length > 1],
+    ['dep', 'Deprecated', x => x.dep],
+    ['editable', 'Editable here', x => x.editable]];
+  function ancestors(c) { const out = new Set([c]); const st = [c]; while (st.length) { const x = st.pop(); (classSup[x] || []).forEach(s => { if (!out.has(s)) { out.add(s); st.push(s); } }); } return out; }
+  function drMatch(list, cls) { if (!cls) return true; const ok = $('drInherit').checked ? ancestors(cls) : new Set([cls]); return list.some(c => ok.has(c)); }
+  function filtered(ignoreFam) {
+    const q = F.q.toLowerCase();
+    return D.list.filter(x => (ignoreFam || F.fams[x.fam]) && (!F.kind || x.kind === F.kind)
+      && Object.keys(F.chars).every(c => !F.chars[c] || x.chars[c])
+      && QUAL.every(([k, , fn]) => !F.qual[k] || fn(x))
+      && drMatch(x.domain, F.dom) && drMatch(x.range, F.rng)
+      && (!q || [x.label, x.qname, x.iri, x.def, ...x.domain.map(c => D.classLabels[c]), ...x.range.map(c => D.classLabels[c])].join(' ').toLowerCase().includes(q)));
+  }
+  function renderSide() {
+    const base = filtered(true);
+    $('fams').innerHTML = R.FAMILIES.map(f => { const n = base.filter(x => x.fam === f.id).length; const all = D.list.filter(x => x.fam === f.id).length; if (!all) return '';
+      return `<label class="fam" title="${esc(f.label)}"><input type="checkbox" data-f="${f.id}" ${F.fams[f.id] ? 'checked' : ''}><span class="dot" style="background:${f.color}"></span>${esc(f.label)}<span class="n">${n}${n !== all ? '/' + all : ''}</span></label>`; }).join('');
+    $('fams').querySelectorAll('input').forEach(i => i.addEventListener('change', () => { F.fams[i.dataset.f] = i.checked; render(); }));
+    $('chars').innerHTML = R.CHARS.map(c => `<label class="ck"><input type="checkbox" data-c="${c}" ${F.chars[c] ? 'checked' : ''}>${R.CHAR_LABEL[c]}<span class="n">${D.list.filter(x => x.chars[c]).length}</span></label>`).join('');
+    $('chars').querySelectorAll('input').forEach(i => i.addEventListener('change', () => { F.chars[i.dataset.c] = i.checked; render(); }));
+    $('qual').innerHTML = QUAL.map(([k, l, fn]) => `<label class="ck"><input type="checkbox" data-q="${k}" ${F.qual[k] ? 'checked' : ''}>${l}<span class="n">${D.list.filter(fn).length}</span></label>`).join('');
+    $('qual').querySelectorAll('input').forEach(i => i.addEventListener('change', () => { F.qual[i.dataset.q] = i.checked; render(); }));
+    $('drf').innerHTML = [['dom', 'Domain'], ['rng', 'Range']].filter(([k]) => F[k]).map(([k, l]) => `<span class="chip">${l}: ${esc(R.qname(F[k]) === F[k] ? F[k] : (labelOfClass(F[k])))} <span class="x" data-x="${k}" title="Remove">×</span></span>`).join('');
+    $('drf').querySelectorAll('.x').forEach(x => x.addEventListener('click', () => { F[x.dataset.x] = null; renderSide(); render(); }));
+  }
+  let classLabelCache = {};
+  const labelOfClass = c => D.classLabels[c] || classLabelCache[c] || R.qname(c);
+  /* ---------------- list */
+  const SORTS = { label: x => x.label.toLowerCase(), qname: x => x.qname.toLowerCase(), kind: x => x.kind, fam: x => x.fam, usage: x => -x.usage, parent: x => (x.sup[0] ? R.qname(x.sup[0]) : '~') };
+  function render() {
+    const rows = filtered(false);
+    $('cnt').textContent = rows.length + ' of ' + D.list.length + ' relations';
+    renderSideCounts();
+    if (view === 'tree') return renderTree(rows);
+    const k = SORTS[sort.k] || SORTS.label;
+    rows.sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || a.label.localeCompare(b.label); });
+    const th = (k, l) => `<th data-s="${k}">${l}${sort.k === k ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+    const L = c => esc(labelOfClass(c));
+    $('list').innerHTML = rows.length ? `<table><thead><tr><th></th>${th('label', 'Relation')}${th('kind', 'Kind')}<th>Domain → range</th>${th('parent', 'Parent')}<th>Inverse</th><th>Characteristics</th>${th('usage', 'Uses')}</tr></thead><tbody>`
+      + rows.slice(0, 1500).map(x => `<tr class="r${sel === x.iri ? ' sel' : ''}" data-i="${esc(x.iri)}"><td class="c" style="background:${x.color}" title="${esc(R.FAM[x.fam].label)}"></td>
+        <td><b>${esc(x.label)}</b>${x.dep ? ' <span class="badge dep">deprecated</span>' : ''}<div class="q">${esc(x.qname)}</div></td>
+        <td><span class="badge k-${x.kind}">${R.KIND_LABEL[x.kind]}</span>${x.editable ? '<span class="badge ed" title="Declared in one of the organization\'s ontologies">editable</span>' : ''}</td>
+        <td class="dr">${x.domain.length ? x.domain.map(L).join(' | ') : '<span class="use0">any</span>'} → ${x.range.length ? x.range.map(L).join(' | ') : '<span class="use0">any</span>'}</td>
+        <td class="dr">${x.sup.map(s => esc(D.byIri[s] ? D.byIri[s].label : R.qname(s))).join(', ') || '<span class="use0">—</span>'}</td>
+        <td class="dr">${x.inv.map(s => esc(D.byIri[s] ? D.byIri[s].label : R.qname(s))).join(', ') || '<span class="use0">—</span>'}</td>
+        <td>${Object.keys(x.chars).map(c => `<span class="badge">${R.CHAR_LABEL[c]}</span>`).join('')}</td>
+        <td class="${x.usage ? '' : 'use0'}" style="text-align:right">${x.usage.toLocaleString()}</td></tr>`).join('') + '</tbody></table>'
+      + (rows.length > 1500 ? '<div class="empty">Showing 1,500; refine the filters.</div>' : '')
+      : '<div class="empty">No relation matches the filters.</div>';
+    $('list').querySelectorAll('th[data-s]').forEach(h => h.addEventListener('click', () => { sort = { k: h.dataset.s, dir: sort.k === h.dataset.s ? -sort.dir : 1 }; render(); }));
+    $('list').querySelectorAll('tr.r').forEach(t => t.addEventListener('click', () => select(t.dataset.i)));
+  }
+  function renderSideCounts() {
+    const base = filtered(true);
+    $('fams').querySelectorAll('label.fam').forEach(l => { const f = l.querySelector('input').dataset.f, n = base.filter(x => x.fam === f).length, all = D.list.filter(x => x.fam === f).length; l.querySelector('.n').textContent = n + (n !== all ? '/' + all : ''); });
+  }
+  function renderTree(rows) {
+    const inSet = new Set(rows.map(x => x.iri));
+    const roots = rows.filter(x => !x.sup.some(s => inSet.has(s))).sort((a, b) => a.label.localeCompare(b.label));
+    const seen = new Set();
+    const node = (x, d) => { if (seen.has(x.iri) || d > 12) return ''; seen.add(x.iri);
+      const kids = x.sub.filter(s => inSet.has(s)).map(s => D.byIri[s]).sort((a, b) => a.label.localeCompare(b.label));
+      return `<div class="tn${sel === x.iri ? ' sel' : ''}" data-i="${esc(x.iri)}"><span class="dot" style="background:${x.color}"></span><b>${esc(x.label)}</b> <span class="q">${esc(x.qname)}</span>${kids.length ? ` <span class="badge">${kids.length}</span>` : ''}</div>`
+        + (kids.length ? `<div class="kids">${kids.map(k => node(k, d + 1)).join('')}</div>` : ''); };
+    $('list').innerHTML = '<div class="tree" style="padding:8px">' + (roots.map(r => node(r, 0)).join('') || '<div class="empty">No relation matches the filters.</div>') + '</div>';
+    $('list').querySelectorAll('.tn').forEach(t => t.addEventListener('click', () => select(t.dataset.i)));
+  }
+  /* ---------------- detail and edit */
+  function select(iri) {
+    sel = iri; const x = D.byIri[iri]; if (!x) return;
+    try { history.replaceState(null, '', '#' + encodeURIComponent(iri)); } catch (e) {}
+    edit = { label: x.label, def: x.def, domain: x.domain.slice(), range: x.range.slice(), sup: x.sup.slice(), inv: x.inv.slice(), chars: Object.assign({}, x.chars), dep: x.dep };
+    $('main').classList.remove('nodetail');
+    document.querySelectorAll('tr.r.sel,.tn.sel').forEach(n => n.classList.remove('sel'));
+    document.querySelectorAll(`[data-i="${CSS.escape(iri)}"]`).forEach(n => n.classList.add('sel'));
+    renderDetail();
+  }
+  function chipList(field, arr, kind) {
+    const x = D.byIri[sel], ed = x.editable;
+    const lab = v => kind === 'class' ? labelOfClass(v) : (D.byIri[v] ? D.byIri[v].label : R.qname(v));
+    const col = v => kind === 'class' ? R.familyOf(v, []).color : (D.byIri[v] ? D.byIri[v].color : '#95A2AE');
+    return `<div class="vals">${arr.map(v => `<span class="chip" title="${esc(v)}"><span class="dot" style="background:${col(v)}"></span>${kind === 'rel' && D.byIri[v] ? `<a data-go="${esc(v)}">${esc(lab(v))}</a>` : esc(lab(v))}${ed ? ` <span class="x" data-rm="${field}" data-v="${esc(v)}" title="Remove">×</span>` : ''}</span>`).join('')}
+      ${ed ? `<button class="btn sm" data-add="${field}">+ Add</button>` : (arr.length ? '' : '<span class="use0">—</span>')}</div>`;
+  }
+  function dirty() {
+    const x = D.byIri[sel]; if (!x || !edit) return [];
+    const same = (a, b) => a.length === b.length && a.every(v => b.includes(v));
+    const ch = [];
+    if (edit.label.trim() !== x.label) ch.push('label'); if ((edit.def || '').trim() !== (x.def || '')) ch.push('definition');
+    if (!same(edit.domain, x.domain)) ch.push('domain'); if (!same(edit.range, x.range)) ch.push('range');
+    if (!same(edit.sup, x.sup)) ch.push('super-properties'); if (!same(edit.inv, x.inv)) ch.push('inverse');
+    if (!same(Object.keys(edit.chars).filter(k => edit.chars[k]), Object.keys(x.chars))) ch.push('characteristics');
+    if (!!edit.dep !== !!x.dep) ch.push('deprecation');
+    return ch;
+  }
+  function renderDetail(msg) {
+    const x = D.byIri[sel], ed = x.editable, f = R.FAM[x.fam];
+    const graphs = x.graphs.map(g => `<code>${esc(g)}</code>`).join('<br>');
+    $('detail').innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><h2><span class="dot" style="background:${x.color};width:12px;height:12px"></span>${esc(x.label)}</h2><button class="btn sm" id="dClose" title="Close">✕</button></div>
+      <div class="iri">${esc(x.iri)}</div>
+      <div style="margin-top:6px"><span class="badge k-${x.kind}">${R.KIND_LABEL[x.kind]}</span><span class="badge" style="color:${x.color};border-color:${x.color}">${esc(f.label)}</span>${x.dep ? '<span class="badge dep">deprecated</span>' : ''}</div>
+      ${ed ? '' : `<div class="ro">Read-only here: ${['bfo', 'ro', 'obo'].includes(x.fam) ? 'a reference ontology term keeps its OBO definition; specialize it with a sub-property in one of the organization\'s ontologies.' : x.fam === 'w3c' ? 'a W3C or DCMI standard term.' : 'not declared in one of the organization\'s ontologies.'}</div>`}
+      <div class="fr"><label class="h" for="eLabel">Label</label><input type="text" id="eLabel" value="${esc(edit.label)}" ${ed ? '' : 'readonly'}></div>
+      <div class="fr"><label class="h" for="eDef">Definition</label><textarea id="eDef" ${ed ? '' : 'readonly'} placeholder="${ed ? 'Relates a … to …' : ''}">${esc(edit.def)}</textarea></div>
+      ${x.kind === 'object' || x.kind === 'datatype' || x.domain.length || x.range.length ? `<div class="fr"><label class="h">Domain</label>${chipList('domain', edit.domain, 'class')}</div>
+      <div class="fr"><label class="h">Range</label>${chipList('range', edit.range, x.kind === 'datatype' ? 'dt' : 'class')}</div>` : ''}
+      <div class="fr"><label class="h">Super-properties (rdfs:subPropertyOf)</label>${chipList('sup', edit.sup, 'rel')}</div>
+      ${x.kind === 'object' ? `<div class="fr"><label class="h">Inverse (owl:inverseOf)</label>${chipList('inv', edit.inv, 'rel')}</div>
+      <div class="fr"><label class="h">Characteristics</label><div class="chars">${R.CHARS.map(c => `<label class="ck"><input type="checkbox" data-ch="${c}" ${edit.chars[c] ? 'checked' : ''} ${ed ? '' : 'disabled'}>${R.CHAR_LABEL[c]}</label>`).join('')}</div></div>` : ''}
+      ${ed ? `<label class="ck" style="margin-top:8px"><input type="checkbox" id="eDep" ${edit.dep ? 'checked' : ''}> Deprecated (owl:deprecated)</label>` : ''}
+      ${ed ? `<div class="acts"><button class="btn primary" id="eSave" ${dirty().length ? '' : 'disabled'}>Save to GraphDB</button><button class="btn" id="eRevert" ${dirty().length ? '' : 'disabled'}>Revert</button><button class="btn" id="eTtl" title="Download the ontology graph as Turtle, to update its file">Download ${esc(R.qname(x.home))} as Turtle</button></div>
+        <div class="q" style="margin-top:6px">Writes go to <code>${esc(x.home)}</code>, with a change record in the change log.</div>` : ''}
+      <div id="eMsg">${msg || ''}</div>
+      <div class="meta"><b>Declared in</b><span>${graphs}</span><b>Defined by</b><span>${x.definedBy ? esc(R.qname(x.definedBy)) : '—'}</span>
+        <b>Sub-properties</b><span>${x.sub.length ? x.sub.map(s => `<a style="cursor:pointer;color:var(--ke-accent)" data-go="${esc(s)}">${esc(D.byIri[s] ? D.byIri[s].label : R.qname(s))}</a>`).join(', ') : '—'}</span>
+        <b>Used</b><span>${x.usage.toLocaleString()} statement${x.usage === 1 ? '' : 's'} ${x.usage ? '<a style="cursor:pointer;color:var(--ke-accent)" id="eUses">show examples</a>' : ''}</span></div>
+      <div class="uses" id="usesOut"></div>`;
+    const d = $('detail');
+    $('dClose').onclick = () => { sel = null; $('main').classList.add('nodetail'); document.querySelectorAll('tr.r.sel,.tn.sel').forEach(n => n.classList.remove('sel')); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} };
+    d.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => select(a.dataset.go)));
+    if (ed) {
+      $('eLabel').addEventListener('input', e => { edit.label = e.target.value; upd(); });
+      $('eDef').addEventListener('input', e => { edit.def = e.target.value; upd(); });
+      if ($('eDep')) $('eDep').addEventListener('change', e => { edit.dep = e.target.checked; upd(); });
+      d.querySelectorAll('[data-ch]').forEach(c => c.addEventListener('change', () => { edit.chars[c.dataset.ch] = c.checked; upd(); }));
+      d.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { edit[b.dataset.rm] = edit[b.dataset.rm].filter(v => v !== b.dataset.v); renderDetail(); }));
+      d.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addValue(b.dataset.add, b)));
+      $('eSave').onclick = save; $('eRevert').onclick = () => select(sel);
+      $('eTtl').onclick = () => downloadTtl(x.home);
+    }
+    if ($('eUses')) $('eUses').onclick = showUses;
+  }
+  function upd() { const n = dirty().length; if ($('eSave')) $('eSave').disabled = !n; if ($('eRevert')) $('eRevert').disabled = !n; }
+  const XSD = 'http://www.w3.org/2001/XMLSchema#';
+  const DATATYPES = ['string', 'boolean', 'integer', 'decimal', 'double', 'date', 'dateTime', 'gYear', 'anyURI', 'duration'].map(t => ({ iri: XSD + t, label: 'xsd:' + t, qname: 'xsd:' + t, fam: 'w3c', color: R.FAM.w3c.color, def: '' }))
+    .concat([{ iri: NS.rdf + 'langString', label: 'rdf:langString', qname: 'rdf:langString', fam: 'w3c', color: R.FAM.w3c.color, def: 'A string with a language tag.' }]);
+  async function addValue(field, anchor) {
+    const x = D.byIri[sel];
+    const take = v => { if (!edit[field].includes(v.iri)) { if (field === 'inv') edit.inv = [v.iri]; else edit[field].push(v.iri); } if (v.label) classLabelCache[v.iri] = v.label; renderDetail(); };
+    if (field === 'domain' || (field === 'range' && x.kind !== 'datatype')) return R.pickClass({ anchor, title: field === 'domain' ? 'Domain: the class of things this relation starts from' : 'Range: the class of things this relation points to', current: null, onChoose: take });
+    if (field === 'range') return R.pick({ anchor, title: 'Range: the datatype of the value', items: DATATYPES, onChoose: take });
+    const kinds = [x.kind === 'rdf' ? 'object' : x.kind];
+    /* prefer relations whose domain/range fit this one's (a parent should be at least as general) */
+    const anc = cs => { const s = new Set(); cs.forEach(c => ancestors(c).forEach(a => s.add(a))); return s; };
+    const dA = anc(edit.domain), rA = anc(edit.range);
+    const fits = r => r.iri !== x.iri && (field === 'sup' ? ((!r.domain.length || r.domain.some(c => dA.has(c))) && (!r.range.length || r.range.some(c => rA.has(c))) && (r.domain.length || r.range.length))
+      : ((!r.domain.length || r.domain.some(c => rA.has(c))) && (!r.range.length || r.range.some(c => dA.has(c))) && (r.domain.length || r.range.length)));
+    return R.pickRelation({ anchor, kinds, title: field === 'sup' ? 'Super-property: a more general relation this one specializes' : 'Inverse: the same relation read in the other direction',
+      prefer: fits, preferLabel: field === 'sup' ? 'Domain and range fit' : 'Domain and range fit the other direction', filter: r => r.iri !== x.iri, onChoose: take });
+  }
+  function stamp() { return new Date().toISOString().replace(/\.\d+Z$/, 'Z'); }
+  const dt = s => `"${s}"^^<${XSD}dateTime>`;
+  async function save() {
+    const x = D.byIri[sel], g = x.home, ch = dirty(); if (!g || !ch.length) return;
+    const P = S.iri(x.iri), G = S.iri(g), now = stamp(), author = (S.lsGet('ke-user') || '').trim();
+    const del = [], ins = [];
+    const setPreds = (preds, values) => { preds.forEach(p => del.push(`DELETE { GRAPH ${G} { ${P} ${p} ?o } } WHERE { GRAPH ${G} { ${P} ${p} ?o } }`)); return values; };
+    if (ch.includes('label')) { setPreds(['rdfs:label', 'skos:prefLabel'], 0); ins.push(`${P} rdfs:label ${S.lit(edit.label.trim(), 'en')} ; skos:prefLabel ${S.lit(edit.label.trim(), 'en')} .`); }
+    if (ch.includes('definition')) { setPreds(['skos:definition'], 0); if (edit.def.trim()) ins.push(`${P} skos:definition ${S.lit(edit.def.trim(), 'en')} .`); }
+    if (ch.includes('domain')) { setPreds(['rdfs:domain'], 0); edit.domain.forEach(c => ins.push(`${P} rdfs:domain ${S.iri(c)} .`)); }
+    if (ch.includes('range')) { setPreds(['rdfs:range'], 0); edit.range.forEach(c => ins.push(`${P} rdfs:range ${S.iri(c)} .`)); }
+    if (ch.includes('super-properties')) { setPreds(['rdfs:subPropertyOf'], 0); edit.sup.forEach(c => ins.push(`${P} rdfs:subPropertyOf ${S.iri(c)} .`)); }
+    if (ch.includes('inverse')) { del.push(`DELETE { GRAPH ${G} { ${P} owl:inverseOf ?o . ?o2 owl:inverseOf ${P} } } WHERE { GRAPH ${G} { { ${P} owl:inverseOf ?o } UNION { ?o2 owl:inverseOf ${P} } } }`); edit.inv.forEach(c => ins.push(`${P} owl:inverseOf ${S.iri(c)} .`)); }
+    if (ch.includes('characteristics')) { del.push(`DELETE { GRAPH ${G} { ${P} a ?c } } WHERE { GRAPH ${G} { ${P} a ?c VALUES ?c { ${R.CHARS.map(c => 'owl:' + c).join(' ')} } } }`); R.CHARS.filter(c => edit.chars[c]).forEach(c => ins.push(`${P} a owl:${c} .`)); }
+    if (ch.includes('deprecation')) { setPreds(['owl:deprecated'], 0); if (edit.dep) ins.push(`${P} owl:deprecated true .`); }
+    del.push(`DELETE { GRAPH ${G} { ${P} dct:modified ?m } } WHERE { GRAPH ${G} { ${P} dct:modified ?m } }`); ins.push(`${P} dct:modified ${dt(now)} .`);
+    const rid = `${ISP}resource/change-log/ChangeRecord/${now.replace(/[:-]/g, '')}-relations-editor`, RID = S.iri(rid);
+    const what = `Changed ${ch.join(', ')} of ${x.qname} (${x.label}) in ${g}.`;
+    const cr = `INSERT DATA { GRAPH ${S.iri(ISP + 'graph/change-log')} {\n${RID} a <${PROV}Activity> , dct:ProvenanceStatement ; rdfs:label ${S.lit('Relations Editor, ' + now, 'en')} ;\n  dct:description ${S.lit(what, 'en')} ;${author ? `\n  dct:creator ${S.lit(author)} ;` : ''}\n  <${PROV}startedAtTime> ${dt(now)} ; <${PROV}generated> ${G} ; dct:subject ${P} .\n} }`;
+    const u = del.join(' ;\n') + ' ;\nINSERT DATA { GRAPH ' + G + ' {\n' + ins.join('\n') + '\n} } ;\n' + cr;
+    try {
+      $('eSave').disabled = true;
+      await S.update(u);
+      D = await R.load({ force: true }); renderSide(); render(); select(sel);
+      renderDetail(`<div class="ok">Saved: ${esc(ch.join(', '))}. A change record was added to the change log.${author ? '' : ' Set your name in the workbench settings so the record names you.'}</div>`);
+    } catch (e) { renderDetail(`<div class="err">Not saved: ${esc(e.message)}</div>`); }
+  }
+  async function downloadTtl(g) {
+    const r = await fetch(S.endpoint() + '/rdf-graphs/service?graph=' + encodeURIComponent(g), { headers: { Accept: 'text/turtle' } });
+    if (!r.ok) { renderDetail(`<div class="err">Could not export ${esc(g)} (HTTP ${r.status}).</div>`); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await r.text()], { type: 'text/turtle' }));
+    a.download = (R.qname(g).replace(/[^a-z0-9.-]+/gi, '-').replace(/^-|-$/g, '') || 'ontology') + '.ttl'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  async function showUses() {
+    const x = D.byIri[sel];
+    const rows = await S.select(`SELECT ?s ?o ?g WHERE { GRAPH ?g { ?s ${S.iri(x.iri)} ?o } } LIMIT 12`).catch(() => []);
+    const show = v => v.length > 70 ? v.slice(0, 70) + '…' : v;
+    $('usesOut').innerHTML = rows.map(r => `<div><span class="q">${esc(show(R.qname(r.s)))}</span> → ${esc(show(r['o$'] && r['o$'].type === 'uri' ? R.qname(r.o) : '"' + r.o + '"'))}</div>`).join('') || '<div class="use0">None found.</div>';
+  }
+  /* ---------------- new relation */
+  async function openNew() {
+    const rows = await S.select('SELECT DISTINCT ?g ?l WHERE { GRAPH ?g { ?o a owl:Ontology OPTIONAL { ?o rdfs:label ?l } } }').catch(() => []);
+    const gs = {}; rows.forEach(r => { if (R.editableGraph(r.g) && !gs[r.g]) gs[r.g] = r.l || r.g; });
+    $('nOnt').innerHTML = Object.keys(gs).sort((a, b) => gs[a].localeCompare(gs[b])).map(g => `<option value="${esc(g)}" ${g === ISP + 'ontology/core-relations/' ? 'selected' : ''}>${esc(gs[g])} — ${esc(g)}</option>`).join('');
+    ['nLabel', 'nName', 'nDef'].forEach(i => $(i).value = ''); $('nMsg').innerHTML = '';
+    $('dlgNew').showModal(); $('nLabel').focus();
+  }
+  $('nLabel').addEventListener('input', () => { const v = $('nLabel').value.trim().toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); if (v.length && !$('nName').dataset.touched) $('nName').value = v[0] + v.slice(1).map(w => w[0].toUpperCase() + w.slice(1)).join(''); });
+  $('nName').addEventListener('input', () => { $('nName').dataset.touched = '1'; });
+  $('nCancel').onclick = () => $('dlgNew').close();
+  $('nOk').onclick = async () => {
+    const g = $('nOnt').value, name = $('nName').value.trim(), label = $('nLabel').value.trim(), def = $('nDef').value.trim(), kind = $('nKind').value;
+    if (!/^[a-z][A-Za-z0-9]*$/.test(name)) { $('nMsg').innerHTML = '<div class="err">The local name must be lowerCamelCase letters and digits, e.g. issuedBy.</div>'; return; }
+    if (!label) { $('nMsg').innerHTML = '<div class="err">Give the relation a label.</div>'; return; }
+    const ns = /[#/]$/.test(g) ? g : g + '#', iri = ns + name;
+    if (D.byIri[iri]) { $('nMsg').innerHTML = '<div class="err">That relation already exists.</div>'; return; }
+    const now = stamp(), author = (S.lsGet('ke-user') || '').trim(), P = S.iri(iri), G = S.iri(g);
+    const T = { object: 'owl:ObjectProperty', datatype: 'owl:DatatypeProperty', annotation: 'owl:AnnotationProperty' }[kind];
+    const rid = `${ISP}resource/change-log/ChangeRecord/${now.replace(/[:-]/g, '')}-relations-editor`;
+    const u = `INSERT DATA { GRAPH ${G} {\n${P} a ${T} ; rdfs:label ${S.lit(label, 'en')} ; skos:prefLabel ${S.lit(label, 'en')} ;${def ? ` skos:definition ${S.lit(def, 'en')} ;` : ''}\n  rdfs:isDefinedBy ${S.iri(g)} ; <${ISP}ontology/core/hasLifecycleStatus> <${ISP}ontology/core/Draft> ; owl:versionInfo "0.1.0" ;${author ? ` dct:creator ${S.lit(author)} ;` : ''}\n  dct:created ${dt(now)} ; dct:modified ${dt(now)} .\n} } ;\n`
+      + `INSERT DATA { GRAPH ${S.iri(ISP + 'graph/change-log')} {\n${S.iri(rid)} a <${PROV}Activity> , dct:ProvenanceStatement ; rdfs:label ${S.lit('Relations Editor, ' + now, 'en')} ;\n  dct:description ${S.lit('Declared ' + R.qname(iri) + ' (' + label + ') in ' + g + '.', 'en')} ;${author ? ` dct:creator ${S.lit(author)} ;` : ''}\n  <${PROV}startedAtTime> ${dt(now)} ; <${PROV}generated> ${G} ; dct:subject ${P} .\n} }`;
+    try { await S.update(u); $('dlgNew').close(); D = await R.load({ force: true }); renderSide(); render(); select(iri); }
+    catch (e) { $('nMsg').innerHTML = `<div class="err">Not created: ${esc(e.message)}</div>`; }
+  };
+  /* ---------------- wiring */
+  let qt; $('q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); render(); }, 120); });
+  $('kindSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { F.kind = b.dataset.k; $('kindSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); }));
+  $('viewSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; $('viewSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); }));
+  $('famAll').onclick = () => { R.FAMILIES.forEach(f => F.fams[f.id] = true); renderSide(); render(); };
+  $('famNone').onclick = () => { R.FAMILIES.forEach(f => F.fams[f.id] = false); renderSide(); render(); };
+  $('famOwn').onclick = () => { R.FAMILIES.forEach(f => F.fams[f.id] = !['bfo', 'ro', 'obo', 'w3c', 'other', 'ssot'].includes(f.id)); renderSide(); render(); };
+  $('btnDom').onclick = e => R.pickClass({ anchor: e.target, title: 'Show relations whose domain is…', onChoose: c => { F.dom = c.iri; classLabelCache[c.iri] = c.label; renderSide(); render(); } });
+  $('btnRng').onclick = e => R.pickClass({ anchor: e.target, title: 'Show relations whose range is…', onChoose: c => { F.rng = c.iri; classLabelCache[c.iri] = c.label; renderSide(); render(); } });
+  $('drInherit').addEventListener('change', render);
+  $('btnReload').onclick = () => boot(true);
+  $('btnNew').onclick = openNew;
+  window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && sel && $('eSave') && !$('eSave').disabled) { e.preventDefault(); save(); } });
+  boot(false);
+})();
+</script>
+</body>
+</html>

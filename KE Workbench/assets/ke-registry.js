@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.13.0',
+  version: '4.15.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -33,6 +33,9 @@ window.KE_REGISTRY = {
         { id: 'model-editor', code: 'ME', file: 'tools/model-editor.html', title: 'Model Editor (classic)', live: true, hidden: true,
           desc: 'The original node-level ontology editor, kept for reference.',
           functions: ['Unified modeling'], std: ['3.1', '3.7', '3.9'] },
+        { id: 'relations-editor', code: 'RE', file: 'tools/relations-editor.html', title: 'Relations Editor', live: true, isNew: true,
+          desc: 'Every relation in GraphDB (object, datatype and annotation properties), colour-coded by where it comes from — BFO, RO, core, core relations, classification, domain ontologies, peo-es, KE scheme. Filter by source, kind, characteristics, domain and range (with superclasses) and quality (no definition, unused, unaligned); view as a table or a sub-property hierarchy; edit label, definition, domain, range, parents, inverse and characteristics of the organization’s own relations with a change record; declare new relations. Its searchable pickers are also used by the Model Editor (Ontology).',
+          functions: ['Unified modeling', 'Governance workflow'], std: ['3.1', '3.7', '3.9'] },
         { id: 'relation-taxonomy', code: 'RT', file: 'tools/relation-taxonomy.html', title: 'Relation Taxonomy', live: false,
           desc: 'Families of relations — SKOS for vocabularies and taxonomies, OWL/RDFS for ontologies — that the Model Editor offers and checks against.',
           functions: ['Unified modeling'], std: ['3.9'] },

@@ -1,0 +1,82 @@
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix rel: <https://www.insperity.com/ontology/core-relations/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix partytax: <https://www.insperity.com/taxonomy/core-party/> .
+@prefix jur: <https://www.insperity.com/taxonomy/jurisdiction/> .
+@prefix polr: <https://www.insperity.com/resource/policy/> .
+@prefix authr: <https://www.insperity.com/resource/authority/> .
+@prefix ga: <https://www.insperity.com/resource/governance-artifact/> .
+@prefix pes: <https://enablingvalue.com/ontology/peo-es#> .
+@prefix ped: <https://enablingvalue.com/ontology/peo-es/data#> .
+@prefix pesr: <https://enablingvalue.com/ontology/peo-es/rules#> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.insperity.com/ontology/core-relations/> a owl:Ontology ;
+    rdfs:label "Core relations ontology"@en ; dcterms:title "Core relations ontology"@en ;
+    dcterms:description "Relations between the core classes that the core domain ontology does not state itself, starting with the lines of authority over a policy: who issued it, who enforces it and who owns it. A policy is anything the core policy taxonomy classifies under Policy (laws, regulations, standards, organizational policies, guidelines, procedures, contractual instruments); an authority is a party the core party taxonomy classifies under Authority, external (legislature, government agency, court, standards body) or internal (governance body, policy owner). The relations reuse core:policy and core:party; the Relation Ontology (RO) has no equivalent terms, so none is aligned. pes:enforcedBy is a sub-property of rel:enforcedBy."@en ;
+    owl:imports <https://www.insperity.com/ontology/core/> ;
+    owl:versionIRI <https://www.insperity.com/ontology/core-relations/0.1.0/> ;
+    owl:versionInfo "0.1.0" ;
+    skos:changeNote "0.1.0 (2026-12-15): first version: issued by, enforced by and owned by, with their inverses (modelling decision by Jeffrey Wallk: laws and regulations derive from the Policy concept, authorities from the Party concept)."@en ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T18:00:00Z"^^xsd:dateTime .
+
+rel:issuedBy a owl:ObjectProperty ;
+    rdfs:label "issued by"@en ; skos:prefLabel "issued by"@en ;
+    skos:definition "Relates a policy to the authority that issued it: the legislature that enacted a statute or ordinance, the agency that issued a regulation or guidance, the standards body or committee that published a standard, or the organization that issued an internal policy or standard."@en ;
+    rdfs:domain core:policy ; rdfs:range core:party ;
+    owl:inverseOf rel:issues ;
+    skos:scopeNote "The issuer is external for laws, regulations and published standards, internal for organizational policies and internal standards."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-relations/> ;
+    owl:versionInfo "0.1.0" .
+rel:issues a owl:ObjectProperty ;
+    rdfs:label "issues"@en ; skos:prefLabel "issues"@en ;
+    skos:definition "Inverse of issued by."@en ;
+    rdfs:domain core:party ; rdfs:range core:policy ;
+    owl:inverseOf rel:issuedBy ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-relations/> ;
+    owl:versionInfo "0.1.0" .
+
+rel:enforcedBy a owl:ObjectProperty ;
+    rdfs:label "enforced by"@en ; skos:prefLabel "enforced by"@en ;
+    skos:definition "Relates a policy to the external authority that holds the organization to it: the agency that investigates and penalizes violations of a law or regulation, or the body that certifies conformance to a standard."@en ;
+    rdfs:domain core:policy ; rdfs:range core:party ;
+    owl:inverseOf rel:enforces ;
+    skos:scopeNote "Usually a government agency for laws and regulations; an accreditation or certification body for standards."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-relations/> ;
+    owl:versionInfo "0.1.0" .
+rel:enforces a owl:ObjectProperty ;
+    rdfs:label "enforces"@en ; skos:prefLabel "enforces"@en ;
+    skos:definition "Inverse of enforced by."@en ;
+    rdfs:domain core:party ; rdfs:range core:policy ;
+    owl:inverseOf rel:enforcedBy ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-relations/> ;
+    owl:versionInfo "0.1.0" .
+
+rel:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ; skos:prefLabel "owned by"@en ;
+    skos:definition "Relates a policy to the internal party accountable for it: keeping it current, interpreting it for the organization and making sure the organization complies with it. Every policy, external or internal, has one internal owner."@en ;
+    rdfs:domain core:policy ; rdfs:range core:party ;
+    owl:inverseOf rel:owns ;
+    skos:scopeNote "Always an internal authority: a governance body or a policy owner (a function or role)."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-relations/> ;
+    owl:versionInfo "0.1.0" .
+rel:owns a owl:ObjectProperty ;
+    rdfs:label "owns"@en ; skos:prefLabel "owns"@en ;
+    skos:definition "Inverse of owned by."@en ;
+    rdfs:domain core:party ; rdfs:range core:policy ;
+    owl:inverseOf rel:ownedBy ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-relations/> ;
+    owl:versionInfo "0.1.0" .
+
+pes:enforcedBy rdfs:subPropertyOf rel:enforcedBy .

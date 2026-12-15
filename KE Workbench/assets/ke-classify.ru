@@ -7,7 +7,9 @@
 #
 # This update is generic: it reads only the mapping asset
 #   https://www.insperity.com/mapping/ssot-classification/
-# (which store graph supplies artifacts, and which concept each stored value stands for)
+# (which store graph supplies artifacts, which concept each stored value stands for, which text
+# names which authority, and which chains derive further relations) and the authority registry
+#   https://www.insperity.com/resource/governance-authority/
 # and rebuilds
 #   https://www.insperity.com/resource/governance-artifact/
 # Run it after the SSOT changes. The workbench runs it after the SSOT Editor saves
@@ -110,6 +112,389 @@ WHERE { GRAPH <https://www.insperity.com/resource/governance-artifact/> {
     ?ms ccl:calculatedBy ?calc . ?calc ccl:relatedArtifact ?rule .
     ?rule ccl:hasArtifactKind <https://www.insperity.com/taxonomy/core-rules/business-rule> ;
           ccl:aboutSubject <https://www.insperity.com/taxonomy/rule-domain/analytics-and-measurement> } } ;
+
+# 9. Jurisdictions of existing individuals (peo-es laws): their jurisdiction individual matches a
+#    jurisdiction concept (skos:exactMatch in the jurisdiction taxonomy).
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?s ?tp ?c } }
+WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> { ?b a ccl:PropertyBridge ; ccl:sourceGraph ?g ; ccl:sourceProperty ?sp ; ccl:objectVia ?via ; ccl:targetProperty ?tp }
+  GRAPH ?g { ?s ?sp ?o }
+  GRAPH ?cg { ?c ?via ?o }
+  FILTER (isIRI(?s))
+} ;
+
+# 10. Jurisdictions and location types from stored text (pattern mappings, case-insensitive unless
+#     ccl:patternFlags says otherwise).
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?i ?prop ?concept } }
+WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:PatternMapping ; ccl:sourceField ?f ; ccl:sourcePattern ?pat ; ccl:targetProperty ?prop ; ccl:targetConcept ?concept .
+    OPTIONAL { ?m ccl:sourceGraph ?mg } OPTIONAL { ?m ccl:patternFlags ?fl }
+    ?src a ccl:RecordSource ; ccl:sourceGraph ?g ; ccl:idField ?idf .
+    OPTIONAL { ?src ccl:slugId ?slug } OPTIONAL { ?src ccl:unlessGraphHasData ?alt } }
+  FILTER (!BOUND(?mg) || ?mg = ?g)
+  FILTER (!BOUND(?alt) || NOT EXISTS { GRAPH ?alt { ?ax ?ay ?az } })
+  GRAPH ?g { ?r ?f ?text ; ?idf ?rawId }
+  FILTER (REGEX(STR(?text), ?pat, COALESCE(?fl, "i")))
+  BIND (IF(BOUND(?slug) && ?slug, REPLACE(REPLACE(LCASE(STR(?rawId)), "[^a-z0-9]+", "-"), "^-|-$", ""), STR(?rawId)) AS ?id)
+  BIND (IRI(CONCAT("https://www.insperity.com/resource/governance-artifact/", ENCODE_FOR_URI(?id))) AS ?i)
+} ;
+
+# 11. What an artifact derives from: the authorities (regulations, statutes, standards, policies,
+#     contractual instruments) whose ccl:matchPattern matches one of its text fields.
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?i ccl:derivesFrom ?auth } }
+WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?tf a ccl:TextField ; ccl:sourceField ?f . OPTIONAL { ?tf ccl:sourceGraph ?tg }
+    ?src a ccl:RecordSource ; ccl:sourceGraph ?g ; ccl:idField ?idf .
+    OPTIONAL { ?src ccl:slugId ?slug } OPTIONAL { ?src ccl:unlessGraphHasData ?alt } }
+  FILTER (!BOUND(?tg) || ?tg = ?g)
+  FILTER (!BOUND(?alt) || NOT EXISTS { GRAPH ?alt { ?ax ?ay ?az } })
+  GRAPH ?g { ?r ?f ?text ; ?idf ?rawId }
+  GRAPH <https://www.insperity.com/resource/governance-authority/> { ?auth ccl:matchPattern ?pat }
+  FILTER (REGEX(STR(?text), ?pat, "i"))
+  BIND (IF(BOUND(?slug) && ?slug, REPLACE(REPLACE(LCASE(STR(?rawId)), "[^a-z0-9]+", "-"), "^-|-$", ""), STR(?rawId)) AS ?id)
+  BIND (IRI(CONCAT("https://www.insperity.com/resource/governance-artifact/", ENCODE_FOR_URI(?id))) AS ?i)
+  FILTER (?i != ?auth)
+} ;
+
+# 12. ... and the governed artifacts it names by notation in a text field that declares the shape of
+#     notations it may contain (ccl:notationPattern), e.g. "Internal AI governance standard (GOV-014)"
+#     derives from GOV-014.
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?i ccl:derivesFrom ?j } }
+WHERE {
+  { SELECT DISTINCT ?i ?text WHERE {
+    GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+      ?tf a ccl:TextField ; ccl:sourceField ?f ; ccl:notationPattern ?np . OPTIONAL { ?tf ccl:sourceGraph ?tg }
+    ?src a ccl:RecordSource ; ccl:sourceGraph ?g ; ccl:idField ?idf .
+    OPTIONAL { ?src ccl:slugId ?slug } OPTIONAL { ?src ccl:unlessGraphHasData ?alt } }
+    FILTER (!BOUND(?tg) || ?tg = ?g)
+    FILTER (!BOUND(?alt) || NOT EXISTS { GRAPH ?alt { ?ax ?ay ?az } })
+    GRAPH ?g { ?r ?f ?text ; ?idf ?rawId }
+    FILTER (REGEX(STR(?text), ?np))
+  BIND (IF(BOUND(?slug) && ?slug, REPLACE(REPLACE(LCASE(STR(?rawId)), "[^a-z0-9]+", "-"), "^-|-$", ""), STR(?rawId)) AS ?id)
+  BIND (IRI(CONCAT("https://www.insperity.com/resource/governance-artifact/", ENCODE_FOR_URI(?id))) AS ?i)
+  } }
+  GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?j skos:notation ?jn ; ccl:recordedIn ?jr }
+  FILTER (CONTAINS(STR(?text), ?jn))
+  FILTER (REGEX(STR(?text), CONCAT("(^|[^A-Za-z0-9-])", ?jn, "($|[^A-Za-z0-9-])")))
+  FILTER (?i != ?j)
+} ;
+
+# 13. Derivation chains, stage by stage (ccl:ChainMapping): a rule derives from its policy and the laws
+#     behind its requirements; calculations and logic inherit from the rules that use them; an artifact
+#     applies in the jurisdictions of what it derives from; a measure inherits from its calculation.
+# stage 1, one step
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && !(BOUND(?i1) && ?i1)) } }
+  GRAPH ?g1 { ?a ?p1 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 1, one step, inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && BOUND(?i1) && ?i1) } }
+  GRAPH ?g1 { ?c ?p1 ?a }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 1, two steps
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 1, two steps, first inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 1, two steps, second inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 1, two steps, both inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 2, one step
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && !(BOUND(?i1) && ?i1)) } }
+  GRAPH ?g1 { ?a ?p1 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 2, one step, inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && BOUND(?i1) && ?i1) } }
+  GRAPH ?g1 { ?c ?p1 ?a }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 2, two steps
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 2, two steps, first inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 2, two steps, second inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 2, two steps, both inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 3, one step
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && !(BOUND(?i1) && ?i1)) } }
+  GRAPH ?g1 { ?a ?p1 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 3, one step, inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && BOUND(?i1) && ?i1) } }
+  GRAPH ?g1 { ?c ?p1 ?a }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 3, two steps
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 3, two steps, first inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 3, two steps, second inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 3, two steps, both inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 4, one step
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && !(BOUND(?i1) && ?i1)) } }
+  GRAPH ?g1 { ?a ?p1 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 4, one step, inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (!BOUND(?p2) && BOUND(?i1) && ?i1) } }
+  GRAPH ?g1 { ?c ?p1 ?a }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 4, two steps
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 4, two steps, first inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && !(BOUND(?i2) && ?i2)) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?b ?p2 ?c }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 4, two steps, second inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && !(BOUND(?i1) && ?i1) && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?a ?p1 ?b } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
+
+# stage 4, two steps, both inverse
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?a ?tp ?c } }
+WHERE {
+  { SELECT ?m ?p1 ?p2 ?tp ?rk WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> {
+    ?m a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ?p1 ; ccl:targetProperty ?tp .
+    OPTIONAL { ?m ccl:step1Inverse ?i1 } OPTIONAL { ?m ccl:step2 ?p2 } OPTIONAL { ?m ccl:step2Inverse ?i2 } OPTIONAL { ?m ccl:requireTargetKind ?rk } }
+    FILTER (BOUND(?p2) && BOUND(?i1) && ?i1 && BOUND(?i2) && ?i2) } }
+  GRAPH ?g1 { ?b ?p1 ?a } GRAPH ?g2 { ?c ?p2 ?b }
+  FILTER (!BOUND(?rk) || EXISTS { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?c ccl:hasArtifactKind ?k } FILTER (?k = ?rk || EXISTS { GRAPH ?kg { ?k skos:broader+ ?rk } }) })
+  FILTER (isIRI(?a) && isIRI(?c) && ?a != ?c)
+} ;
 
 # 8. Describe the graph.
 INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> {

@@ -38,7 +38,7 @@ Without GraphDB, the static tools still work: dashboards, personas, HSGA, and St
 | `assets/ke-turtle.js`, `ke-rules.js`, `ke-sample.js` | Turtle parser, conformance rules, sample file |
 | `docs/` | The standards guide (PDF) |
 | `assets/ke-classify.ru`, `assets/ke-classify.js` | Builds and reads the governed-artifact classification in the SKL (see *Governed artifacts in the SKL*) |
-| `data/governance-classification/` | The four governed classification assets: ontology, rule domain taxonomy, mapping, SHACL shapes |
+| `data/governance-classification/` | The governed classification assets: ontology, rule domain and jurisdiction taxonomies, authority registry, mapping, SHACL shapes |
 | `ingest/classify_governance.py` | Loads those assets, rebuilds the classification and verifies it |
 | `legacy/` | Superseded versions kept for reference (`operational_dashboard.html`, `model-metadata.html`) |
 
@@ -360,9 +360,13 @@ To change any of them, change the master first, then run the scripts in `../Sema
 | `ccl:aboutSubject` | rule domain taxonomy (`taxonomy/rule-domain/`) | `rd:payroll-and-tax--wage-and-hour` (its domain is reachable by `skos:broader`) |
 | `ccl:calculatedBy`, `ccl:calculates`, `ccl:definedBy` | other artifacts | MSR-048 *Client retention* is calculated by CALC-048 and defined by MET-001 to MET-005 |
 | `ccl:relatedArtifact` | other artifacts | from the SSOT `Related_Rules` field |
+| `ccl:derivesFrom` | the regulation, statute, standard, internal standard, policy, contractual instrument or rule it derives from | PAY-001 derives from the FLSA; BR_LEAVE_01 from the paid leave policy and the IL, Cook County and Chicago leave laws |
+| `ccl:appliesInJurisdiction` | jurisdiction taxonomy | TAL-005 applies in CA, CO, IL, MA and NY; internal rules in *Any jurisdiction (system-wide)* |
+| `ccl:appliesAtJurisdictionLevel` | core location taxonomy: national, state, local, tax jurisdiction | rules whose jurisdiction varies by state or locality |
+| `ccl:appliesAtLocationType` | core location taxonomy: worksite, remote work location, cloud region, web address | worksite posting and pay transparency rules |
 | `ccl:recordedIn` | the SSOT store record | the full text (logic, trigger, precedence, notes) stays in the store |
 
-All of these are sub-properties of `ccl:classifiedBy`. Find everything that is a kind of standard with `?x ccl:hasArtifactKind/skos:broader* pol:standard`.
+All concept relations are sub-properties of `ccl:classifiedBy`. Find everything that is a kind of standard with `?x ccl:hasArtifactKind/skos:broader* pol:standard`.
 
 **Graphs** (all additive; no SSOT store graph, `peo-es` graph or core graph is changed):
 
@@ -370,13 +374,15 @@ All of these are sub-properties of `ccl:classifiedBy`. Find everything that is a
 |---|---|---|
 | `https://www.insperity.com/ontology/core-classification/` | the relations above and the mapping vocabulary | `data/governance-classification/` |
 | `https://www.insperity.com/taxonomy/rule-domain/` | 23 domains, 166 sub-categories (Draft 0.1.0) | `data/governance-classification/` |
-| `https://www.insperity.com/mapping/ssot-classification/` | which store graph supplies artifacts; which stored value stands for which concept | `data/governance-classification/` |
-| `https://www.insperity.com/shapes/governance-artifact/` | SHACL: every artifact has a kind; every classification is a SKOS concept; every measure is built from a calculation (Violations); subject and form (Warnings) | `data/governance-classification/` |
+| `https://www.insperity.com/taxonomy/jurisdiction/` | Any jurisdiction (system-wide), the United States, 14 states, 7 local jurisdictions; level via `dcterms:type`, matched to peo-es jurisdictions | `data/governance-classification/` |
+| `https://www.insperity.com/resource/governance-authority/` | 163 regulations, statutes, standards, internal standards, policies and contractual instruments, each with kind, jurisdiction and `ccl:matchPattern` (reuses peo-es laws, ke-scheme standards, PEO standards) | `data/governance-classification/` |
+| `https://www.insperity.com/mapping/ssot-classification/` | which store graph supplies artifacts; which stored value stands for which concept; which text fields name authorities; jurisdiction and location patterns; derivation chains | `data/governance-classification/` |
+| `https://www.insperity.com/shapes/governance-artifact/` | SHACL: every artifact has a kind; every classification is a SKOS concept; every measure is built from a calculation; whatever an artifact derives from is classified (Violations); subject, form, authority and jurisdiction (Warnings) | `data/governance-classification/` |
 | `https://www.insperity.com/resource/governance-artifact/` | the governed artifacts and their relations | `assets/ke-classify.ru` — never edit by hand |
 
-**How it stays current.** `assets/ke-classify.ru` is one generic SPARQL Update that reads only the mapping. The workbench runs it after every SSOT Editor save (`assets/ke-ssot-store.js` → `KeClassify.refresh()`); `ingest/peo_ssot_load.py` and `ingest/ssot_tools_load.py` run it after they load; `python3 ingest/classify_governance.py` runs it and verifies the result. When a new value appears in the SSOT (a new domain, rule type or category), the verifier warns; add the concept and a `ccl:ValueMapping` to the mapping file and reload it with `--replace`.
+**How it stays current.** `assets/ke-classify.ru` is one generic SPARQL Update that reads only the mapping and the authority registry. The workbench runs it after every SSOT Editor save (`assets/ke-ssot-store.js` → `KeClassify.refresh()`); `ingest/peo_ssot_load.py` and `ingest/ssot_tools_load.py` run it after they load; `python3 ingest/classify_governance.py` runs it and verifies the result. When a new value appears in the SSOT (a new domain, rule type or category), the verifier warns; add the concept and a `ccl:ValueMapping` to the mapping file and reload it with `--replace`.
 
 **What reads it.** The Standards & Compliance Map selects policies, rules, calculations, logic, laws and standards through `hasArtifactKind` + `skos:broader*`. The SSOT Rules & Standards Map shows each item's classification (*In the SKL*), filters each register by any SKL concept, and decides which view an ID opens in from its kind.
 
-**Not yet populated** (declared, phase 2): `ccl:derivesFrom` (the regulation or standard an artifact implements) and `ccl:appliesInJurisdiction`, because the SSOT holds both as free text. Guideline is a kind ready for use; no artifact is a guideline today. `rul:guideline` in the core rules vocabulary (a rule that only warns) is a different concept from `pol:guideline` (a non-mandatory governance document).
+**Authorities, jurisdictions and locations (4.11.0).** `derivesFrom` comes from the SSOT source fields (`Regulatory_Standards_Source`, Editor descriptions, Calc Library names, PEO standard bodies) matched against the registry's `ccl:matchPattern`, plus artifact notations named there (e.g. "(GOV-014)"). Jurisdictions come from `Jurisdiction_Scope` patterns, the Editor's jurisdiction domains (`namespace`) and, through the derivation chains, from the authorities themselves. To cover a new source, add the authority (or a pattern) to `registry-governance-authority-0.2.0.ttl`; for a new place, add it to `taxonomy-jurisdiction-0.1.0.ttl`; reload with `--replace`. Remaining gap: two peo-es logic rules that no business rule uses have no authority in the test snapshot (they do in value-kb). Guideline is a kind ready for use; no artifact is a guideline today. `rul:guideline` in the core rules vocabulary (a rule that only warns) is a different concept from `pol:guideline` (a non-mandatory governance document).
 

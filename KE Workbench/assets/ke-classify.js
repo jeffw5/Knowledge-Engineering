@@ -8,6 +8,10 @@
      ccl:hasDeonticModality  obligation / prohibition / permission (core policy taxonomy)
      ccl:hasRuleForm         threshold, timing, derivation, guardrail, kind of calculation …
      ccl:aboutSubject        rule domain taxonomy
+     ccl:appliesInJurisdiction / ccl:appliesAtJurisdictionLevel / ccl:appliesAtLocationType
+                             jurisdiction taxonomy; core location taxonomy (levels, site types)
+     ccl:derivesFrom         the regulation, statute, standard, policy or rule it derives from
+                             (governance authority registry, peo-es laws, ke-scheme standards)
      ccl:calculatedBy / ccl:calculates / ccl:definedBy / ccl:relatedArtifact
    The relations live in the graph https://www.insperity.com/resource/governance-artifact/,
    built from the SSOT store by assets/ke-classify.ru (the same update
@@ -25,10 +29,12 @@
   var INST = 'https://www.insperity.com/resource/governance-artifact/';
   var CCL = 'https://www.insperity.com/ontology/core-classification/';
   var SKOS = 'http://www.w3.org/2004/02/skos/core#';
-  var CLASSIFY = ['hasArtifactKind', 'hasDeonticModality', 'hasRuleForm', 'aboutSubject'];
-  var LINKS = ['calculatedBy', 'calculates', 'definedBy'];
+  var CLASSIFY = ['hasArtifactKind', 'hasDeonticModality', 'hasRuleForm', 'aboutSubject',
+                  'appliesInJurisdiction', 'appliesAtJurisdictionLevel', 'appliesAtLocationType'];
+  var LINKS = ['derivesFrom', 'calculatedBy', 'calculates', 'definedBy'];
   var NAME = { hasArtifactKind: 'Kind', hasDeonticModality: 'Norm', hasRuleForm: 'Form', aboutSubject: 'Subject',
-               calculatedBy: 'Calculated by', calculates: 'Calculates', definedBy: 'Defined by' };
+               appliesInJurisdiction: 'Jurisdiction', appliesAtJurisdictionLevel: 'Level', appliesAtLocationType: 'Location',
+               derivesFrom: 'Derives from', calculatedBy: 'Calculated by', calculates: 'Calculates', definedBy: 'Defined by' };
 
   function repo() {
     var q = null; try { q = new URLSearchParams(location.search).get('repo'); } catch (e) {}
@@ -51,7 +57,7 @@
     return (await r.json()).results.bindings;
   }
   var P = 'PREFIX ccl: <' + CCL + '>\nPREFIX skos: <' + SKOS + '>\n';
-  var LABEL = 'OPTIONAL { GRAPH ?lg { ?c skos:prefLabel ?label FILTER(LANG(?label) = "en" || LANG(?label) = "") } }';
+  var LABEL = 'OPTIONAL { GRAPH ?lg { ?c skos:prefLabel|<http://www.w3.org/2000/01/rdf-schema#label> ?label FILTER(LANG(?label) = "en" || LANG(?label) = "") } }';
 
   function status(text, err) {
     var b = document.getElementById('ke-ssot-banner'); if (!b) return;
@@ -84,7 +90,7 @@
     var rels = await select(P + 'SELECT ?n ?a ?p ?c ?label ?cn WHERE { GRAPH <' + INST + '> { ?a skos:notation ?n ; ?p ?c . VALUES ?p { ' + vals + ' } '
       + 'OPTIONAL { ?c skos:notation ?cn } } ' + LABEL + ' }');
     var anc = await select(P + 'SELECT DISTINCT ?n ?p ?c ?label WHERE { GRAPH <' + INST + '> { ?a skos:notation ?n ; ?p ?k . VALUES ?p { '
-      + CLASSIFY.map(function (p) { return 'ccl:' + p; }).join(' ') + ' } } ?k skos:broader* ?c . ' + LABEL + ' }');
+      + CLASSIFY.concat(['derivesFrom']).map(function (p) { return 'ccl:' + p; }).join(' ') + ' } } ?k skos:broader* ?c . ' + LABEL + ' }');
     var byId = {}, labels = {};
     function e(n) { return byId[n] || (byId[n] = { rels: [], anc: new Set(), kindAnc: new Set() }); }
     rels.forEach(function (b) {
@@ -137,7 +143,8 @@
     LINKS.forEach(function (p) {
       var ts = x.rels.filter(function (r) { return r.p === p; });
       if (ts.length) out.push('<span class="ke-skl link"><i>' + NAME[p] + '</i> ' + ts.map(function (r) {
-        return r.notation ? '<span class="rid" data-r="' + esc(r.notation) + '" role="button" tabindex="0">' + esc(r.notation) + '</span>' : esc(r.c); }).join(' ') + '</span>');
+        return r.notation ? '<span class="rid" data-r="' + esc(r.notation) + '" role="button" tabindex="0" title="' + esc(r.label || '') + '">' + esc(r.notation) + '</span>'
+          : '<span title="' + esc(r.c) + '">' + esc(r.label || local(r.c)) + '</span>'; }).join(p === 'derivesFrom' ? ' · ' : ' ') + '</span>');
     });
     return out.join('');
   }

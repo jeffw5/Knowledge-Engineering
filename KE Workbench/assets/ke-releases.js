@@ -2,6 +2,45 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.13.0', date: '2026-12-15', title: 'Clauses & controls view: ISO 9001, ISO/IEC 27001 and ISO/IEC 42001 in one place',
+    groups: [
+      { kind: 'new', items: [
+        'SSOT Rules & Standards Map: the ISO/IEC 27001 Annex A tab becomes Clauses & controls, with three views. Clauses 4–10 shows the Harmonized Structure clauses shared by ISO 9001:2026, ISO/IEC 27001:2022 and ISO/IEC 42001:2023, a column for each standard noting the clauses it adds, and the artifacts citing each clause. ISO/IEC 27001 Annex A keeps the advisor control list and adds the artifacts and controls cited in rule text. ISO/IEC 42001 Annex A lists the 38 controls by objective with the artifacts that cite the control or its objective.',
+        'Mappings come from citations in the artifacts’ own text (for example “ISO/IEC 42001 A.4, A.6”, “ISO/IEC 27001 §9.1”, ranges such as “A.5.19–A.5.23”), so a citation added in the SSOT Editor appears on the next load. A gaps filter shows clauses and controls nothing cites: today 14 ISO/IEC 42001 controls (A.2 AI policy, A.5 impact assessment, A.8 information for interested parties, A.10 third parties) and 18 of the 21 clauses.',
+        'The clause and control lists are a new GraphDB graph, ssot/rules-map/MSS, seeded from data/ssot-tools/rules-map/MSS.nt (titles only; no ISO requirement text).'
+      ] }
+    ]
+  },
+  {
+    version: '4.12.0', date: '2026-12-15', title: 'AI governance, AI security and quality management standards added to the governance scheme',
+    groups: [
+      { kind: 'new', items: [
+        'Governance scheme 0.4.0 adds ISO 9001:2026 (new group: Quality management systems), ISO/IEC 23894:2023 (AI risk management) and ISO/IEC 27090:2026 (AI security), and a new top concept, IEEE standards for AI governance and ethics: IEEE 2863-2026, IEEE 7000-2021, IEEE 7001-2021 and IEEE 7007-2021. ISO/IEC 42001, ISO/IEC 42005 and the ISO/IEC 21838 series were already in the scheme and are unchanged.',
+        'Each new standard is linked to the lifecycle stages it guides (ke:guidedBy): IEEE 2863 and 7000 to Scope; IEEE 7007 to Formalize; ISO/IEC 23894, ISO/IEC 27090 and IEEE 7001 to Operate; ISO 9001 to Change.',
+        'All seven are classified in the SKL as international standards and appear in the Standards & Compliance Map (397 nodes, 1,092 links).'
+      ] },
+      { kind: 'changed', items: [
+        'Governance authority registry 0.2.0: ISO/IEC 23894 now reuses the scheme standard instead of a separate authority, and match patterns were added for the new standards, so any SSOT rule, constraint, calc or measure that cites them derives from them on the next rebuild.'
+      ] }
+    ]
+  },
+  {
+    version: '4.11.0', date: '2026-12-15', title: 'Rules, constraints, logic, calculations and measures mapped to their authorities and jurisdictions',
+    groups: [
+      { kind: 'new', items: [
+        'Every rule, constraint, logic rule, calculation and measure is related to the regulations, statutes, standards, internal standards and policies it derives from (ccl:derivesFrom), and to where it applies: a jurisdiction (ccl:appliesInJurisdiction), a jurisdiction level where it varies by state or locality (ccl:appliesAtJurisdictionLevel) and, where the rule text says so, a location type such as worksite or remote work location (ccl:appliesAtLocationType).',
+        'Governance authority registry (resource/governance-authority/): 163 authorities, each classified by kind and jurisdiction. Existing peo-es laws, ke-scheme standards and PEO standards are reused, not duplicated; each carries reviewable match patterns that identify it in SSOT source text.',
+        'Jurisdiction taxonomy (taxonomy/jurisdiction/): Any jurisdiction (system-wide), the United States, 14 states and 7 local jurisdictions, each with its level from the core location taxonomy and matched to the peo-es jurisdiction where one exists.',
+        'Derivation chains in the mapping: a peo-es policy derives from the laws behind its requirements; a business rule from its policy and laws; calculations and logic from the rules that use them; every artifact applies in the jurisdictions of what it derives from; a measure inherits everything from its calculation.',
+        'Verification adds Violation checks (whatever an artifact derives from is itself classified; every jurisdiction and location is a concept) and Warnings (no authority, no jurisdiction). All pass on value-kb; the rebuild takes about 2 seconds in GraphDB.'
+      ] },
+      { kind: 'changed', items: [
+        'SSOT Rules & Standards Map: the In the SKL row adds Jurisdiction, Level, Location and Derives from; the SKL concept filter adds the jurisdiction and location taxonomies and every authority, so a register can be filtered by, for example, California (including San Francisco and Los Angeles), State jurisdiction, Worksite, the FLSA, HIPAA or ISO/IEC 27001.',
+        'Core classification ontology, SSOT classification mapping and governance artifact shapes move to 0.2.0; classify_governance.py reloads an asset whose file version is newer than the one in GraphDB.'
+      ] }
+    ]
+  },
+  {
     version: '4.10.0', date: '2026-12-15', title: 'Governed artifacts identified by relations to SKL concepts',
     groups: [
       { kind: 'new', items: [

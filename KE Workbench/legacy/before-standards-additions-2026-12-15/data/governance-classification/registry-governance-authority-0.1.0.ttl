@@ -1,0 +1,989 @@
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix rd: <https://www.insperity.com/taxonomy/rule-domain/> .
+@prefix map: <https://www.insperity.com/mapping/ssot-classification/> .
+@prefix gsh: <https://www.insperity.com/shapes/governance-artifact/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix rul: <https://www.insperity.com/taxonomy/core-rules/> .
+@prefix msr: <https://www.insperity.com/taxonomy/core-measure/> .
+@prefix lgc: <https://www.insperity.com/taxonomy/core-logic/> .
+@prefix req: <https://www.insperity.com/taxonomy/core-requirements/> .
+@prefix v: <https://www.insperity.com/ssot/vocab#> .
+@prefix ed: <https://www.insperity.com/ssot/editor/> .
+@prefix pes: <https://enablingvalue.com/ontology/peo-es#> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix jur: <https://www.insperity.com/taxonomy/jurisdiction/> .
+@prefix auth: <https://www.insperity.com/resource/governance-authority/> .
+@prefix ga: <https://www.insperity.com/resource/governance-artifact/> .
+@prefix ped: <https://enablingvalue.com/ontology/peo-es/data#> .
+@prefix loc: <https://www.insperity.com/taxonomy/core-location/> .
+@prefix pesr: <https://enablingvalue.com/ontology/peo-es/rules#> .
+
+<https://www.insperity.com/resource/governance-authority/> a owl:Ontology ;
+    rdfs:label "Governance authority registry"@en ; dcterms:title "Governance authority registry"@en ;
+    dcterms:description "The regulations, statutes, standards, internal standards, policies and contractual instruments that governed artifacts derive from. Each authority is identified by its relations: ccl:hasArtifactKind (core policy taxonomy) and ccl:appliesInJurisdiction / ccl:appliesAtJurisdictionLevel. Existing individuals (peo-es laws, ke-scheme standards, PEO standard artifacts) are reused, not duplicated. ccl:matchPattern holds the regular expressions that identify each authority in SSOT source text; assets/ke-classify.ru uses them to relate artifacts to authorities with ccl:derivesFrom."@en ;
+    owl:versionIRI <https://www.insperity.com/resource/governance-authority/0.1.0/> ;
+    skos:changeNote "0.1.0 (2026-12-15): first version, from the Regulatory_Standards_Source values of the SSOT register."@en ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ped:FLSA ccl:matchPattern "\\bFLSA\\b" ;
+    ccl:matchPattern "Fair Labor Standards Act" ;
+    ccl:matchPattern "economic-reality test" .
+
+ped:ACA_4980H ccl:matchPattern "ACA employer mandate" ;
+    ccl:matchPattern "ACA affordability" ;
+    ccl:matchPattern "ACA ALE" ;
+    ccl:matchPattern "Applicable Large Employer" .
+
+ped:ADA ccl:matchPattern "Americans with Disabilities Act" ;
+    ccl:matchPattern "Title VII, ADA" ;
+    ccl:matchPattern "comp / ADA" .
+
+ped:ADEA ccl:matchPattern "\\bADEA\\b" .
+
+ped:TitleVII ccl:matchPattern "Title VII" .
+
+ped:COBRA ccl:matchPattern "\\bCOBRA\\b" .
+
+ped:CPEO ccl:matchPattern "IRC Section 7705" ;
+    ccl:matchPattern "IRC § ?7705" ;
+    ccl:matchPattern "\\bCPEO\\b" .
+
+ped:ERISA ccl:matchPattern "\\bERISA\\b" .
+
+ped:FMLA ccl:matchPattern "\\bFMLA\\b" .
+
+ped:IRCA ccl:matchPattern "Immigration Reform and Control Act" ;
+    ccl:matchPattern "E-Verify" ;
+    ccl:matchPattern "\\bI-9\\b" ;
+    ccl:matchPattern "employment-eligibility verification" .
+
+ped:OSHAct ccl:matchPattern "\\bOSHA\\b" .
+
+ped:PWFA ccl:matchPattern "\\bPWFA\\b" .
+
+ped:NYC_LL144 ccl:matchPattern "NYC Local Law 144" ;
+    ccl:matchPattern "\\bAEDT\\b" ;
+    ccl:matchPattern "Automated Employment Decision Tool" .
+
+ke:ISO27701 ccl:matchPattern "ISO/IEC 27701" .
+
+ke:ISO42001 ccl:matchPattern "ISO/IEC 42001" .
+
+ke:ISO42005 ccl:matchPattern "ISO/IEC 42005" .
+
+ke:ISO5259 ccl:matchPattern "ISO/IEC 5259" .
+
+ke:ISO30300 ccl:matchPattern "ISO 30300" .
+
+ke:W3C_SHACL ccl:matchPattern "W3C SHACL" ;
+    ccl:matchPattern "SHACL Shape" ;
+    ccl:matchPattern "HIPAASecurityShape" .
+
+ga:esac-accreditation ccl:matchPattern "\\bESAC\\b" ;
+    ccl:matchPattern "Employer Services Assurance Corporation" .
+
+ga:soc-1-type-ii-soc-2 ccl:matchPattern "\\bSOC 1\\b" ;
+    ccl:matchPattern "\\bSOC 2\\b" ;
+    ccl:matchPattern "SSAE 18" .
+
+ga:client-allocation-matrix ccl:matchPattern "Client Allocation Matrix" .
+
+auth:federal-income-tax-withholding rdfs:label "Federal income tax withholding (IRC §3402)"@en ;
+    skos:prefLabel "Federal income tax withholding (IRC §3402)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Federal \\+ state \\+ local tax withholding" ;
+    ccl:matchPattern "federal income tax withholding" .
+
+auth:aca rdfs:label "Affordable Care Act (disclosure rules)"@en ;
+    skos:prefLabel "Affordable Care Act (disclosure rules)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "ACA / DOL disclosure" .
+
+auth:ada-title-iii rdfs:label "Americans with Disabilities Act, Title III"@en ;
+    skos:prefLabel "Americans with Disabilities Act, Title III"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "ADA Title III" .
+
+auth:can-spam-act rdfs:label "CAN-SPAM Act"@en ;
+    skos:prefLabel "CAN-SPAM Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "CAN-SPAM" .
+
+auth:consolidated-appropriations-act rdfs:label "Consolidated Appropriations Act, 2021"@en ;
+    skos:prefLabel "Consolidated Appropriations Act, 2021"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Consolidated Appropriations Act" .
+
+auth:transparency-in-coverage rdfs:label "Transparency in Coverage rule"@en ;
+    skos:prefLabel "Transparency in Coverage rule"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Transparency in Coverage" .
+
+auth:copyright-act rdfs:label "Copyright Act"@en ;
+    skos:prefLabel "Copyright Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Copyright law" .
+
+auth:e-sign-act rdfs:label "E-SIGN Act"@en ;
+    skos:prefLabel "E-SIGN Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "E-SIGN" .
+
+auth:ueta rdfs:label "Uniform Electronic Transactions Act (state enactments)"@en ;
+    skos:prefLabel "Uniform Electronic Transactions Act (state enactments)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "\\bUETA\\b" .
+
+auth:fcra rdfs:label "Fair Credit Reporting Act"@en ;
+    skos:prefLabel "Fair Credit Reporting Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "\\bFCRA\\b" ;
+    ccl:matchPattern "Fair Credit Reporting Act" .
+
+auth:ftc-act-section-5 rdfs:label "FTC Act §5 (unfair or deceptive practices)"@en ;
+    skos:prefLabel "FTC Act §5 (unfair or deceptive practices)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "FTC Act" .
+
+auth:ftc-ai-claims-guidance rdfs:label "FTC guidance on AI claims"@en ;
+    skos:prefLabel "FTC guidance on AI claims"@en ;
+    ccl:hasArtifactKind pol:agency-guidance ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "FTC guidance on AI" .
+
+auth:gina rdfs:label "Genetic Information Nondiscrimination Act"@en ;
+    skos:prefLabel "Genetic Information Nondiscrimination Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "\\bGINA\\b" .
+
+auth:hipaa rdfs:label "HIPAA"@en ;
+    skos:prefLabel "HIPAA"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "\\bHIPAA\\b" .
+
+auth:hipaa-security-rule rdfs:label "HIPAA Security Rule"@en ;
+    skos:prefLabel "HIPAA Security Rule"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "HIPAA Security Rule" ;
+    ccl:matchPattern "HIPAASecurityShape" .
+
+auth:hipaa-834-edi-standard rdfs:label "HIPAA 834 benefit enrollment EDI standard"@en ;
+    skos:prefLabel "HIPAA 834 benefit enrollment EDI standard"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "HIPAA 834" .
+
+auth:irc-section-125 rdfs:label "IRC Section 125 (cafeteria plans)"@en ;
+    skos:prefLabel "IRC Section 125 (cafeteria plans)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "IRC Section 105/125" ;
+    ccl:matchPattern "IRC Section 125" .
+
+auth:irc-section-105 rdfs:label "IRC Section 105"@en ;
+    skos:prefLabel "IRC Section 105"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "IRC Section 105" .
+
+auth:irs-fsa-hsa-limits rdfs:label "IRS annual FSA and HSA limits"@en ;
+    skos:prefLabel "IRS annual FSA and HSA limits"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "FSA/HSA limits" .
+
+auth:irs-form-941 rdfs:label "IRS Form 941 quarterly filing"@en ;
+    skos:prefLabel "IRS Form 941 quarterly filing"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Form 941" .
+
+auth:irs-information-returns rdfs:label "IRS annual information returns"@en ;
+    skos:prefLabel "IRS annual information returns"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "IRS annual information returns" .
+
+auth:federal-unemployment-tax rdfs:label "Federal and state unemployment tax rules"@en ;
+    skos:prefLabel "Federal and state unemployment tax rules"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "IRS/State unemployment tax" ;
+    ccl:matchPattern "State unemployment insurance" ;
+    ccl:matchPattern "\\bSUTA\\b" .
+
+auth:lanham-act rdfs:label "Lanham Act §43(a)"@en ;
+    skos:prefLabel "Lanham Act §43(a)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Lanham Act" .
+
+auth:mhpaea rdfs:label "Mental Health Parity and Addiction Equity Act"@en ;
+    skos:prefLabel "Mental Health Parity and Addiction Equity Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "Mental Health Parity" .
+
+auth:secure-2-0-act rdfs:label "SECURE 2.0 Act"@en ;
+    skos:prefLabel "SECURE 2.0 Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "SECURE 2\\.0" .
+
+auth:tcpa rdfs:label "Telephone Consumer Protection Act"@en ;
+    skos:prefLabel "Telephone Consumer Protection Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "\\bTCPA\\b" .
+
+auth:pump-act rdfs:label "PUMP for Nursing Mothers Act"@en ;
+    skos:prefLabel "PUMP for Nursing Mothers Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "PUMP" .
+
+auth:sarbanes-oxley-act rdfs:label "Sarbanes-Oxley Act (IT general controls)"@en ;
+    skos:prefLabel "Sarbanes-Oxley Act (IT general controls)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "\\bSOX\\b" .
+
+auth:eeoc-eeo-1-reporting rdfs:label "EEOC EEO-1 reporting rule"@en ;
+    skos:prefLabel "EEOC EEO-1 reporting rule"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "EEO-1" .
+
+auth:eeoc-uniform-guidelines rdfs:label "Uniform Guidelines on Employee Selection Procedures"@en ;
+    skos:prefLabel "Uniform Guidelines on Employee Selection Procedures"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "EEOC Uniform Guidelines" .
+
+auth:eeoc-guidance rdfs:label "EEOC guidance (including AEDT)"@en ;
+    skos:prefLabel "EEOC guidance (including AEDT)"@en ;
+    ccl:hasArtifactKind pol:agency-guidance ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "EEOC guidance" ;
+    ccl:matchPattern "EEOC / AEDT" .
+
+auth:osha-recordkeeping-rule rdfs:label "OSHA recordkeeping rule (29 CFR 1904)"@en ;
+    skos:prefLabel "OSHA recordkeeping rule (29 CFR 1904)"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "OSHA recordkeeping" ;
+    ccl:matchPattern "OSHA ITA" ;
+    ccl:matchPattern "Injury Tracking Application" .
+
+auth:osha-heat-rule rdfs:label "Federal OSHA heat illness rule (proposed)"@en ;
+    skos:prefLabel "Federal OSHA heat illness rule (proposed)"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "federal OSHA heat rule" .
+
+auth:garnishment-statutes rdfs:label "Federal and state wage garnishment statutes"@en ;
+    skos:prefLabel "Federal and state wage garnishment statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "garnishment" .
+
+auth:minimum-wage-laws rdfs:label "Federal, state and local minimum wage laws"@en ;
+    skos:prefLabel "Federal, state and local minimum wage laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:matchPattern "minimum wage laws" .
+
+auth:posting-requirements rdfs:label "Federal, state and local workplace posting requirements"@en ;
+    skos:prefLabel "Federal, state and local workplace posting requirements"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:matchPattern "posting requirements" .
+
+auth:ccpa-cpra rdfs:label "California Consumer Privacy Act / California Privacy Rights Act"@en ;
+    skos:prefLabel "California Consumer Privacy Act / California Privacy Rights Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "CCPA" .
+
+auth:colorado-ai-act rdfs:label "Colorado Artificial Intelligence Act"@en ;
+    skos:prefLabel "Colorado Artificial Intelligence Act"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-co ;
+    ccl:matchPattern "Colorado AI Act" .
+
+auth:ca-sb-553 rdfs:label "California SB 553 (workplace violence prevention)"@en ;
+    skos:prefLabel "California SB 553 (workplace violence prevention)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "SB 553" .
+
+auth:ca-sb-1343 rdfs:label "California SB 1343 (harassment prevention training)"@en ;
+    skos:prefLabel "California SB 1343 (harassment prevention training)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "SB 1343" .
+
+auth:ca-labor-code-510 rdfs:label "California Labor Code §510 (daily overtime)"@en ;
+    skos:prefLabel "California Labor Code §510 (daily overtime)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "Labor Code Section 510" ;
+    ccl:matchPattern "daily overtime" .
+
+auth:ca-labor-code-2810-5 rdfs:label "California Labor Code §2810.5 (wage theft prevention notice)"@en ;
+    skos:prefLabel "California Labor Code §2810.5 (wage theft prevention notice)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "2810\\.5" ;
+    ccl:matchPattern "Wage Theft Prevention Notice" .
+
+auth:ca-crd-pay-data-report rdfs:label "California CRD pay data report"@en ;
+    skos:prefLabel "California CRD pay data report"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "CA CRD Pay Data" .
+
+auth:cal-osha-heat-illness rdfs:label "Cal/OSHA heat illness prevention"@en ;
+    skos:prefLabel "Cal/OSHA heat illness prevention"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:matchPattern "Cal/OSHA" .
+
+auth:oregon-osha-heat-illness rdfs:label "Oregon OSHA heat illness rule"@en ;
+    skos:prefLabel "Oregon OSHA heat illness rule"@en ;
+    ccl:hasArtifactKind pol:regulation ;
+    ccl:appliesInJurisdiction jur:us-or ;
+    ccl:matchPattern "Oregon OSHA" .
+
+auth:ny-harassment-training rdfs:label "New York State sexual harassment prevention training mandate"@en ;
+    skos:prefLabel "New York State sexual harassment prevention training mandate"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ny ;
+    ccl:matchPattern "NY state training mandate" ;
+    ccl:matchPattern "harassment-prevention training" .
+
+auth:ny-paid-family-leave rdfs:label "New York Paid Family Leave"@en ;
+    skos:prefLabel "New York Paid Family Leave"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ny ;
+    ccl:matchPattern "NY Paid Family Leave" .
+
+auth:ny-pay-transparency rdfs:label "New York State pay transparency law"@en ;
+    skos:prefLabel "New York State pay transparency law"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ny ;
+    ccl:matchPattern "NY Pay" .
+
+auth:nyc-fair-workweek rdfs:label "NYC Fair Workweek Law"@en ;
+    skos:prefLabel "NYC Fair Workweek Law"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ny-new-york-city ;
+    ccl:matchPattern "NYC Fair Workweek" .
+
+auth:la-fair-work-week rdfs:label "Los Angeles Fair Work Week Ordinance"@en ;
+    skos:prefLabel "Los Angeles Fair Work Week Ordinance"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca-los-angeles ;
+    ccl:matchPattern "Fair Work Week" .
+
+auth:sf-paid-sick-leave rdfs:label "San Francisco Paid Sick Leave Ordinance"@en ;
+    skos:prefLabel "San Francisco Paid Sick Leave Ordinance"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca-san-francisco ;
+    ccl:matchPattern "SF Paid Sick Leave" .
+
+auth:sf-health-care-security-ordinance rdfs:label "San Francisco Health Care Security Ordinance"@en ;
+    skos:prefLabel "San Francisco Health Care Security Ordinance"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ca-san-francisco ;
+    ccl:matchPattern "Health Care Security Ordinance" ;
+    ccl:matchPattern "\\bHCSO\\b" .
+
+auth:westchester-safe-time-leave rdfs:label "Westchester County Safe Time Leave Law"@en ;
+    skos:prefLabel "Westchester County Safe Time Leave Law"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ny-westchester-county ;
+    ccl:matchPattern "Westchester County Safe Time" ;
+    ccl:matchPattern "Safe-Time Leave" ;
+    ccl:matchPattern "safe-time" .
+
+auth:il-equal-pay-registration rdfs:label "Illinois Equal Pay Registration Certificate"@en ;
+    skos:prefLabel "Illinois Equal Pay Registration Certificate"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-il ;
+    ccl:matchPattern "IL Equal Pay Registration" .
+
+auth:ak-nv-labor-codes rdfs:label "Alaska and Nevada labor codes (daily overtime)"@en ;
+    skos:prefLabel "Alaska and Nevada labor codes (daily overtime)"@en ;
+    ccl:hasArtifactKind pol:statute ;
+    ccl:appliesInJurisdiction jur:us-ak ;
+    ccl:appliesInJurisdiction jur:us-nv ;
+    ccl:matchPattern "AK & NV state labor codes" .
+
+auth:state-pfml-statutes rdfs:label "State paid family and medical leave statutes"@en ;
+    skos:prefLabel "State paid family and medical leave statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesInJurisdiction jur:us-ma ;
+    ccl:appliesInJurisdiction jur:us-wa ;
+    ccl:appliesInJurisdiction jur:us-ny ;
+    ccl:appliesInJurisdiction jur:us-nj ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:appliesInJurisdiction jur:us-co ;
+    ccl:appliesInJurisdiction jur:us-or ;
+    ccl:appliesInJurisdiction jur:us-mn ;
+    ccl:appliesInJurisdiction jur:us-me ;
+    ccl:appliesInJurisdiction jur:us-de ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "PFML" .
+
+auth:state-privacy-statutes rdfs:label "State consumer privacy statutes"@en ;
+    skos:prefLabel "State consumer privacy statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "state privacy acts" ;
+    ccl:matchPattern "State privacy statutes" ;
+    ccl:matchPattern "other state privacy" .
+
+auth:state-breach-notification rdfs:label "State breach notification laws"@en ;
+    skos:prefLabel "State breach notification laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "breach notification" .
+
+auth:state-udap-laws rdfs:label "State unfair and deceptive acts and practices laws"@en ;
+    skos:prefLabel "State unfair and deceptive acts and practices laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "UDAP" .
+
+auth:state-insurance-unfair-discrimination rdfs:label "State insurance unfair discrimination laws"@en ;
+    skos:prefLabel "State insurance unfair discrimination laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "insurance unfair discrimination" .
+
+auth:state-insurance-producer-licensing rdfs:label "State insurance producer licensing laws"@en ;
+    skos:prefLabel "State insurance producer licensing laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "insurance producer licensing" .
+
+auth:state-telemarketing-laws rdfs:label "State telemarketing laws"@en ;
+    skos:prefLabel "State telemarketing laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "telemarketing" .
+
+auth:state-civil-rights-statutes rdfs:label "State civil rights statutes"@en ;
+    skos:prefLabel "State civil rights statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "State civil rights" .
+
+auth:state-direct-deposit-statutes rdfs:label "State direct deposit statutes"@en ;
+    skos:prefLabel "State direct deposit statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "direct deposit" .
+
+auth:state-drug-free-workplace-credit rdfs:label "State drug-free workplace premium credit statutes"@en ;
+    skos:prefLabel "State drug-free workplace premium credit statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "drug-free workplace" .
+
+auth:state-final-pay-statutes rdfs:label "State final pay statutes"@en ;
+    skos:prefLabel "State final pay statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "final-pay" .
+
+auth:state-labor-codes rdfs:label "State labor codes"@en ;
+    skos:prefLabel "State labor codes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "State labor codes" .
+
+auth:state-meal-rest-break-statutes rdfs:label "State meal and rest break statutes"@en ;
+    skos:prefLabel "State meal and rest break statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "meal/rest break" ;
+    ccl:matchPattern "Meal & Rest Break" ;
+    ccl:matchPattern "meal break" .
+
+auth:state-pay-transparency-laws rdfs:label "State pay transparency laws"@en ;
+    skos:prefLabel "State pay transparency laws"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesInJurisdiction jur:us-ca ;
+    ccl:appliesInJurisdiction jur:us-co ;
+    ccl:appliesInJurisdiction jur:us-ny ;
+    ccl:appliesInJurisdiction jur:us-ma ;
+    ccl:appliesInJurisdiction jur:us-il ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "State pay transparency" .
+
+auth:state-reciprocity-agreements rdfs:label "State income tax reciprocity agreements"@en ;
+    skos:prefLabel "State income tax reciprocity agreements"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:tax-jurisdiction ;
+    ccl:matchPattern "reciprocity" .
+
+auth:state-tax-codes rdfs:label "State tax codes"@en ;
+    skos:prefLabel "State tax codes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:tax-jurisdiction ;
+    ccl:matchPattern "State tax codes" ;
+    ccl:matchPattern "state \\+ local tax withholding" .
+
+auth:state-wage-history-ban rdfs:label "State salary history ban statutes"@en ;
+    skos:prefLabel "State salary history ban statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "wage history ban" .
+
+auth:state-wage-notice-statutes rdfs:label "State wage notice statutes"@en ;
+    skos:prefLabel "State wage notice statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "wage notice" .
+
+auth:state-wage-theft-prevention-acts rdfs:label "State wage theft prevention acts"@en ;
+    skos:prefLabel "State wage theft prevention acts"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "wage theft prevention acts" ;
+    ccl:matchPattern "Wage Theft Prevention Act" .
+
+auth:state-workers-compensation rdfs:label "State workers’ compensation statutes"@en ;
+    skos:prefLabel "State workers’ compensation statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "workers' comp" ;
+    ccl:matchPattern "Workers’ comp" .
+
+auth:state-peo-licensing rdfs:label "State PEO licensing statutes (Model PEO Acts)"@en ;
+    skos:prefLabel "State PEO licensing statutes (Model PEO Acts)"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "State PEO" .
+
+auth:state-tipped-wage-rules rdfs:label "State tipped-wage rules"@en ;
+    skos:prefLabel "State tipped-wage rules"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "tipped-wage" .
+
+auth:state-abc-tests rdfs:label "State ABC tests for worker classification"@en ;
+    skos:prefLabel "State ABC tests for worker classification"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "ABC\"? test" .
+
+auth:state-statutory-training-mandates rdfs:label "State statutory training mandates"@en ;
+    skos:prefLabel "State statutory training mandates"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:matchPattern "statutory training mandates" .
+
+auth:bereavement-leave-statutes rdfs:label "State and local bereavement leave statutes"@en ;
+    skos:prefLabel "State and local bereavement leave statutes"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:matchPattern "bereavement" .
+
+auth:business-registration-requirements rdfs:label "State and local business registration requirements"@en ;
+    skos:prefLabel "State and local business registration requirements"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:matchPattern "business registration" .
+
+auth:predictive-scheduling-ordinances rdfs:label "State and municipal predictive scheduling ordinances"@en ;
+    skos:prefLabel "State and municipal predictive scheduling ordinances"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:state-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:matchPattern "predictive scheduling" .
+
+auth:local-paid-sick-leave-ordinances rdfs:label "Municipal and county paid sick leave ordinances"@en ;
+    skos:prefLabel "Municipal and county paid sick leave ordinances"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:matchPattern "PSL ordinances" .
+
+auth:local-tax-ordinances rdfs:label "Local tax ordinances"@en ;
+    skos:prefLabel "Local tax ordinances"@en ;
+    ccl:hasArtifactKind pol:legal-norm-source ;
+    ccl:appliesAtJurisdictionLevel loc:local-jurisdiction ;
+    ccl:appliesAtJurisdictionLevel loc:tax-jurisdiction ;
+    ccl:matchPattern "Local tax ordinances" ;
+    ccl:matchPattern "\\+ local tax withholding" .
+
+auth:ada-case-law rdfs:label "ADA Title III case law"@en ;
+    skos:prefLabel "ADA Title III case law"@en ;
+    ccl:hasArtifactKind pol:court-decision ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "case law" .
+
+auth:iso-31000 rdfs:label "ISO 31000 Risk management"@en ;
+    skos:prefLabel "ISO 31000 Risk management"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO 31000" .
+
+auth:iso-37301 rdfs:label "ISO 37301 Compliance management systems"@en ;
+    skos:prefLabel "ISO 37301 Compliance management systems"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO 37301" .
+
+auth:iso-8000 rdfs:label "ISO 8000 Data quality"@en ;
+    skos:prefLabel "ISO 8000 Data quality"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO 8000" .
+
+auth:iso-15489 rdfs:label "ISO 15489 Records management"@en ;
+    skos:prefLabel "ISO 15489 Records management"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO 15489" .
+
+auth:iso-iec-23894 rdfs:label "ISO/IEC 23894 AI risk management"@en ;
+    skos:prefLabel "ISO/IEC 23894 AI risk management"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO/IEC 23894" .
+
+auth:iso-iec-25012 rdfs:label "ISO/IEC 25012 Data quality model"@en ;
+    skos:prefLabel "ISO/IEC 25012 Data quality model"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO/IEC 25012" .
+
+auth:iso-iec-27001 rdfs:label "ISO/IEC 27001 Information security management"@en ;
+    skos:prefLabel "ISO/IEC 27001 Information security management"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO/IEC 27001" .
+
+auth:iso-iec-27017 rdfs:label "ISO/IEC 27017 Cloud security controls"@en ;
+    skos:prefLabel "ISO/IEC 27017 Cloud security controls"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO/IEC 27017" .
+
+auth:iso-iec-27035 rdfs:label "ISO/IEC 27035 Incident management"@en ;
+    skos:prefLabel "ISO/IEC 27035 Incident management"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO/IEC 27035" .
+
+auth:iso-iec-27036 rdfs:label "ISO/IEC 27036 Supplier relationships"@en ;
+    skos:prefLabel "ISO/IEC 27036 Supplier relationships"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "ISO/IEC 27036" .
+
+auth:iso-iec-tr-24027 rdfs:label "ISO/IEC TR 24027 Bias in AI systems"@en ;
+    skos:prefLabel "ISO/IEC TR 24027 Bias in AI systems"@en ;
+    ccl:hasArtifactKind pol:international-standard ;
+    ccl:matchPattern "TR 24027" .
+
+auth:nist-sp-800-53 rdfs:label "NIST SP 800-53 Security and privacy controls"@en ;
+    skos:prefLabel "NIST SP 800-53 Security and privacy controls"@en ;
+    ccl:hasArtifactKind pol:standard ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "NIST 800-53" ;
+    ccl:matchPattern "NIST guidance" .
+
+auth:nist-ai-rmf rdfs:label "NIST AI Risk Management Framework"@en ;
+    skos:prefLabel "NIST AI Risk Management Framework"@en ;
+    ccl:hasArtifactKind pol:standard ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "NIST AI RMF" .
+
+auth:owasp-llm-top-10 rdfs:label "OWASP Top 10 for LLM Applications"@en ;
+    skos:prefLabel "OWASP Top 10 for LLM Applications"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "OWASP" .
+
+auth:wcag-2-2 rdfs:label "WCAG 2.2 Level AA"@en ;
+    skos:prefLabel "WCAG 2.2 Level AA"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "WCAG" .
+
+auth:cncf-cloudevents rdfs:label "CNCF CloudEvents 1.0"@en ;
+    skos:prefLabel "CNCF CloudEvents 1.0"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "CloudEvents" .
+
+auth:w3c-trace-context rdfs:label "W3C Trace Context"@en ;
+    skos:prefLabel "W3C Trace Context"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "Trace Context" .
+
+auth:json-schema rdfs:label "JSON Schema"@en ;
+    skos:prefLabel "JSON Schema"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "JSON Schema" .
+
+auth:pci-dss rdfs:label "PCI DSS (adjacent practice)"@en ;
+    skos:prefLabel "PCI DSS (adjacent practice)"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "\\bPCI" .
+
+auth:ncci rdfs:label "NCCI workers’ compensation rules"@en ;
+    skos:prefLabel "NCCI workers’ compensation rules"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:appliesInJurisdiction jur:us ;
+    ccl:matchPattern "\\bNCCI\\b" .
+
+auth:lkif-core rdfs:label "LKIF Core legal ontology"@en ;
+    skos:prefLabel "LKIF Core legal ontology"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "LKIF" .
+
+auth:kgcl rdfs:label "Knowledge Graph Change Language (KGCL)"@en ;
+    skos:prefLabel "Knowledge Graph Change Language (KGCL)"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "\\bKGCL\\b" .
+
+auth:orsd rdfs:label "Ontology Requirements Specification Document (ORSD)"@en ;
+    skos:prefLabel "Ontology Requirements Specification Document (ORSD)"@en ;
+    ccl:hasArtifactKind pol:industry-standard ;
+    ccl:matchPattern "\\bORSD\\b" .
+
+auth:stpa-stamp rdfs:label "STPA/STAMP safety methodology"@en ;
+    skos:prefLabel "STPA/STAMP safety methodology"@en ;
+    ccl:hasArtifactKind pol:standard ;
+    ccl:matchPattern "STPA/STAMP" .
+
+auth:internal-architecture-standard rdfs:label "Internal architecture standard"@en ;
+    skos:prefLabel "Internal architecture standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "internal architecture standard" .
+
+auth:internal-metric-standard rdfs:label "Internal metric standard (Metric Definition Cards)"@en ;
+    skos:prefLabel "Internal metric standard (Metric Definition Cards)"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal metric standard" ;
+    ccl:matchPattern "Metric Definition Card" .
+
+auth:internal-qbd-standard rdfs:label "Internal Quality by Design standard"@en ;
+    skos:prefLabel "Internal Quality by Design standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "internal QbD standard" .
+
+auth:internal-decision-governance rdfs:label "Internal decision governance standard"@en ;
+    skos:prefLabel "Internal decision governance standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal decision governance" .
+
+auth:internal-governance-charter rdfs:label "Internal governance charter"@en ;
+    skos:prefLabel "Internal governance charter"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "internal governance charter" ;
+    ccl:matchPattern "Internal governance \\(GOV-015\\)" ;
+    ccl:matchPattern "Internal governance control" .
+
+auth:internal-content-standard rdfs:label "Internal content governance standard"@en ;
+    skos:prefLabel "Internal content governance standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal content" .
+
+auth:internal-data-governance-standard rdfs:label "Internal data governance standard"@en ;
+    skos:prefLabel "Internal data governance standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal data governance" .
+
+auth:internal-access-governance rdfs:label "Internal access governance"@en ;
+    skos:prefLabel "Internal access governance"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal access governance" .
+
+auth:internal-security-architecture rdfs:label "Internal security architecture and policy"@en ;
+    skos:prefLabel "Internal security architecture and policy"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal security" .
+
+auth:internal-ai-governance-standard rdfs:label "Internal AI governance standard"@en ;
+    skos:prefLabel "Internal AI governance standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal AI governance" .
+
+auth:internal-precedence-doctrine rdfs:label "Internal SSOT and statutory precedence doctrine"@en ;
+    skos:prefLabel "Internal SSOT and statutory precedence doctrine"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "SSOT doctrine" ;
+    ccl:matchPattern "precedence doctrine" .
+
+auth:internal-mapping-standard rdfs:label "Internal mapping standard"@en ;
+    skos:prefLabel "Internal mapping standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal mapping standard" .
+
+auth:internal-service-standard rdfs:label "Internal service standard"@en ;
+    skos:prefLabel "Internal service standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal service standard" .
+
+auth:internal-plan-administration rdfs:label "Internal plan administration"@en ;
+    skos:prefLabel "Internal plan administration"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal plan administration" .
+
+auth:internal-rule-projection-tooling rdfs:label "Internal Rule Projection Agent tooling"@en ;
+    skos:prefLabel "Internal Rule Projection Agent tooling"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Rule Projection Agent" .
+
+auth:internal-pricing-policy rdfs:label "Internal pricing policy"@en ;
+    skos:prefLabel "Internal pricing policy"@en ;
+    ccl:hasArtifactKind pol:organizational-policy ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal pricing policy" .
+
+auth:internal-business-continuity-policy rdfs:label "Internal business continuity policy"@en ;
+    skos:prefLabel "Internal business continuity policy"@en ;
+    ccl:hasArtifactKind pol:organizational-policy ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal BCP policy" .
+
+auth:internal-risk-management rdfs:label "Internal risk management"@en ;
+    skos:prefLabel "Internal risk management"@en ;
+    ccl:hasArtifactKind pol:organizational-policy ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Internal risk management" .
+
+auth:internal-records-policy rdfs:label "Internal records policy"@en ;
+    skos:prefLabel "Internal records policy"@en ;
+    ccl:hasArtifactKind pol:records-retention-policy ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "internal records policy" .
+
+auth:hsga rdfs:label "Holonic Semantic Governance Architecture standard"@en ;
+    skos:prefLabel "Holonic Semantic Governance Architecture standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Holonic Semantic Governance Architecture" .
+
+auth:rdsg-circuit-breaker rdfs:label "RDSG Circuit Breaker"@en ;
+    skos:prefLabel "RDSG Circuit Breaker"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "RDSG Circuit Breaker" .
+
+auth:rdsg-semantic-gateway-protocol rdfs:label "RDSG Semantic Gateway Protocol"@en ;
+    skos:prefLabel "RDSG Semantic Gateway Protocol"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "RDSG Semantic Gateway Protocol" .
+
+auth:lateral-mediation-holon rdfs:label "Lateral Mediation Holon (SAML)"@en ;
+    skos:prefLabel "Lateral Mediation Holon (SAML)"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Lateral Mediation Holon" .
+
+auth:root-core-peo-ontology rdfs:label "Root Core PEO Ontology (isp-core)"@en ;
+    skos:prefLabel "Root Core PEO Ontology (isp-core)"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Root Core PEO Ontology" ;
+    ccl:matchPattern "Canonical \\w+ entity" ;
+    ccl:matchPattern "extends core" ;
+    ccl:matchPattern "Paycheck must" ;
+    ccl:matchPattern "legacy shape" .
+
+auth:federated-ontology-standard rdfs:label "Federated ontology standard"@en ;
+    skos:prefLabel "Federated ontology standard"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Federated ontology standard" .
+
+auth:simplex-architecture rdfs:label "Simplex architecture"@en ;
+    skos:prefLabel "Simplex architecture"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "\\bSimplex\\b" .
+
+auth:safeguard-aggregation-threshold rdfs:label "Safeguard aggregation threshold (small-cell suppression)"@en ;
+    skos:prefLabel "Safeguard aggregation threshold (small-cell suppression)"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "SafeguardAggregationThreshold" .
+
+auth:identity-registry rdfs:label "Identity registry"@en ;
+    skos:prefLabel "Identity registry"@en ;
+    ccl:hasArtifactKind pol:internal-standard ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "Identity registry" .
+
+auth:contract-terms rdfs:label "Contract and licensed feed terms"@en ;
+    skos:prefLabel "Contract and licensed feed terms"@en ;
+    ccl:hasArtifactKind pol:contractual-instrument ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "contract terms" ;
+    ccl:matchPattern "licensed feed terms" .
+
+auth:website-terms rdfs:label "Website terms of service and robots.txt"@en ;
+    skos:prefLabel "Website terms of service and robots.txt"@en ;
+    ccl:hasArtifactKind pol:terms-of-service ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "website terms" .
+
+auth:plan-documents rdfs:label "Benefit plan documents"@en ;
+    skos:prefLabel "Benefit plan documents"@en ;
+    ccl:hasArtifactKind pol:plan-document ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "plan documents" .
+
+auth:workers-comp-carrier-requirements rdfs:label "Workers’ compensation carrier requirements"@en ;
+    skos:prefLabel "Workers’ compensation carrier requirements"@en ;
+    ccl:hasArtifactKind pol:contractual-instrument ;
+    ccl:appliesInJurisdiction jur:any ;
+    ccl:matchPattern "carrier requirements" ;
+    ccl:matchPattern "claims administration" .

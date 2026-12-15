@@ -98,6 +98,10 @@ tr.det td{background:var(--sunk);font-size:12.5px}
 .mono{font-family:var(--font-mono);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:100ch}
+tr.mgrp td{background:var(--sunk);font:600 12.5px var(--font-body);color:var(--ink-soft)}
+.mnote{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.mgap{font:500 10.5px var(--font-mono);color:#A3540B;letter-spacing:.04em}
+.mvia{opacity:.7}
 </style>
 
 <div class="wrap">
@@ -111,7 +115,7 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:100ch}
     <button role="tab" data-v="overview" aria-selected="true">Overview</button>
     <button role="tab" data-v="rules" aria-selected="false">Rules</button>
     <button role="tab" data-v="standards" aria-selected="false">Standards &amp; policies</button>
-    <button role="tab" data-v="annexa" aria-selected="false">ISO/IEC 27001 Annex A</button>
+    <button role="tab" data-v="annexa" aria-selected="false">Clauses &amp; controls</button>
     <button role="tab" data-v="cons" aria-selected="false">Constraints</button>
     <button role="tab" data-v="calcs" aria-selected="false">Calculations</button>
     <button role="tab" data-v="consumers" aria-selected="false">Consumers</button>
@@ -148,10 +152,12 @@ footer{color:var(--muted);font-size:12px;margin-top:22px;max-width:100ch}
 
   <section class="view" id="v-annexa" hidden>
     <div class="card">
-      <h2>ISO/IEC 27001:2022 Annex A controls the advisor touches</h2>
-      <p class="hint" style="margin-bottom:10px">The Statement of Applicability (CTL-004) records all 93 Annex A controls; these are the ones the Sales Advisor directly exercises.</p>
-      <div class="tw"><table id="atbl"></table></div>
+      <h2>Management system clauses and controls</h2>
+      <p class="hint" style="margin-bottom:10px">ISO 9001:2026, ISO/IEC 27001:2022 and ISO/IEC 42001:2023 share clauses 4–10 (the ISO Harmonized Structure); only 27001 and 42001 add a control set in Annex A. Rules, constraints and calcs appear where their text cites a clause or control, so a citation added in the SSOT Editor shows up here on the next load. Click any ID to open it.</p>
+      <div class="toolbar"><div class="chips" id="mssChips"></div><label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="mssGaps"> Only clauses and controls no rule cites</label><span class="count" id="mssCount"></span></div>
     </div>
+    <div class="tw" id="mssOut"></div>
+    <p class="hint" id="mssNote" style="margin-top:8px"></p>
   </section>
 
   <section class="view" id="v-cons" hidden></section>
@@ -253,11 +259,13 @@ const kindOfId = id => { const k = window.KeClassify && KeClassify.kindOf(id); i
 // ---------- SKL classification (relations to governed concepts) ----------
 let sklErr = null;
 const SCHEME = c => { const m=/\/taxonomy\/([^/]+)\//.exec(c); return m?m[1]:'other'; };
-const SCHEMENAME = {'core-rules':'Rules taxonomy','core-policy':'Policy taxonomy','core-measure':'Measure taxonomy','core-requirements':'Requirements taxonomy','core-logic':'Logic taxonomy','rule-domain':'Rule domain taxonomy'};
+const SCHEMENAME = {'core-rules':'Rules taxonomy','core-policy':'Policy taxonomy','core-measure':'Measure taxonomy','core-requirements':'Requirements taxonomy','core-logic':'Logic taxonomy','rule-domain':'Rule domain taxonomy',
+  'jurisdiction':'Jurisdiction taxonomy','core-location':'Location taxonomy (levels, site types)','other':'Derives from (regulations, standards, policies, rules)'};
 function sklCell(id){
   if(!window.KeClassify) return '—';
   if(sklErr) return `<span class="ke-skl-none">Could not read the SKL classification: ${esc(sklErr)}</span>`;
-  return KeClassify.chips(id).replace(/<span class="rid" data-r="([^"]+)"[^>]*>/g,(m,x)=>ALL[x]?m:'<span class="rid" title="'+esc(x)+'">');
+  // IDs this map can open stay links; anything else (an authority that is itself a record) shows its name
+  return KeClassify.chips(id).replace(/<span class="rid" data-r="([^"]+)"[^>]*?title="([^"]*)">[^<]*<\/span>/g,(m,x,t)=>ALL[x]?m:'<span title="'+esc(x)+'">'+(t||esc(x))+'</span>');
 }
 function fillSkl(kind){
   const K = KINDS[kind], S = KST[kind], sel = $('v-'+K.view).querySelector('[data-k="skl"]'), c = window.KeClassify && KeClassify.cached();
@@ -352,9 +360,93 @@ function renderStd(){
     </tbody></table></div></div>`).join('');
   bindRid($('stdList'));
 }
-$('atbl').innerHTML = `<thead><tr><th>Control</th><th>Title</th><th>How the advisor meets it</th><th>Rules</th></tr></thead><tbody>`
-  + DATA.annexa.map(a=>`<tr><td class="id">${a[0]}</td><td><b>${esc(a[1])}</b></td><td>${esc(a[2])}</td><td>${a[3].split(/;\s*/).map(ridLink).join('')}</td></tr>`).join('') + '</tbody>';
-bindRid($('atbl'));
+// ---------- management system clauses and controls ----------
+// Citations are read from the artifacts' own text (e.g. "ISO/IEC 42001 A.4, A.6", "ISO/IEC 27001 §9.1",
+// "ISO/IEC 27001 A.5.19–A.5.23"); the clause and control lists come from GraphDB (ssot/rules-map/MSS).
+const MSS = KeSsot.has('MSS') ? KeSsot.value('MSS') : null;
+const MSTD = MSS ? MSS.standards : [];
+const CITES = {};   // 'std|ref' -> Set of artifact IDs
+const STDRE = /(ISO 9001|ISO\/IEC 27001|ISO\/IEC 42001)(?::\d{4})?/g;
+function expandRef(a, b){
+  if(!b) return [a];
+  const pa = a.split('.'), pb = b.replace(/^A\./,'').split('.'), pre = a.startsWith('A.') ? 'A.' : '';
+  const ra = a.replace(/^A\./,'').split('.');
+  if(ra.length!==pb.length || ra.slice(0,-1).join('.')!==pb.slice(0,-1).join('.')) return [a, (pre+pb.join('.'))];
+  const out=[]; for(let i=+ra[ra.length-1]; i<=+pb[pb.length-1] && out.length<50; i++) out.push(pre+ra.slice(0,-1).concat(i).join('.'));
+  return out;
+}
+(function(){
+  if(!MSS) return;
+  const key = {'ISO 9001':'9001','ISO/IEC 27001':'27001','ISO/IEC 42001':'42001'};
+  Object.values(ALL).forEach(r=>{
+    const text = Object.values(r).filter(v=>typeof v==='string').join(' ; ');
+    let m; STDRE.lastIndex = 0;
+    while((m = STDRE.exec(text))){
+      const std = key[m[1]], rest = text.slice(STDRE.lastIndex, STDRE.lastIndex+80);
+      const stop = rest.search(/[;)"]|\bISO\b|\bNIST\b|\bIEEE\b|\bSOC\b/);
+      const tail = stop<0 ? rest : rest.slice(0, stop);
+      const refs = []; const rr = /(A\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)(?:\s*[–-]\s*(A\.\d+(?:\.\d+)*|\d+(?:\.\d+)+))?/g; let x;
+      while((x = rr.exec(tail))) refs.push(...expandRef(x[1], x[2]));
+      (refs.length?refs:['*']).forEach(ref=>{ const k=std+'|'+ref; (CITES[k]=CITES[k]||new Set()).add(r.id); });
+    }
+  });
+})();
+const citesOf = (std, pred) => { const s = new Set(); Object.keys(CITES).forEach(k=>{ const [sd, ref] = k.split('|'); if(sd===std && pred(ref)) CITES[k].forEach(i=>s.add(i)); }); return [...s].sort(); };
+const clauseRow = ref => { if(ref.startsWith('A.') || ref==='*') return null; const p = ref.split('.'); const two = p.slice(0,2).join('.');
+  if(MSS.clauses.some(c=>c.c===two)) return (p[0]==='10' && p[1]==='3') ? '10.1' : two;
+  return MSS.clauses.some(c=>c.c===p[0]+'.1') ? p[0]+'.1' : null; };
+const ids = a => a.length ? a.map(ridLink).join('') : '';
+let mssSel = 'clauses';
+function renderMss(){
+  const out = $('mssOut'), gaps = $('mssGaps').checked;
+  if(!MSS){ out.innerHTML = '<p class="hint" style="padding:12px">The clause and control lists are not in GraphDB yet (graph <code>ssot/rules-map/MSS</code>). Load them with <code>python3 ingest/ssot_tools_load.py</code>.</p>'; $('mssChips').innerHTML=''; $('mssCount').textContent=''; return; }
+  const tabs = [['clauses','Clauses 4–10 · ISO 9001 · 27001 · 42001'],['a27001','ISO/IEC 27001 Annex A'],['a42001','ISO/IEC 42001 Annex A']];
+  $('mssChips').innerHTML = tabs.map(([k,l])=>`<button type="button" class="chip" data-m="${k}" aria-pressed="${mssSel===k}">${esc(l)}</button>`).join('');
+  $('mssChips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ mssSel=b.dataset.m; renderMss(); }));
+  $('mssNote').textContent = MSS.note;
+  let html = '', grp = '';
+  if(mssSel==='clauses'){
+    const cell = (c, std) => { const note = c['s'+std], a = citesOf(std, ref=>clauseRow(ref)===c.c); return {html:(note?`<span class="mnote">${esc(note)}</span>`:'')+ids(a), n:a.length}; };
+    let shown = 0, cited = 0;
+    html = `<table><thead><tr><th>Clause</th><th>Title</th>${MSTD.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>`;
+    MSS.clauses.forEach(c=>{
+      const cells = MSTD.map(s=>cell(c, s.key)), any = cells.some(x=>x.n); if(any) cited++;
+      if(gaps && any) return; shown++;
+      if(c.grp!==grp){ grp=c.grp; html += `<tr class="mgrp"><td colspan="${2+MSTD.length}">${esc(grp)}</td></tr>`; }
+      html += `<tr><td class="id">${c.c}</td><td><b>${esc(c.t)}</b>${any?'':' <span class="mgap">no rule cites it</span>'}</td>${cells.map(x=>`<td>${x.html}</td>`).join('')}</tr>`;
+    });
+    html += '</tbody></table>';
+    const gen = MSTD.map(s=>{ const a = citesOf(s.key, ref=>ref==='*'); return a.length?`${esc(s.short)} without a clause: ${ids(a)}`:''; }).filter(Boolean);
+    if(gen.length) html += `<p class="hint" style="padding:10px">Cite the standard but no clause or control: ${gen.join(' · ')}</p>`;
+    $('mssCount').textContent = `${cited} of ${MSS.clauses.length} clauses cited by at least one artifact` + (gaps?` · showing ${shown}`:'');
+  } else if(mssSel==='a27001'){
+    const listed = new Set(DATA.annexa.map(a=>a[0]));
+    const extra = [...new Set(Object.keys(CITES).filter(k=>k.startsWith('27001|A.')).map(k=>k.split('|')[1]))].filter(c=>!listed.has(c)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    let shown = 0;
+    html = `<table><thead><tr><th>Control</th><th>Title</th><th>How the advisor meets it</th><th>Rules</th><th>Also cited by</th></tr></thead><tbody>`;
+    DATA.annexa.forEach(a=>{ const curated = a[3].split(/;\s*/).filter(Boolean), more = citesOf('27001', ref=>ref===a[0]).filter(i=>!curated.includes(i));
+      if(gaps && (curated.length||more.length)) return; shown++;
+      html += `<tr><td class="id">${a[0]}</td><td><b>${esc(a[1])}</b></td><td>${esc(a[2])}</td><td>${curated.map(ridLink).join('')}</td><td>${ids(more)}</td></tr>`; });
+    if(!gaps) extra.forEach(c=>{ html += `<tr><td class="id">${c}</td><td class="hint">Cited, not in the advisor’s control list</td><td></td><td></td><td>${ids(citesOf('27001', ref=>ref===c))}</td></tr>`; });
+    html += '</tbody></table>';
+    $('mssCount').textContent = `${DATA.annexa.length} controls the advisor exercises` + (extra.length?` · ${extra.length} more cited in rule text`:'') + ' · the Statement of Applicability (CTL-004) records all 93';
+  } else {
+    let direct = 0, covered = 0, shown = 0;
+    html = `<table><thead><tr><th>Control</th><th>Title</th><th>Cite the control</th><th>Cite the objective</th></tr></thead><tbody>`;
+    MSS.annex42001.forEach(([c, obj, t])=>{
+      const objId = obj.split(' ')[0], d = citesOf('42001', ref=>ref===c || ref.startsWith(c+'.')), o = citesOf('42001', ref=>ref===objId).filter(i=>!d.includes(i));
+      if(d.length) direct++; if(d.length||o.length) covered++;
+      if(gaps && (d.length||o.length)) return; shown++;
+      if(obj!==grp){ grp=obj; const oc = citesOf('42001', ref=>ref===objId); html += `<tr class="mgrp"><td colspan="4">${esc(obj)}${oc.length?'':' <span class="mgap">objective not cited</span>'}</td></tr>`; }
+      html += `<tr><td class="id">${c}</td><td><b>${esc(t)}</b>${(d.length||o.length)?'':' <span class="mgap">no rule cites it</span>'}</td><td>${ids(d)}</td><td class="mvia">${ids(o)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    $('mssCount').textContent = `${covered} of ${MSS.annex42001.length} controls covered (${direct} cited directly, the rest through their objective)`;
+  }
+  out.innerHTML = html; bindRid(out);
+}
+$('mssGaps').addEventListener('change', renderMss);
+renderMss();
 
 let consSel = 'AG-21';
 $('consSel').innerHTML = '<option value="">Choose a consumer…</option>' + ['Microservice','Agent'].map(k=>`<optgroup label="${k}s">`+CONSUMERS.filter(c=>c.kind===k).map(c=>`<option value="${c.id}" ${c.id===consSel?'selected':''}>${c.id} · ${esc(c.name)}</option>`).join('')+'</optgroup>').join('');
@@ -403,5 +495,5 @@ const h = (location.hash||'').slice(1); if(VIEWS.includes(h)) st = h; show(st);
 
 <script src="../assets/ke-classify.js"></script>
 <script src="../assets/ke-ssot-store.js"></script>
-<script>KeSsot.boot({"tool":"rules-map","title":"the SSOT rules map","consts":["DATA"],"optional":[]});</script>
+<script>KeSsot.boot({"tool":"rules-map","title":"the SSOT rules map","consts":["DATA"],"optional":["MSS"]});</script>
 </body></html>

@@ -36,7 +36,11 @@ for ln in open(cl_md, encoding='utf-8').read().split('\n'):
 
 # ---------------------------------------------------------------- registry
 ONLINE = {
-    'sae': 'https://claude.ai/artifact/8zZSaWGDVM4UeU7U9prDy2',
+    'sae': 'https://claude.ai/artifact/L1mp4Fcc41LNTmgnTtvbmj',
+    'sae12': 'https://claude.ai/artifact/8zZSaWGDVM4UeU7U9prDy2',
+    'ba': 'https://claude.ai/artifact/2bJ93w73Ro7vvXEKfeKfQY',
+    'ba_page': 'https://claude.ai/artifact/KTiRm1apro7gT58ufYG5cv',
+    'atlas': 'https://claude.ai/artifact/Q26okiq7GCoVQLV6neL3k6',
     'changes': 'https://claude.ai/artifact/Cuud47LWzT9zESieZauqWW',
     'deck': 'https://claude.ai/artifact/X2aBrtBZdvziAo2U9fumtP',
     'rea': 'https://claude.ai/artifact/9289TPApW8QLaeD4egCkmV',
@@ -47,6 +51,8 @@ ONLINE = {
 }
 # key: member key; cl: change-list heading; own: SAE 6.1 row; lc: SAE 9.2 row; ad: SAE 13 row; slot: colour
 MEMBERS = [
+    {'key': 'bus', 'code': 'BA', 'name': 'Business Architecture', 'short': 'Business', 'sub': '5.6', 'cl': 'Business Architecture',
+     'own': 'Business', 'lc': 'Business', 'ad': 'Business Architecture', 'slot': 6},
     {'key': 'sem', 'code': 'SA', 'name': 'Semantic Architecture', 'short': 'Semantic', 'sub': '5.1', 'cl': 'Semantic Architecture',
      'own': 'Semantic', 'lc': 'Semantic', 'ad': 'Semantic Architecture', 'slot': 1},
     {'key': 'req', 'code': 'RE', 'name': 'Requirements Engineering Architecture', 'short': 'Requirements', 'sub': '5.2',
@@ -61,7 +67,8 @@ MEMBERS = [
 ]
 # document versions, newest first per member (dates from the SAE sources table and the member documents)
 VERSIONS = [
-    ('sae', 'Semantic Architecture Ecosystem (SAE)', '1.2', '12 Dec 2026', '1.1', '12 Dec 2026'),
+    ('sae', 'Semantic Architecture Ecosystem (SAE)', '2.0', '14 Dec 2026', '1.2', '12 Dec 2026'),
+    ('bus', 'Business Architecture', '1.1 (draft)', '14 Dec 2026', '1.0', '14 Dec 2026'),
     ('sem', 'Semantic Architecture', '7.2', '12 Dec 2026', '7.1', '6 Dec 2026'),
     ('req', 'Requirements Engineering Architecture', '1.1', '12 Dec 2026', '1.0 (draft)', '11 Dec 2026'),
     ('gov', 'SSOT Logic Architecture', 'v4', '12 Dec 2026', 'v3', '3 Dec 2026'),
@@ -71,14 +78,21 @@ VERSIONS = [
 ]
 # reference documents: (member, title, kind, repo path relative to the repository root, or None, online url or None)
 REFS = [
-    ('sae', 'SAE, version 1.2 (PDF)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf', ONLINE['sae']),
-    ('sae', 'SAE, version 1.2 (Word)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.docx', None),
-    ('sae', 'SAE, version 1.2 (Markdown master export)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.md', None),
+    ('sae', 'SAE, version 2.0 (PDF)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.pdf', ONLINE['sae']),
+    ('sae', 'SAE, version 2.0 (Word)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.docx', None),
+    ('sae', 'SAE, version 2.0 (Markdown master export)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.md', None),
     ('sae', 'SAE architecture change list (Markdown export)', 'Companion', 'Semantic Ecosystem/SAE_architecture_change_list.md', None),
     ('sae', 'SAE Dashboard (this page)', 'Companion', 'Semantic Ecosystem/SAE Dashboard.html', None),
     ('sae', 'Semantic architecture ecosystem deck', 'Companion', 'Semantic Ecosystem/Semantic architecture ecosystem.pptx', ONLINE['deck']),
+    ('sae', 'SAE, version 1.2 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf', ONLINE['sae12']),
     ('sae', 'SAE, version 1.1 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.1.pdf', None),
     ('sae', 'SAE, version 1.0 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.0.pdf', None),
+    ('bus', 'Business Architecture 1.1 draft (PDF)', 'Current', 'Business Architecture/Business_Architecture_v1.1.pdf', ONLINE['ba']),
+    ('bus', 'Business Architecture 1.1 draft (Word)', 'Current', 'Business Architecture/Business_Architecture_v1.1.docx', None),
+    ('bus', 'Business Architecture 1.1 draft (Markdown)', 'Current', 'Business Architecture/Business_Architecture_v1.1.md', None),
+    ('bus', 'Business Architecture page', 'Companion', 'Business Architecture/Business Architecture.html', ONLINE['ba_page']),
+    ('bus', 'PEO Business Architecture Atlas (demo v1.0)', 'Tool', 'Business Architecture/PEO Business Architecture Atlas.html', ONLINE['atlas']),
+    ('bus', 'Business Architecture 1.0 (PDF)', 'Previous', 'Business Architecture/Business_Architecture_v1.0.pdf', None),
     ('sem', 'Semantic Architecture 7.2 (PDF)', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.2.pdf', None),
     ('sem', 'Semantic Architecture 7.2 (Word)', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.2.docx', None),
     ('sem', 'Semantic Architecture Explorer', 'Companion', 'Semantic Architecture/Semantic Architecture Explorer.html', ONLINE['sa_explorer']),
@@ -109,6 +123,8 @@ REFS = [
 
 # each member's own HTML pages: (label, repo path, online url or None); the first is opened from the navigator
 HTML_PAGES = {
+    'bus': [('Business Architecture page', 'Business Architecture/Business Architecture.html', ONLINE['ba_page']),
+            ('PEO Business Architecture Atlas', 'Business Architecture/PEO Business Architecture Atlas.html', ONLINE['atlas'])],
     'sem': [('Semantic Architecture Explorer', 'Semantic Architecture/Semantic Architecture Explorer.html', ONLINE['sa_explorer']),
             ('Semantic Architecture Walkthrough', 'Semantic Architecture/Semantic Architecture Walkthrough.html', ONLINE['sa_walk'])],
     'req': [('RE Workbench', 'KE Requirements/RE Workbench/index.html', None),
@@ -147,7 +163,11 @@ data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions'
         'repo_paths': sorted({r['path'] for r in refs if r['path']} | {p for v in HTML_PAGES.values() for _, p, _ in v})}
 # links in the SAE text point at claude.ai copies; point them at the same documents on GitHub
 TO_GITHUB = {
-    ONLINE['sae']: 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf',
+    ONLINE['sae']: 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.pdf',
+    ONLINE['sae12']: 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf',
+    ONLINE['ba']: 'Business Architecture/Business_Architecture_v1.1.pdf',
+    ONLINE['ba_page']: 'Business Architecture/Business Architecture.html',
+    ONLINE['atlas']: 'Business Architecture/PEO Business Architecture Atlas.html',
     ONLINE['changes']: 'Semantic Ecosystem/SAE_architecture_change_list.md',
     ONLINE['deck']: 'Semantic Ecosystem/Semantic architecture ecosystem.pptx',
     ONLINE['rea']: 'KE Requirements/Requirements Engineering Architecture v1.1.pdf',

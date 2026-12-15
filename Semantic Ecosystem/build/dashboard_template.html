@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAE Dashboard</title>
-<meta name="claude:search" content="The dashboard for the Semantic Architecture Ecosystem, a meta-architecture over five architecture documents: Semantic, Requirements Engineering, Governance (SSOT), Target Operating Model and Engineering Realization. A left-hand navigator opens the ecosystem status, a page per architecture, the shared rules with clickable diagrams, versioning, the reference document library and release notes. It looks like the KE Workbench: a grouped sidebar with code chips, a tab strip and light or dark themes.">
+<meta name="claude:search" content="The dashboard for the Semantic Architecture Ecosystem, a meta-architecture over six architecture documents: Business, Semantic, Requirements Engineering, Governance (SSOT), Target Operating Model and Engineering Realization. A left-hand navigator opens the ecosystem status, a page per architecture, the shared rules with clickable diagrams, versioning, the reference document library and release notes. It looks like the KE Workbench: a grouped sidebar with code chips, a tab strip and light or dark themes.">
 <script>try{var t=localStorage.getItem('sae-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 /* ---- KE Workbench design tokens (KE Workbench/assets/ke-theme.css) ---- */
@@ -15,14 +15,14 @@ __CSS__
 :root[data-theme]{--bg:var(--ke-bg);--surface:var(--ke-surface);--ink:var(--ke-ink);--ink2:var(--ke-ink2);--muted:var(--ke-muted);
   --line:var(--ke-line);--soft:var(--ke-band);--accent:var(--ke-accent);--accent-ink:var(--ke-accent-ink);
   --font:var(--ke-sans);--mono:var(--ke-mono);
-  --m1:#2a6fdb;--m2:#0f8a7a;--m3:#b97708;--m4:#6a4bc4;--m5:#2f8a3e;--track:#e3e7ec;--good:var(--ke-ok);--warn:var(--ke-warn);--crit:var(--ke-bad)}
+  --m1:#2a6fdb;--m2:#0f8a7a;--m3:#b97708;--m4:#6a4bc4;--m5:#2f8a3e;--m6:#b8336a;--track:#e3e7ec;--good:var(--ke-ok);--warn:var(--ke-warn);--crit:var(--ke-bad)}
 :root[data-theme="dark"]{--blue:#6fa3f5;--blue-bg:#16243d;--teal:#3cc4b0;--teal-bg:#10302c;--amber:#e5ad3a;--amber-bg:#33290f;
   --purple:#a58ff0;--purple-bg:#261f42;--red:#ef7777;--red-bg:#3a1a1a;--green:#5cc66d;--green-bg:#142d19;
-  --coral:#ef8f62;--coral-bg:#3a2216;--gray:#98a3b0;--gray-bg:#222830;
-  --m1:#4a86e8;--m2:#1ea592;--m3:#c98c1e;--m4:#8468d8;--m5:#3fa252;--track:#2b3541}
+  --coral:#ef8f62;--coral-bg:#3a2216;--gray:#98a3b0;--gray-bg:#222830;--rose:#ee7fb0;--rose-bg:#3a1828;
+  --m1:#4a86e8;--m2:#1ea592;--m3:#c98c1e;--m4:#8468d8;--m5:#3fa252;--m6:#e0679d;--track:#2b3541}
 :root[data-theme="light"]{--blue:#2a6fdb;--blue-bg:#e6effc;--teal:#0f8a7a;--teal-bg:#e2f5f2;--amber:#b97708;--amber-bg:#fdf1d8;
   --purple:#6a4bc4;--purple-bg:#eee9fb;--red:#c93c3c;--red-bg:#fbe7e7;--green:#2f8a3e;--green-bg:#e5f4e7;
-  --coral:#c75a2c;--coral-bg:#fbebe3;--gray:#5b6572;--gray-bg:#eceff3}
+  --coral:#c75a2c;--coral-bg:#fbebe3;--gray:#5b6572;--gray-bg:#eceff3;--rose:#b8336a;--rose-bg:#fbe6ef}
 html,body{height:100%}
 body{font-size:14.5px;overflow:hidden;-webkit-font-smoothing:antialiased}
 
@@ -172,6 +172,7 @@ ul.cl .tag{margin-right:6px}
 .banner.info{background:var(--ke-accent-soft);border-color:var(--ke-accent)}
 @media (max-width:600px){.finding{font-size:22px}.bars .r{grid-template-columns:96px minmax(0,1fr) 64px}.g2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+svg .c-rose{fill:var(--rose-bg);stroke:var(--rose)}
 </style>
 </head>
 <body data-aud="biz">
@@ -298,7 +299,7 @@ document.addEventListener('keydown',function(e){
 });
 
 /* ---------- members ---------- */
-var COLS=['','blue','teal','amber','purple','green'];
+var COLS=['','blue','teal','amber','purple','green','rose'];
 var MB=D.members.map(function(m){
   m.c=COLS[m.slot];m.col='var(--m'+m.slot+')';
   m.done=m.items.filter(function(i){return i.done}).length;m.total=m.items.length;
@@ -307,7 +308,7 @@ var MB=D.members.map(function(m){
   return m;
 });
 function mbByKey(k){return MB.filter(function(m){return m.key===k})[0]}
-var KEYWORDS={sem:/\bSKL\b|Semantic Architecture/,req:/\bREG\b|Requirements Engineering|\bREA\b/,gov:/\bSSOT\b|Governance Architecture/,tom:/\bTOM\b|Operating Model/,era:/\bERA\b|Virtual Team|Engineering Realization/};
+var KEYWORDS={sem:/\bSKL\b|Semantic Architecture/,req:/\bREG\b|Requirements Engineering|\bREA\b/,gov:/\bSSOT\b|Governance Architecture/,bus:/Business Architecture|\bportfolio\b|\bba:/,tom:/\bTOM\b|Operating Model/,era:/\bERA\b|Virtual Team|Engineering Realization/};
 function memberDetail(mb){
   var s=sub(mb.sub);
   var owners=rowStarting(tables(sub('6.1'))[0],mb.own);
@@ -401,7 +402,7 @@ function pDashboard(){
   h+='<h1 class="finding">All '+MB.length+' members have adopted the SAE; '+done+' of '+total+' required changes are written in, and the council has decided '+cnt('Decided')+' of '+dec.length+' decisions.</h1>';
   h+='<p class="sub">SAE '+esc(M.title.replace(/.*Version /,''))+', '+esc(docStatus().toLowerCase())+'. '+openItems+' change-list items and '+oq.length+' open questions remain; most need people named or a council decision rather than more writing.</p>';
   h+='<div class="grid g5" style="margin-top:18px">'+
-    btile('Members adopted',adopted+' of '+MB.length,'adopting versions issued 12 Dec 2026')+
+    btile('Members adopted',adopted+' of '+MB.length,'adopting versions in SAE section 13')+
     btile('Required changes',done+' of '+total,Math.round(100*done/Math.max(total,1))+'% written into the documents')+
     btile('Decisions decided',cnt('Decided')+' of '+dec.length,cnt('Proposed')+' proposed, '+cnt('Open')+' open')+
     btile('Meta-checks',chk.length,chk.filter(function(c){return c.effect==='Blocks'}).length+' block a release')+
@@ -458,20 +459,24 @@ function pEco(){
   MB.forEach(function(mb){DET.eco[mb.key]=memberDetail(mb)});
   DET.eco.sae={t:'SAE meta-architecture',biz:firstP(sec('4')),tech:'Authority map (6), common header (7), dependency graph (8), meta-lifecycle (9), change flow (10) and meta-checks (11). The Semantic Architecture hosts it as its meta-model and governance graph.',links:[['Authority map','authority'],['Change flow','change'],['Meta-checks','checks']]};
   var pj=rowStarting(tables(sub('6.1'))[0],'Personas');
-  DET.eco.pj={t:'Personas and Jobs',biz:'Outside the five members, referenced by the SKL and the REG.',tech:kv(pj),links:[['Authority map','authority']]};
+  DET.eco.pj={t:'Personas and Jobs',biz:'Outside the six members, referenced by the SKL, the REG and the Business Architecture.',tech:kv(pj),links:[['Authority map','authority']]};
   var b='';
-  b+=N('sem',20,30,200,72,'Semantic','meaning · SKL · hosts the SAE','blue');
-  b+=N('req',240,30,200,72,'Requirements Engineering','engineering intent · REG','teal');
-  b+=N('gov',460,30,200,72,'Governance (SSOT)','rules · logic · calculations','amber');
-  b+=N('tom',680,30,200,72,'Target Operating Model','roles · people · measures','purple');
-  b+=E(120,102,120,168)+E(340,102,340,168)+E(560,102,560,168)+E(780,102,780,168);
-  b+=T(130,140,'release')+T(350,140,'release')+T(570,140,'release')+T(790,140,'assign');
-  b+=N('sae',20,170,860,72,'SAE meta-architecture','authority map · header · edges · meta-lifecycle · change flow · meta-checks','coral');
-  b+=E(450,242,450,298)+T(460,276,'pinned, released versions');
-  b+=N('era',240,300,420,72,'Engineering Realization (ERA)','build · test · deploy · two lanes · Virtual Team','green');
-  b+=N('pj',700,300,180,72,'Personas and Jobs','outside the five','gray');
-  b+='<path class="edge dash" d="M240 336 H70 V244" marker-end="url(#ar)"/>'+T(155,328,'findings, results','middle');
-  h+='<h2>The five members and the meta-architecture</h2>'+fig('eco',svg(900,390,b,'SAE ecosystem diagram'),'Four architectures release artifacts; the meta-architecture pins versions and walks impact across them; the ERA builds only from released, pinned versions.');
+  b+=N('bus',50,20,830,64,'Business Architecture','strategy · portfolio of portfolios · business model','rose');
+  b+=E(146,84,146,128)+E(358,84,358,128)+E(570,84,570,128)+E(782,84,782,128);
+  b+=T(156,110,'commissions change');
+  b+=N('req',50,130,192,72,'Requirements Engineering','REA · intent · REG','teal');
+  b+=N('sem',262,130,192,72,'Semantic Architecture','meaning · SKL · hosts the SAE','blue');
+  b+=N('gov',474,130,192,72,'Governance (SSOT)','rules · logic · calculations','amber');
+  b+=N('tom',686,130,192,72,'Target Operating Model','TOM · roles · people','purple');
+  b+=E(146,202,146,268)+E(358,202,358,268)+E(570,202,570,268)+E(782,202,782,268);
+  b+=T(156,240,'release')+T(368,240,'release')+T(580,240,'release')+T(792,240,'assign');
+  b+=N('sae',50,270,830,72,'SAE meta-architecture','authority map · header · edges · meta-lifecycle · change flow · meta-checks','coral');
+  b+=E(470,342,470,398)+T(480,376,'pinned, released versions');
+  b+=N('era',260,400,420,72,'Engineering Realization (ERA)','build · test · deploy · two lanes · Virtual Team','green');
+  b+=N('pj',700,400,180,72,'Personas and Jobs','outside the six','gray');
+  b+='<path class="edge dash" d="M260 424 H150 V344" marker-end="url(#ar)"/>'+T(205,416,'findings','middle');
+  b+='<path class="edge dash" d="M260 456 H24 V52 H48" marker-end="url(#ar)"/>'+T(140,450,'SLEs, KPIs to objectives','middle');
+  h+='<h2>The six members and the meta-architecture</h2>'+fig('eco',svg(900,490,b,'SAE ecosystem diagram'),'The Business Architecture commissions change; four architectures release the artifacts it is engineered from; the meta-architecture pins versions and walks impact across all six; the ERA builds only from released, pinned versions, and service levels and KPIs report back to the objectives.');
   h+=sectionHtml(sub('4.1'))+sectionHtml(sub('4.2'));
   return h;
 }
@@ -532,10 +537,12 @@ function pDeps(){
   b+=N('sk',20,260,250,60,'SKL snapshot','Semantic','blue');
   b+=N('to',630,260,250,60,'Owner role','TOM','purple');
   b+=N('br',330,300,240,60,'Build run','ERA','green');
-  b+=E(330,170,270,96)+E(570,170,630,96)+E(330,200,270,270)+E(570,200,630,270)+E(450,214,450,298);
+  b+=N('bs',20,150,250,60,'Business service','Business','rose');
+  b+=N('wp',630,150,250,60,'Work package','Business','rose');
+  b+=E(330,170,270,96)+E(570,170,630,96)+E(330,200,270,270)+E(570,200,630,270)+E(450,214,450,298)+E(330,182,272,180)+E(570,182,628,180);
   DET.real={};var rp=paras(sub('8.2')).map(function(p){return p.html}).join(' ');
-  [['de','Design element and baseline'],['ss','SSOT item versions'],['sk','SKL snapshot'],['to','Owner role'],['br','Build run'],['rc','Running component']].forEach(function(x){DET.real[x[0]]={t:x[1],biz:rp,tech:'Meta-check MC-08 blocks a running component that lacks any of these realizes edges.',links:[['Meta-checks','checks']]}});
-  h+='<h2>8.2 Realizes edges</h2>'+fig('real',svg(900,380,b,'Realizes edges'),'Every running component links to everything it was built from, so the impact walk reaches production.');
+  [['de','Design element and baseline'],['ss','SSOT item versions'],['sk','SKL snapshot'],['to','Owner role'],['br','Build run'],['rc','Running component'],['bs','Business service it realizes (from SAE 2.0)'],['wp','Work package that commissioned it (from SAE 2.0)']].forEach(function(x){DET.real[x[0]]={t:x[1],biz:rp,tech:'Meta-check MC-08 blocks a running component that lacks any of these realizes edges.',links:[['Meta-checks','checks']]}});
+  h+='<h2>8.2 Realizes edges</h2>'+fig('real',svg(900,380,b,'Realizes edges'),'Every running component links to everything it was built from and everything it serves, so the impact walk reaches production and goes on to the objectives.');
   h+=sectionHtml(sub('8.3'))+sectionHtml(sub('8.4'));
   return h;
 }
@@ -642,7 +649,7 @@ function pReleases(){
   return h;
 }
 function pWaves(){
-  var h=head('Release notes','Update waves','How the five members adopted the SAE: each wave issued new versions of member documents, recorded in the SAE architecture change list.');
+  var h=head('Release notes','Update waves','How the members adopted the SAE: each wave issued new versions of member documents, recorded in the SAE architecture change list. Wave 6 added the Business Architecture as the sixth member.');
   h+='<div class="panel">'+D.waves.map(function(w){return '<div class="wave"><b>Wave '+w.n+'<small>'+esc(w.date)+'</small></b><div>'+w.text+'</div></div>'}).join('')+'</div>';
   h+='<div class="links" style="margin-top:14px"><a href="'+D.changes+'" target="_blank" rel="noopener">Open the change list →</a><a href="#versions">Member versions →</a></div>';
   return h;

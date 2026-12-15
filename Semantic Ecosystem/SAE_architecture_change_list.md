@@ -2,7 +2,7 @@
 
 Dec 12, 2026 · @jeffrey
 
-Built from SAE version 1.2. The semantic architecture ecosystem (SAE) needs changes in all five architectures: the Semantic Architecture gains the meta-architecture, and the other four adopt its authority map, common header, dependency edges and meta-lifecycle. Each change is tagged **Kotar** (closes a Kotar gap) or **Meta** (supports the meta-architecture).
+Built from SAE version 2.0. The semantic architecture ecosystem (SAE) needs changes in all six architectures: the Semantic Architecture gains the meta-architecture, the other four adopt its authority map, common header, dependency edges and meta-lifecycle, and the Business Architecture joins as the sixth member in SAE 2.0, with changes each other member makes for it. Each change is tagged **Kotar** (closes a Kotar gap) or **Meta** (supports the meta-architecture).
 
 ## Sequence
 
@@ -18,6 +18,8 @@ Settle ownership first, because the REG ownership table and the SSOT Catalog dis
 
 **Wave 5 issued 12 December 2026:** SAE 1.2 records all five members' adopting versions, and the SAE Explorer is built from it. Correction: the wave 1 item proposing a change-flow measure was ticked, but no member defines that measure yet; it is unticked here and SAE decision E14 stays Open.
 
+**Wave 6 issued 14 December 2026:** Business Architecture 1.1 (draft), built from the PEO Business Architecture Atlas, and SAE 2.0, which adds it as the sixth member (a major version, since a member is added). Seven of the twelve Business Architecture items are written into its document; the other five need council decisions or governed values. The new items for each other member are open and go into its next version. The deck and the SAE Dashboard are rebuilt from SAE 2.0.
+
 | Order | Change | Architectures | Why at this point |
 | --- | --- | --- | --- |
 | 1 | Split policy and measure ownership: meaning in the SKL, logic in the SSOT | Semantic, Governance, Requirements | Two documents currently claim the same artifacts |
@@ -27,6 +29,10 @@ Settle ownership first, because the REG ownership table and the SSOT Catalog dis
 | 5 | Treat SSOT compile targets as REG design elements and update the ERA handoff | Requirements, Governance, ERA | Gives the ERA one way in |
 | 6 | Compile SysML v2, publish to Flexo, map Kotar results | Requirements, Governance, ERA | Closes the Kotar gaps once identity and baselines are fixed |
 | 7 | Assign people to every owner role and to impact dispositions | TOM | Needed before the change flow runs live |
+| 8 | Decide the Business Architecture's membership and instance namespace | Business, Semantic | Every business touchpoint depends on them (SAE E17, E18) |
+| 9 | Add the business realizes edges and MC-13 to MC-15 to the governance graph | Semantic, Business | Closes the thread from an objective to a running component |
+| 10 | Make each member's changes for the Business Architecture | All six | Each member takes them in its next version |
+| 11 | Replace illustrative business content with governed values; calibrate estimated causal weights in the SSOT | Business, Governance | Strategy and service levels must be real before simulations are trusted |
 
 ## Semantic Architecture
 
@@ -56,6 +62,13 @@ The Semantic Architecture gains a new section, "Meta-model and governance graph"
 
 - [ ] **Kotar.** Keep SKL IRIs on every generated SysML element as metadata, so a Kotar view links back to meaning.
 
+**Business Architecture (SAE 2.0)**
+
+- [ ] **Meta.** Hold the `ba:` module classes and relations in the SKL, importing the HR Services model and `hsga:core`.
+- [ ] **Meta.** Extend the impact walk across business edges, up to service lines, KPIs and objectives.
+- [ ] **Meta.** Add the two business realizes edges and meta-checks MC-13 to MC-15 to the governance graph.
+- [ ] **Meta.** Settle where business instances live, so namespace purity (MC-11) holds (SAE E18).
+
 ## Requirements Engineering Architecture
 
 These changes belong in REA v1.1. Most of them extend §5 and §6, which v1.0 leaves open for the lifecycle model and the named-graph layout.
@@ -84,6 +97,11 @@ These changes belong in REA v1.1. Most of them extend §5 and §6, which v1.0 le
 - [x] **Meta.** Close the open decision on where shapes live: author them in the SSOT and compile them into the REG's named graphs.
 - [x] **Meta.** Turn on GraphDB SHACL validation for the `reg` repository, so the lineage shapes are enforced.
 
+**Business Architecture (SAE 2.0)**
+
+- [ ] **Meta.** Add a trace from each stakeholder need to the objective or capability it serves.
+- [ ] **Meta.** Take each portfolio gate's criteria as acceptance criteria, so a gate passes on REG verification results.
+
 ## Governance Architecture (SSOT)
 
 The SSOT stays a separate store with its own owners. It adds two compile targets and an explicit policy model.
@@ -106,6 +124,11 @@ The SSOT stays a separate store with its own owners. It adds two compile targets
 - [x] **Meta.** State in §5.3 why the REG uses GraphDB while the SSOT defaults to Postgres, so the two documents don't read as contradicting each other.
 - [ ] **Meta.** Propose a measure for the change flow, such as unpredicted effects per release, to show whether the dependency graph is complete.
 
+**Business Architecture (SAE 2.0)**
+
+- [ ] **Meta.** Hold KPI and OKR calculations and the nine portfolio dimensions as SSOT items.
+- [ ] **Meta.** Hold gate thresholds as SSOT items, and calibrate the Business Architecture's estimated causal weights as calculations.
+
 ## Target Operating Model
 
 The TOM assigns the people behind every role the other architectures name. These items come from the SSOT Catalog and the other architectures; the TOM document itself has not been reviewed yet.
@@ -123,6 +146,12 @@ The TOM assigns the people behind every role the other architectures name. These
 **Kotar**
 
 - [x] **Kotar.** Name the owner roles for the Flexo publishing endpoint and for Kotar as a review client.
+
+**Business Architecture (SAE 2.0)**
+
+- [ ] **Meta.** Add the business architect, the portfolio office and the portfolio board as roles.
+- [ ] **Meta.** Assign owners for goals, objectives, KPIs, portfolios and service lines.
+- [ ] **Meta.** Say which of the 18 operating measures are the service-level expectations for the nine service lines.
 
 ## Engineering Realization Architecture (ERA)
 
@@ -146,6 +175,30 @@ The Engineering Realization Architecture, formerly the Virtual Team Architecture
 - [x] **Kotar.** Add Kotar's CLI `validate` and `verify` to the Tester's runs on SysML outputs, posting results to the Trace service.
 - [x] **Kotar.** If Kotar's TypeScript transforms are used for generation, version them as REG artifacts so each baseline records which transform rendered it; otherwise keep the generator in the REG Generation service.
 
+**Business Architecture (SAE 2.0)**
+
+- [ ] **Meta.** Stamp each build run with the work package that commissioned it.
+- [ ] **Meta.** Stamp each running component with the business service it realizes.
+
+## Business Architecture
+
+The Business Architecture joins the SAE in version 2.0. It owns strategy, the change portfolio (the portfolio of portfolios) and the business model, and connects strategy to execution and operations. Its items come from Business Architecture 1.1, sections 12 and 14.
+
+**Meta**
+
+- [x] **Meta.** Propose its authority row: strategy, change and the business model, held as the `ba:` module in the SKL GraphDB, owned by a business architect with the portfolio office.
+- [x] **Meta.** Map its states onto the meta-lifecycle; a project's PLM stages are delivery progress, not lifecycle states.
+- [x] **Meta.** State its touchpoints with every member as typed edges with the SAE's three propagation kinds.
+- [x] **Meta.** Propose two realizes edges per running component: the work package that commissioned it and the business service it realizes.
+- [x] **Meta.** Propose meta-checks MC-13 (line of sight), MC-14 (change lands) and MC-15 (measured objective).
+- [x] **Meta.** Bind it to the SKL: the `ba:` module over the HR Services ontology and HSGA core, reified causal links with weight and provenance, and `ba:ProjectShape` and `ba:CausalLinkShape`.
+- [x] **Meta.** Adopt the format and versioning of Semantic Architecture 7.2 (version 1.1).
+- [ ] **Meta.** Settle membership and the instance namespace with the council (B1, B2; SAE E17, E18).
+- [ ] **Meta.** Reconcile the three views of the HSGA build-out into one change program (B3).
+- [ ] **Meta.** Replace the Atlas's illustrative content with governed values (B6).
+- [ ] **Meta.** Name the owner role, a business architect with the portfolio office, and have the TOM assign the person (B7).
+- [ ] **Meta.** Calibrate estimated causal weights as SSOT calculations and report the determinism ratio with every simulation (B5).
+
 ## Sources
 
 - [Requirements Engineering Architecture v1.0](https://claude.ai/artifact/9289TPApW8QLaeD4egCkmV)
@@ -155,3 +208,6 @@ The Engineering Realization Architecture, formerly the Virtual Team Architecture
 - SKL Semantic Services Design Frameworks and Agent Catalog; Processing Semantic Services Design
 - [Kotar features](https://github.com/planetaryutilities/kotar-support/wiki/Features) and [Kotar user manual](https://github.com/planetaryutilities/kotar-support/wiki/User-Manual)
 - [Semantic architecture ecosystem deck](https://claude.ai/artifact/X2aBrtBZdvziAo2U9fumtP)
+
+* [Business Architecture v1.1](https://claude.ai/artifact/2bJ93w73Ro7vvXEKfeKfQY) and the [PEO Business Architecture Atlas](https://claude.ai/artifact/Q26okiq7GCoVQLV6neL3k6)
+* [Semantic Architecture Ecosystem (SAE), version 2.0](https://claude.ai/artifact/L1mp4Fcc41LNTmgnTtvbmj)

@@ -318,7 +318,7 @@ function memberDetail(mb){
   var tech=kv(owners);
   if(lc)tech+='<br><b>Meta-lifecycle:</b> '+lc.html.slice(1).join(' → ');
   if(ch)tech+='<br><b>Adopting version:</b> '+rowDict(ch)['Version issued'];
-  return {t:s?s.title.replace(/^5\.\d /,''):mb.name,biz:s?paras(s).map(function(p){return p.html}).join(' '):'',tech:tech,
+  return {t:mb.title||(s?s.title.replace(/^5\.\d /,''):mb.name),biz:s?paras(s).map(function(p){return p.html}).join(' '):'',tech:tech,
     links:[['Open the '+mb.short+' page',mb.page],['Authority map','authority'],['Meta-lifecycle','lifecycle']]};
 }
 function memChip(m,label){return '<span class="mem"><i style="background:'+m.col+'"></i>'+(label||esc(m.name))+'</span>'}
@@ -362,7 +362,7 @@ var PAGES=[
  {id:'ecosystem',g:'Overview',n:'Ecosystem at a glance',c:'EC',r:pEco},
  {id:'members',g:'Overview',n:'Member architectures',c:'MA',r:pMembers}
 ];
-MB.forEach(function(m){PAGES.push({id:m.page,g:'Architectures',n:m.short==='Operating model'?'Target Operating Model':m.short==='Realization'?'Engineering Realization':m.short==='Requirements'?'Requirements Engineering':m.short==='Governance'?'Governance (SSOT)':m.short+' Architecture',c:m.code,r:function(){return pMember(m)},dot:m.col})});
+MB.forEach(function(m){PAGES.push({id:m.page,g:'Architectures',n:m.short==='Operating model'?'Target Operating Model':m.short==='Realization'?'Engineering Realization':m.short==='Requirements'?'Requirements Engineering':m.short==='Governance'?'Governance (Policy & SSOT)':m.short+' Architecture',c:m.code,r:function(){return pMember(m)},dot:m.col})});
 PAGES=PAGES.concat([
  {id:'authority',g:'SAE rules',n:'Authority map',c:'AU',r:pAuthority},
  {id:'header',g:'SAE rules',n:'Common header',c:'HD',r:pHeader},
@@ -497,7 +497,7 @@ function pMember(m){
   var s=sub(m.sub),own=rowStarting(tables(sub('6.1'))[0],m.own),lc=rowStarting(tables(sub('9.2'))[0],m.lc);
   var adopt=rowStarting(tables(sec('13'))[0],m.ad),ad=rowDict(adopt),od=rowDict(own);
   var vers=D.versions.filter(function(v){return v.m===m.key});
-  var h='<div class="eyebrow">Architecture · '+m.code+'</div><div class="mhead"><span class="bar" style="background:'+m.col+'"></span><h1 class="page" style="margin:0">'+esc(s?s.title.replace(/^5\.\d /,''):m.name)+'</h1></div>';
+  var h='<div class="eyebrow">Architecture · '+m.code+'</div><div class="mhead"><span class="bar" style="background:'+m.col+'"></span><h1 class="page" style="margin:0">'+esc(m.title||(s?s.title.replace(/^5\.\d /,''):m.name))+'</h1></div>';
   h+=htmlPagesRow(m);
   h+='<p class="lede">'+(s?paras(s).map(function(p){return p.html}).join(' '):'')+'</p>'+stamp();
   var pct=m.total?Math.round(100*m.done/m.total):0;

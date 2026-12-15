@@ -58,6 +58,7 @@ MEMBERS = [
     {'key': 'req', 'code': 'RE', 'name': 'Requirements Engineering Architecture', 'short': 'Requirements', 'sub': '5.2',
      'cl': 'Requirements Engineering Architecture', 'own': 'Requirements', 'lc': 'Requirements', 'ad': 'Requirements Engineering', 'slot': 2},
     {'key': 'gov', 'code': 'GV', 'name': 'Governance Architecture (SSOT)', 'short': 'Governance', 'sub': '5.3',
+     'title': 'Governance Architecture (Policy & SSOT)',
      'cl': 'Governance Architecture (SSOT)', 'own': 'Governance', 'lc': 'Governance', 'ad': 'Governance Architecture', 'slot': 3},
     {'key': 'tom', 'code': 'TM', 'name': 'Target Operating Model', 'short': 'Operating model', 'sub': '5.4',
      'cl': 'Target Operating Model', 'own': 'Operating model', 'lc': 'Operating model', 'ad': 'Target Operating Model', 'slot': 4},
@@ -130,14 +131,16 @@ HTML_PAGES = {
     'req': [('RE Workbench', 'KE Requirements/RE Workbench/index.html', None),
             ('REG explorer', 'KE Requirements/RE Workbench/tools/reg-explorer.html', None),
             ('Traceability', 'KE Requirements/RE Workbench/tools/trace.html', None)],
-    'gov': [('SSOT Dashboard prototype', 'Semantic Architecture/Governance SSOT/SSOT_Dashboard_Prototype.html', None)],
+    'gov': [('Policy Authoring Point (PAP)', 'KE Workbench/tools/policy-authoring.html', None),
+            ('SSOT (Rules, Logic, & Calcs)', 'KE Workbench/tools/ssot-rules-map.html', None)],
     'tom': [('TOM working demo 1.5', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
             ('TOM Part 3 working demo 1.5', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html', None)],
     'era': [('Virtual Team workbench', 'KE Realization/index.html', None),
             ('Agent registry', 'KE Realization/tools/agent-registry.html', None),
             ('Run console', 'KE Realization/tools/run-console.html', None)],
 }
-WORKBENCH = {'KE Requirements/RE Workbench/index.html', 'KE Realization/index.html'}
+WORKBENCH = {'KE Requirements/RE Workbench/index.html', 'KE Realization/index.html',
+             'KE Workbench/tools/policy-authoring.html', 'KE Workbench/tools/ssot-rules-map.html'}
 
 
 # GitHub: the repository, and the GitHub Pages site the repository publishes (.github/workflows/pages.yml, CNAME)

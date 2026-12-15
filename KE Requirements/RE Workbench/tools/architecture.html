@@ -25,6 +25,7 @@ a{color:var(--ke-accent)}
 .ib:disabled{opacity:.4;cursor:not-allowed}
 .ib.on{background:var(--ke-accent-soft);border-color:var(--ke-accent);color:var(--ke-ink)}
 .ib svg{width:14px;height:14px}
+.ib[hidden]{display:none}
 select.ib{padding:0 6px;font-weight:600}
 .pg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ke-muted)}
 .pg input{width:42px;height:28px;text-align:center;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk);font:600 12px var(--ke-mono);color:var(--ke-ink)}
@@ -85,6 +86,7 @@ select.ib{padding:0 6px;font-weight:600}
   </div>
   <div class="sep hide-sm"></div>
   <a class="ib" id="dl" download title="Download this edition as a PDF"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.8 7.4 8 10.6l3.2-3.2M3 13.5h10"/></svg><span class="hide-sm">Download</span></a>
+  <a class="ib hide-sm" id="dlw" download hidden title="Download the Word source of this edition">.docx</a>
 </div>
 <div class="note" id="note" hidden></div>
 <div class="body">
@@ -95,28 +97,58 @@ select.ib{padding:0 6px;font-weight:600}
 <script src="../assets/pdfjs/pdf.min.js"></script>
 <script>
 (function(){
-  const R = window.KE_REGISTRY || {}, DOCS = R.documents || [];
+  const R = window.KE_REGISTRY || {};
+  let DOCS = (R.documents || []).slice(), SOURCE = 'workbench';   // replaced by the KE Requirements folder when proxy.py serves it
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ls = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
   const lib = window.pdfjsLib;
   if (lib) lib.GlobalWorkerOptions.workerSrc = new URL('../assets/pdfjs/pdf.worker.min.js', location.href).href;
 
+  const href = f => new URL(/^\/|^[a-z]+:/i.test(f) ? f : '../' + f, location.href).href;
+  const vnum = v => String(v).split('.').map(Number);
+  const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i]||0) - (y[i]||0); if (d) return d > 0; } return false; };
+
+  // The editions live in the KE Requirements folder; proxy.py lists them at /architecture/index.json.
+  // Registry entries add status, page count and notes; an edition the registry doesn't know still shows.
+  async function discover(){
+    try {
+      const r = await fetch(href('/architecture/index.json'), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(), eds = (j.editions || []).filter(e => e.file);
+      if (!eds.length) return;
+      const top = eds.reduce((a, e) => newer(e.version, a.version) ? e : a, eds[0]);
+      DOCS = eds.map(e => {
+        const meta = (R.documents || []).find(d => d.version === e.version) || {};
+        const latest = e === top, impl = e.version === (R.architecture || {}).version;
+        return { ...meta, version: e.version, file: e.file, docx: e.docx, name: e.name, date: meta.date || e.date, status: meta.status || '',
+          current: latest, implemented: impl,
+          note: meta.note && (latest === !!meta.current) ? meta.note
+            : latest && !impl ? `Version ${e.version} is the latest edition. The workbench tools are built to ${(R.architecture||{}).version}; switch the edition to read the one they implement.` : '' };
+      }).sort((a, b) => newer(a.version, b.version) ? -1 : 1);
+      SOURCE = j.folder || 'KE Requirements';
+    } catch (e) { /* not served by proxy.py: use the copies listed in the registry */ }
+  }
+
   // ── Which edition ────────────────────────────────────────────────
   const qs = new URLSearchParams(location.search);
   function pick(){
     const want = qs.get('doc') || qs.get('v') || ls.get('re-rea-edition');
     if (want) {
-      const f = DOCS.find(d => d.version === want || d.file === want || want.endsWith(d.file) || d.file.endsWith(want.replace(/^\/+/, '')));
+      const w = decodeURIComponent(want).replace(/^\/+/, '');
+      const f = DOCS.find(d => d.version === want || decodeURIComponent(d.file).replace(/^\/+/, '') === w || w.endsWith(decodeURIComponent(d.file).replace(/^\/+/, '')));
       if (f) return f;
       if (/\.pdf$/i.test(want)) return { version: '', file: want.replace(/^\/+/, ''), title: want.split('/').pop(), note: '' };
     }
     return DOCS.find(d => d.current) || DOCS[0];
   }
-  let doc = pick();
+  let doc = null;
+  function fillEditions(){
+  doc = pick();
   $('#ed').innerHTML = DOCS.map(d => `<option value="${esc(d.version)}">v${esc(d.version)}${d.current ? ' · current' : ''}${d.implemented ? ' · tools built to' : ''}</option>`).join('')
     + (doc && !DOCS.includes(doc) ? `<option value="" selected>${esc(doc.title)}</option>` : '');
   if (doc && doc.version) $('#ed').value = doc.version;
+  }
   $('#ed').addEventListener('change', () => {
     const d = DOCS.find(x => x.version === $('#ed').value); if (!d) return;
     ls.set('re-rea-edition', d.version); doc = d; load();
@@ -140,8 +172,10 @@ select.ib{padding:0 6px;font-weight:600}
   function header(){
     const d = doc || {};
     $('#docSub').textContent = d.version ? `v${d.version} · ${d.status || ''}${d.date ? ' · ' + d.date : ''}` : '';
-    $('#dl').href = '../' + d.file;
-    $('#dl').setAttribute('download', d.file.split('/').pop());
+    $('#dl').href = href(d.file);
+    $('#dl').setAttribute('download', d.name || decodeURIComponent(d.file.split('/').pop()));
+    $('#dl').title = 'Download this edition as a PDF' + (SOURCE !== 'workbench' ? ' (from ' + SOURCE + ')' : '');
+    const w = $('#dlw'); w.hidden = !d.docx; if (d.docx) w.href = href(d.docx);
     document.title = 'Requirements Engineering Architecture' + (d.version ? ' v' + d.version : '');
     const n = $('#note');
     if (d.note) { n.hidden = false; n.textContent = d.note; } else n.hidden = true;
@@ -153,9 +187,9 @@ select.ib{padding:0 6px;font-weight:600}
     pages = []; host.innerHTML = ''; $('#toc').innerHTML = ''; $('#pgN').textContent = '–';
     view.querySelectorAll('.native').forEach(x => x.remove());
     if (pdf) { try { pdf.destroy(); } catch(e){} pdf = null; }
-    const url = new URL('../' + doc.file, location.href).href;
+    const url = href(doc.file);
     if (!lib) return fallback(url, 'The PDF renderer (assets/pdfjs) did not load.');
-    host.innerHTML = '<div class="state"><div class="eyebrow">Loading</div><p style="margin:6px 0 0">Opening ' + esc(doc.file.split('/').pop()) + '…</p></div>';
+    host.innerHTML = '<div class="state"><div class="eyebrow">Loading</div><p style="margin:6px 0 0">Opening ' + esc(doc.name || decodeURIComponent(doc.file.split('/').pop())) + '…</p></div>';
     try {
       const p = await lib.getDocument({ url, isEvalSupported: false }).promise;
       if (my !== task) { p.destroy(); return; }
@@ -289,8 +323,11 @@ select.ib{padding:0 6px;font-weight:600}
     if (d && d !== doc) { doc = d; $('#ed').value = d.version; load(); }
   });
 
-  if (!doc) { host.innerHTML = '<div class="state"><h2>No architecture edition listed</h2><p>Add one to <code>documents</code> in assets/re-registry.js.</p></div>'; return; }
-  load();
+  discover().then(() => {
+    fillEditions();
+    if (!doc) { host.innerHTML = '<div class="state"><h2>No architecture edition found</h2><p>Put <code>Requirements Engineering Architecture v&lt;N&gt;.pdf</code> in the KE Requirements folder and run <code>proxy.py</code>.</p></div>'; return; }
+    load();
+  });
 })();
 </script>
 </body></html>

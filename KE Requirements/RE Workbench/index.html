@@ -294,8 +294,8 @@ body.resizing .stage iframe{pointer-events:none}
 
   // PDFs open in the architecture viewer, which draws the pages itself (no browser PDF plug-in needed)
   function openPdf(rel){
-    const d = (R.documents || []).find(x => rel.endsWith(x.file));
-    if (d) { ls.set('re-rea-edition', d.version); openTool('rea-pdf'); }
+    const m = decodeURIComponent(rel).match(/Architecture[ _]v(\d+(?:\.\d+)*)\.pdf$/i);
+    if (m) { ls.set('re-rea-edition', m[1]); openTool('rea-pdf'); }
     else openUrl(T['rea-pdf'].file + '?doc=' + encodeURIComponent(rel), T['rea-pdf'], true);
   }
   function openTool(id){

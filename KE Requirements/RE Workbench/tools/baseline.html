@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baseline &amp; Generation</title>
 <link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
-<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-sysml.js"></script>
 <style>.spec h4{font-size:13px;margin:12px 0 4px}.spec p,.spec li{font-size:12.5px}.spec ul{padding-left:18px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}</style>
 </head><body>
 <div class="wrap">
@@ -68,24 +68,10 @@
     <h4>Interfaces</h4><ul>${S.ifs.map(i=>`<li><b>${i.id}</b> ${esc(i.name)}: ${i.from} → ${i.to}, payload <code>${esc(i.consumer)}</code>, concepts ${i.concepts.map(esc).join(', ')}</li>`).join('')||'<li>None</li>'}</ul>
     <h4>Verification</h4><ul>${S.acs.map(a=>`<li><b>${a.id}</b> (${a.method}) ${esc(a.text)}</li>`).join('')}</ul>`;
   }
+  // One generator for the preview in the Specification Layer and the released output here (assets/re-sysml.js)
   function genSysml(bl, S){
-    const L = [`package 'REG Baseline ${bl.version}' {`, `    doc /* Generated from REG baseline ${bl.id} (${bl.at.slice(0,10)}), SKL ${bl.snap.skl}. Scope: ${S.title}. Do not edit: regenerate from the baseline. */`, ''];
-    S.reqs.forEach(r=>{ L.push(`    requirement def <'${r.id}'> ${sn(r.id)} {`, `        doc /* ${r.statement} */`, `        attribute priority : String = "${r.priority}";`, `        attribute rightValue : String = "${r.rv}";`);
-      if (r.form.bound) L.push(`        require constraint { /* ${r.form.s} ${r.form.p} ${r.form.bound.op} ${r.form.bound.val} ${r.form.bound.unit} */ }`);
-      L.push('    }'); });
-    L.push('');
-    S.ifs.forEach(i=>L.push(`    port def ${sn(i.id)}_${sn(i.name)} { doc /* ${i.consumer}; concepts ${i.concepts.join(', ')} */ }`));
-    S.des.forEach(e=>{ L.push(`    part def <'${e.id}'> ${sn(e.name)} {`, `        doc /* ${e.kind}; realizes ${e.dps.join(', ')} */`);
-      bl.snap.ifs.filter(i=>i.from===e.id||i.to===e.id).forEach(i=>L.push(`        port ${sn(i.id).toLowerCase()} : ${i.from===e.id?'':'~'}${sn(i.id)}_${sn(i.name)};`));
-      L.push('    }'); });
-    L.push('');
-    S.reqs.forEach(r=>L.push(`    requirement ${sn(r.id).toLowerCase()} : ${sn(r.id)};`));
-    S.des.forEach(e=>L.push(`    part ${sn(e.id).toLowerCase()} : ${sn(e.name)};`));
-    L.push('');
-    S.reqs.forEach(r=>bl.snap.des.filter(e=>e.dps.some(d=>r.dps.includes(d)) && S.des.includes(e)).forEach(e=>L.push(`    satisfy ${sn(r.id).toLowerCase()} by ${sn(e.id).toLowerCase()};`)));
-    L.push('');
-    S.acs.forEach(a=>{ const rs = S.reqs.filter(r=>r.criteria.includes(a.id)); L.push(`    verification def <'${a.id}'> ${sn(a.id)} {`, `        doc /* ${a.method}: ${a.text} */`, `        objective { ${rs.map(r=>'verify '+sn(r.id).toLowerCase()+';').join(' ')} }`, '    }'); });
-    L.push('}'); return L.join('\n');
+    return RESYSML.generate(S, bl.snap, { pkg: 'REG Baseline ' + bl.version, base: REG.base(),
+      doc: 'Generated from REG baseline ' + bl.id + ' (' + bl.at.slice(0,10) + '), ' + String(bl.snap.skl).replace(/^(SKL )?/, 'SKL ') + '. Scope: ' + S.title + '. Do not edit: regenerate from the baseline.' });
   }
   const lit = s => '"' + String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"') + '"';
   function genOslc(bl, S){

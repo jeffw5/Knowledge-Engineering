@@ -12,6 +12,10 @@ Requirements engineering workbench built to *Requirements Engineering Architectu
 
 From then on, every edit in any tool is written to GraphDB as it happens. Only the triples that change are sent, so content you add to the REG from other tools is never overwritten. **Reset sample model** is disabled while connected.
 
+## Architecture documents
+
+The *Requirements Engineering Architecture* is kept in the folder above this one (KE Requirements), as `Requirements Engineering Architecture v<N>.pdf` with its `.docx`. `proxy.py` serves that folder at `/architecture/`, and **Requirements Engineering Architecture** in the Reference group lists every edition it finds there, newest first. To read them from somewhere else: `python3 proxy.py --architecture "/path/to/folder"`. The copies in `docs/` are used only when the workbench runs without `proxy.py`.
+
 ## Named graphs
 
 | Graph | Holds |

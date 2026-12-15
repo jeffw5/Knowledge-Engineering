@@ -2,13 +2,15 @@
    Workbench release follows MAJOR.MINOR.PATCH. MAJOR tracks the major version of the
    Requirements Engineering Architecture it implements (REA v1.x → workbench 1.x.x). */
 window.KE_REGISTRY = {
-  version: '1.4.0',
+  version: '1.5.0',
   released: '2026-12-15',
   architecture: { title: 'Requirements Engineering Architecture', version: '1.0', status: 'Draft', date: 'December 11, 2026' },
-  /* Architecture editions shown in the Reference viewer (tools/architecture.html).
-     current: the edition the viewer opens first. implemented: the edition the tools are built to. */
+  /* Architecture editions. The documents themselves live in the KE Requirements folder (one level up,
+     "Requirements Engineering Architecture v<N>.pdf"); proxy.py serves them at /architecture/ and the viewer
+     (tools/architecture.html) lists every edition it finds there, newest first. The entries below add status,
+     page count and notes, and their docs/ copies are used only when proxy.py is not serving the folder. */
   documents: [
-    { version: '1.1', file: 'docs/Requirements_Engineering_Architecture_v1.1.pdf', status: 'Issued', date: '2026-12-12', pages: 22, current: true,
+    { version: '1.1', file: 'docs/Requirements_Engineering_Architecture_v1.1.pdf', status: 'Draft', date: '2026-12-12', pages: 28, current: true,
       role: 'Current edition. Supersedes 1.0; the tools do not implement its changes yet.',
       note: 'Version 1.1 supersedes 1.0. The workbench tools are still built to 1.0; switch the edition to read the one they implement.' },
     { version: '1.0', file: 'docs/Requirements_Engineering_Architecture_v1.0.pdf', status: 'Draft', date: '2026-12-11', pages: 19, implemented: true,
@@ -16,6 +18,18 @@ window.KE_REGISTRY = {
       note: 'Version 1.0 is the edition the workbench tools implement. It has been superseded by 1.1.' }
   ],
   releases: [
+    { version: '1.5.0', date: '2026-12-15', cls: 'Minor (new capability)', rea: '1.0',
+      changes: [
+        'The Specification Layer (03 Specify & bind) adds a SysML v2 tab: a live preview of the working model in SysML v2 text, for the whole model or one design element, with copy and download. It is labelled as a preview; publishing still comes only from a frozen baseline.',
+        'Measurable bounds render as SysML v2 constraints, as REA v1.1 §6.5 sets out: the subject attribute is typed by its SKL concept on the part that realizes the requirement, the bound is a require constraint with ISQ/SI units, and the requirement IRI is carried as metadata. A bound that cannot be written exactly (an unknown unit, or a prose condition) stays in prose and is flagged, never approximated.',
+        'Baseline & Generation uses the same generator (assets/re-sysml.js), so the preview in 03 and the released SysML v2 in 05 cannot drift apart. Released bounds were previously written only as comments inside an empty constraint.'
+      ] },
+    { version: '1.4.1', date: '2026-12-15', cls: 'Patch (document source)', rea: '1.0',
+      changes: [
+        'The architecture viewer reads the Requirements Engineering Architecture from the KE Requirements folder, where the documents are kept, not from copies inside the workbench. proxy.py serves that folder at /architecture/ (only files named "Requirements Engineering Architecture v<N>.pdf" or .docx) and lists the editions at /architecture/index.json.',
+        'A new edition saved in KE Requirements appears in the viewer, and opens first, without changing the workbench. Each edition also offers its Word source for download.',
+        'The copies in docs/ are now only a fallback for when the workbench runs without proxy.py.'
+      ] },
     { version: '1.4.0', date: '2026-12-15', cls: 'Minor (tools added)', rea: '1.0',
       changes: [
         'Adds an architecture viewer in the Reference group. It draws the PDF pages itself with a bundled PDF.js (assets/pdfjs), so the architecture shows in every browser, including ones with no built-in PDF viewer, where the tab used to stay blank.',
@@ -85,7 +99,7 @@ window.KE_REGISTRY = {
       blurb: 'Extend requirements into design: structured form, SKL binding, design elements, interfaces and the design matrices.',
       tools: [
         { id: 'spec-layer', code: 'SL', file: 'tools/spec-layer.html', title: 'Specification Layer', isNew: true,
-          desc: 'Requirements in structured form bound to SKL concepts, design elements and SKL-typed interfaces, and the [A] FR→DP and [B] DP→PV matrices with coupling highlighted. Edit matrix cells and bindings in place.',
+          desc: 'Requirements in structured form bound to SKL concepts, design elements and SKL-typed interfaces, the [A] FR→DP and [B] DP→PV matrices with coupling highlighted, and a live SysML v2 preview with measurable bounds as constraints (REA v1.1 §6.5). Edit matrix cells and bindings in place.',
           functions: ['Authoring service'], std: ['6.2', '6.3', '6.4', '7'] }
       ]
     },
@@ -124,7 +138,7 @@ window.KE_REGISTRY = {
       blurb: 'The architecture this workbench implements, and what changed in each release.',
       tools: [
         { id: 'rea-pdf', code: 'RA', file: 'tools/architecture.html', title: 'Requirements Engineering Architecture', isNew: true,
-          desc: 'The architecture in a viewer that works in any browser: v1.1 (current, 22 pages) and v1.0 (the edition the tools implement, 19 pages), with contents, page navigation, zoom and download.',
+          desc: 'The architecture in a viewer that works in any browser: v1.1 (current, 28 pages) and v1.0 (the edition the tools implement, 19 pages), with contents, page navigation, zoom and download.',
           functions: [], std: [] },
         { id: 'release-notes', code: 'RN', file: 'tools/release-notes.html', title: 'Release Notes', isNew: true,
           desc: 'Every workbench release, newest first, with its class and the architecture version it implements; the architecture editions; and the versioning rules.',

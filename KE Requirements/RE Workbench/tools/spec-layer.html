@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specification Layer</title>
 <link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
-<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-sysml.js"></script>
 </head><body>
 <div class="wrap">
   <div class="head">
     <div>
       <div class="eyebrow">Specify &amp; bind <span class="sep">•</span> REA v1.0 §6–7</div>
       <h1>Specification Layer</h1>
-      <p class="lede">The REG ontology at work: requirements in structured form bound to SKL concepts, the <code>spec:</code> design elements and interfaces that realize them, and the Axiomatic Design matrices that keep the design uncoupled. Click a matrix cell to add or remove a link; every edit is a change record.</p>
+      <p class="lede">The REG ontology at work: requirements in structured form bound to SKL concepts, the <code>spec:</code> design elements and interfaces that realize them, the Axiomatic Design matrices that keep the design uncoupled, and the SysML v2 the model renders to. Click a matrix cell to add or remove a link; every edit is a change record.</p>
     </div>
     <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="consistency">Run checks →</button></div>
   </div>
@@ -21,6 +21,7 @@
     <button data-pane="p-b">[B] DP → PV · §6.3</button>
     <button data-pane="p-uca">Safety allocation · §8</button>
     <button data-pane="p-skl">SKL binding · §7</button>
+    <button data-pane="p-sysml">SysML v2 · §6.5 (REA v1.1)</button>
   </div>
 
   <div class="pane on" id="p-req"><div class="card"><div class="card-h"><h2>Requirements in structured form</h2><span class="muted">Subject and object must be SKL IRIs; green resolves, amber is deprecated, red does not resolve.</span></div><div class="tw"><table id="reqT"></table></div></div></div>
@@ -35,6 +36,12 @@
   <div class="pane" id="p-b"><div class="card"><div class="card-h"><h2>[B] matrix: design parameters × process variables</h2><span class="muted"><code>spec:implementedBy</code> · a process variable that implements more than one design parameter couples the design</span></div><div class="tw"><table class="matrix" id="bT"></table></div></div></div>
 
   <div class="pane" id="p-uca"><div class="card"><div class="card-h"><h2>UCA constraints and the design elements that enforce them</h2><span class="muted"><code>req:UCAConstraint</code> · allocation is required by the STPA completeness check</span></div><div class="tw"><table id="ucaT"></table></div></div></div>
+
+  <div class="pane" id="p-sysml">
+    <div class="callout" style="margin:0 0 14px">A live preview of the working model, rendered by the same generator Baseline &amp; Generation uses. It is not a release: SysML v2 is published to Flexo only from a frozen baseline (REA v1.1 §10, v1.0 §9). <button class="btn sm" data-goto="baseline" style="margin-left:6px">Baseline &amp; Generation →</button></div>
+    <div class="card"><div class="card-h"><h2>Measurable bounds as SysML v2 constraints</h2><span class="muted">Each bound becomes a <code>require constraint</code> with ISQ/SI units; one that cannot be written exactly stays in prose and is flagged, never approximated.</span></div><div class="tw"><table id="bndT"></table></div></div>
+    <div class="card"><div class="card-h"><h2>SysML v2 text</h2><div style="display:flex;gap:8px;align-items:center"><select class="inp" id="sysScope"></select><button class="btn sm" id="sysCopy">Copy</button><button class="btn sm" id="sysDl">Download .sysml</button></div></div><pre class="code" id="sysOut"></pre></div>
+  </div>
 
   <div class="pane" id="p-skl">
     <div class="grid2">
@@ -103,8 +110,36 @@
       const dep = m.skl.deprecated[iri];
       return `<tr><td><code>${iri}</code> ${dep?`<span class="chip warn">Deprecated → ${dep}</span>`:''}</td><td>${esc(l)}</td><td>${users.join(', ')||'<span class="faint">—</span>'}</td></tr>`; }).join('') + '</tbody>';
     $('#unb').innerHTML = unb.length ? `<table><thead><tr><th>Element</th><th>Term</th></tr></thead><tbody>${unb.map(([e,t])=>`<tr><td class="id">${e}</td><td><span class="chip bad">${esc(t)}</span></td></tr>`).join('')}</tbody></table><div class="callout">Fix these in the Consistency &amp; Conflict Analyzer: each unresolved term blocks the baseline.</div>` : '<span class="chip ok">Every term resolves</span>';
+    renderSysml(live);
     $('#erq').innerHTML = m.extensionRequests.length ? `<table><thead><tr><th>ID</th><th>Term</th><th>Proposed</th><th>Status</th></tr></thead><tbody>${m.extensionRequests.map(x=>`<tr><td class="id">${x.id}</td><td>${esc(x.term)}</td><td>${esc(x.proposed)}</td><td>${esc(x.status)}</td></tr>`).join('')}</tbody></table>` : '<span class="faint">None filed.</span>';
   }
+  // ── SysML v2 preview (§6.5) ─────────────────────────────────────
+  function sysScope(live){
+    const de = $('#sysScope').value, acs = m.acs || [];
+    if (!de) return { title: 'Working model', reqs: live, des: m.des, dps: m.dps, ifs: m.ifs, acs: acs.filter(a=>live.some(r=>r.criteria.includes(a.id))) };
+    const e = m.des.find(x=>x.id===de), reqs = live.filter(r=>r.dps.some(d=>e.dps.includes(d)));
+    return { title: e.id + ' ' + e.name, reqs, des: [e], dps: m.dps.filter(d=>e.dps.includes(d.id)), ifs: m.ifs.filter(i=>i.from===e.id||i.to===e.id), acs: acs.filter(a=>reqs.some(r=>r.criteria.includes(a.id))) };
+  }
+  function renderSysml(live){
+    const sel = $('#sysScope'), keep = sel.value;
+    sel.innerHTML = '<option value="">Whole working model</option>' + m.des.map(e=>`<option value="${e.id}">${e.id} ${esc(e.name)}</option>`).join('');
+    sel.value = m.des.some(e=>e.id===keep) ? keep : '';
+    const rows = live.map(r=>({ r, x: RESYSML.bound(r) }));
+    $('#bndT').innerHTML = `<thead><tr><th>Requirement</th><th>Structured form</th><th>SysML v2</th><th>Result</th></tr></thead><tbody>` + rows.map(({r,x})=>
+      `<tr><td><span class="id">${r.id}</span></td><td><code>${esc(r.form.s)}</code> <code>${esc(r.form.p)}</code>${r.form.bound?` <span class="chip">${esc(RECHK.fmtBound(r.form.bound))}</span>`:''}${r.form.cond?`<div class="faint" style="font-size:10.5px">${esc(r.form.cond)}</div>`:''}</td>
+      <td>${x.kind==='expressed'?`<code>require constraint { ${esc(x.expr)} }</code><div class="faint" style="font-size:10.5px">on <code>${esc(x.concept)}</code>${x.unitNote?' · '+esc(x.unitNote):''}</div>`:x.kind==='prose'?'<span class="faint">kept in prose</span>':'<span class="faint">no measurable bound</span>'}</td>
+      <td>${x.kind==='expressed'?'<span class="chip ok">Constraint</span>':x.kind==='prose'?`<span class="chip warn" title="${esc(x.why)}">Flagged</span><div class="faint" style="font-size:10.5px">${esc(x.why)}</div>`:'<span class="chip">Statement only</span>'}</td></tr>`).join('') + '</tbody>';
+    const S = sysScope(live);
+    $('#sysOut').textContent = RESYSML.generate(S, { des: m.des, ifs: m.ifs }, { pkg: 'REG working model (preview)', base: REG.base(),
+      doc: 'Preview of the working model, pinned ' + m.skl.snapshot + '. Scope: ' + S.title + '. Not a release: publish from a frozen baseline.' });
+  }
+  $('#sysScope').addEventListener('change', () => renderSysml(REM.live(m)));
+  $('#sysCopy').addEventListener('click', () => { try { navigator.clipboard.writeText($('#sysOut').textContent); UI.toast('SysML v2 copied'); } catch(e){} });
+  $('#sysDl').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#sysOut').textContent], { type: 'text/plain' }));
+    a.download = 'reg-working-model' + ($('#sysScope').value ? '-' + $('#sysScope').value : '') + '.sysml'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
   document.addEventListener('click', e=>{
     const a = e.target.closest('[data-a]'), b = e.target.closest('[data-b]'), g = e.target.closest('[data-goto]');
     if (a) { const [rid,did] = a.dataset.a.split('|'); const r = m.reqs.find(x=>x.id===rid); const on = r.dps.includes(did);

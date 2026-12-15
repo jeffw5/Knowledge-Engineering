@@ -289,7 +289,7 @@ function atlasPage(k,docN){return function(){return '<div class="atlas"><div id=
 
 /* ---------- pages ---------- */
 var PAGES=[
- {id:'home',g:'Overview',n:'Business Architecture at a glance',c:'HM',r:pHome,pin:true},
+ {id:'home',g:'Overview',n:'Overview',c:'HM',r:pHome,pin:true},
  {id:'d3',g:'Overview',n:'Purpose and scope',c:'03',r:docPage('3','Overview')},
  {id:'d4',g:'Overview',n:'Metamodel',c:'04',r:docPage('4','Overview',['overview'])},
  {id:'overview',g:'Overview',n:'Metamodel explorer',c:'MM',r:atlasPage('overview','4'),atlas:1},
@@ -323,7 +323,7 @@ var PAGES=[
 ];
 function pageById(id){return PAGES.filter(function(p){return p.id===id})[0]}
 
-function decisions(){var t=tables(sub('14.2'))[0];return t?t.raw.map(function(r,i){return {id:r[0],text:t.rows[i][1],status:r[2],note:t.rows[i][3]}}):[]}
+function decisions(){var out=[];tables(sub('14.2')).forEach(function(t){t.raw.forEach(function(r,i){out.push({id:r[0],text:t.rows[i][1],status:r[2],note:t.rows[i][3]})})});return out}
 function docStatus(){var r=(tables(sec('1'))[0]||{raw:[]}).raw.filter(function(x){return x[0]==='Status'})[0];return r?r[1].split('.')[0]:''}
 
 function pHome(){
@@ -331,15 +331,15 @@ function pHome(){
   var sl=by('serviceline'),below=sl.filter(function(s){return s.sle<s.sleTarget}).length;
   var dep=A.EDGES.filter(function(e){return e.r==='precedes'}).length;
   var h='<div class="eyebrow">Business Architecture · version '+esc(M.title.replace(/.*Version /,''))+' · '+esc(docStatus())+'</div>';
-  h+='<h1 class="finding">One graph connects '+by('mission').length+' mission to '+by('project').length+' projects in '+by('portfolio').length+' portfolios and the '+sl.length+' service lines they change.</h1>';
-  h+='<p class="sub">'+A.DATA.N.length+' governed resources and '+A.EDGES.length+' typed relations from the PEO Business Architecture Atlas, organized by the Business Architecture document. '+cnt('Proposed')+' of its '+dec.length+' decisions are proposed and '+cnt('Open')+' open; B1 and B2 settle first.</p>';
+  h+='<h1 class="finding">One graph connects '+by('mission').length+' mission to '+by('project').length+' initiatives in '+by('portfolio').length+' portfolios and the '+sl.length+' service lines they change.</h1>';
+  h+='<p class="sub">'+A.DATA.N.length+' governed resources and '+A.EDGES.length+' typed relations from the PEO Business Architecture Atlas, organized by the Business Architecture document. '+cnt('Proposed')+' of its '+dec.length+' decisions are proposed and '+cnt('Open')+' open; B1, B2 and B9 settle first.</p>';
   h+='<div class="banner">'+NOTE+'</div>';
   h+='<div class="grid g5" style="margin-top:6px">'+
     btile('Strategy',by('goal').length+' goals',by('objective').length+' FY26 objectives, '+by('kpi').length+' strategic KPIs, '+by('capability').length+' capabilities')+
-    btile('Execution',by('project').length+' projects',by('portfolio').length+' portfolios under 1, '+dep+' dependencies')+
+    btile('Execution',by('project').length+' initiatives',by('portfolio').length+' portfolios under 1, '+dep+' dependencies')+
     btile('Operations',sl.length+' service lines',below+' below their SLE; '+by('service').length+' services in '+by('subdomain').length+' contexts')+
     btile('Measurement',by('kpi').length+' KPIs',by('okr').length+' OKRs, '+by('indicator').length+' value indicators')+
-    btile('Decisions',dec.length+' (B1 to B'+dec.length+')',cnt('Proposed')+' proposed, '+cnt('Open')+' open, '+cnt('Decided')+' decided')+'</div>';
+    btile('Decisions',dec.length+' (B1 to B'+dec.length+')',cnt('Proposed')+' proposed, '+cnt('Open')+' open, '+cnt('Superseded')+' superseded')+'</div>';
   var img=null;(sec('4').subs[0]||{blocks:[]}).blocks.concat(sec('4').blocks).forEach(function(b){if(!img&&b.t==='p'&&/^!\[/.test(b.raw||''))img=b});
   M.sections.forEach(function(s){s.subs.forEach(function(x){x.blocks.forEach(function(b){if(!img&&b.t==='p'&&/^!\[/.test(b.raw||''))img=b})})});
   h+='<h2>The metamodel</h2>'+(img?blockHtml(img):'');
@@ -350,7 +350,7 @@ function pHome(){
 }
 function btile(k,v,d){return '<div class="panel tile"><div class="k">'+k+'</div><div class="v txt">'+v+'</div><div class="d">'+d+'</div></div>'}
 function pRegister(){
-  var d=decisions(),t=tables(sub('14.2'))[0];
+  var d=decisions(),ts=tables(sub('14.2')),t=ts[0]?Object.assign({},ts[0],{raw:[].concat.apply([],ts.map(function(x){return x.raw})),rows:[].concat.apply([],ts.map(function(x){return x.rows}))}):null;
   var h=head('Roadmap and decisions','Decision register',firstP(sub('14.2'))||'Every decision the Business Architecture depends on, with its status.')+stamp();
   h+='<div class="filters"><button class="tab" data-df="" aria-pressed="true">All ('+d.length+')</button>';
   ['Proposed','Open','Decided'].forEach(function(x){var n=d.filter(function(y){return y.status===x}).length;h+='<button class="tab" data-df="'+x+'" aria-pressed="false">'+x+' ('+n+')</button>'});

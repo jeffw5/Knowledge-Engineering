@@ -113,6 +113,16 @@ WHERE { GRAPH <https://www.insperity.com/resource/governance-artifact/> {
     ?rule ccl:hasArtifactKind <https://www.insperity.com/taxonomy/core-rules/business-rule> ;
           ccl:aboutSubject <https://www.insperity.com/taxonomy/rule-domain/analytics-and-measurement> } } ;
 
+# 7b. A measure is defined by its concept in the measure taxonomy (ccl:MeasureDefinition in the mapping
+#     names the calculation that computes it), and takes its label from that concept, not from the calculation.
+DELETE { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?ms rdfs:label ?old } }
+INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?ms ccl:measureDefinedBy ?mc ; rdfs:label ?pl ; skos:prefLabel ?pl } }
+WHERE {
+  GRAPH <https://www.insperity.com/mapping/ssot-classification/> { ?d a ccl:MeasureDefinition ; ccl:sourceValue ?cid ; ccl:targetConcept ?mc }
+  GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?calc skos:notation ?cid . ?ms ccl:calculatedBy ?calc ; rdfs:label ?old }
+  GRAPH <https://www.insperity.com/taxonomy/measure/> { ?mc skos:prefLabel ?pl }
+} ;
+
 # 9. Jurisdictions of existing individuals (peo-es laws): their jurisdiction individual matches a
 #    jurisdiction concept (skos:exactMatch in the jurisdiction taxonomy).
 INSERT { GRAPH <https://www.insperity.com/resource/governance-artifact/> { ?s ?tp ?c } }

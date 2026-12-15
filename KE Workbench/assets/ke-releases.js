@@ -2,6 +2,50 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.18.0', date: '2026-12-15', title: 'A defined taxonomy of measures',
+    groups: [
+      { kind: 'new', items: [
+        'Measure taxonomy 0.1.0 (data/governance-classification/taxonomy-measure-0.1.0.ttl, graph taxonomy/measure/): 35 measures in 7 families (advisor persona, advisor value, advisor integrity, KEEL quality, governance, program, enterprise). Each concept has its own label, the published metric name as its notation (for example advisor.persona.time_to_useful_answer), a definition, and its unit, grain and the calculation that computes it.',
+        'Classification ontology 0.4.0 adds measure defined by (a sub-relation of classified by) and the measure definition mapping. Mapping 0.3.0 names, for each published calculation, the measure concept it computes.',
+        'The classify step relates every measure (MSR-nnn) to its measure concept and labels it from the taxonomy, so measures no longer borrow the calculation\u2019s name. Rules Registry chips and the SKOS page show the Measure taxonomy.',
+        'Shapes 0.4.0 and the classify checks warn when a measure has no measure definition.'
+      ]},
+      { kind: 'note', items: [
+        'Measure type (KPI, KRI, SLI and so on, in the core measure taxonomy) is not yet assigned to the 35 measures; measure owners need to decide it.'
+      ]}
+    ]
+  },
+  {
+    version: '4.17.1', date: '2026-12-15', title: 'SSOT Rules, Logic & Calcs Registry',
+    groups: [ { kind: 'changed', items: [
+      'The SSOT Rules & Standards Map is renamed SSOT Rules, Logic & Calcs Registry, so it no longer reads as a second compliance map. Its Standards & policies tab is now Policies implemented — the SSOT side of the mapping — and points to the Policy Authoring Point for managing policies. Page address, data graph (ssot/rules-map/) and deep links are unchanged.'
+    ] } ]
+  },
+  {
+    version: '4.17.0', date: '2026-12-15', title: 'Policy Authoring Point; Rules, Logic & Calcs',
+    groups: [
+      { kind: 'new', items: [
+        'Policy Authoring Point (new section and tool, tools/policy-authoring.html): the 247 policies in the SKL grouped by SKL kind, with lifecycle status (core Draft … Retired), effective from and until, jurisdiction, edition, and lines of authority — issued by, enforced by, owned by — that can be added or removed; the 87 authorities with their kind, jurisdiction, committee membership and what they issue, enforce and own, and new authorities; gaps ranked by how many SSOT items derive from the policy (no owner 240, no issuer 44, law or regulation with no enforcer 89, no status 247, superseded but still derived from, nothing derives from it); the planned ingestion sources (federal and state registers, legislatures, local codes, standards catalogues, the internal policy repository), none built yet.',
+        'Policy-to-policy mapping, separate from how SSOT artifacts map to policies: core relations ontology 0.2.0 adds implements policy, issued under, amends, supersedes, preempts, part of policy (each with its inverse), aligns with and conflicts with (symmetric), all under related policy, plus effective from and effective until. Seeded only from stated data: 22 implements (peo-es organizational policies → the laws they derive from), 6 supersedes and 14 part of (ke-scheme replaces / isPartOf), 5 issued under (regulations whose title names their statute).',
+        'Policy governance graph (resource/policy-governance/): everything the Policy Authoring Point writes — status, dates, added authorities and lines of authority, mappings — kept apart from the registries and the SKL ontologies, each change with a change record; loaded once from data/policy-authoring/policy-governance-seed-0.1.0.ttl, then GraphDB is the store of record (Export downloads it as Turtle).'
+      ] },
+      { kind: 'changed', items: [
+        'Workbench navigation: new Policy Authoring Point section holding the Policy Authoring Point and the Standards & Compliance Map and guide; Rules & logic is renamed Rules, Logic & Calcs.',
+        'SSOT Editor › Lifecycle & Governance lists the register (and the sample artifacts); policies are managed in the Policy Authoring Point.',
+        'Authority registry 0.1.1 labels the Insperity organization.',
+        'Shared pickers (assets/ke-relations.js) accept items that bring their own groups and colours, so policies and authorities are grouped by kind.'
+      ] }
+    ]
+  },
+  {
+    version: '4.16.0', date: '2026-12-15', title: 'SSOT Editor: Lifecycle & Governance lists the register and the policies, with SKL labels',
+    groups: [ { kind: 'changed', items: [
+      'Lifecycle & Governance now lists the 351 items of the SSOT register and the 247 policies in the SKL instead of the editor’s 41 sample artifacts (still available as “Sample artifacts”), grouped by their SKL kind (business rule, constraint, calculation; statute, regulation, international standard, internal standard, organizational policy …), with search and filters for kind and status.',
+      'Status labels and definitions come from the SKL (core:Draft, Candidate, Released, Deprecated, Retired). A register record is Released when it is in the SSOT register and a Candidate when it is a proposal awaiting Semantic Governance Council review (142 Released, 209 Candidate); an open change request shows its own state (Draft, Candidate, Approved, Rejected) beside it.',
+      'A register item shows its SKL classification, version, the stage-by-stage governance and its real audit trail from the change log (drafted, submitted, approved or rejected, released). A policy shows its SKL kind, jurisdiction, lines of authority (issued by, enforced by, owned by, with each authority’s kind), edition for published standards and the register items that derive from it; the SKL does not record a governance status for policies yet, and a missing owner is flagged.'
+    ] } ]
+  },
+  {
     version: '4.15.0', date: '2026-12-15', title: 'Policies and their authorities; Relations Editor',
     groups: [
       { kind: 'new', items: [

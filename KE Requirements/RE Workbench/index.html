@@ -53,7 +53,8 @@ body.resizing .stage iframe{pointer-events:none}
 .live.ok{background:var(--ke-ok)} .live.off{background:var(--ke-faint)}
 .newtag{font:700 8.5px/1 var(--ke-sans);letter-spacing:.06em;color:var(--ke-accent);border:1px solid var(--ke-accent);
   border-radius:3px;padding:2px 3px;flex:none}
-.sb-foot{border-top:1px solid var(--ke-line-soft);padding:10px 14px;font-size:10.5px;color:var(--ke-muted);line-height:1.5}
+.sb-foot{border-top:1px solid var(--ke-line-soft);padding:10px 14px;font-size:10.5px;color:var(--ke-muted);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-foot b{color:var(--ke-ink2);font-family:var(--ke-mono)}
 .sb-foot a{color:var(--ke-accent);text-decoration:none;cursor:pointer}
 .sb-foot a:hover{text-decoration:underline}
 .draft{color:var(--ke-draft);font-weight:700;letter-spacing:.08em}
@@ -146,6 +147,7 @@ body.resizing .stage iframe{pointer-events:none}
       </div>
     </div>
     <nav class="nav" id="nav"></nav>
+    <div class="sb-foot" id="sbFoot"></div>
     <div class="sb-grip" id="sbGrip" role="separator" aria-orientation="vertical" aria-label="Resize navigation" title="Drag to resize · double-click to reset" tabindex="0"></div>
   </aside>
   <div class="scrim" id="drawerScrim"></div>
@@ -246,6 +248,11 @@ body.resizing .stage iframe{pointer-events:none}
       h += `</div>`;
     });
     $('#nav').innerHTML = h;
+    const cur = (R.documents || []).find(d => d.current);
+    $('#sbFoot').innerHTML = `Workbench <b>${esc(R.version)}</b> · ${esc(R.released)}<br>`
+      + `Built to REA v${esc(R.architecture.version)} <span class="draft">${esc((R.architecture.status || '').toUpperCase())}</span>`
+      + (cur && cur.version !== R.architecture.version ? ` · v${esc(cur.version)} issued` : '') + `<br>`
+      + `<a data-open="release-notes">Release notes</a> · <a data-open="rea-pdf">Architecture</a>`;
     markNav();
   }
   function markNav(){
@@ -285,6 +292,12 @@ body.resizing .stage iframe{pointer-events:none}
     if (a && !a.extra) history.replaceState(null, '', '#/' + a.toolId); else if (a) history.replaceState(null, '', '#');
   }
 
+  // PDFs open in the architecture viewer, which draws the pages itself (no browser PDF plug-in needed)
+  function openPdf(rel){
+    const d = (R.documents || []).find(x => rel.endsWith(x.file));
+    if (d) { ls.set('re-rea-edition', d.version); openTool('rea-pdf'); }
+    else openUrl(T['rea-pdf'].file + '?doc=' + encodeURIComponent(rel), T['rea-pdf'], true);
+  }
   function openTool(id){
     const t = T[id]; if (!t) return;
     openUrl(t.file, t, false);
@@ -385,6 +398,7 @@ body.resizing .stage iframe{pointer-events:none}
       const u = new URL(d.url, location.href);
       if (u.origin !== location.origin) return;
       const rel = u.pathname.startsWith(base.pathname) ? u.pathname.slice(base.pathname.length) : u.pathname;
+      if (/\.pdf$/i.test(rel)) { openPdf(rel); return; }
       const tool = toolForPath(rel);
       openUrl(rel + u.search + u.hash, tool, !!u.search);
     } else if (d.type === 'ke-close') {
@@ -490,11 +504,16 @@ body.resizing .stage iframe{pointer-events:none}
   let saved = [];
   try { saved = JSON.parse(ls.get('re-tabs', '[]')) || []; } catch(e){}
   tabs = [{ key:OVERVIEW.file, url:OVERVIEW.file, toolId:'overview', title:'Overview', code:'OV' }];
-  saved.forEach(s => { if (s && s.key && s.toolId !== 'overview' && !(s.toolId && !T[s.toolId]) && !tabs.find(t => t.key === s.key)) {
-    const tool = T[s.toolId]; tabs.push({ ...s, code: tool ? tool.code : '··' }); } });
+  const moved = {};   // a tool whose page moved (e.g. the architecture PDF → viewer) reopens at its new page
+  saved.forEach(s => {
+    if (!s || !s.key || s.toolId === 'overview' || (s.toolId && !T[s.toolId])) return;
+    const tool = T[s.toolId];
+    if (tool && !s.extra && s.url !== tool.file) { moved[s.key] = tool.file; s = { ...s, key: tool.file, url: tool.file, title: tool.title }; }
+    if (!tabs.find(t => t.key === s.key)) tabs.push({ ...s, code: tool ? tool.code : '··' });
+  });
   const hashId = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
   if (hashId && T[hashId]) openTool(hashId);
-  else activate(tabs.find(t => t.key === ls.get('re-active', '')) ? ls.get('re-active', '') : OVERVIEW.file);
+  else { const a = moved[ls.get('re-active', '')] || ls.get('re-active', ''); activate(tabs.find(t => t.key === a) ? a : OVERVIEW.file); }
   window.addEventListener('hashchange', () => {
     const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
     if (id && T[id]) openTool(id);

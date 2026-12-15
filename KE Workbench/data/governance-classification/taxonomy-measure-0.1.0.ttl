@@ -1,0 +1,367 @@
+@prefix mt: <https://www.insperity.com/taxonomy/measure/> .
+@prefix msr: <https://www.insperity.com/taxonomy/core-measure/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+
+<https://www.insperity.com/taxonomy/measure/> a skos:ConceptScheme , owl:Ontology ;
+    rdfs:label "Measure taxonomy"@en ; skos:prefLabel "Measure taxonomy"@en ; dcterms:title "Measure taxonomy"@en ;
+    dcterms:description "The governed measures (metrics) of the SSOT: each published metric is a concept with its label, its published metric name (skos:notation), its definition, unit and grain, under the family it belongs to. A measure is computed by a calculation in the SSOT register; the measure instances in https://www.insperity.com/resource/governance-artifact/ relate to their concept with ccl:measureDefinedBy and take their label from it. Concepts align to the core measure taxonomy where a core concept is the same measure."@en ;
+    skos:scopeNote "Measure type (key performance indicator, key risk indicator, service level indicator …) is not yet assigned; metric owners assign it with skos:broadMatch to the core measure taxonomy."@en ;
+    skos:hasTopConcept mt:persona-job-step , mt:value-gap-and-opportunity , mt:answer-quality-and-ai-integrity , mt:knowledge-pipeline-quality , mt:governance-and-control-conformance , mt:program-delivery , mt:enterprise-metric-card ;
+    vann:preferredNamespacePrefix "mt" ;
+    owl:versionIRI <https://www.insperity.com/taxonomy/measure/0.1.0/> ;
+    owl:versionInfo "0.1.0" ;
+    skos:changeNote "0.1.0 (2026-12-15): first version: 7 families (the calculation domains) and the 35 published metrics, built from the SSOT calculation records."@en ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T20:00:00Z"^^xsd:dateTime .
+
+mt:persona-job-step a skos:Concept ;
+    rdfs:label "Persona job-step measures"@en ; skos:prefLabel "Persona job-step measures"@en ;
+    skos:altLabel "Persona job-step measure"@en ;
+    skos:notation "advisor.persona" ;
+    skos:definition "Measures of how quickly and how well a buyer persona completes a step of its job with the help of the Sales Advisor: time, first-pass quality and rework at each job step."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:time-to-useful-answer , mt:sales-cycle-time-to-binding-quote , mt:census-first-pass-validation-rate , mt:re-quote-rate-after-signature , mt:follow-up-free-proposal-sessions , mt:first-draft-owner-approval-rate , mt:cut-over-errors-per-100-employees , mt:hiring-states-assessed , mt:time-to-compare-plans , mt:handbook-policies-unmapped , mt:decisions-with-a-risk-brief , mt:coverage-gap-per-1-000 ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:value-gap-and-opportunity a skos:Concept ;
+    rdfs:label "Value gap and opportunity measures"@en ; skos:prefLabel "Value gap and opportunity measures"@en ;
+    skos:altLabel "Value gap and opportunity"@en ;
+    skos:notation "advisor.value" ;
+    skos:definition "Measures of the gap between the outcomes a persona needs and the outcomes delivered, and of the value and risk at stake, used to prioritize where to improve."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:outcome-gap-ratio , mt:outcome-gap-status , mt:opportunity-score , mt:value-at-stake-per-job-step , mt:component-risk-score , mt:decision-outcome-attainment , mt:causal-effect-estimate ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:answer-quality-and-ai-integrity a skos:Concept ;
+    rdfs:label "Answer quality and AI integrity measures"@en ; skos:prefLabel "Answer quality and AI integrity measures"@en ;
+    skos:altLabel "Answer quality and AI integrity"@en ;
+    skos:notation "advisor.integrity" ;
+    skos:definition "Measures of whether the advisor's answers are grounded, consistent and safe: grounding, equivalence, faults between hallucinations, circuit-breaker trips and how fast a stale answer is withdrawn."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:brief-grounding-score , mt:answer-equivalence-rate , mt:mean-time-between-hallucinations , mt:breaker-trip-rate , mt:brief-withdrawal-latency ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:knowledge-pipeline-quality a skos:Concept ;
+    rdfs:label "Knowledge pipeline quality measures"@en ; skos:prefLabel "Knowledge pipeline quality measures"@en ;
+    skos:altLabel "Knowledge pipeline quality"@en ;
+    skos:notation "keel.quality" ;
+    skos:definition "Measures of the quality of the knowledge the SKL serves: conformance to shapes, precision of classification and mapping, and binding of regulatory claims to released rules."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:shacl-conformance-rate , mt:classification-precision , mt:mapping-precision , mt:regulatory-claim-binding-rate ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:governance-and-control-conformance a skos:Concept ;
+    rdfs:label "Governance and control conformance measures"@en ; skos:prefLabel "Governance and control conformance measures"@en ;
+    skos:altLabel "Governance and control conformance"@en ;
+    skos:notation "governance" ;
+    skos:definition "Measures of whether controls and governed rules are working and current: control test pass rate, rule currency and event delivery health."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:control-pass-rate , mt:rule-currency , mt:event-dead-letter-rate ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:program-delivery a skos:Concept ;
+    rdfs:label "Program delivery measures"@en ; skos:prefLabel "Program delivery measures"@en ;
+    skos:altLabel "Program delivery"@en ;
+    skos:notation "program" ;
+    skos:definition "Measures of delivery against plan for the program that builds the advisor and the SKL."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:buffer-consumption ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:enterprise-metric-card a skos:Concept ;
+    rdfs:label "Enterprise metric card measures"@en ; skos:prefLabel "Enterprise metric card measures"@en ;
+    skos:altLabel "Existing metric card"@en ;
+    skos:notation "enterprise" ;
+    skos:definition "Enterprise business measures defined by released Metric Definition Cards (MET-001 to MET-014), such as client retention, worksite employee growth and service satisfaction."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:topConceptOf <https://www.insperity.com/taxonomy/measure/> ;
+    skos:narrower mt:client-retention , mt:worksite-employee-growth , mt:service-satisfaction ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:time-to-useful-answer a skos:Concept ;
+    rdfs:label "Time to useful answer"@en ; skos:prefLabel "Time to useful answer"@en ;
+    skos:notation "advisor.persona.time_to_useful_answer" ;
+    skos:definition "The median time from a persona's question to the first answer the persona marks as answered or the advisor's brief is accepted, per advisor session."@en ;
+    skos:scopeNote "Unit: minutes. Grain: Persona × job step × week. Computed by CALC-001."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:sales-cycle-time-to-binding-quote a skos:Concept ;
+    rdfs:label "Sales cycle time to binding quote"@en ; skos:prefLabel "Sales cycle time to binding quote"@en ;
+    skos:notation "advisor.persona.sales_cycle_time_to_binding_quote" ;
+    skos:definition "The median time from the first cost question on an opportunity to a binding quote."@en ;
+    skos:scopeNote "Unit: days. Grain: Opportunity, rolled up by segment × month. Computed by CALC-003."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:census-first-pass-validation-rate a skos:Concept ;
+    rdfs:label "Census first-pass validation rate"@en ; skos:prefLabel "Census first-pass validation rate"@en ;
+    skos:notation "advisor.persona.census_first_pass_validation_rate" ;
+    skos:definition "The share of census uploads that pass validation on the first attempt."@en ;
+    skos:scopeNote "Unit: %. Grain: Week. Computed by CALC-004."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:re-quote-rate-after-signature a skos:Concept ;
+    rdfs:label "Re-quote rate after signature"@en ; skos:prefLabel "Re-quote rate after signature"@en ;
+    skos:notation "advisor.persona.re_quote_rate_after_signature" ;
+    skos:definition "The share of signed deals that are re-quoted within 90 days of signature."@en ;
+    skos:scopeNote "Unit: %. Grain: Quarter. Computed by CALC-005."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:follow-up-free-proposal-sessions a skos:Concept ;
+    rdfs:label "Follow-up-free proposal sessions"@en ; skos:prefLabel "Follow-up-free proposal sessions"@en ;
+    skos:notation "advisor.persona.follow_up_free_proposal_sessions" ;
+    skos:definition "The share of proposal sessions with no clarification question in the following 7 days."@en ;
+    skos:scopeNote "Unit: %. Grain: Persona × month. Computed by CALC-006."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:first-draft-owner-approval-rate a skos:Concept ;
+    rdfs:label "First-draft owner approval rate"@en ; skos:prefLabel "First-draft owner approval rate"@en ;
+    skos:notation "advisor.persona.first_draft_owner_approval_rate" ;
+    skos:definition "The share of decision packages that owners approve without change."@en ;
+    skos:scopeNote "Unit: %. Grain: Month. Computed by CALC-007."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:cut-over-errors-per-100-employees a skos:Concept ;
+    rdfs:label "Cut-over errors per 100 employees"@en ; skos:prefLabel "Cut-over errors per 100 employees"@en ;
+    skos:notation "advisor.persona.cut_over_errors_per_100_employees" ;
+    skos:definition "Payroll corrections in a client's first PEO payroll per 100 employees paid."@en ;
+    skos:scopeNote "Unit: per 100. Grain: Client onboarding cohort. Computed by CALC-008."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:hiring-states-assessed a skos:Concept ;
+    rdfs:label "Hiring states assessed"@en ; skos:prefLabel "Hiring states assessed"@en ;
+    skos:notation "advisor.persona.hiring_states_assessed" ;
+    skos:definition "The share of a prospect's resolved hiring jurisdictions that have a completed compliance assessment."@en ;
+    skos:scopeNote "Unit: %. Grain: Prospect. Computed by CALC-009."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:time-to-compare-plans a skos:Concept ;
+    rdfs:label "Time to compare plans"@en ; skos:prefLabel "Time to compare plans"@en ;
+    skos:notation "advisor.persona.time_to_compare_plans" ;
+    skos:definition "The median active time a persona spends on plan comparison briefs per session."@en ;
+    skos:scopeNote "Unit: minutes. Grain: Persona × week. Computed by CALC-010."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:handbook-policies-unmapped a skos:Concept ;
+    rdfs:label "Handbook policies unmapped"@en ; skos:prefLabel "Handbook policies unmapped"@en ;
+    skos:notation "advisor.persona.handbook_policies_unmapped" ;
+    skos:definition "The share of a prospect's handbook policies that have no released mapping."@en ;
+    skos:scopeNote "Unit: %. Grain: Prospect. Computed by CALC-011."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:decisions-with-a-risk-brief a skos:Concept ;
+    rdfs:label "Decisions with a risk brief"@en ; skos:prefLabel "Decisions with a risk brief"@en ;
+    skos:notation "advisor.persona.decisions_with_a_risk_brief" ;
+    skos:definition "The share of Decide-stage decisions that are linked to a risk brief."@en ;
+    skos:scopeNote "Unit: %. Grain: Month. Computed by CALC-012."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:coverage-gap-per-1-000 a skos:Concept ;
+    rdfs:label "Coverage gap per 1,000"@en ; skos:prefLabel "Coverage gap per 1,000"@en ;
+    skos:notation "advisor.persona.coverage_gap_per_1_000" ;
+    skos:definition "Employees with at least one day without benefits coverage after go-live, per 1,000 enrolled employees."@en ;
+    skos:scopeNote "Unit: per 1,000. Grain: Onboarding cohort. Computed by CALC-013."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:persona-job-step ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:outcome-gap-ratio a skos:Concept ;
+    rdfs:label "Outcome gap ratio"@en ; skos:prefLabel "Outcome gap ratio"@en ;
+    skos:notation "advisor.value.outcome_gap_ratio" ;
+    skos:definition "How far a delivered outcome falls short of its target, relative to the target, from 0 (met) to 1 (capped)."@en ;
+    skos:scopeNote "Unit: ratio. Grain: Outcome × job step × window. Computed by CALC-014."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:outcome-gap-status a skos:Concept ;
+    rdfs:label "Outcome gap status"@en ; skos:prefLabel "Outcome gap status"@en ;
+    skos:notation "advisor.value.outcome_gap_status" ;
+    skos:definition "Whether an outcome is met, has a gap, or has insufficient data (fewer than 30 observations)."@en ;
+    skos:scopeNote "Unit: category. Grain: Outcome × window. Computed by CALC-015."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:opportunity-score a skos:Concept ;
+    rdfs:label "Opportunity score"@en ; skos:prefLabel "Opportunity score"@en ;
+    skos:notation "advisor.value.opportunity_score" ;
+    skos:definition "Importance plus unmet importance (importance minus satisfaction, floored at 0) of an outcome for a persona, from survey ratings."@en ;
+    skos:scopeNote "Unit: score 0–20. Grain: Outcome × persona. Computed by CALC-016."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:value-at-stake-per-job-step a skos:Concept ;
+    rdfs:label "Value at stake per job step"@en ; skos:prefLabel "Value at stake per job step"@en ;
+    skos:notation "advisor.value.value_at_stake_per_job_step" ;
+    skos:definition "The value at stake in a job step, weighting its driver by its outcomes, its outcome gap and its high-tier decision questions."@en ;
+    skos:scopeNote "Unit: points. Grain: Job step. Computed by CALC-017."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:component-risk-score a skos:Concept ;
+    rdfs:label "Component risk score"@en ; skos:prefLabel "Component risk score"@en ;
+    skos:notation "advisor.value.component_risk_score" ;
+    skos:definition "Likelihood × impact of a component's risk; 15 or more is high, 8 to 14.9 medium, below 8 low."@en ;
+    skos:scopeNote "Unit: 1–25. Grain: Component. Computed by CALC-020."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:decision-outcome-attainment a skos:Concept ;
+    rdfs:label "Decision outcome attainment"@en ; skos:prefLabel "Decision outcome attainment"@en ;
+    skos:notation "advisor.value.decision_outcome_attainment" ;
+    skos:definition "The share of decisions past their checkpoint whose bound outcome met its target."@en ;
+    skos:scopeNote "Unit: %. Grain: Decision type × month. Computed by CALC-021."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:causal-effect-estimate a skos:Concept ;
+    rdfs:label "Causal effect estimate"@en ; skos:prefLabel "Causal effect estimate"@en ;
+    skos:notation "advisor.value.causal_effect_estimate" ;
+    skos:definition "The estimated effect of a change or decision on an outcome, with a 90% interval, by the method declared in the finding."@en ;
+    skos:scopeNote "Unit: effect + interval. Grain: Finding. Computed by CALC-022."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:value-gap-and-opportunity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:brief-grounding-score a skos:Concept ;
+    rdfs:label "Brief grounding score"@en ; skos:prefLabel "Brief grounding score"@en ;
+    skos:notation "advisor.integrity.brief_grounding_score" ;
+    skos:definition "The share of statements in a brief that have at least one valid supporting claim span."@en ;
+    skos:scopeNote "Unit: ratio. Grain: Brief. Computed by CALC-023."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:answer-quality-and-ai-integrity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:answer-equivalence-rate a skos:Concept ;
+    rdfs:label "Answer equivalence rate"@en ; skos:prefLabel "Answer equivalence rate"@en ;
+    skos:notation "advisor.integrity.answer_equivalence_rate" ;
+    skos:definition "The share of nightly probe runs of a decision question in which every golden claim is present and none is contradicted."@en ;
+    skos:scopeNote "Unit: %. Grain: Decision question × night. Computed by CALC-025."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:answer-quality-and-ai-integrity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:mean-time-between-hallucinations a skos:Concept ;
+    rdfs:label "Mean time between hallucinations"@en ; skos:prefLabel "Mean time between hallucinations"@en ; skos:altLabel "MTBH (mean time between hallucinations)"@en ;
+    skos:notation "advisor.integrity.mtbh_mean_time_between_hallucinations" ;
+    skos:definition "Outputs produced per integrity fault over a rolling 30 days; infinite when there are no faults."@en ;
+    skos:scopeNote "Unit: outputs per fault. Grain: Agent × day. Computed by CALC-027."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:answer-quality-and-ai-integrity ; skos:exactMatch <https://www.insperity.com/taxonomy/core-measure/mean-time-between-hallucinations> ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:breaker-trip-rate a skos:Concept ;
+    rdfs:label "Breaker trip rate"@en ; skos:prefLabel "Breaker trip rate"@en ;
+    skos:notation "advisor.integrity.breaker_trip_rate" ;
+    skos:definition "The share of briefs produced that a circuit breaker holds or blocks."@en ;
+    skos:scopeNote "Unit: %. Grain: Day. Computed by CALC-029."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:answer-quality-and-ai-integrity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:brief-withdrawal-latency a skos:Concept ;
+    rdfs:label "Brief withdrawal latency"@en ; skos:prefLabel "Brief withdrawal latency"@en ;
+    skos:notation "advisor.integrity.brief_withdrawal_latency" ;
+    skos:definition "The 95th-percentile time from a change event to withdrawal of the briefs it affects."@en ;
+    skos:scopeNote "Unit: minutes. Grain: Day. Computed by CALC-031."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:answer-quality-and-ai-integrity ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:shacl-conformance-rate a skos:Concept ;
+    rdfs:label "SHACL conformance rate"@en ; skos:prefLabel "SHACL conformance rate"@en ;
+    skos:notation "keel.quality.shacl_conformance_rate" ;
+    skos:definition "The share of write batches to the SKL that conform to their SHACL shapes."@en ;
+    skos:scopeNote "Unit: %. Grain: Day. Computed by CALC-032."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:knowledge-pipeline-quality ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:classification-precision a skos:Concept ;
+    rdfs:label "Classification precision"@en ; skos:prefLabel "Classification precision"@en ;
+    skos:notation "keel.quality.classification_precision" ;
+    skos:definition "The share of assigned labels that are correct, on a steward-labelled sample of at least 400 items."@en ;
+    skos:scopeNote "Unit: ratio. Grain: Content type × month. Computed by CALC-033."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:knowledge-pipeline-quality ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:mapping-precision a skos:Concept ;
+    rdfs:label "Mapping precision"@en ; skos:prefLabel "Mapping precision"@en ;
+    skos:notation "keel.quality.mapping_precision" ;
+    skos:definition "The share of sampled correspondences in a mapping set that are correct."@en ;
+    skos:scopeNote "Unit: ratio. Grain: Mapping set × release. Computed by CALC-034."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:knowledge-pipeline-quality ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:regulatory-claim-binding-rate a skos:Concept ;
+    rdfs:label "Regulatory claim binding rate"@en ; skos:prefLabel "Regulatory claim binding rate"@en ;
+    skos:notation "keel.quality.regulatory_claim_binding_rate" ;
+    skos:definition "The share of regulatory claims that are bound to a released rule."@en ;
+    skos:scopeNote "Unit: %. Grain: Week. Computed by CALC-037."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:knowledge-pipeline-quality ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:control-pass-rate a skos:Concept ;
+    rdfs:label "Control pass rate"@en ; skos:prefLabel "Control pass rate"@en ;
+    skos:notation "governance.control_pass_rate" ;
+    skos:definition "The share of control tests run that pass."@en ;
+    skos:scopeNote "Unit: %. Grain: Control × period. Computed by CALC-039."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:governance-and-control-conformance ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:rule-currency a skos:Concept ;
+    rdfs:label "Rule currency"@en ; skos:prefLabel "Rule currency"@en ;
+    skos:notation "governance.rule_currency" ;
+    skos:definition "The share of released rules reviewed within 12 months or since their source last changed."@en ;
+    skos:scopeNote "Unit: %. Grain: Domain. Computed by CALC-041."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:governance-and-control-conformance ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:event-dead-letter-rate a skos:Concept ;
+    rdfs:label "Event dead-letter rate"@en ; skos:prefLabel "Event dead-letter rate"@en ;
+    skos:notation "governance.event_dead_letter_rate" ;
+    skos:definition "The share of events that are dead-lettered, with the age of the oldest dead letter."@en ;
+    skos:scopeNote "Unit: %; hours. Grain: Event type × day. Computed by CALC-044."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:governance-and-control-conformance ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:buffer-consumption a skos:Concept ;
+    rdfs:label "Buffer consumption"@en ; skos:prefLabel "Buffer consumption"@en ;
+    skos:notation "program.buffer_consumption" ;
+    skos:definition "How much of a phase buffer a predecessor's late finish has used."@en ;
+    skos:scopeNote "Unit: %. Grain: Phase buffer. Computed by CALC-046."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:program-delivery ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:client-retention a skos:Concept ;
+    rdfs:label "Client retention"@en ; skos:prefLabel "Client retention"@en ;
+    skos:notation "enterprise.client_retention" ;
+    skos:definition "One minus clients lost over clients at the start of the period, as a ratio of sums; a loss is dated at the last payroll processed (MET-001, MET-005)."@en ;
+    skos:scopeNote "Unit: %. Grain: Segment × period. Computed by CALC-048."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:enterprise-metric-card ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:worksite-employee-growth a skos:Concept ;
+    rdfs:label "Worksite employee growth"@en ; skos:prefLabel "Worksite employee growth"@en ;
+    skos:notation "enterprise.worksite_employee_growth" ;
+    skos:definition "The change in average monthly paid worksite employees from the prior period (MET-006, MET-007)."@en ;
+    skos:scopeNote "Unit: %. Grain: Segment × period. Computed by CALC-049."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:enterprise-metric-card ;
+    core:hasLifecycleStatus core:Draft .
+
+mt:service-satisfaction a skos:Concept ;
+    rdfs:label "Service satisfaction"@en ; skos:prefLabel "Service satisfaction"@en ;
+    skos:notation "enterprise.service_satisfaction" ;
+    skos:definition "The share of survey responses in the top two boxes (4 or 5), weighted by responses on roll-up (MET-009 to MET-012)."@en ;
+    skos:scopeNote "Unit: %. Grain: Segment × period. Computed by CALC-050."@en ;
+    skos:inScheme <https://www.insperity.com/taxonomy/measure/> ; skos:broader mt:enterprise-metric-card ;
+    core:hasLifecycleStatus core:Draft .

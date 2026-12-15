@@ -154,12 +154,15 @@
     close();
     if (!document.getElementById('kerp-css')) { var st = document.createElement('style'); st.id = 'kerp-css'; st.textContent = CSS; document.head.appendChild(st); }
     var items = o.items || [], famsOn = {}, hi = 0, shown = [];
-    var famIds = []; items.forEach(function (x) { if (famIds.indexOf(x.fam) < 0) famIds.push(x.fam); });
-    famIds.sort(function (a, b) { return FAMILIES.findIndex(function (f) { return f[0] === a; }) - FAMILIES.findIndex(function (f) { return f[0] === b; }); });
+    var famIds = [], famInfo = {};
+    items.forEach(function (x) { if (famIds.indexOf(x.fam) < 0) { famIds.push(x.fam); famInfo[x.fam] = FAM[x.fam] || { id: x.fam, label: x.famLabel || x.fam, color: x.color || '#95A2AE' }; } });
+    /* items may bring their own groups (fam, famLabel, color), e.g. policies grouped by kind */
+    var rank = function (f) { var i = FAMILIES.findIndex(function (g) { return g[0] === f; }); return FAM[f] ? i : 1000; };
+    famIds.sort(function (a, b) { return (rank(a) - rank(b)) || famInfo[a].label.localeCompare(famInfo[b].label); });
     famIds.forEach(function (f) { famsOn[f] = true; });
     var el = document.createElement('div'); el.className = 'kerp'; el.setAttribute('role', 'dialog');
     el.innerHTML = '<div class="hd"><div class="tt">' + esc(o.title || 'Choose') + '</div><input type="search" placeholder="' + esc(o.placeholder || 'Search by label, name or definition…') + '" aria-label="Search">'
-      + '<div class="fams">' + famIds.map(function (f) { return '<button type="button" class="fam" data-f="' + f + '" aria-pressed="true"><span class="dot" style="background:' + FAM[f].color + '"></span>' + esc(FAM[f].label) + ' <span>' + items.filter(function (x) { return x.fam === f; }).length + '</span></button>'; }).join('') + '</div></div>'
+      + '<div class="fams">' + famIds.map(function (f) { return '<button type="button" class="fam" data-f="' + f + '" aria-pressed="true"><span class="dot" style="background:' + famInfo[f].color + '"></span>' + esc(famInfo[f].label) + ' <span>' + items.filter(function (x) { return x.fam === f; }).length + '</span></button>'; }).join('') + '</div></div>'
       + '<div class="ls" role="listbox"></div><div class="ft"></div>';
     document.body.appendChild(el); openEl = el;
     var inp = el.querySelector('input'), ls = el.querySelector('.ls'), ft = el.querySelector('.ft');
@@ -176,7 +179,7 @@
       if (hi >= shown.length) hi = 0;
       var html = [], g = null, n = Math.min(shown.length, 400);
       for (var i = 0; i < n; i++) {
-        var x = shown[i], grp = prefer(x) ? '★ ' + (o.preferLabel || 'Fits here') : FAM[x.fam].label;
+        var x = shown[i], grp = prefer(x) ? '★ ' + (o.preferLabel || 'Fits here') : famInfo[x.fam].label;
         if (grp !== g) { g = grp; html.push('<div class="grp"><span class="dot" style="background:' + (prefer(x) ? 'var(--ke-ok,#2E7D4F)' : x.color) + '"></span>' + esc(grp) + '</div>'); }
         html.push('<div class="it' + (i === hi ? ' hi' : '') + '" data-i="' + i + '" role="option" title="' + esc(x.iri) + '"><span class="dot" style="background:' + x.color + '"></span><span><span class="l">' + esc(x.label) + '</span><span class="q">' + esc(x.qname) + '</span>'
           + (x.iri === o.current ? '<span class="pref">current</span>' : '') + '</span>' + (o.detail ? '<span class="dr">' + o.detail(x) + '</span>' : '') + '</div>');

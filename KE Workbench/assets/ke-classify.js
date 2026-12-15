@@ -30,10 +30,10 @@
   var CCL = 'https://www.insperity.com/ontology/core-classification/';
   var SKOS = 'http://www.w3.org/2004/02/skos/core#';
   var CLASSIFY = ['hasArtifactKind', 'hasDeonticModality', 'hasRuleForm', 'aboutSubject',
-                  'appliesInJurisdiction', 'appliesAtJurisdictionLevel', 'appliesAtLocationType'];
+                  'appliesInJurisdiction', 'appliesAtJurisdictionLevel', 'appliesAtLocationType', 'measureDefinedBy'];
   var LINKS = ['derivesFrom', 'calculatedBy', 'calculates', 'definedBy'];
   var NAME = { hasArtifactKind: 'Kind', hasDeonticModality: 'Norm', hasRuleForm: 'Form', aboutSubject: 'Subject',
-               appliesInJurisdiction: 'Jurisdiction', appliesAtJurisdictionLevel: 'Level', appliesAtLocationType: 'Location',
+               appliesInJurisdiction: 'Jurisdiction', appliesAtJurisdictionLevel: 'Level', appliesAtLocationType: 'Location', measureDefinedBy: 'Measure',
                derivesFrom: 'Derives from', calculatedBy: 'Calculated by', calculates: 'Calculates', definedBy: 'Defined by' };
 
   function repo() {

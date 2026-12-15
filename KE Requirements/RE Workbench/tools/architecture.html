@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requirements Engineering Architecture</title>
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<script src="../assets/re-registry.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--ke-sans);background:var(--ke-bg);color:var(--ke-ink);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--ke-accent)}
+
+/* toolbar */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--ke-surface);border-bottom:1px solid var(--ke-line);flex:none}
+.ttl{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.ttl .eyebrow{font:700 10px/1.3 var(--ke-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ke-accent)}
+.ttl .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl .t .st{font-weight:400;color:var(--ke-muted);font-size:12px;margin-left:6px}
+.grp{display:flex;align-items:center;gap:4px}
+.sep{width:1px;height:22px;background:var(--ke-line-soft)}
+.ib{height:28px;min-width:28px;padding:0 8px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ke-ink2);text-decoration:none}
+.ib:hover{border-color:var(--ke-accent);color:var(--ke-ink)}
+.ib:disabled{opacity:.4;cursor:not-allowed}
+.ib.on{background:var(--ke-accent-soft);border-color:var(--ke-accent);color:var(--ke-ink)}
+.ib svg{width:14px;height:14px}
+select.ib{padding:0 6px;font-weight:600}
+.pg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ke-muted)}
+.pg input{width:42px;height:28px;text-align:center;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk);font:600 12px var(--ke-mono);color:var(--ke-ink)}
+.pg input:focus{outline:none;border-color:var(--ke-accent)}
+.zm{font:600 11.5px var(--ke-mono);color:var(--ke-muted);min-width:44px;text-align:center}
+
+/* body */
+.body{flex:1;display:flex;min-height:0}
+.toc{width:260px;flex:none;border-right:1px solid var(--ke-line);background:var(--ke-surface);overflow-y:auto;padding:10px 8px 20px}
+.toc[hidden]{display:none}
+.toc h4{font:700 10px/1.2 var(--ke-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ke-muted);padding:4px 8px 8px}
+.toc button{display:block;width:100%;text-align:left;padding:5px 8px;border-radius:5px;color:var(--ke-ink2);font-size:12.5px;line-height:1.35}
+.toc button:hover{background:var(--ke-band);color:var(--ke-ink)}
+.toc button.l1{padding-left:20px;font-size:12px;color:var(--ke-muted)}
+.toc button.l2{padding-left:32px;font-size:11.5px;color:var(--ke-muted)}
+.toc .thumbs{display:grid;gap:4px}
+.toc .thumbs button{display:flex;gap:8px;align-items:center}
+.toc .thumbs .n{font:700 10.5px var(--ke-mono);color:var(--ke-faint);width:22px}
+.view{flex:1;overflow:auto;position:relative;padding:20px 16px 40px;outline:none}
+.pages{display:flex;flex-direction:column;align-items:center;gap:28px}
+.page{position:relative;background:#fff;box-shadow:var(--ke-shadow),0 0 0 1px var(--ke-line);flex:none}
+.page canvas{display:block;width:100%;height:100%}
+.page .pn{position:absolute;right:-1px;bottom:-20px;font:600 10.5px var(--ke-mono);color:var(--ke-faint)}
+.state{max-width:520px;margin:60px auto;padding:22px 24px;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg)}
+.state .eyebrow{font:700 10px/1.3 var(--ke-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ke-accent)}
+.state h2{font-size:17px;margin:6px 0 8px}
+.state p{color:var(--ke-ink2);margin-bottom:10px}
+.native{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--ke-bg)}
+.note{font-size:11.5px;color:var(--ke-muted);padding:6px 14px;background:var(--ke-accent-soft);border-bottom:1px solid var(--ke-line-soft);flex:none}
+.note[hidden]{display:none}
+@media (max-width:760px){.toc{display:none}.ttl .t .st{display:none}.hide-sm{display:none}}
+</style>
+</head><body>
+<div class="bar">
+  <div class="ttl">
+    <div class="eyebrow">Reference <span style="color:var(--ke-faint)">•</span> Architecture</div>
+    <div class="t" id="docTitle">Requirements Engineering Architecture<span class="st" id="docSub"></span></div>
+  </div>
+  <div class="grp">
+    <label class="hide-sm" for="ed" style="font-size:11.5px;color:var(--ke-muted)">Edition</label>
+    <select class="ib" id="ed" title="Choose the edition of the architecture"></select>
+  </div>
+  <div class="sep hide-sm"></div>
+  <div class="grp">
+    <button class="ib" id="tocBtn" title="Contents and pages" aria-label="Contents and pages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11"/></svg></button>
+  </div>
+  <div class="pg">
+    <button class="ib" id="prev" title="Previous page" aria-label="Previous page">‹</button>
+    <input id="pgIn" inputmode="numeric" aria-label="Page number" value="1"><span>/ <span id="pgN">–</span></span>
+    <button class="ib" id="next" title="Next page" aria-label="Next page">›</button>
+  </div>
+  <div class="sep hide-sm"></div>
+  <div class="grp">
+    <button class="ib" id="zOut" title="Zoom out" aria-label="Zoom out">−</button>
+    <span class="zm" id="zLbl">Fit</span>
+    <button class="ib" id="zIn" title="Zoom in" aria-label="Zoom in">+</button>
+    <button class="ib on" id="zFit" title="Fit to width">Fit width</button>
+  </div>
+  <div class="sep hide-sm"></div>
+  <a class="ib" id="dl" download title="Download this edition as a PDF"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.8 7.4 8 10.6l3.2-3.2M3 13.5h10"/></svg><span class="hide-sm">Download</span></a>
+</div>
+<div class="note" id="note" hidden></div>
+<div class="body">
+  <nav class="toc" id="toc" hidden aria-label="Contents"></nav>
+  <div class="view" id="view" tabindex="0"><div class="pages" id="pages"></div></div>
+</div>
+
+<script src="../assets/pdfjs/pdf.min.js"></script>
+<script>
+(function(){
+  const R = window.KE_REGISTRY || {}, DOCS = R.documents || [];
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ls = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+  const lib = window.pdfjsLib;
+  if (lib) lib.GlobalWorkerOptions.workerSrc = new URL('../assets/pdfjs/pdf.worker.min.js', location.href).href;
+
+  // ── Which edition ────────────────────────────────────────────────
+  const qs = new URLSearchParams(location.search);
+  function pick(){
+    const want = qs.get('doc') || qs.get('v') || ls.get('re-rea-edition');
+    if (want) {
+      const f = DOCS.find(d => d.version === want || d.file === want || want.endsWith(d.file) || d.file.endsWith(want.replace(/^\/+/, '')));
+      if (f) return f;
+      if (/\.pdf$/i.test(want)) return { version: '', file: want.replace(/^\/+/, ''), title: want.split('/').pop(), note: '' };
+    }
+    return DOCS.find(d => d.current) || DOCS[0];
+  }
+  let doc = pick();
+  $('#ed').innerHTML = DOCS.map(d => `<option value="${esc(d.version)}">v${esc(d.version)}${d.current ? ' · current' : ''}${d.implemented ? ' · tools built to' : ''}</option>`).join('')
+    + (doc && !DOCS.includes(doc) ? `<option value="" selected>${esc(doc.title)}</option>` : '');
+  if (doc && doc.version) $('#ed').value = doc.version;
+  $('#ed').addEventListener('change', () => {
+    const d = DOCS.find(x => x.version === $('#ed').value); if (!d) return;
+    ls.set('re-rea-edition', d.version); doc = d; load();
+  });
+
+  // ── Viewer state ─────────────────────────────────────────────────
+  let pdf = null, pages = [], fit = true, scale = 1, cur = 1, task = 0;
+  const view = $('#view'), host = $('#pages');
+  const ZOOMS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+
+  function fitScale(){
+    if (!pages.length) return 1;
+    const w = view.clientWidth - 32;
+    return Math.max(0.3, Math.min(3, w / pages[0].base.width));
+  }
+  function setZoomLabel(){
+    $('#zLbl').textContent = Math.round(scale * 100) + '%';
+    $('#zFit').classList.toggle('on', fit);
+  }
+
+  function header(){
+    const d = doc || {};
+    $('#docSub').textContent = d.version ? `v${d.version} · ${d.status || ''}${d.date ? ' · ' + d.date : ''}` : '';
+    $('#dl').href = '../' + d.file;
+    $('#dl').setAttribute('download', d.file.split('/').pop());
+    document.title = 'Requirements Engineering Architecture' + (d.version ? ' v' + d.version : '');
+    const n = $('#note');
+    if (d.note) { n.hidden = false; n.textContent = d.note; } else n.hidden = true;
+  }
+
+  async function load(){
+    const my = ++task;
+    header();
+    pages = []; host.innerHTML = ''; $('#toc').innerHTML = ''; $('#pgN').textContent = '–';
+    view.querySelectorAll('.native').forEach(x => x.remove());
+    if (pdf) { try { pdf.destroy(); } catch(e){} pdf = null; }
+    const url = new URL('../' + doc.file, location.href).href;
+    if (!lib) return fallback(url, 'The PDF renderer (assets/pdfjs) did not load.');
+    host.innerHTML = '<div class="state"><div class="eyebrow">Loading</div><p style="margin:6px 0 0">Opening ' + esc(doc.file.split('/').pop()) + '…</p></div>';
+    try {
+      const p = await lib.getDocument({ url, isEvalSupported: false }).promise;
+      if (my !== task) { p.destroy(); return; }
+      pdf = p;
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const pg = await pdf.getPage(i);
+        if (my !== task) return;
+        pages.push({ n: i, pg, base: pg.getViewport({ scale: 1 }), el: null, drawn: 0, busy: null });
+      }
+      $('#pgN').textContent = pdf.numPages;
+      host.innerHTML = '';
+      pages.forEach(p => {
+        const el = document.createElement('div'); el.className = 'page'; el.dataset.n = p.n;
+        el.innerHTML = `<canvas></canvas><span class="pn">${p.n}</span>`; host.appendChild(el); p.el = el;
+        io.observe(el);
+      });
+      scale = fit ? fitScale() : scale; layout();
+      buildToc(my);
+      const want = parseInt((location.hash.match(/page=(\d+)/) || [])[1], 10);
+      if (want) go(want, false);
+    } catch (e) {
+      if (my !== task) return;
+      fallback(url, 'The built-in renderer could not open this file (' + (e && e.message || e) + ').');
+    }
+  }
+
+  // Native fallback: some browsers can still show it themselves.
+  function fallback(url, why){
+    host.innerHTML = '';
+    const f = document.createElement('iframe'); f.className = 'native'; f.src = url; f.title = 'Architecture PDF';
+    view.appendChild(f);
+    const n = $('#note'); n.hidden = false;
+    n.innerHTML = esc(why) + ' Showing the browser\'s own viewer instead. If it stays blank, use <b>Download</b>.';
+  }
+
+  function layout(){
+    pages.forEach(p => {
+      const w = Math.floor(p.base.width * scale), h = Math.floor(p.base.height * scale);
+      p.el.style.width = w + 'px'; p.el.style.height = h + 'px';
+    });
+    setZoomLabel();
+    redrawVisible();
+  }
+
+  async function draw(p){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), want = scale * dpr;
+    if (p.drawn === want) return;
+    if (p.busy) { try { p.busy.cancel(); } catch(e){} }
+    const vp = p.pg.getViewport({ scale: want });
+    const off = document.createElement('canvas'); off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+    const job = p.pg.render({ canvasContext: off.getContext('2d', { alpha: false }), viewport: vp });
+    p.busy = job;
+    try {
+      await job.promise;
+      const c = p.el.querySelector('canvas'); c.width = off.width; c.height = off.height;
+      c.getContext('2d').drawImage(off, 0, 0); p.drawn = want;
+    } catch (e) { /* cancelled by a newer zoom */ }
+    if (p.busy === job) p.busy = null;
+  }
+  const visible = new Set();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { const n = +e.target.dataset.n; if (e.isIntersecting) visible.add(n); else visible.delete(n); });
+    redrawVisible();
+  }, { root: view, rootMargin: '600px 0px' });
+  function redrawVisible(){ pages.forEach(p => { if (visible.has(p.n)) draw(p); }); }
+
+  // current page from scroll position
+  view.addEventListener('scroll', () => {
+    const mid = view.scrollTop + view.clientHeight * 0.35;
+    let n = 1; for (const p of pages) { if (p.el.offsetTop <= mid) n = p.n; else break; }
+    if (n !== cur) { cur = n; $('#pgIn').value = n; history.replaceState(null, '', location.pathname + location.search + '#page=' + n); }
+  }, { passive: true });
+  function go(n, smooth){
+    if (!pages.length) return;
+    n = Math.max(1, Math.min(pages.length, n|0));
+    const p = pages[n - 1]; view.scrollTo({ top: p.el.offsetTop - 16, behavior: smooth === false ? 'auto' : 'smooth' });
+    cur = n; $('#pgIn').value = n;
+  }
+  $('#prev').addEventListener('click', () => go(cur - 1));
+  $('#next').addEventListener('click', () => go(cur + 1));
+  $('#pgIn').addEventListener('change', () => go(parseInt($('#pgIn').value, 10) || 1));
+  $('#pgIn').addEventListener('keydown', e => { if (e.key === 'Enter') go(parseInt($('#pgIn').value, 10) || 1); });
+
+  function zoomTo(s){
+    const anchor = cur; fit = false; scale = s; layout(); go(anchor, false);
+  }
+  $('#zIn').addEventListener('click', () => zoomTo(ZOOMS.find(z => z > scale + 0.01) || scale));
+  $('#zOut').addEventListener('click', () => zoomTo([...ZOOMS].reverse().find(z => z < scale - 0.01) || scale));
+  $('#zFit').addEventListener('click', () => { const a = cur; fit = true; scale = fitScale(); layout(); go(a, false); });
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (fit && pages.length) { const a = cur; scale = fitScale(); layout(); go(a, false); } }, 150); });
+  view.addEventListener('keydown', e => {
+    if (e.key === 'PageDown' || (e.key === 'ArrowRight')) { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'PageUp' || (e.key === 'ArrowLeft')) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(1); }
+    else if (e.key === 'End') { e.preventDefault(); go(pages.length); }
+  });
+
+  // ── Contents: the PDF outline, or the page list when there is none ──
+  async function buildToc(my){
+    let items = [];
+    try {
+      const ol = await pdf.getOutline();
+      const walk = async (list, lvl) => { for (const it of (list || [])) {
+        let n = null;
+        try {
+          let dest = it.dest; if (typeof dest === 'string') dest = await pdf.getDestination(dest);
+          if (Array.isArray(dest) && dest[0]) n = (typeof dest[0] === 'object' ? await pdf.getPageIndex(dest[0]) : dest[0]) + 1;
+        } catch(e){}
+        if (n) items.push({ t: it.title, n, lvl });
+        if (lvl < 2) await walk(it.items, lvl + 1);
+      } };
+      await walk(ol, 0);
+    } catch(e){}
+    if (my !== task) return;
+    const toc = $('#toc');
+    toc.innerHTML = items.length
+      ? '<h4>Contents</h4>' + items.map(i => `<button class="l${i.lvl}" data-p="${i.n}">${esc(i.t)}</button>`).join('')
+      : '<h4>Pages</h4><div class="thumbs">' + pages.map(p => `<button data-p="${p.n}"><span class="n">${p.n}</span>Page ${p.n}</button>`).join('') + '</div>';
+  }
+  $('#toc').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) go(+b.dataset.p); });
+  const tocOpen = () => ls.get('re-rea-toc') !== '0';
+  function showToc(on){ $('#toc').hidden = !on; $('#tocBtn').classList.toggle('on', on); ls.set('re-rea-toc', on ? '1' : '0'); if (fit && pages.length) { const a = cur; scale = fitScale(); layout(); go(a, false); } }
+  $('#tocBtn').addEventListener('click', () => showToc($('#toc').hidden));
+  $('#toc').hidden = !tocOpen(); $('#tocBtn').classList.toggle('on', tocOpen());
+
+  // Another page (Release notes, Overview) chose an edition: follow it.
+  window.addEventListener('storage', e => {
+    if (e.key !== 're-rea-edition' || !e.newValue) return;
+    const d = DOCS.find(x => x.version === e.newValue);
+    if (d && d !== doc) { doc = d; $('#ed').value = d.version; load(); }
+  });
+
+  if (!doc) { host.innerHTML = '<div class="state"><h2>No architecture edition listed</h2><p>Add one to <code>documents</code> in assets/re-registry.js.</p></div>'; return; }
+  load();
+})();
+</script>
+</body></html>

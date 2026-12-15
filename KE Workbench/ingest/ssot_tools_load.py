@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Load the Rules & logic tools' data into GraphDB and verify it.
 
-The SSOT Rules & Standards Map, the SSOT Editor, the Rules, Constraints & Logic
+The SSOT Rules, Logic & Calcs Registry, the SSOT Editor, the Rules, Constraints & Logic
 dashboard and the Decision Question Baseline read their data only from GraphDB.
 Each data set is one named graph,
 
@@ -32,7 +32,7 @@ SEED = os.path.join(ROOT, 'data', 'ssot-tools')
 BASE = 'https://www.insperity.com/ssot/'
 VALUE = 'https://www.insperity.com/ssot/vocab#value'
 TOOLS = {
-    'rules-map': 'SSOT Rules & Standards Map',
+    'rules-map': 'SSOT Rules, Logic & Calcs Registry',
     'editor': 'SSOT Editor',
     'dashboard': 'Rules, Constraints & Logic',
     'dq-baseline': 'Decision Question Baseline',

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release Notes</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-registry.js"></script>
+<style>
+.rel{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--ke-line-soft)}
+.rel:first-child{border-top:0;padding-top:4px}
+.rel .v{font:700 20px/1.1 var(--ke-mono);color:var(--ke-accent);letter-spacing:-.01em}
+.rel .d{font-size:12px;color:var(--ke-muted);margin-top:4px}
+.rel .c{margin-top:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.rel .chip{white-space:normal;line-height:1.3;text-align:left}
+.rel ul{padding-left:18px;color:var(--ke-ink2);font-size:13px;line-height:1.55}
+.rel li{margin:4px 0}
+.cur{font:700 9.5px/1 var(--ke-sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:3px;background:var(--ke-accent);color:var(--ke-accent-ink)}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.jump a{font:700 11px var(--ke-mono);text-decoration:none;padding:4px 8px;border:1px solid var(--ke-line);border-radius:12px;color:var(--ke-ink2);background:var(--ke-surface)}
+.jump a:hover{border-color:var(--ke-accent);color:var(--ke-accent)}
+ul.tight{padding-left:18px;color:var(--ke-ink2)}ul.tight li{margin:4px 0}
+@media(max-width:700px){.rel{grid-template-columns:1fr;gap:6px}}
+</style>
+</head><body>
+<div class="wrap" style="max-width:980px">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Reference <span class="sep">•</span> Version control</div>
+      <h1>Release notes</h1>
+      <p class="lede" id="lede"></p>
+      <div class="jump" id="jump"></div>
+    </div>
+    <div class="acts"><button class="btn" data-tool="rea-pdf">Open the architecture</button></div>
+  </div>
+
+  <div class="card"><div id="rels"></div></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Architecture editions</h2>
+      <div class="tw" style="margin-top:8px"><table><thead><tr><th>Edition</th><th>Date</th><th>Pages</th><th>Role here</th></tr></thead><tbody id="eds"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Versioning rules</h2>
+      <ul class="tight" style="margin-top:8px">
+        <li><b>MAJOR</b> follows the architecture's major version: REA v1.x is implemented by workbench 1.x.x.</li>
+        <li><b>Minor</b> for a new or retired tool, or a new capability that implements an existing REA section.</li>
+        <li><b>Patch</b> for a correction, wording fix or visual change.</li>
+        <li>Never edit a past release; add a new one at the top of <code>releases</code> in <code>assets/re-registry.js</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const R = window.KE_REGISTRY, $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const slug = v => 'r' + v.replace(/\./g, '-');
+  $('#lede').innerHTML = `RE Workbench <b>${esc(R.version)}</b>, released ${esc(R.released)}. The tools implement <i>${esc(R.architecture.title)} v${esc(R.architecture.version)}</i>. ${R.releases.length} releases, newest first.`;
+  $('#jump').innerHTML = R.releases.map(r => `<a href="#${slug(r.version)}">${esc(r.version)}</a>`).join('');
+  $('#rels').innerHTML = R.releases.map(r => `<div class="rel" id="${slug(r.version)}">
+    <div><div class="v">${esc(r.version)}</div><div class="d">${esc(r.date)}</div>
+      <div class="c">${r.version === R.version ? '<span class="cur">Current</span>' : ''}<span class="chip">${esc(r.cls)}</span><span class="chip acc">REA v${esc(r.rea)}</span></div></div>
+    <ul>${r.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`).join('');
+  $('#eds').innerHTML = (R.documents || []).map(d => `<tr><td><button class="btn sm" data-tool="rea-pdf" data-v="${esc(d.version)}">v${esc(d.version)}</button> <span class="faint">${esc(d.status)}</span></td><td>${esc(d.date)}</td><td>${d.pages || ''}</td><td>${esc(d.role || '')}</td></tr>`).join('');
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tool]'); if (!b) return;
+    e.preventDefault();
+    if (b.dataset.v) { try { localStorage.setItem('re-rea-edition', b.dataset.v); } catch(x){} }
+    // The viewer picks up the chosen edition from storage, also when its tab is already open.
+    if (window.top !== window) window.top.postMessage({ type:'ke-open', tool: b.dataset.tool }, '*');
+    else location.href = '../' + window.KE_TOOLS[b.dataset.tool].file + (b.dataset.v ? '?v=' + encodeURIComponent(b.dataset.v) : '');
+  });
+  if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body></html>

@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.15.0',
+  version: '4.18.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -51,10 +51,25 @@ window.KE_REGISTRY = {
       ]
     },
     {
-      id: 'rules', label: 'Rules & logic', eyebrow: 'Single source of truth in GraphDB · §3.5',
-      blurb: 'The governed rules, constraints, calculations and decision questions that processes and policies depend on. Every tool here reads and stores its data only in GraphDB.',
+      id: 'pap', label: 'Policy Authoring Point', eyebrow: 'Policies, authorities and their mapping · §3.5',
+      blurb: 'The authority layer: every policy (laws, regulations, standards, organizational policies, contracts), who issued, enforces and owns it, its lifecycle and effective dates, and how policies map to each other. Ingestion from external and internal authorities lands here as candidate changes.',
       tools: [
-        { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'SSOT Rules & Standards Map', live: true,
+        { id: 'policy-authoring', code: 'PA', file: 'tools/policy-authoring.html', title: 'Policy Authoring Point', live: true, isNew: true,
+          desc: 'Policy register with lifecycle status, effective dates and lines of authority (issued by, enforced by, owned by); authority register; policy-to-policy mapping (implements, issued under, amends, supersedes, preempts, part of, aligns with, conflicts with); gaps ranked by impact; planned ingestion sources. Writes to the policy governance graph with change records.',
+          functions: ['Governance workflow', 'Impact visualization'], std: ['3.3', '3.5'] },
+        { id: 'compliance-map', code: 'CM', file: 'tools/compliance-map.html', title: 'Standards & Compliance Map', live: true, isNew: true,
+          desc: 'Policies, regulations, standards, rules, constraints, calculations and logic in one graph, each found through its relations to governed SKL concepts: applicability check with a logic-gate trace, live calculations read from the SSOT, and in-page SHACL validation.',
+          functions: ['Impact visualization', 'Governance workflow'], std: ['3.5'] },
+        { id: 'compliance-map-guide', code: 'CG', file: 'tools/compliance-map-guide.html', title: 'Standards & Compliance Guide', live: true, isNew: true,
+          desc: 'Role-based guide to the compliance map for executives, legal, compliance, risk and technical leaders.',
+          functions: [], std: ['3.5'] }
+      ]
+    },
+    {
+      id: 'rules', label: 'Rules, Logic & Calcs', eyebrow: 'Single source of truth in GraphDB · §3.5',
+      blurb: 'The governed rules, constraints, logic, calculations and decision questions that implement policies, each mapped to the policies it derives from. Every tool here reads and stores its data only in GraphDB.',
+      tools: [
+        { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'SSOT Rules, Logic & Calcs Registry', live: true,
           desc: 'How rules, standards and logic connect across the SSOT — families, keel and north-star alignment, what is new, and how each is classified in the SKL.',
           functions: ['Impact visualization'], std: ['3.5'] },
         { id: 'ssot-editor', code: 'SE', file: 'tools/ssot-editor.html', title: 'SSOT Editor', live: true,
@@ -65,13 +80,7 @@ window.KE_REGISTRY = {
           functions: ['Governance workflow'], std: ['3.5'] },
         { id: 'decision-question-baseline', code: 'DQ', file: 'tools/decision-question-baseline.html', title: 'Decision Question Baseline', live: true,
           desc: 'Baseline of the decision and competency questions the knowledge must answer, with obligations, permissions and prohibitions.',
-          functions: ['Governance workflow'], std: ['A.4'] },
-        { id: 'compliance-map', code: 'CM', file: 'tools/compliance-map.html', title: 'Standards & Compliance Map', live: true, isNew: true,
-          desc: 'Policies, regulations, standards, rules, constraints, calculations and logic in one graph, each found through its relations to governed SKL concepts: applicability check with a logic-gate trace, live calculations read from the SSOT, and in-page SHACL validation.',
-          functions: ['Impact visualization', 'Governance workflow'], std: ['3.5'] },
-        { id: 'compliance-map-guide', code: 'CG', file: 'tools/compliance-map-guide.html', title: 'Standards & Compliance Guide', live: true, isNew: true,
-          desc: 'Role-based guide to the compliance map for executives, legal, compliance, risk and technical leaders.',
-          functions: [], std: ['3.5'] }
+          functions: ['Governance workflow'], std: ['A.4'] }
       ]
     },
     {

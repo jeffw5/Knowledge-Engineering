@@ -12,6 +12,7 @@ or an rdf:type.
      ontology-core-classification     https://www.insperity.com/ontology/core-classification/
      taxonomy-rule-domain             https://www.insperity.com/taxonomy/rule-domain/
      taxonomy-jurisdiction            https://www.insperity.com/taxonomy/jurisdiction/
+     taxonomy-measure                 https://www.insperity.com/taxonomy/measure/
      ontology-core-relations          https://www.insperity.com/ontology/core-relations/
      registry-policy                  https://www.insperity.com/resource/policy/
      registry-authority               https://www.insperity.com/resource/authority/
@@ -40,14 +41,15 @@ UPDATE = os.path.join(ROOT, 'assets', 'ke-classify.ru')
 ISP = 'https://www.insperity.com/'
 INST = ISP + 'resource/governance-artifact/'
 ASSETS = [
-    ('ontology-core-classification-0.3.0.ttl', ISP + 'ontology/core-classification/'),
-    ('ontology-core-relations-0.1.0.ttl', ISP + 'ontology/core-relations/'),
+    ('ontology-core-classification-0.4.0.ttl', ISP + 'ontology/core-classification/'),
+    ('ontology-core-relations-0.2.0.ttl', ISP + 'ontology/core-relations/'),
     ('taxonomy-rule-domain-0.1.0.ttl', ISP + 'taxonomy/rule-domain/'),
     ('taxonomy-jurisdiction-0.1.0.ttl', ISP + 'taxonomy/jurisdiction/'),
+    ('taxonomy-measure-0.1.0.ttl', ISP + 'taxonomy/measure/'),
     ('registry-policy-0.3.0.ttl', ISP + 'resource/policy/'),
-    ('registry-authority-0.1.0.ttl', ISP + 'resource/authority/'),
-    ('mapping-ssot-classification-0.2.0.ttl', ISP + 'mapping/ssot-classification/'),
-    ('shapes-governance-artifact-0.3.0.ttl', ISP + 'shapes/governance-artifact/'),
+    ('registry-authority-0.1.1.ttl', ISP + 'resource/authority/'),
+    ('mapping-ssot-classification-0.3.0.ttl', ISP + 'mapping/ssot-classification/'),
+    ('shapes-governance-artifact-0.4.0.ttl', ISP + 'shapes/governance-artifact/'),
 ]
 P = """PREFIX ccl: <https://www.insperity.com/ontology/core-classification/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
@@ -92,6 +94,8 @@ CHECKS = [
     ('every policy owner is an internal authority', 'Violation',
      f'SELECT DISTINCT ?x WHERE {{ ?p rel:ownedBy ?x '
      f'FILTER NOT EXISTS {{ ?x ccl:hasPartyKind ?pk . ?pk skos:broader* <{ISP}taxonomy/core-party/internal-authority> }} }}'),
+    ('every measure is defined by a concept in the measure taxonomy', 'Warning',
+     f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?x ccl:hasArtifactKind <{ISP}taxonomy/core-measure/derived-measure> FILTER NOT EXISTS {{ ?x ccl:measureDefinedBy ?c }} }} }}'),
     ('every policy artifacts derive from has an issuer', 'Warning',
      f'SELECT DISTINCT ?x WHERE {{ GRAPH {G} {{ ?a ccl:derivesFrom ?x }} ?x ccl:hasArtifactKind ?k GRAPH ?pg {{ ?k skos:broader* <{ISP}taxonomy/core-policy/policy> }} '
      f'FILTER NOT EXISTS {{ ?x rel:issuedBy ?i }} }}'),

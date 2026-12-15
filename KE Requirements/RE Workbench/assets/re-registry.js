@@ -2,10 +2,27 @@
    Workbench release follows MAJOR.MINOR.PATCH. MAJOR tracks the major version of the
    Requirements Engineering Architecture it implements (REA v1.x → workbench 1.x.x). */
 window.KE_REGISTRY = {
-  version: '1.3.0',
-  released: '2026-12-11',
+  version: '1.4.0',
+  released: '2026-12-15',
   architecture: { title: 'Requirements Engineering Architecture', version: '1.0', status: 'Draft', date: 'December 11, 2026' },
+  /* Architecture editions shown in the Reference viewer (tools/architecture.html).
+     current: the edition the viewer opens first. implemented: the edition the tools are built to. */
+  documents: [
+    { version: '1.1', file: 'docs/Requirements_Engineering_Architecture_v1.1.pdf', status: 'Issued', date: '2026-12-12', pages: 22, current: true,
+      role: 'Current edition. Supersedes 1.0; the tools do not implement its changes yet.',
+      note: 'Version 1.1 supersedes 1.0. The workbench tools are still built to 1.0; switch the edition to read the one they implement.' },
+    { version: '1.0', file: 'docs/Requirements_Engineering_Architecture_v1.0.pdf', status: 'Draft', date: '2026-12-11', pages: 19, implemented: true,
+      role: 'The edition this workbench release implements.',
+      note: 'Version 1.0 is the edition the workbench tools implement. It has been superseded by 1.1.' }
+  ],
   releases: [
+    { version: '1.4.0', date: '2026-12-15', cls: 'Minor (tools added)', rea: '1.0',
+      changes: [
+        'Adds an architecture viewer in the Reference group. It draws the PDF pages itself with a bundled PDF.js (assets/pdfjs), so the architecture shows in every browser, including ones with no built-in PDF viewer, where the tab used to stay blank.',
+        'The viewer offers both editions of the architecture: v1.1 (issued 2026-12-12, current) and v1.0 (the edition the tools implement). It adds contents from the PDF outline, page navigation, zoom and download.',
+        'Adds a Release notes page in the Reference group, and a sidebar footer with the workbench release, a link to the release notes and a link to the architecture.',
+        'Links to a PDF inside the workbench now open in the viewer. Tabs saved by earlier releases for the raw PDF reopen in the viewer.'
+      ] },
     { version: '1.3.0', date: '2026-12-11', cls: 'Minor (GraphDB foundation; tool replaced)', rea: '1.0',
       changes: [
         'GraphDB becomes the store of record (§5). Every tool reads and writes the REG repository through one data layer: SPARQL SELECT to read, SPARQL UPDATE of only the changed triples to write, so content added outside the workbench is never overwritten.',
@@ -104,10 +121,13 @@ window.KE_REGISTRY = {
     },
     {
       id: 'reference', label: 'Reference', eyebrow: 'Architecture',
-      blurb: 'The architecture this workbench implements.',
+      blurb: 'The architecture this workbench implements, and what changed in each release.',
       tools: [
-        { id: 'rea-pdf', code: 'RA', file: 'docs/Requirements_Engineering_Architecture_v1.0.pdf', title: 'Requirements Engineering Architecture v1.0',
-          desc: 'The architecture as a PDF (19 pages, Semantic Architecture layout): document control, version history, the REG ontology, checks, pipeline, services, roadmap and decision register.',
+        { id: 'rea-pdf', code: 'RA', file: 'tools/architecture.html', title: 'Requirements Engineering Architecture', isNew: true,
+          desc: 'The architecture in a viewer that works in any browser: v1.1 (current, 22 pages) and v1.0 (the edition the tools implement, 19 pages), with contents, page navigation, zoom and download.',
+          functions: [], std: [] },
+        { id: 'release-notes', code: 'RN', file: 'tools/release-notes.html', title: 'Release Notes', isNew: true,
+          desc: 'Every workbench release, newest first, with its class and the architecture version it implements; the architecture editions; and the versioning rules.',
           functions: [], std: [] }
       ]
     }

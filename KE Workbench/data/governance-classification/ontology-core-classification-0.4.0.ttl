@@ -1,0 +1,283 @@
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix rd: <https://www.insperity.com/taxonomy/rule-domain/> .
+@prefix map: <https://www.insperity.com/mapping/ssot-classification/> .
+@prefix gsh: <https://www.insperity.com/shapes/governance-artifact/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix rul: <https://www.insperity.com/taxonomy/core-rules/> .
+@prefix msr: <https://www.insperity.com/taxonomy/core-measure/> .
+@prefix lgc: <https://www.insperity.com/taxonomy/core-logic/> .
+@prefix req: <https://www.insperity.com/taxonomy/core-requirements/> .
+@prefix v: <https://www.insperity.com/ssot/vocab#> .
+@prefix ed: <https://www.insperity.com/ssot/editor/> .
+@prefix pes: <https://enablingvalue.com/ontology/peo-es#> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+
+<https://www.insperity.com/ontology/core-classification/> a owl:Ontology ;
+    rdfs:label "Core classification ontology"@en ;
+    skos:prefLabel "Core classification ontology"@en ;
+    dcterms:title "Core classification ontology"@en ;
+    dcterms:description "Relations that identify governed artifacts (policies, standards, guidelines, rules, constraints, logic, calculations and measures) by linking each instance to governed concepts in the SKL, plus the vocabulary of the mapping that derives those links from the SSOT store. Additive to the core ontology: nothing in ontology/core/ changes."@en ;
+    dcterms:identifier "ontology-core-classification" ;
+    vann:preferredNamespacePrefix "ccl" ;
+    owl:versionIRI <https://www.insperity.com/ontology/core-classification/0.4.0/> ;
+    dcterms:conformsTo <https://www.insperity.com/standard/semantic-governance/1.9/> ;
+    skos:changeNote "0.1.0 (2026-12-15): first version. Artifacts are identified by relations to governed concepts, not by attribute values or rdf:type (design rule set by Jeffrey Wallk)."@en ;
+    owl:versionInfo "0.4.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T18:00:00Z"^^xsd:dateTime ;
+    skos:changeNote "0.4.0 (2026-12-15): adds measure defined by and the measure definition mapping, which relate each measure (metric) to its concept in the measure taxonomy."@en ;
+    skos:changeNote "0.3.0 (2026-12-15): adds has party kind, which classifies an authority by the Authority branch of the core party taxonomy; what artifacts derive from is now called a policy (policy registry), and the parties with authority over a policy are related to it by the core relations ontology."@en ;
+    skos:changeNote "0.2.0 (2026-12-15): adds applies at jurisdiction level, applies at location type, match pattern and the pattern, text field, property bridge and chain mapping vocabulary; derives from and applies in jurisdiction are now populated."@en .
+
+ccl:classifiedBy a owl:ObjectProperty ;
+    rdfs:label "classified by"@en ; skos:prefLabel "classified by"@en ;
+    skos:definition "A relation between a governed artifact (a policy, standard, guideline, rule, constraint, logic, calculation or measure) and a concept in a governed SKL scheme that says what the artifact is or what it is about. Artifacts are identified by these relations, never by an attribute value or an rdf:type."@en ;
+    
+    rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:hasArtifactKind a owl:ObjectProperty ;
+    rdfs:label "has artifact kind"@en ; skos:prefLabel "has artifact kind"@en ;
+    skos:definition "Relates an artifact to the concept that says what kind of thing it is: a policy, standard, guideline, regulation, business rule, constraint, logic, calculation or measure. Taken from the core policy, rules, requirements, logic and measure taxonomies."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ;
+    rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:hasDeonticModality a owl:ObjectProperty ;
+    rdfs:label "has deontic modality"@en ; skos:prefLabel "has deontic modality"@en ;
+    skos:definition "Relates a rule or policy to the norm it states: obligation, prohibition, permission or right (core policy taxonomy, Norm branch)."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ;
+    rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:hasRuleForm a owl:ObjectProperty ;
+    rdfs:label "has rule form"@en ; skos:prefLabel "has rule form"@en ;
+    skos:definition "Relates a rule, constraint or calculation to the concept for its form: threshold, timing, derivation, data constraint, guardrail, data quality rule, or the kind of calculation (core rules and core measure taxonomies)."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ;
+    rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:aboutSubject a owl:ObjectProperty ;
+    rdfs:label "about subject"@en ; skos:prefLabel "about subject"@en ;
+    skos:definition "Relates an artifact to the subject area it governs (rule domain taxonomy, or a domain taxonomy)."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ;
+    rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:appliesInJurisdiction a owl:ObjectProperty ;
+    rdfs:label "applies in jurisdiction"@en ; skos:prefLabel "applies in jurisdiction"@en ;
+    skos:definition "Relates an artifact to a jurisdiction concept it applies in. Populated from the SSOT source text (policy registry and jurisdiction patterns) and derivation chains."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ;
+    rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:recordedIn a owl:ObjectProperty ;
+    rdfs:label "recorded in"@en ; skos:prefLabel "recorded in"@en ;
+    skos:definition "Relates a governed artifact to the SSOT store record that holds its full text (rule logic, triggers, precedence, notes). The record is storage; the artifact and its relations are the governed meaning."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:relatedArtifact a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "related artifact"@en ; skos:prefLabel "related artifact"@en ;
+    skos:definition "Relates two governed artifacts that reference each other (from the SSOT Related_Rules field)."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:calculatedBy a owl:ObjectProperty ;
+    rdfs:label "calculated by"@en ; skos:prefLabel "calculated by"@en ;
+    skos:definition "Relates a measure to the calculation that computes its value. A measure is built from one or more calculations."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:calculates a owl:ObjectProperty ;
+    rdfs:label "calculates"@en ; skos:prefLabel "calculates"@en ;
+    skos:definition "Inverse of calculated by: relates a calculation to the measure it computes."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:definedBy a owl:ObjectProperty ;
+    rdfs:label "defined by"@en ; skos:prefLabel "defined by"@en ;
+    skos:definition "Relates a measure to a rule that defines how it counts (for example what counts as a lost client)."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:derivesFrom a owl:ObjectProperty ;
+    rdfs:label "derives from"@en ; skos:prefLabel "derives from"@en ;
+    skos:definition "Relates an artifact to the policy (statute, regulation, standard, organizational policy, contractual instrument) or governed rule it implements. Populated from the SSOT source text (policy registry and jurisdiction patterns) and derivation chains."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+
+ccl:calculates owl:inverseOf ccl:calculatedBy .
+
+ccl:RecordSource a owl:Class ; rdfs:label "Record source"@en ; skos:definition "An SSOT store graph whose records become governed artifacts. Names the field that holds the identifier and the field that holds the label."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:ValueMapping a owl:Class ; rdfs:label "Value mapping"@en ; skos:definition "States that a record whose field holds a given value is related, through a given classification property, to a given governed concept."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:TypeMapping a owl:Class ; rdfs:label "Type mapping"@en ; skos:definition "Bridges an existing typed individual (peo-es, ke-scheme) into the classification by relating it to a governed concept. Used once per class, so the type is read only here."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:MeasureRule a owl:Class ; rdfs:label "Measure rule"@en ; skos:definition "States which calculations publish a measure, and how the measure is identified."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:RelationMapping a owl:Class ; rdfs:label "Relation mapping"@en ; skos:definition "States that a record field lists the identifiers of related artifacts."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:Classification a owl:Class ; rdfs:label "Classification"@en ; skos:definition "A property and concept pair applied to every record of a source."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:sourceGraph a rdf:Property ; rdfs:label "source graph"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:idField a rdf:Property ; rdfs:label "id field"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:labelField a rdf:Property ; rdfs:label "label field"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:slugId a rdf:Property ; rdfs:label "slug id"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:unlessGraphHasData a rdf:Property ; rdfs:label "unless graph has data"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:defaultClassification a rdf:Property ; rdfs:label "default classification"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:sourceField a rdf:Property ; rdfs:label "source field"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:sourceValue a rdf:Property ; rdfs:label "source value"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:andField a rdf:Property ; rdfs:label "and field"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:andValue a rdf:Property ; rdfs:label "and value"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:sourceType a rdf:Property ; rdfs:label "source type"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:targetProperty a rdf:Property ; rdfs:label "target property"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:targetConcept a rdf:Property ; rdfs:label "target concept"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:measureIdPattern a rdf:Property ; rdfs:label "measure id pattern"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:measureIdReplacement a rdf:Property ; rdfs:label "measure id replacement"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:measureKind a rdf:Property ; rdfs:label "measure kind"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:listSeparator a rdf:Property ; rdfs:label "list separator"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:appliesAtJurisdictionLevel a owl:ObjectProperty ;
+    rdfs:label "applies at jurisdiction level"@en ; skos:prefLabel "applies at jurisdiction level"@en ;
+    skos:definition "Relates an artifact whose jurisdiction varies (every state, every locality) to the level of jurisdiction it applies at: national, state, local or tax jurisdiction (core location taxonomy). The specific jurisdiction is then the one the worksite is in."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ; rdfs:range skos:Concept ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+ccl:appliesAtLocationType a owl:ObjectProperty ;
+    rdfs:label "applies at location type"@en ; skos:prefLabel "applies at location type"@en ;
+    skos:definition "Relates an artifact to the kind of location it applies to: worksite, remote work location, cloud region or web address (core location taxonomy)."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ; rdfs:range skos:Concept ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.1.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime .
+ccl:matchPattern a owl:DatatypeProperty ;
+    rdfs:label "match pattern"@en ; skos:definition "A regular expression that identifies a policy, jurisdiction or location in SSOT source text."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:PatternMapping a owl:Class ; rdfs:label "Pattern mapping"@en ; skos:definition "States that a record whose field matches a regular expression is related, through a given property, to a given concept."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:TextField a owl:Class ; rdfs:label "Text field"@en ; skos:definition "A record field that names the policies an artifact derives from (matched against ccl:matchPattern and against artifact notations)."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:PropertyBridge a owl:Class ; rdfs:label "Property bridge"@en ; skos:definition "Relates existing individuals to governed concepts through an existing property whose object the concept matches (skos:exactMatch)."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:ChainMapping a owl:Class ; rdfs:label "Chain mapping"@en ; skos:definition "Derives a relation from a chain of one or two existing relations (each optionally inverse), in stages, so that what a rule derives from follows its policy, requirement and law, and calculations, logic and measures inherit from what uses or computes them."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:notationPattern a rdf:Property ; rdfs:label "notation pattern"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:sourcePattern a rdf:Property ; rdfs:label "source pattern"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:patternFlags a rdf:Property ; rdfs:label "pattern flags"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:sourceProperty a rdf:Property ; rdfs:label "source property"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:objectVia a rdf:Property ; rdfs:label "object via"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:stage a rdf:Property ; rdfs:label "stage"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:step1 a rdf:Property ; rdfs:label "step 1"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:step1Inverse a rdf:Property ; rdfs:label "step 1 inverse"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:step2 a rdf:Property ; rdfs:label "step 2"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:step2Inverse a rdf:Property ; rdfs:label "step 2 inverse"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+ccl:requireTargetKind a rdf:Property ; rdfs:label "require target kind"@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .
+
+ccl:hasPartyKind a owl:ObjectProperty ;
+    rdfs:label "has party kind"@en ; skos:prefLabel "has party kind"@en ;
+    skos:definition "Relates a party to the concept in the core party taxonomy that says what kind of party it is; an authority is a party whose kind is Authority or narrower (legislature, government agency, court, standards body, governance body, policy owner)."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ; rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.3.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T18:00:00Z"^^xsd:dateTime .
+
+ccl:measureDefinedBy a owl:ObjectProperty ;
+    rdfs:label "measure defined by"@en ; skos:prefLabel "measure defined by"@en ;
+    skos:definition "Relates a measure (a metric computed by a calculation) to the concept in the measure taxonomy that defines it: its label, published metric name, definition, unit and grain."@en ;
+    rdfs:subPropertyOf ccl:classifiedBy ; rdfs:range skos:Concept ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> ;
+    owl:versionInfo "0.4.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T20:00:00Z"^^xsd:dateTime .
+
+ccl:MeasureDefinition a owl:Class ; rdfs:label "Measure definition"@en ;
+    skos:definition "States which measure taxonomy concept (ccl:targetConcept) defines the measure computed by the calculation whose notation is ccl:sourceValue."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/core-classification/> .

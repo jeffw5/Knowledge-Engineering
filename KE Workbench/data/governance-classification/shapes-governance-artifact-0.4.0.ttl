@@ -1,0 +1,106 @@
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix rd: <https://www.insperity.com/taxonomy/rule-domain/> .
+@prefix map: <https://www.insperity.com/mapping/ssot-classification/> .
+@prefix gsh: <https://www.insperity.com/shapes/governance-artifact/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix rul: <https://www.insperity.com/taxonomy/core-rules/> .
+@prefix msr: <https://www.insperity.com/taxonomy/core-measure/> .
+@prefix lgc: <https://www.insperity.com/taxonomy/core-logic/> .
+@prefix req: <https://www.insperity.com/taxonomy/core-requirements/> .
+@prefix v: <https://www.insperity.com/ssot/vocab#> .
+@prefix ed: <https://www.insperity.com/ssot/editor/> .
+@prefix pes: <https://enablingvalue.com/ontology/peo-es#> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rel: <https://www.insperity.com/ontology/core-relations/> .
+@prefix partytax: <https://www.insperity.com/taxonomy/core-party/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+
+<https://www.insperity.com/shapes/governance-artifact/> a owl:Ontology ;
+    rdfs:label "Governance artifact shapes"@en ;
+    dcterms:description "SHACL shapes for the instance graph https://www.insperity.com/resource/governance-artifact/: every governed artifact is identified by relations to governed concepts. ingest/classify_governance.py runs the same checks as SPARQL."@en ;
+    owl:versionIRI <https://www.insperity.com/shapes/governance-artifact/0.4.0/> ;
+    owl:versionInfo "0.4.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime ;
+    skos:changeNote "0.4.0 (2026-12-15): every measure is defined by a concept in the measure taxonomy (Warning)."@en ;
+    skos:changeNote "0.3.0 (2026-12-15): adds the lines-of-authority shapes: a policy has an issuer, an internal owner and, for a law or regulation, an enforcing authority; every issuer, enforcer and owner is a party classified as an authority, and every owner is an internal authority."@en ;
+    skos:changeNote "0.2.0 (2026-12-15): adds the derivation and applicability shapes."@en .
+
+gsh:ArtifactShape a sh:NodeShape ;
+    rdfs:label "Governed artifact"@en ;
+    sh:targetSubjectsOf ccl:recordedIn , ccl:hasArtifactKind ;
+    sh:property [
+        sh:path ccl:hasArtifactKind ; sh:minCount 1 ; sh:class skos:Concept ; sh:severity sh:Violation ;
+        sh:message "A governed artifact must be related to at least one artifact-kind concept in the SKL." ] ;
+    sh:property [
+        sh:path ccl:classifiedBy ; sh:class skos:Concept ; sh:severity sh:Violation ;
+        sh:message "Every classification must point at a SKOS concept that exists in the SKL." ] .
+
+gsh:RecordedArtifactShape a sh:NodeShape ;
+    rdfs:label "Artifact from the SSOT store"@en ;
+    sh:targetSubjectsOf ccl:recordedIn ;
+    sh:property [
+        sh:path ccl:aboutSubject ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "No subject concept: add the record's Domain value to the rule domain taxonomy and the mapping." ] ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:severity sh:Violation ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:severity sh:Warning ] .
+
+gsh:MeasureShape a sh:NodeShape ;
+    sh:property [ sh:path ccl:measureDefinedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:severity sh:Warning ;
+        sh:message "No measure definition: add the metric to the measure taxonomy and a ccl:MeasureDefinition to the mapping." ] ;
+    rdfs:label "Measure"@en ;
+    sh:targetSubjectsOf ccl:calculatedBy ;
+    sh:property [
+        sh:path ccl:calculatedBy ; sh:minCount 1 ; sh:severity sh:Violation ;
+        sh:message "A measure must be built from at least one calculation." ] ;
+    sh:property [
+        sh:path ( ccl:calculatedBy ccl:hasArtifactKind ) ; sh:hasValue msr:calculation ; sh:severity sh:Violation ;
+        sh:message "A measure's calculatedBy must point at an artifact classified as a calculation." ] .
+
+gsh:DerivationShape a sh:NodeShape ;
+    rdfs:label "What an artifact derives from"@en ;
+    sh:targetObjectsOf ccl:derivesFrom ;
+    sh:property [
+        sh:path ccl:hasArtifactKind ; sh:minCount 1 ; sh:severity sh:Violation ;
+        sh:message "Whatever an artifact derives from must itself be classified (a regulation, statute, standard, policy, contractual instrument or governed rule)." ] .
+
+gsh:ApplicabilityShape a sh:NodeShape ;
+    rdfs:label "Where an artifact applies"@en ;
+    sh:targetSubjectsOf ccl:recordedIn , ccl:calculatedBy ;
+    sh:property [ sh:path ccl:derivesFrom ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "No policy: add the source to the policy registry (ccl:matchPattern)." ] ;
+    sh:or ( [ sh:path ccl:appliesInJurisdiction ; sh:minCount 1 ] [ sh:path ccl:appliesAtJurisdictionLevel ; sh:minCount 1 ] ) ;
+    sh:severity sh:Warning ;
+    sh:message "No jurisdiction: add a jurisdiction pattern or relate the artifact to an authority with a jurisdiction." .
+
+gsh:PolicyAuthorityShape a sh:NodeShape ;
+    rdfs:label "Lines of authority over a policy"@en ;
+    sh:targetObjectsOf ccl:derivesFrom ;
+    sh:property [ sh:path rel:issuedBy ; sh:minCount 1 ; sh:severity sh:Warning ;
+        sh:message "No issuer: relate the policy to the legislature, agency, standards body or internal authority that issued it (rel:issuedBy)." ] ;
+    sh:property [ sh:path rel:ownedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:severity sh:Warning ;
+        sh:message "No internal owner: relate the policy to the governance body or policy owner accountable for it (rel:ownedBy)." ] .
+
+gsh:LegalNormEnforcementShape a sh:NodeShape ;
+    rdfs:label "Enforcement of a law or regulation"@en ;
+    sh:targetObjectsOf ccl:derivesFrom ;
+    sh:or ( [ sh:not [ sh:path ccl:hasArtifactKind ; sh:qualifiedValueShape [ sh:path skos:broader ; sh:hasValue <https://www.insperity.com/taxonomy/core-policy/legal-norm-source> ] ; sh:qualifiedMinCount 1 ] ]
+            [ sh:path [ sh:alternativePath ( rel:enforcedBy <https://enablingvalue.com/ontology/peo-es#enforcedBy> ) ] ; sh:minCount 1 ] ) ;
+    sh:severity sh:Warning ;
+    sh:message "No enforcing authority: relate the law or regulation to the agency that enforces it (rel:enforcedBy)." .
+
+gsh:AuthorityShape a sh:NodeShape ;
+    rdfs:label "An authority over a policy"@en ;
+    sh:targetObjectsOf rel:issuedBy , rel:enforcedBy , rel:ownedBy ;
+    sh:property [ sh:path ccl:hasPartyKind ; sh:minCount 1 ; sh:severity sh:Violation ;
+        sh:message "An issuer, enforcer or owner must be a party classified under Authority in the core party taxonomy (ccl:hasPartyKind)." ] .

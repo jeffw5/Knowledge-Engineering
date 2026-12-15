@@ -1,0 +1,395 @@
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix rd: <https://www.insperity.com/taxonomy/rule-domain/> .
+@prefix map: <https://www.insperity.com/mapping/ssot-classification/> .
+@prefix gsh: <https://www.insperity.com/shapes/governance-artifact/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix rul: <https://www.insperity.com/taxonomy/core-rules/> .
+@prefix msr: <https://www.insperity.com/taxonomy/core-measure/> .
+@prefix lgc: <https://www.insperity.com/taxonomy/core-logic/> .
+@prefix req: <https://www.insperity.com/taxonomy/core-requirements/> .
+@prefix v: <https://www.insperity.com/ssot/vocab#> .
+@prefix ed: <https://www.insperity.com/ssot/editor/> .
+@prefix pes: <https://enablingvalue.com/ontology/peo-es#> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix jur: <https://www.insperity.com/taxonomy/jurisdiction/> .
+@prefix polr: <https://www.insperity.com/resource/policy/> .
+@prefix ga: <https://www.insperity.com/resource/governance-artifact/> .
+@prefix ped: <https://enablingvalue.com/ontology/peo-es/data#> .
+@prefix loc: <https://www.insperity.com/taxonomy/core-location/> .
+@prefix pesr: <https://enablingvalue.com/ontology/peo-es/rules#> .
+
+<https://www.insperity.com/mapping/ssot-classification/> a owl:Ontology ;
+    rdfs:label "SSOT classification mapping"@en ;
+    dcterms:title "SSOT classification mapping"@en ;
+    dcterms:description "Mapping asset: which SSOT store graphs supply governed artifacts, and which concept each stored field value stands for. assets/ke-classify.ru reads only this mapping to build the instance graph https://www.insperity.com/resource/governance-artifact/, so a new value is classified by adding a mapping here, never by changing code."@en ;
+    owl:versionIRI <https://www.insperity.com/mapping/ssot-classification/0.2.0/> ;
+    owl:versionInfo "0.2.0" ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T15:30:00Z"^^xsd:dateTime ;
+    skos:changeNote "0.2.0 (2026-12-15): adds text fields for authorities, jurisdiction scope and location patterns, Editor namespaces, the peo-es jurisdiction bridge and derivation chains."@en .
+
+# ---- record sources
+map:src-policy-rules a ccl:RecordSource ; ccl:sourceGraph ed:POLICY_RULES_DEFAULT ; ccl:idField v:Rule_ID ; ccl:labelField v:Rule_Name ;
+    ccl:unlessGraphHasData ed:REGISTER_LOADED ; ccl:defaultClassification map:kind-business-rule .
+map:src-register-loaded a ccl:RecordSource ; ccl:sourceGraph ed:REGISTER_LOADED ; ccl:idField v:Rule_ID ; ccl:labelField v:Rule_Name ;
+    ccl:defaultClassification map:kind-business-rule .
+map:src-sa-bundle a ccl:RecordSource ; ccl:sourceGraph ed:SA_BUNDLE ; ccl:idField v:Rule_ID ; ccl:labelField v:Rule_Name .
+map:src-artifacts a ccl:RecordSource ; ccl:sourceGraph ed:ARTIFACTS ; ccl:idField v:id ; ccl:labelField v:name .
+map:src-calc-library a ccl:RecordSource ; ccl:sourceGraph ed:CALC_LIBRARY ; ccl:idField v:id ; ccl:labelField v:name ;
+    ccl:defaultClassification map:kind-calculation .
+map:src-peo-standards a ccl:RecordSource ; ccl:sourceGraph ed:PEO_STANDARDS ; ccl:idField v:name ; ccl:labelField v:name ; ccl:slugId true .
+
+map:kind-business-rule a ccl:Classification ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept rul:business-rule .
+map:kind-calculation a ccl:Classification ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept msr:calculation .
+
+# ---- measures: every published calculation publishes a measure built from it
+map:measure-from-published-calc a ccl:MeasureRule ; ccl:sourceGraph ed:SA_BUNDLE ; ccl:idField v:Rule_ID ; ccl:labelField v:Rule_Name ;
+    ccl:sourceField v:Artifact_Kind ; ccl:sourceValue "Logic" ; ccl:andField v:Published ; ccl:andValue "Y" ;
+    ccl:measureIdPattern "^CALC-" ; ccl:measureIdReplacement "MSR-" ; ccl:measureKind msr:derived-measure .
+
+# ---- related artifacts
+map:rel-related-rules a ccl:RelationMapping ; ccl:sourceField v:Related_Rules ; ccl:listSeparator ";" ; ccl:targetProperty ccl:relatedArtifact .
+
+
+# ---- artifact kind
+map:m001 a ccl:ValueMapping ; ccl:sourceField v:Artifact_Kind ; ccl:sourceValue "Rule" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept rul:business-rule ; ccl:sourceGraph ed:SA_BUNDLE .
+map:m002 a ccl:ValueMapping ; ccl:sourceField v:Artifact_Kind ; ccl:sourceValue "Constraint" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept req:constraint ; ccl:sourceGraph ed:SA_BUNDLE .
+map:m003 a ccl:ValueMapping ; ccl:sourceField v:Artifact_Kind ; ccl:sourceValue "Logic" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept msr:calculation ; ccl:sourceGraph ed:SA_BUNDLE .
+map:m004 a ccl:ValueMapping ; ccl:sourceField v:category ; ccl:sourceValue "rule" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept rul:business-rule ; ccl:sourceGraph ed:ARTIFACTS .
+map:m005 a ccl:ValueMapping ; ccl:sourceField v:category ; ccl:sourceValue "logic" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept msr:calculation ; ccl:sourceGraph ed:ARTIFACTS .
+map:m006 a ccl:ValueMapping ; ccl:sourceField v:category ; ccl:sourceValue "constraint" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept req:constraint ; ccl:sourceGraph ed:ARTIFACTS .
+map:m007 a ccl:ValueMapping ; ccl:sourceField v:name ; ccl:sourceValue "IRS Certified PEO (CPEO)" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:regulation ; ccl:sourceGraph ed:PEO_STANDARDS .
+map:m008 a ccl:ValueMapping ; ccl:sourceField v:name ; ccl:sourceValue "ESAC Accreditation" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:industry-standard ; ccl:sourceGraph ed:PEO_STANDARDS .
+map:m009 a ccl:ValueMapping ; ccl:sourceField v:name ; ccl:sourceValue "SOC 1 (Type II) / SOC 2" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:industry-standard ; ccl:sourceGraph ed:PEO_STANDARDS .
+map:m010 a ccl:ValueMapping ; ccl:sourceField v:name ; ccl:sourceValue "Client Allocation Matrix" ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:client-service-agreement ; ccl:sourceGraph ed:PEO_STANDARDS .
+
+# ---- subject of Editor artifacts (serviceDomain ids of ssot/editor/SERVICE_DOMAINS)
+map:m011 a ccl:ValueMapping ; ccl:sourceField v:serviceDomain ; ccl:sourceValue "benefits" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits ; ccl:sourceGraph ed:ARTIFACTS .
+map:m012 a ccl:ValueMapping ; ccl:sourceField v:serviceDomain ; ccl:sourceValue "payrolltax" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax ; ccl:sourceGraph ed:ARTIFACTS .
+map:m013 a ccl:ValueMapping ; ccl:sourceField v:serviceDomain ; ccl:sourceValue "talent" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management ; ccl:sourceGraph ed:ARTIFACTS .
+map:m014 a ccl:ValueMapping ; ccl:sourceField v:serviceDomain ; ccl:sourceValue "compliancerisk" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk ; ccl:sourceGraph ed:ARTIFACTS .
+map:m015 a ccl:ValueMapping ; ccl:sourceField v:serviceDomain ; ccl:sourceValue "hrtech" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology ; ccl:sourceGraph ed:ARTIFACTS .
+
+# ---- deontic modality and rule form (Rule_Type)
+map:m016 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Obligation" ; ccl:targetProperty ccl:hasDeonticModality ; ccl:targetConcept pol:obligation .
+map:m017 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Prohibition" ; ccl:targetProperty ccl:hasDeonticModality ; ccl:targetConcept pol:prohibition .
+map:m018 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Permission" ; ccl:targetProperty ccl:hasDeonticModality ; ccl:targetConcept pol:permission .
+map:m019 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Threshold" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:threshold-rule .
+map:m020 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Reporting Deadline" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:timing-rule .
+map:m021 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Business Logic" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:derivation-rule .
+map:m022 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Structural Invariant" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:data-constraint .
+map:m023 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Policy constraint (Rego)" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:guardrail-rule .
+map:m024 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Runtime guard" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:guardrail-rule .
+map:m025 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Structural constraint (SHACL)" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:data-constraint .
+map:m026 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Structural constraint (key)" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:uniqueness-constraint .
+map:m027 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Schema constraint (JSON Schema)" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:data-constraint .
+map:m028 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Structural + policy constraint" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:data-constraint .
+map:m029 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Structural + policy constraint" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:guardrail-rule .
+map:m030 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Data test (dbt)" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:data-quality-rule .
+map:m031 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Ratio" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:ratio-calculation .
+map:m032 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Rate" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:ratio-calculation .
+map:m033 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Duration" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:date-calculation .
+map:m034 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Count" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:aggregation-calculation .
+map:m035 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Score" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:scoring-calculation .
+map:m036 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Classification" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept rul:decision-rule .
+map:m037 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Causal estimate" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:statistical-calculation .
+map:m038 a ccl:ValueMapping ; ccl:sourceField v:Rule_Type ; ccl:sourceValue "Reliability measure" ; ccl:targetProperty ccl:hasRuleForm ; ccl:targetConcept msr:statistical-calculation .
+
+# ---- subject (Domain, and Domain + Sub_Category for rules)
+map:m039 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "AI Governance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance .
+map:m040 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Autonomy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--autonomy ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m041 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Circuit Breaker" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--circuit-breaker ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m042 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Documentation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--documentation ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m043 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Fairness" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--fairness ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m044 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Impact Assessment" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--impact-assessment ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m045 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Inventory" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--inventory ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m046 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Metrology" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--metrology ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m047 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Oversight" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--oversight ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m048 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Probes" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--probes ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m049 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Tools" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:ai-governance--tools ; ccl:andField v:Domain ; ccl:andValue "AI Governance" .
+map:m050 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Analytics & Measurement" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:analytics-and-measurement .
+map:m051 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Client Retention" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:analytics-and-measurement--client-retention ; ccl:andField v:Domain ; ccl:andValue "Analytics & Measurement" .
+map:m052 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Decision Measurement" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:analytics-and-measurement--decision-measurement ; ccl:andField v:Domain ; ccl:andValue "Analytics & Measurement" .
+map:m053 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Privacy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:analytics-and-measurement--privacy ; ccl:andField v:Domain ; ccl:andValue "Analytics & Measurement" .
+map:m054 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Service Satisfaction" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:analytics-and-measurement--service-satisfaction ; ccl:andField v:Domain ; ccl:andValue "Analytics & Measurement" .
+map:m055 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Worksite Employee Volume" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:analytics-and-measurement--worksite-employee-volume ; ccl:andField v:Domain ; ccl:andValue "Analytics & Measurement" .
+map:m056 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Answer quality and AI integrity" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:answer-quality-and-ai-integrity .
+map:m057 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Benefits" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits .
+map:m058 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "ACA" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--aca ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m059 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "CAA/Transparency" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--caa-transparency ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m060 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "COBRA" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--cobra ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m061 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Privacy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--data-privacy ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m062 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Disclosure" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--disclosure ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m063 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "ERISA Fiduciary" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--erisa-fiduciary ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m064 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Enrollment" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--enrollment ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m065 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Integration" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--integration ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m066 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "SECURE 2.0" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--secure-2-0 ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m067 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Section 125" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:benefits--section-125 ; ccl:andField v:Domain ; ccl:andValue "Benefits" .
+map:m068 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Compliance & Risk" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk .
+map:m069 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Accommodations" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--accommodations ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m070 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Claims" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--claims ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m071 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Environmental Health" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--environmental-health ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m072 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Leave Coordination" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--leave-coordination ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m073 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "OSHA Recordkeeping" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--osha-recordkeeping ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m074 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Postings" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--postings ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m075 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Safety Audits" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--safety-audits ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m076 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Statutory Leave" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--statutory-leave ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m077 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Workers' Compensation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--workers-compensation ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m078 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Workplace Violence" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:compliance-and-risk--workplace-violence ; ccl:andField v:Domain ; ccl:andValue "Compliance & Risk" .
+map:m079 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Control Conformance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance .
+map:m080 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Access" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--access ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m081 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Change Control" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--change-control ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m082 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Content Trust" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--content-trust ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m083 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Continuous Monitoring" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--continuous-monitoring ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m084 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Control Register" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--control-register ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m085 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Protection" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--data-protection ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m086 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Evidence" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--evidence ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m087 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Incidents" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--incidents ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m088 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Logging" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--logging ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m089 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Privacy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--privacy ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m090 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Secure Development" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--secure-development ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m091 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Segregation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--segregation ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m092 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Suppliers" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:control-conformance--suppliers ; ccl:andField v:Domain ; ccl:andValue "Control Conformance" .
+map:m093 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Decision Governance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance .
+map:m094 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Decision Rights" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--decision-rights ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m095 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Eligibility" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--eligibility ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m096 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Explanation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--explanation ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m097 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "High Impact" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--high-impact ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m098 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Human Control" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--human-control ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m099 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Neutrality" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--neutrality ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m100 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Options" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--options ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m101 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Records" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--records ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m102 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Reversibility" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--reversibility ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m103 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Transparency" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:decision-governance--transparency ; ccl:andField v:Domain ; ccl:andValue "Decision Governance" .
+map:m104 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Event Orchestration" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration .
+map:m105 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Delivery" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--delivery ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m106 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Envelope" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--envelope ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m107 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Knowledge Change" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--knowledge-change ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m108 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Orchestration" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--orchestration ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m109 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Privacy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--privacy ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m110 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Registry" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--registry ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m111 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Retention" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--retention ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m112 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Rule Triggers" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--rule-triggers ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m113 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Security" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--security ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m114 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Service Levels" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--service-levels ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m115 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Time Triggers" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:event-orchestration--time-triggers ; ccl:andField v:Domain ; ccl:andValue "Event Orchestration" .
+map:m116 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Existing metric card" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:existing-metric-card .
+map:m117 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Governance & Architecture" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture .
+map:m118 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "AI Governance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--ai-governance ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m119 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "AI Grounding" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--ai-grounding ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m120 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "AI Reliability" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--ai-reliability ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m121 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Audit Traceability" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--audit-traceability ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m122 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Change Management" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--change-management ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m123 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Compilation Pipeline" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--compilation-pipeline ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m124 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Conflict Resolution" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--conflict-resolution ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m125 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Core Architecture Principle" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--core-architecture-principle ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m126 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Core Ontology" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--core-ontology ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m127 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Enforcement" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--enforcement ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m128 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Enterprise Governance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--enterprise-governance ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m129 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Human Oversight" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--human-oversight ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m130 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Identity Resolution" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--identity-resolution ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m131 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Mediation Layer" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--mediation-layer ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m132 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Ontology Federation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--ontology-federation ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m133 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Performance Principle" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--performance-principle ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m134 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Provenance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--provenance ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m135 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Request Processing" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--request-processing ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m136 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Rule Representation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--rule-representation ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m137 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "SSOT Principle" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--ssot-principle ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m138 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Safety Verification" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-architecture--safety-verification ; ccl:andField v:Domain ; ccl:andValue "Governance & Architecture" .
+map:m139 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Governance and control conformance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-and-control-conformance .
+map:m140 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Governance on Demand" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand .
+map:m141 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Change Impact" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand--change-impact ; ccl:andField v:Domain ; ccl:andValue "Governance on Demand" .
+map:m142 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Exceptions" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand--exceptions ; ccl:andField v:Domain ; ccl:andValue "Governance on Demand" .
+map:m143 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Jurisdiction" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand--jurisdiction ; ccl:andField v:Domain ; ccl:andValue "Governance on Demand" .
+map:m144 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Ownership" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand--ownership ; ccl:andField v:Domain ; ccl:andValue "Governance on Demand" .
+map:m145 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Policy Decision Service" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand--policy-decision-service ; ccl:andField v:Domain ; ccl:andValue "Governance on Demand" .
+map:m146 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Policy as Code" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:governance-on-demand--policy-as-code ; ccl:andField v:Domain ; ccl:andValue "Governance on Demand" .
+map:m147 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "HR Technology" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology .
+map:m148 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Access Control" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--access-control ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m149 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Attestation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--attestation ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m150 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Audit" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--audit ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m151 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Consent" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--consent ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m152 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Continuity" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--continuity ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m153 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Governance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--data-governance ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m154 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Lifecycle" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--data-lifecycle ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m155 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Minimization" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--data-minimization ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m156 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Privacy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--data-privacy ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m157 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Data Protection" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--data-protection ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m158 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Encryption" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--encryption ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m159 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Multi-Tenancy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--multi-tenancy ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m160 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Portal Administration" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--portal-administration ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m161 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Runtime Policy" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--runtime-policy ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m162 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Security Controls" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--security-controls ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m163 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Security Testing" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:hr-technology--security-testing ; ccl:andField v:Domain ; ccl:andValue "HR Technology" .
+map:m164 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Knowledge pipeline quality" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:knowledge-pipeline-quality .
+map:m165 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "PEO Operational Standards" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:peo-operational-standards .
+map:m166 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Contractual Governance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:peo-operational-standards--contractual-governance ; ccl:andField v:Domain ; ccl:andValue "PEO Operational Standards" .
+map:m167 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Federal Certification" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:peo-operational-standards--federal-certification ; ccl:andField v:Domain ; ccl:andValue "PEO Operational Standards" .
+map:m168 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Industry Accreditation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:peo-operational-standards--industry-accreditation ; ccl:andField v:Domain ; ccl:andValue "PEO Operational Standards" .
+map:m169 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "State Licensing" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:peo-operational-standards--state-licensing ; ccl:andField v:Domain ; ccl:andValue "PEO Operational Standards" .
+map:m170 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Payroll & Tax" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax .
+map:m171 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Breaks" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--breaks ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m172 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Multi-State Tax" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--multi-state-tax ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m173 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Overtime" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--overtime ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m174 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "PEO Tax Certification" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--peo-tax-certification ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m175 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Pay Statements" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--pay-statements ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m176 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Runtime Control" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--runtime-control ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m177 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Scheduling" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--scheduling ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m178 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Tax Calculation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--tax-calculation ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m179 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Tax Filing" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--tax-filing ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m180 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Termination" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--termination ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m181 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Wage & Hour" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--wage-and-hour ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m182 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Wage Calculation" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--wage-calculation ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m183 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Worker Classification" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:payroll-and-tax--worker-classification ; ccl:andField v:Domain ; ccl:andValue "Payroll & Tax" .
+map:m184 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Persona job-step measure" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:persona-job-step-measure .
+map:m185 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Program delivery" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:program-delivery .
+map:m186 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Quality by Design" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:quality-by-design .
+map:m187 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Baseline" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:quality-by-design--baseline ; ccl:andField v:Domain ; ccl:andValue "Quality by Design" .
+map:m188 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "CQAs" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:quality-by-design--cqas ; ccl:andField v:Domain ; ccl:andValue "Quality by Design" .
+map:m189 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Drift" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:quality-by-design--drift ; ccl:andField v:Domain ; ccl:andValue "Quality by Design" .
+map:m190 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Re-baseline" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:quality-by-design--re-baseline ; ccl:andField v:Domain ; ccl:andValue "Quality by Design" .
+map:m191 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Risk Routing" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:quality-by-design--risk-routing ; ccl:andField v:Domain ; ccl:andValue "Quality by Design" .
+map:m192 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Sales Advisor Content" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content .
+map:m193 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Assemble" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--assemble ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m194 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Change" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--change ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m195 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Classify" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--classify ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m196 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Control" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--control ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m197 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Decide" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--decide ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m198 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Enrich" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--enrich ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m199 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Identify" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--identify ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m200 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Map" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--map ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m201 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Measure" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--measure ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m202 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Publish" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--publish ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m203 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Search" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-advisor-content--search ; ccl:andField v:Domain ; ccl:andValue "Sales Advisor Content" .
+map:m204 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Sales Conduct" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct .
+map:m205 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Accessibility" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--accessibility ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m206 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Census" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--census ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m207 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Claims" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--claims ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m208 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Co-employment" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--co-employment ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m209 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Contracts" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--contracts ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m210 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Insurance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--insurance ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m211 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Licensing" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--licensing ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m212 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Outreach" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--outreach ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m213 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Quotes" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--quotes ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m214 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Retention" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:sales-conduct--retention ; ccl:andField v:Domain ; ccl:andValue "Sales Conduct" .
+map:m215 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Talent Management" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management .
+map:m216 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "AI Hiring" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--ai-hiring ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m217 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Anti-Discrimination" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--anti-discrimination ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m218 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Background Checks" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--background-checks ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m219 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Employment Verification" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--employment-verification ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m220 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Hiring" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--hiring ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m221 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Job Design" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--job-design ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m222 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Pay Transparency" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--pay-transparency ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m223 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Performance" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--performance ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m224 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Reporting" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--reporting ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m225 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Selection Procedures" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--selection-procedures ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m226 a ccl:ValueMapping ; ccl:sourceField v:Sub_Category ; ccl:sourceValue "Training" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:talent-management--training ; ccl:andField v:Domain ; ccl:andValue "Talent Management" .
+map:m227 a ccl:ValueMapping ; ccl:sourceField v:Domain ; ccl:sourceValue "Value gap and opportunity" ; ccl:targetProperty ccl:aboutSubject ; ccl:targetConcept rd:value-gap-and-opportunity .
+
+# ---- existing typed individuals (peo-es, ke-scheme): read their class once, here
+map:t01 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/rules> ; ccl:sourceType pes:Policy ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:organizational-policy .
+map:t02 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/rules> ; ccl:sourceType pes:BusinessRule ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept rul:business-rule .
+map:t03 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/rules> ; ccl:sourceType pes:Calculation ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept msr:calculation .
+map:t04 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/rules> ; ccl:sourceType pes:LogicRule ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept lgc:deductive-reasoning .
+map:t05 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/data> ; ccl:sourceType pes:Statute ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:statute .
+map:t06 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/data> ; ccl:sourceType pes:Regulation ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:regulation .
+map:t07 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/data> ; ccl:sourceType pes:Ordinance ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:legal-norm-source .
+map:t08 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/ke-scheme> ; ccl:sourceType ke:Standard ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:international-standard .
+map:t09 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/ke-scheme> ; ccl:sourceType ke:StandardSeries ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:standard .
+map:t10 a ccl:TypeMapping ; ccl:sourceGraph <https://enablingvalue.com/ontology/ke-scheme> ; ccl:sourceType ke:Specification ; ccl:targetProperty ccl:hasArtifactKind ; ccl:targetConcept pol:industry-standard .
+
+# ======== 0.2.0: authorities, jurisdictions and location types ========
+# ---- text fields that name authorities (ccl:matchPattern of the registry, and artifact notations)
+map:tf-all-regulatory-standards-source a ccl:TextField ; ccl:sourceField v:Regulatory_Standards_Source ; ccl:notationPattern "[A-Z]{2,5}-[0-9]{3}" .
+map:tf-artifacts-description a ccl:TextField ; ccl:sourceField v:description ; ccl:sourceGraph ed:ARTIFACTS .
+map:tf-artifacts-name a ccl:TextField ; ccl:sourceField v:name ; ccl:sourceGraph ed:ARTIFACTS .
+map:tf-calc_library-name a ccl:TextField ; ccl:sourceField v:name ; ccl:sourceGraph ed:CALC_LIBRARY .
+map:tf-peo_standards-body a ccl:TextField ; ccl:sourceField v:body ; ccl:sourceGraph ed:PEO_STANDARDS .
+map:tf-peo_standards-purpose a ccl:TextField ; ccl:sourceField v:purpose ; ccl:sourceGraph ed:PEO_STANDARDS .
+
+# ---- jurisdiction scope (Jurisdiction_Scope)
+map:p001 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "Federal|Industry \\(national\\)" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us .
+map:p002 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "\\bState\\b|Multi-state" ; ccl:targetProperty ccl:appliesAtJurisdictionLevel ; ccl:targetConcept loc:state-jurisdiction .
+map:p003 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "Local|Municipal|County" ; ccl:targetProperty ccl:appliesAtJurisdictionLevel ; ccl:targetConcept loc:local-jurisdiction .
+map:p004 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "N/A" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:any .
+map:p005 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "\\bNYC\\b" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ny-new-york-city .
+map:p006 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-AK\\b|[ (]AK[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ak .
+map:p007 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-CA\\b|[ (]CA[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ca .
+map:p008 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-CO\\b|[ (]CO[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-co .
+map:p009 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-DE\\b|[ (]DE[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-de .
+map:p010 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-IL\\b|[ (]IL[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-il .
+map:p011 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-MA\\b|[ (]MA[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ma .
+map:p012 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-ME\\b|[ (]ME[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-me .
+map:p013 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-MN\\b|[ (]MN[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-mn .
+map:p014 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-NJ\\b|[ (]NJ[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-nj .
+map:p015 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-NV\\b|[ (]NV[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-nv .
+map:p016 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-NY\\b|[ (]NY[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ny .
+map:p017 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-OR\\b|[ (]OR[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-or .
+map:p018 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-TX\\b|[ (]TX[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-tx .
+map:p019 a ccl:PatternMapping ; ccl:sourceField v:Jurisdiction_Scope ; ccl:sourcePattern "US-WA\\b|[ (]WA[,)]" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-wa .
+
+# ---- Editor artifacts: namespace (the Editor's jurisdiction domains, ssot/editor/DOMAINS)
+map:ns-core a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "core" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us .
+map:ns-california a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "california" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ca .
+map:ns-ca-sanfrancisco a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "ca-sanfrancisco" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ca-san-francisco .
+map:ns-ca-losangeles a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "ca-losangeles" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ca-los-angeles .
+map:ns-newyork a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "newyork" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ny .
+map:ns-ny-nyc a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "ny-nyc" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ny-new-york-city .
+map:ns-ny-westchester a ccl:ValueMapping ; ccl:sourceGraph ed:ARTIFACTS ; ccl:sourceField v:namespace ; ccl:sourceValue "ny-westchester" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us-ny-westchester-county .
+
+# ---- PEO standards: where they apply
+map:peo-std-irs-certified-peo-cpeo a ccl:ValueMapping ; ccl:sourceGraph ed:PEO_STANDARDS ; ccl:sourceField v:name ; ccl:sourceValue "IRS Certified PEO (CPEO)" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us .
+map:peo-std-esac-accreditation a ccl:ValueMapping ; ccl:sourceGraph ed:PEO_STANDARDS ; ccl:sourceField v:name ; ccl:sourceValue "ESAC Accreditation" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us .
+map:peo-std-soc-1-type-ii-soc-2 a ccl:ValueMapping ; ccl:sourceGraph ed:PEO_STANDARDS ; ccl:sourceField v:name ; ccl:sourceValue "SOC 1 (Type II) / SOC 2" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:any .
+map:peo-std-client-allocation-matrix a ccl:ValueMapping ; ccl:sourceGraph ed:PEO_STANDARDS ; ccl:sourceField v:name ; ccl:sourceValue "Client Allocation Matrix" ; ccl:targetProperty ccl:appliesInJurisdiction ; ccl:targetConcept jur:us .
+
+# ---- location types (rule text)
+map:p020 a ccl:PatternMapping ; ccl:sourceField v:Rule_Name ; ccl:sourcePattern "worksite|work site|workplace|posting" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:worksite .
+map:p021 a ccl:PatternMapping ; ccl:sourceField v:Trigger_Condition ; ccl:sourcePattern "worksite|work site|workplace|posting" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:worksite .
+map:p022 a ccl:PatternMapping ; ccl:sourceField v:Business_Logic_Threshold ; ccl:sourcePattern "worksite|work site|workplace|posting" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:worksite .
+map:p023 a ccl:PatternMapping ; ccl:sourceField v:description ; ccl:sourcePattern "worksite|work site|workplace|posting" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:worksite .
+map:p024 a ccl:PatternMapping ; ccl:sourceField v:Rule_Name ; ccl:sourcePattern "\\bremote\\b|telework" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:remote-work-location .
+map:p025 a ccl:PatternMapping ; ccl:sourceField v:Trigger_Condition ; ccl:sourcePattern "\\bremote\\b|telework" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:remote-work-location .
+map:p026 a ccl:PatternMapping ; ccl:sourceField v:Business_Logic_Threshold ; ccl:sourcePattern "\\bremote\\b|telework" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:remote-work-location .
+map:p027 a ccl:PatternMapping ; ccl:sourceField v:description ; ccl:sourcePattern "\\bremote\\b|telework" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:remote-work-location .
+map:p028 a ccl:PatternMapping ; ccl:sourceField v:Rule_Name ; ccl:sourcePattern "data residency|cloud region|hosting region" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:cloud-region .
+map:p029 a ccl:PatternMapping ; ccl:sourceField v:Trigger_Condition ; ccl:sourcePattern "data residency|cloud region|hosting region" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:cloud-region .
+map:p030 a ccl:PatternMapping ; ccl:sourceField v:Business_Logic_Threshold ; ccl:sourcePattern "data residency|cloud region|hosting region" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:cloud-region .
+map:p031 a ccl:PatternMapping ; ccl:sourceField v:description ; ccl:sourcePattern "data residency|cloud region|hosting region" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:cloud-region .
+map:p032 a ccl:PatternMapping ; ccl:sourceField v:Rule_Name ; ccl:sourcePattern "website|robots\\.txt|crawl|web page" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:web-address .
+map:p033 a ccl:PatternMapping ; ccl:sourceField v:Trigger_Condition ; ccl:sourcePattern "website|robots\\.txt|crawl|web page" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:web-address .
+map:p034 a ccl:PatternMapping ; ccl:sourceField v:Business_Logic_Threshold ; ccl:sourcePattern "website|robots\\.txt|crawl|web page" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:web-address .
+map:p035 a ccl:PatternMapping ; ccl:sourceField v:description ; ccl:sourcePattern "website|robots\\.txt|crawl|web page" ; ccl:targetProperty ccl:appliesAtLocationType ; ccl:targetConcept loc:web-address .
+
+# ---- peo-es laws: their jurisdiction individual matches a jurisdiction concept
+map:bridge-applies-in a ccl:PropertyBridge ; ccl:sourceGraph <https://enablingvalue.com/ontology/peo-es/data> ;
+    ccl:sourceProperty <https://enablingvalue.com/ontology/peo-es#appliesIn> ; ccl:objectVia skos:exactMatch ; ccl:targetProperty ccl:appliesInJurisdiction .
+
+# ---- derivation chains (stage order matters: what a calculation inherits needs its rules first)
+# stage 1: peo-es policies, business rules and their requirements and laws
+map:c1 a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 <https://enablingvalue.com/ontology/peo-es#implementsRequirement> ; ccl:step2 <https://enablingvalue.com/ontology/peo-es#establishedBy> ; ccl:targetProperty ccl:derivesFrom .
+map:c2 a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 <https://enablingvalue.com/ontology/peo-es#derivedFrom> ; ccl:step2 <https://enablingvalue.com/ontology/peo-es#establishedBy> ; ccl:targetProperty ccl:derivesFrom .
+map:c3 a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 <https://enablingvalue.com/ontology/peo-es#derivedFrom> ; ccl:requireTargetKind pol:legal-norm-source ; ccl:targetProperty ccl:derivesFrom .
+map:c4 a ccl:ChainMapping ; ccl:stage 1 ; ccl:step1 <https://enablingvalue.com/ontology/peo-es#operationalizedBy> ; ccl:step1Inverse true ; ccl:targetProperty ccl:derivesFrom .
+# stage 2: calculations and logic inherit from the business rules that use them
+map:c5 a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 <https://enablingvalue.com/ontology/peo-es#usesCalculation> ; ccl:step1Inverse true ; ccl:step2 ccl:derivesFrom ; ccl:targetProperty ccl:derivesFrom .
+map:c6 a ccl:ChainMapping ; ccl:stage 2 ; ccl:step1 <https://enablingvalue.com/ontology/peo-es#usesLogic> ; ccl:step1Inverse true ; ccl:step2 ccl:derivesFrom ; ccl:targetProperty ccl:derivesFrom .
+# stage 3: an artifact applies in the jurisdictions of what it derives from
+map:c7 a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ccl:derivesFrom ; ccl:step2 ccl:appliesInJurisdiction ; ccl:targetProperty ccl:appliesInJurisdiction .
+map:c8 a ccl:ChainMapping ; ccl:stage 3 ; ccl:step1 ccl:derivesFrom ; ccl:step2 ccl:appliesAtJurisdictionLevel ; ccl:targetProperty ccl:appliesAtJurisdictionLevel .
+# stage 4: a measure inherits from the calculation that computes it
+map:c9 a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ccl:calculatedBy ; ccl:step2 ccl:derivesFrom ; ccl:targetProperty ccl:derivesFrom .
+map:c10 a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ccl:calculatedBy ; ccl:step2 ccl:appliesInJurisdiction ; ccl:targetProperty ccl:appliesInJurisdiction .
+map:c11 a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ccl:calculatedBy ; ccl:step2 ccl:appliesAtJurisdictionLevel ; ccl:targetProperty ccl:appliesAtJurisdictionLevel .
+map:c12 a ccl:ChainMapping ; ccl:stage 4 ; ccl:step1 ccl:calculatedBy ; ccl:step2 ccl:appliesAtLocationType ; ccl:targetProperty ccl:appliesAtLocationType .

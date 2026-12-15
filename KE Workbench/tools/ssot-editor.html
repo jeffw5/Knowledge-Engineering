@@ -123,6 +123,33 @@
   .step.current .dot{background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:0 0 0 4px var(--gold-bg);}
   .step .label{font-size:12px;font-weight:600;color:var(--text);}
   .gov-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px;}
+  .lc-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start;}
+  .lc-side{padding:12px;position:sticky;top:12px;}
+  .lc-ctl{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+  .lc-ctl select,.lc-ctl input{width:100%;}
+  .lc-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .lc-list{max-height:calc(100vh - 260px);overflow:auto;margin:0 -12px;}
+  .lc-grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 12px 4px;}
+  .lc-grp span{font-weight:400;}
+  .lc-it{padding:5px 12px;cursor:pointer;font-size:12.5px;display:flex;gap:6px;align-items:baseline;}
+  .lc-it:hover{background:var(--gray-bg);} .lc-it.on{background:var(--navy-bg);}
+  .lc-it .lc-b{margin-left:auto;display:inline-flex;gap:4px;flex-shrink:0;}
+  .lc-n{font-size:10px;font-weight:700;background:var(--navy-bg);color:var(--navy);border-radius:8px;padding:0 6px;}
+  .lc-none{font-size:10.5px;color:var(--muted);font-style:italic;}
+  .lc-hint{font-size:12px;color:var(--muted);padding:4px 0;}
+  .lc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+  .lc-head h3{margin:2px 0 0;}
+  .lc-eyebrow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);}
+  .lc-ver{font-size:11px;color:var(--muted);font-family:monospace;}
+  .lc-skl{margin-top:10px;font-size:12px;}
+  .lc-why{font-size:12.5px;color:var(--text);margin:10px 0 0;}
+  .lc-a{color:var(--navy);cursor:pointer;text-decoration:underline dotted;}
+  .lc-h{margin-top:22px;}
+  .lc-def{color:var(--muted);font-size:11px;}
+  .lc-kind{font-size:10.5px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:0 6px;margin-left:4px;}
+  .lc-gap{color:var(--orange);font-style:italic;}
+  .lc-iri{font-family:monospace;font-size:11px;word-break:break-all;color:var(--muted);}
+  @media (max-width:900px){.lc-grid{grid-template-columns:minmax(0,1fr);}.lc-side{position:static;}.lc-list{max-height:320px;}}
   .gov-cell{background:var(--gray-bg);border-radius:8px;padding:12px;font-size:11.5px;color:var(--text);}
   .gov-cell strong{display:block;color:var(--navy);font-size:12px;margin-bottom:4px;}
   .timeline{border-left:2px solid var(--border);margin-left:8px;padding-left:18px;}
@@ -538,17 +565,20 @@
 
     <!-- LIFECYCLE -->
     <div class="section" id="sec-lifecycle">
-      <div class="topbar"><div><h2>Lifecycle &amp; Governance</h2><p>Draft → Candidate → Released → Deprecated → Retired, gated by CI and CODEOWNERS review at each step.</p></div></div>
-      <div class="card">
-        <div class="controls"><label style="font-size:13px;color:var(--muted);">Artifact:</label>
-          <select id="lc-select"></select>
+      <div class="topbar"><div><h2>Lifecycle &amp; Governance</h2><p>Every item in the SSOT register and every policy in the SKL, grouped by its SKL kind. Statuses are the governance lifecycle of the core ontology (Draft → Candidate → Released → Deprecated → Retired); changes to a register item pass through Draft → Candidate → Approved → Released change requests.</p></div></div>
+      <input type="hidden" id="lc-select" value="">
+      <div class="lc-grid">
+        <div class="card lc-side">
+          <div class="lc-ctl">
+            <select id="lc-src" aria-label="What to list"><option value="register">SSOT register</option><option value="sample">Sample artifacts (synthetic)</option></select>
+            <div class="lc-hint">Policies, their status and owners are managed in the <a class="lc-a" href="policy-authoring.html" target="_blank" rel="noopener">Policy Authoring Point</a>.</div>
+            <input type="search" id="lc-q" placeholder="Search ID, name, kind or jurisdiction…" aria-label="Search">
+            <div class="lc-row"><select id="lc-kind" aria-label="SKL kind"></select><select id="lc-state" aria-label="Lifecycle status"></select></div>
+            <div class="lc-hint" id="lc-count"></div>
+          </div>
+          <div class="lc-list" id="lc-list"></div>
         </div>
-        <div class="stepper" id="lc-stepper"></div>
-        <div class="gov-grid" id="lc-gov"></div>
-      </div>
-      <div class="card">
-        <h3>Audit trail</h3>
-        <div class="timeline" id="lc-history"></div>
+        <div class="card" id="lc-detail"></div>
       </div>
     </div>
 
@@ -774,6 +804,7 @@ function goSection(name){
   document.getElementById('sec-'+name).classList.add('active');
   if(name==='changes') renderChanges();
   if(name==='skos') renderSkos();
+  if(name==='lifecycle') renderLifecycle();
 }
 document.querySelectorAll('.navitem').forEach(el=>{
   el.addEventListener('click', ()=>{ goSection(el.dataset.section); window.scrollTo(0,0); });
@@ -1059,26 +1090,169 @@ function jumpTo(section, artId, subtab){
 }
 
 /* ============================= LIFECYCLE ============================= */
+/* Lists the SSOT register (every rule, constraint, calculation and logic item) and the policies in the SKL,
+   grouped by their SKL artifact kind (ccl:hasArtifactKind → skos:prefLabel), with the governance lifecycle
+   statuses of the core ontology (core:Draft … core:Retired, labels and definitions read from the SKL).
+   Register status is derived from the register, not stored: a record in the SSOT register is Released; a
+   proposed record is a Candidate awaiting Semantic Governance Council review; an open change request shows
+   its own state (Draft, Candidate, Approved, Rejected). Policies show their lines of authority (issued by,
+   enforced by, owned by); the SKL does not record a governance status for them yet. */
+const LC = { loaded:false, loading:null, err:null, items:[], by:{}, status:{}, sel:null, q:'', src:'register', kind:'', state:'' };
+const LC_ISP = 'https://www.insperity.com/', LC_CORE = LC_ISP+'ontology/core/';
+const LC_P = 'PREFIX skos:<http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\nPREFIX ccl:<'+LC_ISP+'ontology/core-classification/>\nPREFIX rel:<'+LC_ISP+'ontology/core-relations/>\nPREFIX pes:<https://enablingvalue.com/ontology/peo-es#>\nPREFIX ke:<https://enablingvalue.com/ontology/ke-scheme#>\n';
+async function lcSelect(q){
+  const r = await fetch('/graphdb/repositories/'+encodeURIComponent(KeSsot.repo())+'?infer=false', {method:'POST', headers:{'Content-Type':'application/sparql-query', Accept:'application/sparql-results+json'}, body:LC_P+q});
+  if(!r.ok) throw new Error('GraphDB answered HTTP '+r.status);
+  return (await r.json()).results.bindings.map(b=>{ const o={}; Object.keys(b).forEach(k=>o[k]=b[k].value); return o; });
+}
+const lcLocal = u => decodeURIComponent(String(u).replace(/[\/#]+$/,'').replace(/^.*[\/#]/,''));
+function lcRegState(r){
+  const rel = releasedFor(r.Rule_ID);
+  if(r.Status==='Register' || rel.some(([,c])=>c.isNew)) return 'Released';
+  return 'Candidate';
+}
+async function lcLoad(){
+  if(LC.loaded) return; if(LC.loading) return LC.loading;
+  LC.loading = (async()=>{
+    const G = '<'+LC_ISP+'resource/governance-artifact/>', PR = '<'+LC_ISP+'resource/policy/>', POL = '<'+LC_ISP+'taxonomy/core-policy/policy>';
+    const stQ = lcSelect('SELECT ?s ?l ?d WHERE { VALUES ?s { '+LIFECYCLE_STAGES.map(s=>'<'+LC_CORE+s+'>').join(' ')+' } OPTIONAL { ?s rdfs:label ?l } OPTIONAL { ?s skos:definition|rdfs:comment ?d } }');
+    const polQ = lcSelect('SELECT DISTINCT ?x ?k WHERE { { GRAPH '+PR+' { ?x ccl:hasArtifactKind ?k } } UNION { GRAPH '+G+' { ?x ccl:hasArtifactKind ?k FILTER NOT EXISTS { ?x ccl:recordedIn ?rr } FILTER NOT EXISTS { ?x ccl:calculatedBy ?cc } } } GRAPH ?pg { ?k skos:broader* '+POL+' } }');
+    const [st, pol, cl] = await Promise.all([stQ, polQ, window.KeClassify ? KeClassify.load().catch(()=>null) : null]);
+    st.forEach(r=>{ LC.status[lcLocal(r.s)] = { label:r.l||lcLocal(r.s), def:r.d||'' }; });
+    /* register items */
+    EFF.forEach(r=>{
+      const x = cl && cl.byId[r.Rule_ID], kr = x ? x.rels.find(v=>v.p==='hasArtifactKind') : null;
+      const it = { key:'r:'+r.Rule_ID, src:'register', id:r.Rule_ID, label:r.Rule_Name||r.Rule_ID, kind: kr ? (kr.label||lcLocal(kr.c)) : (KIND[kindOf(r)]||KIND.Rule).label, kindIri: kr ? kr.c : null,
+        state: lcRegState(r), stateWhy: r.Status==='Register' ? 'In the SSOT register' : (r.Status||'Proposed')+' — awaiting Semantic Governance Council review' };
+      LC.items.push(it);
+    });
+    /* policies */
+    const pk = {}; pol.forEach(r=>{ (pk[r.x] = pk[r.x] || []).push(r.k); });
+    const iris = Object.keys(pk);
+    if(iris.length){
+      const V = iris.map(i=>'<'+i+'>').join(' ');
+      const kinds = [...new Set(pol.map(r=>r.k))];
+      const [lab, klab, jur, auth, der, kst] = await Promise.all([
+        lcSelect('SELECT ?x ?l WHERE { VALUES ?x { '+V+' } ?x skos:prefLabel|rdfs:label ?l FILTER(LANG(?l)="en"||LANG(?l)="") }'),
+        lcSelect('SELECT ?k ?l WHERE { VALUES ?k { '+kinds.map(k=>'<'+k+'>').join(' ')+' } ?k skos:prefLabel ?l }'),
+        lcSelect('SELECT DISTINCT ?x ?l WHERE { VALUES ?x { '+V+' } ?x ccl:appliesInJurisdiction ?j . ?j skos:prefLabel ?l }'),
+        lcSelect('SELECT DISTINCT ?x ?p ?a ?al ?kl WHERE { VALUES ?x { '+V+' } ?x ?p ?a VALUES ?p { rel:issuedBy rel:enforcedBy pes:enforcedBy rel:ownedBy } OPTIONAL { ?a skos:prefLabel|rdfs:label ?al } OPTIONAL { ?a ccl:hasPartyKind ?pk . ?pk skos:prefLabel ?kl } }'),
+        lcSelect('SELECT ?x (GROUP_CONCAT(DISTINCT ?n; separator=" ") AS ?ids) WHERE { GRAPH '+G+' { ?a ccl:derivesFrom ?x ; skos:notation ?n } VALUES ?x { '+V+' } } GROUP BY ?x'),
+        lcSelect('SELECT ?x ?sl ?des WHERE { VALUES ?x { '+V+' } OPTIONAL { ?x ke:status ?s . ?s skos:prefLabel ?sl } OPTIONAL { ?x ke:designation ?des } FILTER(BOUND(?sl)||BOUND(?des)) }')]);
+      const L = {}; lab.forEach(r=>{ if(!L[r.x]) L[r.x]=r.l; });
+      const KL = {}; klab.forEach(r=>KL[r.k]=r.l);
+      const J = {}; jur.forEach(r=>(J[r.x]=J[r.x]||[]).push(r.l));
+      const A = {}; auth.forEach(r=>{ const p = lcLocal(r.p)==='enforcedBy' ? 'enforcedBy' : lcLocal(r.p); (A[r.x]=A[r.x]||{})[p] = (A[r.x][p]||[]); if(!A[r.x][p].some(z=>z.iri===r.a)) A[r.x][p].push({iri:r.a, label:r.al||lcLocal(r.a), kind:r.kl||''}); });
+      const D = {}; der.forEach(r=>D[r.x]=r.ids.split(' ').filter(Boolean).sort());
+      const K = {}; kst.forEach(r=>K[r.x]={status:r.sl||'', designation:r.des||''});
+      iris.forEach(i=>{
+        const ks = pk[i].map(k=>KL[k]||lcLocal(k));
+        LC.items.push({ key:'p:'+i, src:'policy', id:i, label:L[i]||lcLocal(i), kind:ks[0], kinds:ks, kindIri:pk[i][0], state:null,
+          jur:(J[i]||[]).sort(), auth:A[i]||{}, derived:D[i]||[], ke:K[i]||null });
+      });
+    }
+    /* the editor's synthetic sample artifacts (kept so links from the Explorer still open here) */
+    ARTIFACTS.forEach(a=>LC.items.push({ key:'s:'+a.id, src:'sample', id:a.id, label:a.name+' ('+nsLabel(a.namespace)+')', kind:'Sample '+(a.category||'artifact'), state:a.lifecycle, stateWhy:'Synthetic sample artifact (not in the SKL)', sample:a }));
+    LC.items.forEach(it=>LC.by[it.key]=it);
+    LC.loaded = true;
+  })().catch(e=>{ LC.err = e.message; }).finally(()=>{ LC.loading = null; });
+  return LC.loading;
+}
+function lcStateBadge(s){ return s ? '<span class="st-badge st-'+esc(s)+'" title="'+esc((LC.status[s]||{}).def||'')+'">'+esc((LC.status[s]||{}).label||s)+'</span>' : '<span class="lc-none">status not recorded</span>'; }
 function populateLcSelect(){
-  const sel = document.getElementById('lc-select');
-  sel.innerHTML = ARTIFACTS.map(a=>'<option value="'+a.id+'">'+a.name+' ('+nsLabel(a.namespace)+')</option>').join('');
-  sel.addEventListener('change', renderLifecycle);
+  const on = (id, ev, f) => document.getElementById(id).addEventListener(ev, f);
+  on('lc-q','input', e=>{ LC.q = e.target.value.trim().toLowerCase(); renderLcList(); });
+  on('lc-src','change', e=>{ LC.src = e.target.value; LC.kind=''; renderLcList(); });
+  on('lc-kind','change', e=>{ LC.kind = e.target.value; renderLcList(); });
+  on('lc-state','change', e=>{ LC.state = e.target.value; renderLcList(); });
 }
-function renderLifecycle(){
-  const a = ARTIFACTS.find(x=>x.id===document.getElementById('lc-select').value) || ARTIFACTS[0];
-  const curIdx = LIFECYCLE_STAGES.indexOf(a.lifecycle);
-  document.getElementById('lc-stepper').innerHTML = LIFECYCLE_STAGES.map((s,i)=>{
-    let cls = i<curIdx ? 'done' : (i===curIdx ? 'current' : '');
-    return '<div class="step '+cls+'"><div class="dot">'+(i+1)+'</div><div class="label">'+s+'</div></div>';
-  }).join('');
-  document.getElementById('lc-gov').innerHTML = LIFECYCLE_STAGES.map(s=>{
-    const g = GOVERNANCE_INFO[s];
-    return '<div class="gov-cell"><strong>'+s+'</strong>Reviewer: '+g.who+'<br>'+g.what+'<br><em>CI: '+g.ci+'</em></div>';
-  }).join('');
-  document.getElementById('lc-history').innerHTML = a.history.map(h=>
-    '<div class="tl-item"><div class="tdate">'+h.date+'</div><div class="tevent">'+h.event+'</div><div class="tactor">'+h.actor+'</div></div>'
-  ).join('') || '<p style="color:var(--muted);">No history recorded.</p>';
+function lcFiltered(){
+  return LC.items.filter(it=>it.src===LC.src && (!LC.kind || it.kind===LC.kind) && (!LC.state || (LC.state==='__none' ? !it.state : it.state===LC.state))
+    && (!LC.q || [it.id, it.label, it.kind, (it.jur||[]).join(' ')].join(' ').toLowerCase().includes(LC.q)));
 }
+function renderLcList(){
+  const box = document.getElementById('lc-list');
+  if(!LC.loaded){ box.innerHTML = '<p class="lc-hint">'+(LC.err ? 'Could not read the SKL: '+esc(LC.err) : 'Loading the register and policies from the SKL…')+'</p>'; return; }
+  const src = LC.items.filter(it=>it.src===LC.src);
+  const kinds = [...new Set(src.map(it=>it.kind))].sort();
+  document.getElementById('lc-kind').innerHTML = '<option value="">Every kind ('+src.length+')</option>'+kinds.map(k=>'<option'+(k===LC.kind?' selected':'')+'>'+esc(k)+' ('+src.filter(it=>it.kind===k).length+')</option>').join('').replace(/<option( selected)?>([^<]*) \((\d+)\)<\/option>/g,(m,s,k,n)=>'<option value="'+k+'"'+(s||'')+'>'+k+' ('+n+')</option>');
+  const states = LIFECYCLE_STAGES.filter(s=>src.some(it=>it.state===s));
+  document.getElementById('lc-state').innerHTML = '<option value="">Every status</option>'+states.map(s=>'<option value="'+s+'"'+(s===LC.state?' selected':'')+'>'+esc((LC.status[s]||{}).label||s)+' ('+src.filter(it=>it.state===s).length+')</option>').join('')
+    + (src.some(it=>!it.state) ? '<option value="__none"'+(LC.state==='__none'?' selected':'')+'>Status not recorded ('+src.filter(it=>!it.state).length+')</option>' : '');
+  const rows = lcFiltered();
+  document.getElementById('lc-count').textContent = rows.length+' of '+src.length;
+  const groups = {}; rows.forEach(it=>(groups[it.kind]=groups[it.kind]||[]).push(it));
+  box.innerHTML = Object.keys(groups).sort().map(k=>'<div class="lc-grp">'+esc(k)+' <span>'+groups[k].length+'</span></div>'
+    + groups[k].sort((a,b)=>(a.src==='register'?a.id:a.label).localeCompare(b.src==='register'?b.id:b.label,undefined,{numeric:true})).map(it=>{
+      const oc = it.src==='register' ? openChange(it.id) : null;
+      return '<div class="lc-it'+(LC.sel===it.key?' on':'')+'" data-k="'+esc(it.key)+'">'+(it.src==='register'?'<span class="rid">'+esc(it.id)+'</span> ':'')+esc(it.label)
+        +'<span class="lc-b">'+(it.src==='policy' ? (it.derived.length?'<span class="lc-n" title="Register items that derive from it">'+it.derived.length+'</span>':'') : lcStateBadge(it.state))+(oc?stBadge(chStatus(oc[0])):'')+'</span></div>'; }).join('')).join('')
+    || '<p class="lc-hint">Nothing matches.</p>';
+  box.querySelectorAll('.lc-it').forEach(el=>el.addEventListener('click', ()=>{ LC.sel = el.dataset.k; document.getElementById('lc-select').value = LC.sel; box.querySelectorAll('.lc-it.on').forEach(x=>x.classList.remove('on')); el.classList.add('on'); renderLifecycleDetail(); }));
+}
+async function renderLifecycle(){
+  const req = document.getElementById('lc-select').value;
+  if(!LC.loaded){ renderLcList(); document.getElementById('lc-detail').innerHTML = ''; await lcLoad(); }
+  if(req){ const k = LC.by[req] ? req : LC.by['r:'+req] ? 'r:'+req : LC.by['s:'+req] ? 's:'+req : LC.by['p:'+req] ? 'p:'+req : null;
+    if(k){ LC.sel = k; LC.src = LC.by[k].src; document.getElementById('lc-src').value = LC.src; LC.kind=''; LC.state=''; } }
+  if(!LC.sel){ const first = LC.items.find(it=>it.src===LC.src); if(first) LC.sel = first.key; }
+  renderLcList(); renderLifecycleDetail();
+  const on = document.querySelector('#lc-list .lc-it.on'); if(on) on.scrollIntoView({block:'nearest'});
+}
+function lcStepper(cur){
+  const curIdx = LIFECYCLE_STAGES.indexOf(cur);
+  return '<div class="stepper">'+LIFECYCLE_STAGES.map((s,i)=>'<div class="step '+(cur && i<curIdx ? 'done' : (i===curIdx ? 'current' : ''))+'" title="'+esc((LC.status[s]||{}).def||'')+'"><div class="dot">'+(i+1)+'</div><div class="label">'+esc((LC.status[s]||{}).label||s)+'</div></div>').join('')+'</div>';
+}
+function lcGov(){
+  return '<div class="gov-grid">'+LIFECYCLE_STAGES.map(s=>{ const g = GOVERNANCE_INFO[s]||{}, st = LC.status[s]||{};
+    return '<div class="gov-cell"><strong>'+esc(st.label||s)+'</strong>'+(st.def?'<em class="lc-def">'+esc(st.def)+'</em><br>':'')+'Reviewer: '+esc(g.who||'—')+'<br>'+esc(g.what||'')+(g.ci?'<br><em>CI: '+esc(g.ci)+'</em>':'')+'</div>'; }).join('')+'</div>';
+}
+function lcHistory(id){
+  const ev = [];
+  changesFor(id).forEach(([cid,c])=>{
+    const what = (c.isNew?'New item':'Change to '+((c.fields||[]).join(', ')||'fields'))+(c.severity?' ('+c.severity+')':'');
+    if(c.createdAt) ev.push([c.createdAt, 'Drafted: '+what+(c.reason?' — '+c.reason:''), who(c.author)]);
+    if(c.submittedAt) ev.push([c.submittedAt, 'Submitted for review (Candidate)', who(c.author)]);
+    const r = REVIEWS[cid];
+    if(r && r.approvedAt) ev.push([r.approvedAt, (r.decision==='rejected'?'Rejected':'Approved')+(r.note?' — '+r.note:''), who(r.approver)]);
+    if(r && r.releasedAt) ev.push([r.releasedAt, 'Released as v'+(r.version||'?'), who(r.releaser)]);
+  });
+  ev.sort((a,b)=>a[0]<b[0]?-1:1);
+  return ev.map(e=>'<div class="tl-item"><div class="tdate">'+esc(fmtTs(e[0]))+'</div><div class="tevent">'+esc(e[1])+'</div><div class="tactor">'+esc(e[2])+'</div></div>').join('');
+}
+function renderLifecycleDetail(){
+  const box = document.getElementById('lc-detail'), it = LC.by[LC.sel];
+  if(!it){ box.innerHTML = '<p class="lc-hint">Choose an item on the left.</p>'; return; }
+  let h = '';
+  if(it.src==='register'){
+    const r = EFFBY[it.id] || {}, oc = openChange(it.id);
+    h += '<div class="lc-head"><div><div class="lc-eyebrow">'+esc(it.kind)+' · SSOT register</div><h3><span class="rid">'+esc(it.id)+'</span> '+esc(it.label)+'</h3></div><div>'+lcStateBadge(it.state)+' <span class="lc-ver">v'+esc(versionOf(it.id))+'</span></div></div>';
+    h += '<div class="lc-skl"><b>In the SKL</b> '+(window.KeClassify ? KeClassify.chips(it.id) : '—')+'</div>';
+    h += '<p class="lc-why">Status: <b>'+esc((LC.status[it.state]||{}).label||it.state)+'</b> — '+esc(it.stateWhy)+'.'+(oc?' Open change: '+stBadge(chStatus(oc[0]))+' ('+esc((oc[1].fields||[]).join(', ')||'new item')+').':'')+' <a class="lc-a" onclick="goSection(\'policyrules\');openEditor(\''+esc(it.id)+'\')">Open in the editor</a></p>';
+    h += lcStepper(it.state) + lcGov();
+    h += '<h3 class="lc-h">Audit trail</h3><div class="timeline">'+(lcHistory(it.id) || '<p class="lc-hint">No change requests yet. '+(r.Status==='Register'?'The record came from the SSOT register as loaded.':'The record was loaded as a proposal.')+'</p>')+'</div>';
+  } else if(it.src==='policy'){
+    const A = it.auth, line = (p, l) => { const xs = A[p]||[]; return '<div class="k">'+l+'</div><div>'+(xs.length ? xs.map(a=>esc(a.label)+(a.kind?' <span class="lc-kind">'+esc(a.kind)+'</span>':'')).join('<br>') : '<span class="lc-gap">not recorded</span>')+'</div>'; };
+    h += '<div class="lc-head"><div><div class="lc-eyebrow">'+esc(it.kinds.join(' · '))+' · Policy</div><h3>'+esc(it.label)+'</h3></div><div>'+lcStateBadge(null)+'</div></div>';
+    h += '<div class="kv">'
+      + '<div class="k">Kind (SKL)</div><div>'+esc(it.kinds.join(', '))+'</div>'
+      + '<div class="k">Jurisdiction</div><div>'+(it.jur.length?esc(it.jur.join(', ')):'—')+'</div>'
+      + line('issuedBy','Issued by') + line('enforcedBy','Enforced by') + line('ownedBy','Owned by')
+      + (it.ke ? '<div class="k">Edition</div><div>'+esc([it.ke.designation, it.ke.status].filter(Boolean).join(' · '))+'</div>' : '')
+      + '<div class="k">Derived by</div><div>'+(it.derived.length ? it.derived.map(id=>EFFBY[id]?'<a class="clickable-term" onclick="document.getElementById(\'lc-select\').value=\'r:'+esc(id)+'\';renderLifecycle()">'+esc(id)+'</a>':esc(id)).join(' ') : '<span class="lc-hint">No register item derives from it.</span>')+'</div>'
+      + '<div class="k">IRI</div><div class="lc-iri">'+esc(it.id)+'</div></div>';
+    h += '<p class="lc-why">The SKL does not record a governance status for policies yet; their lines of authority are shown instead. '
+      + (A.ownedBy ? '' : 'No internal owner is recorded: assign one in the policy registry (rel:ownedBy) — a policy authoring point would hold this. ')+'</p>';
+    h += lcStepper(null);
+  } else {
+    const a = it.sample;
+    h += '<div class="lc-head"><div><div class="lc-eyebrow">Synthetic sample · not in the SKL</div><h3>'+esc(a.name)+'</h3></div><div>'+lcStateBadge(a.lifecycle)+'</div></div>';
+    h += lcStepper(a.lifecycle) + lcGov();
+    h += '<h3 class="lc-h">Audit trail (sample)</h3><div class="timeline">'+((a.history||[]).map(x=>'<div class="tl-item"><div class="tdate">'+esc(x.date)+'</div><div class="tevent">'+esc(x.event)+'</div><div class="tactor">'+esc(x.actor)+'</div></div>').join('') || '<p class="lc-hint">No history recorded.</p>')+'</div>';
+  }
+  box.innerHTML = h;
+}
+window.addEventListener('ke-classified', ()=>{ if(LC.loaded && document.getElementById('sec-lifecycle').classList.contains('active')) renderLifecycleDetail(); });
 
 /* ============================= DIFF ============================= */
 function populateDiffSelect(){
@@ -2476,7 +2650,6 @@ renderCatFilter();
 renderSvcFilter();
 renderExplorerList();
 populateLcSelect();
-renderLifecycle();
 populateDiffSelect();
 renderDiff();
 populateMapSelect();

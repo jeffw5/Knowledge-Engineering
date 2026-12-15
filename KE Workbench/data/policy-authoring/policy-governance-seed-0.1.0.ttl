@@ -1,0 +1,81 @@
+@prefix rel: <https://www.insperity.com/ontology/core-relations/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix polr: <https://www.insperity.com/resource/policy/> .
+@prefix ga: <https://www.insperity.com/resource/governance-artifact/> .
+@prefix ped: <https://enablingvalue.com/ontology/peo-es/data#> .
+@prefix pesr: <https://enablingvalue.com/ontology/peo-es/rules#> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Policy governance — the instance graph the Policy Authoring Point writes to.
+# Loaded once from this seed; after that GraphDB is the store of record and every change is written with a
+# change record in https://www.insperity.com/graph/change-log (export it from the PAP to keep a file copy).
+<https://www.insperity.com/resource/policy-governance/> a owl:Ontology ;
+    rdfs:label "Policy governance"@en ; dcterms:title "Policy governance"@en ;
+    dcterms:description "Governance assertions about policies, kept apart from the policy and authority registries and from the SKL ontologies: lifecycle status (core:hasLifecycleStatus), effective dates, issuer, enforcer and owner added in the Policy Authoring Point, and policy-to-policy mappings (core relations ontology). Seeded only from relations the data already states."@en ;
+    owl:versionInfo "0.1.0" ;
+    skos:changeNote "0.1.0 (2026-12-15): seed: implements policy from the peo-es organizational policies to the laws they derive from (22), supersedes from ke-scheme dcterms:replaces (6), part of policy from ke-scheme dcterms:isPartOf (14), issued under where a regulation's title names its statute (5)."@en ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ;
+    dcterms:created "2026-12-15"^^xsd:date ;
+    dcterms:modified "2026-12-15T19:00:00Z"^^xsd:dateTime .
+
+# implements policy — from ccl:derivesFrom of the peo-es organizational policies (their requirements implement these laws)
+pesr:POL_WageFloor rel:implementsPolicy ped:CHI_MWO .
+pesr:POL_WageFloor rel:implementsPolicy ped:COOK_MWO .
+pesr:POL_PaidLeave rel:implementsPolicy ped:CHI_PLO .
+pesr:POL_PaidLeave rel:implementsPolicy ped:COOK_PLO .
+pesr:POL_PaidLeave rel:implementsPolicy ped:NYC_ESSTA .
+pesr:POL_AIHiring rel:implementsPolicy ped:NYC_LL144 .
+pesr:POL_WageFloor rel:implementsPolicy ped:FLSA .
+pesr:POL_Overtime rel:implementsPolicy ped:FLSA .
+pesr:POL_WageFloor rel:implementsPolicy ped:IL_MWL .
+pesr:POL_Overtime rel:implementsPolicy ped:IL_MWL .
+pesr:POL_WageFloor rel:implementsPolicy ped:CA_MinWage .
+pesr:POL_WageFloor rel:implementsPolicy ped:NY_MinWage .
+pesr:POL_Benefits rel:implementsPolicy ped:ACA_4980H .
+pesr:POL_CPEO rel:implementsPolicy ped:FICA_FUTA .
+pesr:POL_CPEO rel:implementsPolicy ped:CPEO .
+pesr:POL_PaidLeave rel:implementsPolicy ped:IL_PLAWA .
+pesr:POL_AIHiring rel:implementsPolicy ped:IL_AI_HB3773 .
+pesr:POL_WageFloor rel:implementsPolicy ped:TX_MWA .
+pesr:POL_Onboarding rel:implementsPolicy ped:TX_PEOAct .
+pesr:POL_PaidLeave rel:implementsPolicy ped:CA_PSL .
+pesr:POL_PaidLeave rel:implementsPolicy ped:NY_PSL .
+pesr:POL_PaidLeave rel:implementsPolicy ped:NY_PrenatalLeave .
+
+# supersedes — from ke-scheme dcterms:replaces
+ke:ISO25964_1 rel:supersedes ke:ISO5964 .
+ke:ISO25964_2 rel:supersedes ke:ISO5964 .
+ke:ISO30401_ed2 rel:supersedes ke:ISO30401 .
+ke:ISO25964 rel:supersedes ke:ISO5964 .
+ke:ISO9075_16_ed2 rel:supersedes ke:ISO9075_16 .
+ke:ISO25964_1_ed2 rel:supersedes ke:ISO25964_1 .
+
+# part of policy — from ke-scheme dcterms:isPartOf
+ke:ISO25964_1 rel:partOfPolicy ke:ISO25964 .
+ke:ISO25964_2 rel:partOfPolicy ke:ISO25964 .
+ke:ISO21838_1 rel:partOfPolicy ke:ISO21838 .
+ke:ISO21838_2 rel:partOfPolicy ke:ISO21838 .
+ke:ISO21838_5 rel:partOfPolicy ke:ISO21838 .
+ke:ISO11179_3 rel:partOfPolicy ke:ISO11179 .
+ke:ISO11179_32 rel:partOfPolicy ke:ISO11179 .
+ke:ISO11179_35 rel:partOfPolicy ke:ISO11179 .
+ke:ISO19763_1 rel:partOfPolicy ke:ISO19763 .
+ke:ISO19763_3 rel:partOfPolicy ke:ISO19763 .
+ke:ISO25964_1_ed2 rel:partOfPolicy ke:ISO25964 .
+ke:ISO21838_3 rel:partOfPolicy ke:ISO21838 .
+ke:ISO21838_4 rel:partOfPolicy ke:ISO21838 .
+ke:ISO5259_1 rel:partOfPolicy ke:ISO5259 .
+
+# issued under — where the title of the subordinate policy names the statute
+ped:FLSA_OT2024 rel:issuedUnder ped:FLSA .  # its title: the 2024 FLSA white-collar overtime rule
+polr:hipaa-security-rule rel:issuedUnder polr:hipaa .  # its title: the HIPAA Security Rule
+polr:hipaa-834-edi-standard rel:issuedUnder polr:hipaa .  # its title: the HIPAA 834 transaction standard
+polr:osha-recordkeeping-rule rel:issuedUnder ped:OSHAct .  # its title: the OSHA recordkeeping rule
+ga:irs-certified-peo-cpeo rel:issuedUnder ped:CPEO .  # its title: IRS Certified PEO, the IRC §7705 program

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ke-workbench:head -->
+<link rel="stylesheet" href="../assets/ke-theme.css">
+<script src="../assets/ke-bridge.js"></script>
+<!-- /ke-workbench:head -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Policy Authoring Point</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:13px/1.45 var(--ke-sans);background:var(--ke-bg);color:var(--ke-ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--ke-surface);border-bottom:1px solid var(--ke-line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.bar h1{font-size:15px;margin:0 6px 0 0;white-space:nowrap}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:6px 11px;border-radius:6px;cursor:pointer;color:var(--ke-muted);font-weight:600;font-size:12.5px}
+.tabs button.on{background:var(--ke-accent-soft);color:var(--ke-accent)}
+.tabs button .n{font-weight:400;margin-left:4px;color:var(--ke-faint)}
+.sp{flex:1}
+.cnt{color:var(--ke-muted);font-size:12px}
+.btn{border:1px solid var(--ke-line);background:var(--ke-surface);border-radius:6px;padding:6px 11px;cursor:pointer;font-weight:600;font-size:12px}
+.btn.primary{background:var(--ke-accent);border-color:var(--ke-accent);color:var(--ke-accent-ink)}
+.btn.sm{padding:3px 8px;font-size:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wrap{padding:14px 16px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:14px;align-items:start}
+.card{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:10px;padding:14px}
+.ctl{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.ctl input,.ctl select{width:100%;padding:6px 8px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.list{max-height:calc(100vh - 250px);overflow:auto;margin:0 -14px}
+.grp{font:700 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);padding:10px 14px 3px;display:flex;gap:6px;align-items:center}
+.it{padding:5px 14px;cursor:pointer;display:flex;gap:6px;align-items:baseline;font-size:12.5px}
+.it:hover{background:var(--ke-band)}.it.on{background:var(--ke-accent-soft)}
+.it .r{margin-left:auto;display:inline-flex;gap:4px;flex-shrink:0}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.st{display:inline-block;font:600 10px var(--ke-mono);border-radius:4px;padding:0 5px;border:1px solid var(--ke-line);color:var(--ke-muted);white-space:nowrap}
+.st.Released{background:var(--ke-accent);border-color:var(--ke-accent);color:var(--ke-accent-ink)}.st.Candidate{color:var(--ke-warn);border-color:currentColor}.st.Draft{color:var(--ke-muted)}
+.st.Deprecated{color:var(--ke-bad);border-color:currentColor}.st.Retired{color:var(--ke-faint);text-decoration:line-through}
+.st.none{border-style:dashed;color:var(--ke-faint)}
+.gap{color:var(--ke-warn);font-size:10.5px;font-weight:700}
+.n{font-size:10px;font-weight:700;background:var(--ke-accent-soft);color:var(--ke-accent);border-radius:8px;padding:0 6px}
+h2{font-size:16px;margin:2px 0 4px}
+.eyebrow{font:700 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-accent)}
+.iri{font:11px var(--ke-mono);color:var(--ke-muted);word-break:break-all}
+.sec{margin-top:16px}
+.sec>.h{font:700 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:12.5px}
+.kv>.k{color:var(--ke-muted);font-size:11.5px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ke-line);border-radius:99px;padding:1px 9px;font-size:12px;background:var(--ke-surface)}
+.chip .x{cursor:pointer;color:var(--ke-muted);font-weight:700}
+.chip .src{font-size:10px;color:var(--ke-faint)}
+.chip a,.lk{cursor:pointer;color:var(--ke-accent)}
+.kind{font-size:10.5px;color:var(--ke-muted)}
+select.inl,input.inl{padding:4px 7px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
+.ok{background:var(--ke-ok-soft);color:var(--ke-ok);border-radius:6px;padding:7px 10px;font-size:12px;margin-top:8px}
+.err{background:var(--ke-bad-soft);color:var(--ke-bad);border-radius:6px;padding:7px 10px;font-size:12px;margin-top:8px}
+.note{background:var(--ke-warn-soft);color:var(--ke-warn);border-radius:6px;padding:7px 10px;font-size:12px;margin-top:8px}
+.hint{font-size:12px;color:var(--ke-muted)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{text-align:left;background:var(--ke-band);font:600 10.5px var(--ke-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ke-muted);padding:7px 8px;border-bottom:1px solid var(--ke-line);position:sticky;top:0}
+td{padding:6px 8px;border-bottom:1px solid var(--ke-line-soft);vertical-align:top}
+.tw{max-height:calc(100vh - 230px);overflow:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.metric{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:10px;padding:12px;cursor:pointer}
+.metric .v{font-size:24px;font-weight:700}.metric .l{font-size:12px;color:var(--ke-muted)}
+.metric.on{outline:2px solid var(--ke-accent)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin:8px 0 14px}
+.flow span{background:var(--ke-band);border-radius:6px;padding:4px 8px}
+dialog{border:1px solid var(--ke-line);border-radius:10px;background:var(--ke-surface);color:var(--ke-ink);width:460px;max-width:94vw;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog .fr{margin-top:10px}dialog label{display:block;font-size:11.5px;color:var(--ke-muted);margin-bottom:3px}
+dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.list{max-height:340px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Policy Authoring Point</h1>
+  <div class="tabs" id="tabs">
+    <button data-v="policies" class="on">Policies<span class="n" id="nPol"></span></button>
+    <button data-v="authorities">Authorities<span class="n" id="nAuth"></span></button>
+    <button data-v="mappings">Policy mapping<span class="n" id="nMap"></span></button>
+    <button data-v="gaps">Gaps<span class="n" id="nGap"></span></button>
+    <button data-v="ingestion">Ingestion</button>
+  </div>
+  <span class="sp"></span>
+  <span class="cnt" id="status">Loading…</span>
+  <button class="btn" id="btnExport" title="Download the policy governance graph as Turtle">Export</button>
+  <button class="btn" id="btnReload">Reload</button>
+</div>
+<div class="wrap">
+  <!-- POLICIES -->
+  <section class="view on" id="v-policies">
+    <div class="grid">
+      <div class="card">
+        <div class="ctl">
+          <input type="search" id="pq" placeholder="Search policies by name, kind, jurisdiction or authority…" aria-label="Search policies">
+          <div class="row2"><select id="pkind" aria-label="Kind"></select><select id="pstate" aria-label="Status"></select></div>
+          <div class="row2"><select id="pjur" aria-label="Jurisdiction"></select><select id="pgap" aria-label="Gaps"><option value="">Any line of authority</option><option value="noIssuer">No issuer</option><option value="noEnf">Law or regulation with no enforcer</option><option value="noOwner">No internal owner</option><option value="noStatus">No status</option></select></div>
+          <div class="hint" id="pcount"></div>
+        </div>
+        <div class="list" id="plist"></div>
+      </div>
+      <div class="card" id="pdetail"><p class="hint">Choose a policy.</p></div>
+    </div>
+  </section>
+  <!-- AUTHORITIES -->
+  <section class="view" id="v-authorities">
+    <div class="grid">
+      <div class="card">
+        <div class="ctl">
+          <input type="search" id="aq" placeholder="Search authorities…" aria-label="Search authorities">
+          <select id="akind" aria-label="Kind"></select>
+          <div style="display:flex;gap:6px;align-items:center"><span class="hint" id="acount"></span><span class="sp"></span><button class="btn sm" id="btnNewAuth">+ New authority</button></div>
+        </div>
+        <div class="list" id="alist"></div>
+      </div>
+      <div class="card" id="adetail"><p class="hint">Choose an authority.</p></div>
+    </div>
+  </section>
+  <!-- MAPPINGS -->
+  <section class="view" id="v-mappings">
+    <div class="card">
+      <p class="hint" style="margin-top:0">How policies relate to each other — an internal policy implements a law, a regulation is issued under a statute, a new edition supersedes the old, a standard is part of a series, two frameworks align or conflict. This is separate from how SSOT rules, constraints, logic and calculations map to policies (<i>derives from</i>, maintained in Rules, Logic &amp; Calcs).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <select id="mrel" class="inl" aria-label="Relation"></select>
+        <input type="search" id="mq" class="inl" placeholder="Search either side…" style="min-width:240px" aria-label="Search mappings">
+        <span class="hint" id="mcount"></span><span class="sp"></span>
+        <button class="btn primary sm" id="btnNewMap">+ New mapping</button>
+      </div>
+      <div class="tw" id="mtable"></div>
+    </div>
+  </section>
+  <!-- GAPS -->
+  <section class="view" id="v-gaps">
+    <div class="cards" id="gcards"></div>
+    <div class="card"><div class="tw" id="gtable"></div></div>
+  </section>
+  <!-- INGESTION -->
+  <section class="view" id="v-ingestion">
+    <div class="card">
+      <h2>Ingestion from authorities</h2>
+      <p class="hint">Not built yet. Each connector will watch one source and propose changes; nothing it finds changes a policy until it is reviewed and released here.</p>
+      <div class="flow"><span>Source (feed, register, catalogue, repository)</span>→<span>Connector proposes a Candidate change with provenance: source document, retrieval date, changed text, effective date</span>→<span>Review (policy owner; not the proposer)</span>→<span>Released</span>→<span>Impact: change requests opened in the SSOT Editor for every rule, constraint, calculation and measure that derives from the policy</span></div>
+      <div class="tw" id="itable"></div>
+    </div>
+  </section>
+</div>
+<dialog id="dlgMap">
+  <h3 style="margin-top:0">New policy mapping</h3>
+  <div class="fr"><label>From policy</label><button class="btn" id="mFrom" style="width:100%;text-align:left">Choose…</button></div>
+  <div class="fr"><label for="mRel">Relation</label><select id="mRel"></select></div>
+  <div class="fr"><label>To policy</label><button class="btn" id="mTo" style="width:100%;text-align:left">Choose…</button></div>
+  <div class="hint" id="mDef" style="margin-top:8px"></div>
+  <div id="mMsg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="mOk">Add mapping</button><button class="btn" id="mCancel">Cancel</button></div>
+</dialog>
+<dialog id="dlgAuth">
+  <h3 style="margin-top:0">New authority</h3>
+  <div class="fr"><label for="naLabel">Name</label><input id="naLabel" placeholder="e.g. US Department of Labor"></div>
+  <div class="fr"><label for="naKind">Kind</label><select id="naKind"></select></div>
+  <div class="fr"><label for="naJur">Jurisdiction (optional)</label><select id="naJur"></select></div>
+  <div class="fr"><label>Member of (optional)</label><button class="btn" id="naMem" style="width:100%;text-align:left">None</button></div>
+  <div id="naMsg"></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="naOk">Create</button><button class="btn" id="naCancel">Cancel</button></div>
+</dialog>
+<script src="../assets/ke-sparql.js"></script>
+<script src="../assets/ke-relations.js"></script>
+<script>
+(function () {
+  const S = window.KE_SPARQL, KR = window.KeRelations;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ISP = 'https://www.insperity.com/', REL = ISP + 'ontology/core-relations/', CORE = ISP + 'ontology/core/', CCL = ISP + 'ontology/core-classification/';
+  const PES = 'https://enablingvalue.com/ontology/peo-es#', PROV = 'http://www.w3.org/ns/prov#', XSD = 'http://www.w3.org/2001/XMLSchema#';
+  const GOV = ISP + 'resource/policy-governance/', POLR = ISP + 'resource/policy/', AUTHR = ISP + 'resource/authority/', GA = ISP + 'resource/governance-artifact/';
+  const PT = ISP + 'taxonomy/core-party/', POLT = ISP + 'taxonomy/core-policy/';
+  const STAGES = ['Draft', 'Candidate', 'Released', 'Deprecated', 'Retired'];
+  const AUTHP = { issuedBy: 'Issued by', enforcedBy: 'Enforced by', ownedBy: 'Owned by' };
+  const PFX = `PREFIX ccl: <${CCL}>\nPREFIX rel: <${REL}>\nPREFIX core: <${CORE}>\nPREFIX pes: <${PES}>\nPREFIX ke: <https://enablingvalue.com/ontology/ke-scheme#>\n`;
+  const q = s => S.select(PFX + s);
+  const local = u => decodeURIComponent(String(u).replace(/[\/#]+$/, '').replace(/^.*[\/#]/, ''));
+  const COLORS = ['#2B5797', '#0E9F8E', '#D9822B', '#8E5BD6', '#3E9C4B', '#C2417A', '#B8960C', '#2F7FD1', '#8C6D46', '#5D8AA8', '#E0644F', '#6B7C93', '#1BA3C6', '#7A8794'];
+  const colorOf = (() => { const m = {}; let i = 0; return k => m[k] || (m[k] = COLORS[i++ % COLORS.length]); })();
+  let D = null, view = 'policies', selP = null, selA = null, gapSel = 'noOwner';
+
+  async function load() {
+    $('status').textContent = 'Loading…';
+    const G = `<${GA}>`;
+    const [pk, lab, kl, jur, auth, st, dates, maps, der, ked, parties, plab, pjur, pmem, relDefs, stLab, jurAll, partyKinds] = await Promise.all([
+      q(`SELECT DISTINCT ?x ?k WHERE { { GRAPH <${POLR}> { ?x ccl:hasArtifactKind ?k } } UNION { GRAPH ${G} { ?x ccl:hasArtifactKind ?k FILTER NOT EXISTS { ?x ccl:recordedIn ?r } FILTER NOT EXISTS { ?x ccl:calculatedBy ?c } } } UNION { GRAPH <${GOV}> { ?x ccl:hasArtifactKind ?k } } GRAPH ?pg { ?k skos:broader* <${POLT}policy> } }`),
+      q(`SELECT ?x ?l WHERE { ?x ccl:hasArtifactKind ?k . ?x skos:prefLabel|rdfs:label ?l FILTER(LANG(?l)="en"||LANG(?l)="") }`),
+      q(`SELECT ?k ?l WHERE { ?k skos:inScheme <${POLT}> ; skos:prefLabel ?l }`),
+      q(`SELECT DISTINCT ?x ?j ?l WHERE { ?x ccl:appliesInJurisdiction ?j . ?j skos:prefLabel ?l . ?x ccl:hasArtifactKind ?k }`),
+      q(`SELECT DISTINCT ?x ?p ?a ?g WHERE { GRAPH ?g { ?x ?p ?a VALUES ?p { rel:issuedBy rel:enforcedBy pes:enforcedBy rel:ownedBy } } }`),
+      q(`SELECT ?x ?s WHERE { GRAPH <${GOV}> { ?x core:hasLifecycleStatus ?s } }`),
+      q(`SELECT ?x ?p ?d WHERE { GRAPH <${GOV}> { ?x ?p ?d VALUES ?p { rel:effectiveFrom rel:effectiveUntil } } }`),
+      q(`SELECT DISTINCT ?a ?p ?b ?g WHERE { GRAPH ?g { ?a ?p ?b } ?p rdfs:subPropertyOf rel:relatedPolicy }`),
+      q(`SELECT ?x (GROUP_CONCAT(DISTINCT ?n; separator=" ") AS ?ids) WHERE { GRAPH ${G} { ?a ccl:derivesFrom ?x ; skos:notation ?n } } GROUP BY ?x`),
+      q(`SELECT ?x ?des ?sl WHERE { ?x ke:designation ?des OPTIONAL { ?x ke:status ?s . ?s skos:prefLabel ?sl } }`),
+      q(`SELECT DISTINCT ?a ?k ?g WHERE { GRAPH ?g { ?a ccl:hasPartyKind ?k } }`),
+      q(`SELECT ?a ?l WHERE { ?a ccl:hasPartyKind ?k . ?a skos:prefLabel|rdfs:label ?l }`),
+      q(`SELECT DISTINCT ?a ?j ?l WHERE { ?a ccl:hasPartyKind ?k ; ccl:appliesInJurisdiction ?j . ?j skos:prefLabel ?l }`),
+      q(`SELECT DISTINCT ?a ?m WHERE { ?a ccl:hasPartyKind ?k ; core:memberOf ?m }`),
+      q(`SELECT ?p ?l ?d ?inv ?sym WHERE { ?p rdfs:subPropertyOf rel:relatedPolicy ; rdfs:label ?l OPTIONAL { ?p skos:definition ?d } OPTIONAL { ?p owl:inverseOf ?inv } OPTIONAL { ?p a owl:SymmetricProperty BIND(true AS ?sym) } }`),
+      q(`SELECT ?s ?l ?d WHERE { VALUES ?s { ${STAGES.map(s => `<${CORE}${s}>`).join(' ')} } OPTIONAL { ?s rdfs:label ?l } OPTIONAL { ?s skos:definition ?d } }`),
+      q(`SELECT ?j ?l WHERE { ?j skos:inScheme <${ISP}taxonomy/jurisdiction/> ; skos:prefLabel ?l }`),
+      q(`SELECT ?k ?l ?b WHERE { ?k skos:inScheme <${PT}> ; skos:prefLabel ?l ; skos:broader* <${PT}authority> OPTIONAL { ?k skos:broader ?b } }`)]);
+    const P = {}, A = {}, KL = {}, PL = {}, AL = {};
+    kl.forEach(r => KL[r.k] = r.l); lab.forEach(r => { if (!PL[r.x]) PL[r.x] = r.l; }); plab.forEach(r => { if (!AL[r.a]) AL[r.a] = r.l; });
+    pk.forEach(r => { const x = P[r.x] || (P[r.x] = { iri: r.x, kinds: [], jur: [], auth: { issuedBy: [], enforcedBy: [], ownedBy: [] }, status: null, from: null, until: null, derived: [], out: [], inn: [] }); if (!x.kinds.includes(KL[r.k] || local(r.k))) x.kinds.push(KL[r.k] || local(r.k)); x.kindIri = x.kindIri || r.k; });
+    Object.values(P).forEach(x => { x.label = PL[x.iri] || local(x.iri); x.kind = x.kinds[0]; });
+    jur.forEach(r => { if (P[r.x] && !P[r.x].jur.includes(r.l)) P[r.x].jur.push(r.l); });
+    parties.forEach(r => { const a = A[r.a] || (A[r.a] = { iri: r.a, kinds: [], graphs: [], jur: [], members: [], label: null, issues: [], enforces: [], owns: [] }); if (!a.kinds.includes(r.k)) a.kinds.push(r.k); if (!a.graphs.includes(r.g)) a.graphs.push(r.g); });
+    const KN = {}; partyKinds.forEach(r => KN[r.k] = r.l);
+    Object.values(A).forEach(a => { a.label = AL[a.iri] || local(a.iri); a.kind = KN[a.kinds[0]] || local(a.kinds[0]); a.kindIri = a.kinds[0]; });
+    pjur.forEach(r => { if (A[r.a] && !A[r.a].jur.includes(r.l)) A[r.a].jur.push(r.l); });
+    pmem.forEach(r => { if (A[r.a]) A[r.a].members.push(r.m); });
+    auth.forEach(r => { const x = P[r.x]; const p = local(r.p) === 'enforcedBy' ? 'enforcedBy' : local(r.p); if (!x) return;
+      if (!x.auth[p].some(v => v.iri === r.a)) x.auth[p].push({ iri: r.a, g: r.g, label: (A[r.a] && A[r.a].label) || AL[r.a] || local(r.a), kind: A[r.a] ? A[r.a].kind : '' });
+      const a = A[r.a]; if (a) { const k = { issuedBy: 'issues', enforcedBy: 'enforces', ownedBy: 'owns' }[p]; if (!a[k].includes(r.x)) a[k].push(r.x); } });
+    st.forEach(r => { if (P[r.x]) P[r.x].status = local(r.s); });
+    dates.forEach(r => { if (P[r.x]) P[r.x][local(r.p) === 'effectiveFrom' ? 'from' : 'until'] = r.d; });
+    der.forEach(r => { if (P[r.x]) P[r.x].derived = r.ids.split(' ').filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); });
+    ked.forEach(r => { if (P[r.x]) { P[r.x].edition = r.des; P[r.x].pubStatus = r.sl || ''; } });
+    const RD = {}; relDefs.forEach(r => RD[r.p] = { iri: r.p, label: r.l, def: r.d || '', inv: r.inv || null, sym: !!r.sym });
+    const M = []; maps.forEach(r => { if (!RD[r.p]) return; M.push({ a: r.a, p: r.p, b: r.b, g: r.g }); if (P[r.a]) P[r.a].out.push({ p: r.p, o: r.b, g: r.g }); if (P[r.b]) P[r.b].inn.push({ p: r.p, s: r.a, g: r.g }); });
+    const SL = {}; stLab.forEach(r => SL[local(r.s)] = { label: r.l || local(r.s), def: r.d || '' });
+    const JUR = jurAll.map(r => ({ iri: r.j, label: r.l })).sort((a, b) => a.label.localeCompare(b.label));
+    D = { P, A, M, RD, SL, JUR, KN, partyKinds };
+    Object.values(P).forEach(x => { x.gaps = { noIssuer: !x.auth.issuedBy.length, noEnf: isLegal(x) && !x.auth.enforcedBy.length, noOwner: !x.auth.ownedBy.length, noStatus: !x.status }; });
+    $('nPol').textContent = Object.keys(P).length; $('nAuth').textContent = Object.keys(A).length; $('nMap').textContent = M.length;
+    $('nGap').textContent = Object.values(P).filter(x => x.gaps.noOwner || x.gaps.noIssuer || x.gaps.noEnf).length;
+    $('status').textContent = 'From GraphDB repository ' + S.repo();
+    fillPolicyFilters(); renderAll();
+  }
+  const LEGAL = ['Statute', 'Regulation', 'Legal norm source', 'Agency guidance', 'Court decision', 'Executive order'];
+  const isLegal = x => x.kinds.some(k => LEGAL.includes(k));
+  const pLabel = i => D.P[i] ? D.P[i].label : local(i);
+  const aLabel = i => D.A[i] ? D.A[i].label : local(i);
+  const stBadge = s => s ? `<span class="st ${esc(s)}" title="${esc((D.SL[s] || {}).def || '')}">${esc((D.SL[s] || {}).label || s)}</span>` : '<span class="st none" title="No lifecycle status recorded">no status</span>';
+  function renderAll() { renderPolicyList(); renderPolicy(); renderAuthList(); renderAuth(); renderMappings(); renderGaps(); renderIngestion(); }
+  /* ------------------------------------------------ policies */
+  function fillPolicyFilters() {
+    const ps = Object.values(D.P), cnt = (f) => ps.filter(f).length;
+    const kinds = [...new Set(ps.map(x => x.kind))].sort();
+    $('pkind').innerHTML = `<option value="">Every kind (${ps.length})</option>` + kinds.map(k => `<option value="${esc(k)}">${esc(k)} (${cnt(x => x.kind === k)})</option>`).join('');
+    $('pstate').innerHTML = `<option value="">Every status</option>` + STAGES.map(s => `<option value="${s}">${esc((D.SL[s] || {}).label || s)} (${cnt(x => x.status === s)})</option>`).join('') + `<option value="__none">No status (${cnt(x => !x.status)})</option>`;
+    const jurs = [...new Set(ps.flatMap(x => x.jur))].sort();
+    $('pjur').innerHTML = `<option value="">Every jurisdiction</option>` + jurs.map(j => `<option value="${esc(j)}">${esc(j)} (${cnt(x => x.jur.includes(j))})</option>`).join('') + `<option value="__none">No jurisdiction (${cnt(x => !x.jur.length)})</option>`;
+  }
+  function policyRows() {
+    const t = $('pq').value.trim().toLowerCase(), k = $('pkind').value, s = $('pstate').value, j = $('pjur').value, g = $('pgap').value;
+    return Object.values(D.P).filter(x => (!k || x.kind === k) && (!s || (s === '__none' ? !x.status : x.status === s)) && (!j || (j === '__none' ? !x.jur.length : x.jur.includes(j))) && (!g || x.gaps[g])
+      && (!t || [x.label, x.kinds.join(' '), x.jur.join(' '), ...Object.values(x.auth).flat().map(a => a.label), x.iri].join(' ').toLowerCase().includes(t)));
+  }
+  function renderPolicyList() {
+    const rows = policyRows(); $('pcount').textContent = rows.length + ' of ' + Object.keys(D.P).length + ' policies';
+    const grp = {}; rows.forEach(x => (grp[x.kind] = grp[x.kind] || []).push(x));
+    $('plist').innerHTML = Object.keys(grp).sort().map(k => `<div class="grp"><span class="dot" style="background:${colorOf(k)}"></span>${esc(k)} <span style="font-weight:400">${grp[k].length}</span></div>`
+      + grp[k].sort((a, b) => a.label.localeCompare(b.label)).map(x => `<div class="it${selP === x.iri ? ' on' : ''}" data-i="${esc(x.iri)}">${esc(x.label)}<span class="r">${x.gaps.noOwner ? '<span class="gap" title="No internal owner">owner?</span>' : ''}${x.derived.length ? `<span class="n" title="SSOT items that derive from it">${x.derived.length}</span>` : ''}${stBadge(x.status)}</span></div>`).join('')).join('')
+      || '<p class="hint" style="padding:0 14px">Nothing matches.</p>';
+    $('plist').querySelectorAll('.it').forEach(el => el.addEventListener('click', () => { selP = el.dataset.i; $('plist').querySelectorAll('.it.on').forEach(n => n.classList.remove('on')); el.classList.add('on'); renderPolicy(); }));
+  }
+  function authChips(x, p) {
+    const vs = x.auth[p];
+    return `<div class="chips">${vs.map(v => `<span class="chip" title="${esc(v.iri)}"><a data-auth="${esc(v.iri)}">${esc(v.label)}</a>${v.kind ? ` <span class="kind">${esc(v.kind)}</span>` : ''}${v.g === GOV ? ` <span class="x" data-rma="${p}" data-v="${esc(v.iri)}" title="Remove">×</span>` : ` <span class="src" title="Stated in ${esc(v.g)}">${v.g === POLR ? 'registry' : v.g.indexOf('peo-es') >= 0 ? 'peo-es' : 'source'}</span>`}</span>`).join('')}
+      <button class="btn sm" data-adda="${p}">+ Add</button>${!vs.length ? ` <span class="gap">${p === 'ownedBy' ? 'no internal owner' : p === 'issuedBy' ? 'no issuer' : isLegal(x) ? 'no enforcing authority' : ''}</span>` : ''}</div>`;
+  }
+  function mapRows(x) {
+    const rows = x.out.map(m => ({ rel: D.RD[m.p], other: m.o, g: m.g, dir: 'out', p: m.p })).concat(x.inn.map(m => ({ rel: D.RD[m.p], other: m.s, g: m.g, dir: 'in', p: m.p })));
+    return rows.length ? rows.map(r => { const lab = r.dir === 'out' || r.rel.sym ? r.rel.label : ((D.RD[r.rel.inv] || {}).label || 'is the object of ' + r.rel.label);
+      return `<div class="chips" style="margin-bottom:3px"><span class="kind" style="min-width:140px">${esc(lab)}</span><span class="chip"><a data-pol="${esc(r.other)}">${esc(pLabel(r.other))}</a>${r.g === GOV ? ` <span class="x" data-rmm="${esc(r.dir === 'out' ? x.iri : r.other)}|${esc(r.p)}|${esc(r.dir === 'out' ? r.other : x.iri)}" title="Remove mapping">×</span>` : ' <span class="src">source</span>'}</span></div>`; }).join('')
+      : '<p class="hint">No mappings yet.</p>';
+  }
+  function renderPolicy(msg) {
+    const x = D.P[selP], box = $('pdetail');
+    if (!x) { box.innerHTML = '<p class="hint">Choose a policy.</p>'; return; }
+    const ssot = x.derived.map(id => `<a class="lk" href="ssot-editor.html#${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(id)}</a>`).join(' ');
+    box.innerHTML = `<div class="eyebrow">${esc(x.kinds.join(' · '))} · Policy</div><h2>${esc(x.label)}</h2><div class="iri">${esc(x.iri)}</div>
+      <div class="sec"><div class="h">Lifecycle</div><div class="kv">
+        <div class="k">Status</div><div><select id="pSt" class="inl"><option value="">No status recorded</option>${STAGES.map(s => `<option value="${s}" ${x.status === s ? 'selected' : ''}>${esc((D.SL[s] || {}).label || s)}</option>`).join('')}</select> <span class="hint" id="pStDef">${esc((D.SL[x.status] || {}).def || '')}</span></div>
+        <div class="k">Effective from</div><div><input type="date" id="pFrom" class="inl" value="${esc(x.from || '')}"></div>
+        <div class="k">Effective until</div><div><input type="date" id="pUntil" class="inl" value="${esc(x.until || '')}"> <button class="btn sm" id="pSaveLc" disabled>Save lifecycle</button></div>
+        ${x.edition ? `<div class="k">Edition</div><div>${esc(x.edition)}${x.pubStatus ? ' · ' + esc(x.pubStatus) : ''}</div>` : ''}
+        <div class="k">Jurisdiction</div><div>${x.jur.length ? esc(x.jur.join(', ')) : '—'}</div></div></div>
+      <div class="sec"><div class="h">Lines of authority</div><div class="kv">${Object.keys(AUTHP).map(p => `<div class="k">${AUTHP[p]}</div><div>${authChips(x, p)}</div>`).join('')}</div></div>
+      <div class="sec"><div class="h">Policy mapping <button class="btn sm" id="pAddMap">+ Map to a policy</button></div>${mapRows(x)}</div>
+      <div class="sec"><div class="h">Derived by (SSOT rules, constraints, logic, calculations, measures)</div>${ssot || '<p class="hint">Nothing in the SSOT derives from this policy.</p>'}
+        <p class="hint" style="margin-bottom:0">Maintained in Rules, Logic &amp; Calcs (derives from). A released change here will open change requests there for each of these.</p></div>
+      <div id="pMsg">${msg || ''}</div>`;
+    const dirtyLc = () => ($('pSt').value || null) !== (x.status || null) || ($('pFrom').value || null) !== (x.from || null) || ($('pUntil').value || null) !== (x.until || null);
+    ['pSt', 'pFrom', 'pUntil'].forEach(i => $(i).addEventListener('input', () => { $('pSaveLc').disabled = !dirtyLc(); $('pStDef').textContent = (D.SL[$('pSt').value] || {}).def || ''; }));
+    $('pSaveLc').onclick = () => saveLifecycle(x);
+    box.querySelectorAll('[data-auth]').forEach(a => a.addEventListener('click', () => { selA = a.dataset.auth; go('authorities'); }));
+    box.querySelectorAll('[data-pol]').forEach(a => a.addEventListener('click', () => { selP = a.dataset.pol; renderPolicyList(); renderPolicy(); }));
+    box.querySelectorAll('[data-adda]').forEach(b => b.addEventListener('click', () => pickAuthority(b, b.dataset.adda, a => writeAuth(x, b.dataset.adda, a.iri, true))));
+    box.querySelectorAll('[data-rma]').forEach(b => b.addEventListener('click', () => writeAuth(x, b.dataset.rma, b.dataset.v, false)));
+    box.querySelectorAll('[data-rmm]').forEach(b => b.addEventListener('click', () => { const [a, p, o] = b.dataset.rmm.split('|'); writeMap(a, p, o, false); }));
+    $('pAddMap').onclick = () => openMapDialog(x.iri);
+  }
+  /* ------------------------------------------------ pickers */
+  const polItems = () => Object.values(D.P).map(x => ({ iri: x.iri, label: x.label, qname: x.jur.slice(0, 2).join(', '), def: x.kinds.join(', '), fam: 'k:' + x.kind, famLabel: x.kind, color: colorOf(x.kind) }));
+  const authItems = (filter) => Object.values(D.A).filter(filter || (() => true)).map(a => ({ iri: a.iri, label: a.label, qname: a.jur.join(', '), def: a.kind + (a.members.length ? ' · member of ' + a.members.map(aLabel).join(', ') : ''), fam: 'a:' + a.kind, famLabel: a.kind, color: colorOf('a:' + a.kind) }));
+  const kindUnder = (a, root) => { const ks = new Set(); const walk = k => { ks.add(k); D.partyKinds.filter(r => r.k === k && r.b).forEach(r => walk(r.b)); }; a.kinds.forEach(walk); return ks.has(PT + root); };
+  function pickAuthority(anchor, p, onChoose) {
+    const internalOnly = p === 'ownedBy';
+    KR.pick({ anchor, title: p === 'ownedBy' ? 'Owned by: the internal authority accountable for this policy' : p === 'issuedBy' ? 'Issued by: the authority that issued this policy' : 'Enforced by: the authority that holds the organization to it',
+      items: authItems(a => internalOnly ? kindUnder(a, 'internal-authority') : true), placeholder: 'Search authorities…', onChoose });
+  }
+  /* ------------------------------------------------ writes (policy governance graph + change log) */
+  const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const dt = s => `"${s}"^^<${XSD}dateTime>`;
+  function changeRecord(what, subject) {
+    const t = now(), author = (S.lsGet('ke-user') || '').trim(), rid = `${ISP}resource/change-log/ChangeRecord/${t.replace(/[:-]/g, '')}-policy-authoring-${Math.random().toString(36).slice(2, 6)}`;
+    return `INSERT DATA { GRAPH <${ISP}graph/change-log> {\n<${rid}> a <${PROV}Activity> , dct:ProvenanceStatement ; rdfs:label ${S.lit('Policy Authoring Point, ' + t, 'en')} ;\n  dct:description ${S.lit(what, 'en')} ;${author ? ` dct:creator ${S.lit(author)} ;` : ''}\n  <${PROV}startedAtTime> ${dt(t)} ; <${PROV}generated> <${GOV}> ; dct:subject ${S.iri(subject)} .\n} }`;
+  }
+  async function run(u, okMsg, after) {
+    try { await S.update(PFX + u); await load(); if (after) after(); return `<div class="ok">${esc(okMsg)}${(S.lsGet('ke-user') || '').trim() ? '' : ' Set your name in the workbench settings so change records name you.'}</div>`; }
+    catch (e) { return `<div class="err">Not saved: ${esc(e.message)}</div>`; }
+  }
+  async function saveLifecycle(x) {
+    const P = S.iri(x.iri), G = `<${GOV}>`, s = $('pSt').value, f = $('pFrom').value, u = $('pUntil').value;
+    if (f && u && u < f) { $('pMsg').innerHTML = '<div class="err">Effective until is before effective from.</div>'; return; }
+    const ins = []; if (s) ins.push(`${P} core:hasLifecycleStatus <${CORE}${s}> .`); if (f) ins.push(`${P} rel:effectiveFrom "${f}"^^<${XSD}date> .`); if (u) ins.push(`${P} rel:effectiveUntil "${u}"^^<${XSD}date> .`);
+    const upd = `DELETE { GRAPH ${G} { ${P} ?p ?o } } WHERE { GRAPH ${G} { ${P} ?p ?o VALUES ?p { core:hasLifecycleStatus rel:effectiveFrom rel:effectiveUntil } } } ;\n`
+      + (ins.length ? `INSERT DATA { GRAPH ${G} {\n${ins.join('\n')}\n} } ;\n` : '') + changeRecord(`Lifecycle of ${x.label}: status ${s || 'none'}, effective from ${f || '—'}, until ${u || '—'}.`, x.iri);
+    const m = await run(upd, 'Lifecycle saved.'); renderPolicy(m);
+  }
+  async function writeAuth(x, p, a, add) {
+    const P = S.iri(x.iri), G = `<${GOV}>`, prop = `rel:${p}`;
+    const upd = (add ? `INSERT DATA { GRAPH ${G} { ${P} ${prop} ${S.iri(a)} } } ;\n` : `DELETE DATA { GRAPH ${G} { ${P} ${prop} ${S.iri(a)} } } ;\n`) + changeRecord(`${add ? 'Added' : 'Removed'} ${AUTHP[p].toLowerCase()} ${aLabel(a)} ${add ? 'to' : 'from'} ${x.label}.`, x.iri);
+    const m = await run(upd, `${AUTHP[p]} ${add ? 'added' : 'removed'}.`); renderPolicy(m);
+  }
+  async function writeMap(a, p, b, add) {
+    const G = `<${GOV}>`, rl = (D.RD[p] || {}).label || local(p);
+    const upd = (add ? `INSERT DATA { GRAPH ${G} { ${S.iri(a)} ${S.iri(p)} ${S.iri(b)} } } ;\n` : `DELETE DATA { GRAPH ${G} { ${S.iri(a)} ${S.iri(p)} ${S.iri(b)} } } ;\n`) + changeRecord(`${add ? 'Mapped' : 'Unmapped'}: ${pLabel(a)} — ${rl} — ${pLabel(b)}.`, a);
+    const m = await run(upd, `Mapping ${add ? 'added' : 'removed'}.`);
+    if (view === 'policies') renderPolicy(m); else { renderMappings(); $('mcount').insertAdjacentHTML('afterend', m); }
+  }
+  /* ------------------------------------------------ mapping dialog */
+  let mFrom = null, mTo = null;
+  function openMapDialog(from) {
+    mFrom = from || null; mTo = null;
+    const rels = Object.values(D.RD).filter(r => !r.iri.endsWith('relatedPolicy') && !/(implementedByPolicy|authorizes|amendedBy|supersededBy|preemptedBy|hasPolicyPart)$/.test(r.iri)).sort((a, b) => a.label.localeCompare(b.label));
+    $('mRel').innerHTML = rels.map(r => `<option value="${esc(r.iri)}">${esc(r.label)}</option>`).join('');
+    const upd = () => { $('mFrom').textContent = mFrom ? pLabel(mFrom) : 'Choose…'; $('mTo').textContent = mTo ? pLabel(mTo) : 'Choose…'; $('mDef').textContent = (D.RD[$('mRel').value] || {}).def || ''; $('mMsg').innerHTML = ''; };
+    $('mRel').onchange = upd;
+    $('mFrom').onclick = e => KR.pick({ anchor: e.target, title: 'From policy', items: polItems(), onChoose: p => { mFrom = p.iri; upd(); } });
+    $('mTo').onclick = e => KR.pick({ anchor: e.target, title: 'To policy', items: polItems().filter(p => p.iri !== mFrom), onChoose: p => { mTo = p.iri; upd(); } });
+    upd(); $('dlgMap').showModal();
+  }
+  $('mCancel').onclick = () => $('dlgMap').close();
+  $('mOk').onclick = async () => {
+    const p = $('mRel').value;
+    if (!mFrom || !mTo) { $('mMsg').innerHTML = '<div class="err">Choose both policies.</div>'; return; }
+    if (mFrom === mTo) { $('mMsg').innerHTML = '<div class="err">A policy cannot be mapped to itself.</div>'; return; }
+    if (D.M.some(m => m.a === mFrom && m.p === p && m.b === mTo)) { $('mMsg').innerHTML = '<div class="err">That mapping already exists.</div>'; return; }
+    $('dlgMap').close(); await writeMap(mFrom, p, mTo, true);
+  };
+  $('btnNewMap').onclick = () => openMapDialog(null);
+  /* ------------------------------------------------ authorities */
+  function renderAuthList() {
+    const t = $('aq').value.trim().toLowerCase(), k = $('akind').value, as = Object.values(D.A);
+    const kinds = [...new Set(as.map(a => a.kind))].sort();
+    const cur = $('akind').value; $('akind').innerHTML = `<option value="">Every kind (${as.length})</option>` + kinds.map(x => `<option value="${esc(x)}" ${x === cur ? 'selected' : ''}>${esc(x)} (${as.filter(a => a.kind === x).length})</option>`).join('');
+    const rows = as.filter(a => (!k || a.kind === k) && (!t || [a.label, a.kind, a.jur.join(' '), a.iri].join(' ').toLowerCase().includes(t)));
+    $('acount').textContent = rows.length + ' authorities';
+    const grp = {}; rows.forEach(a => (grp[a.kind] = grp[a.kind] || []).push(a));
+    $('alist').innerHTML = Object.keys(grp).sort().map(g => `<div class="grp"><span class="dot" style="background:${colorOf('a:' + g)}"></span>${esc(g)} <span style="font-weight:400">${grp[g].length}</span></div>`
+      + grp[g].sort((a, b) => a.label.localeCompare(b.label)).map(a => `<div class="it${selA === a.iri ? ' on' : ''}" data-i="${esc(a.iri)}">${esc(a.label)}<span class="r">${a.issues.length + a.enforces.length + a.owns.length ? `<span class="n" title="Policies it issues, enforces or owns">${a.issues.length + a.enforces.length + a.owns.length}</span>` : ''}</span></div>`).join('')).join('');
+    $('alist').querySelectorAll('.it').forEach(el => el.addEventListener('click', () => { selA = el.dataset.i; $('alist').querySelectorAll('.it.on').forEach(n => n.classList.remove('on')); el.classList.add('on'); renderAuth(); }));
+  }
+  function renderAuth() {
+    const a = D.A[selA], box = $('adetail');
+    if (!a) { box.innerHTML = '<p class="hint">Choose an authority.</p>'; return; }
+    const pl = xs => xs.length ? xs.map(i => `<a class="lk" data-pol="${esc(i)}">${esc(pLabel(i))}</a>`).join('<br>') : '<span class="hint">—</span>';
+    const kids = Object.values(D.A).filter(b => b.members.includes(a.iri));
+    box.innerHTML = `<div class="eyebrow">${esc(a.kind)} · Authority</div><h2>${esc(a.label)}</h2><div class="iri">${esc(a.iri)}</div>
+      <div class="sec"><div class="kv"><div class="k">Jurisdiction</div><div>${a.jur.length ? esc(a.jur.join(', ')) : '—'}</div>
+        <div class="k">Member of</div><div>${a.members.length ? a.members.map(m => `<a class="lk" data-auth="${esc(m)}">${esc(aLabel(m))}</a>`).join(', ') : '—'}</div>
+        <div class="k">Members</div><div>${kids.length ? kids.map(b => `<a class="lk" data-auth="${esc(b.iri)}">${esc(b.label)}</a>`).join(', ') : '—'}</div>
+        <div class="k">Recorded in</div><div class="hint">${a.graphs.map(esc).join('<br>')}</div></div></div>
+      <div class="sec"><div class="kv"><div class="k">Issues (${a.issues.length})</div><div>${pl(a.issues)}</div><div class="k">Enforces (${a.enforces.length})</div><div>${pl(a.enforces)}</div><div class="k">Owns (${a.owns.length})</div><div>${pl(a.owns)}</div></div></div>`;
+    box.querySelectorAll('[data-pol]').forEach(el => el.addEventListener('click', () => { selP = el.dataset.pol; go('policies'); }));
+    box.querySelectorAll('[data-auth]').forEach(el => el.addEventListener('click', () => { selA = el.dataset.auth; renderAuthList(); renderAuth(); }));
+  }
+  let naMem = null;
+  $('btnNewAuth').onclick = () => {
+    naMem = null; $('naLabel').value = ''; $('naMsg').innerHTML = ''; $('naMem').textContent = 'None';
+    const ks = D.partyKinds.filter(r => r.k !== PT + 'authority' && r.k !== PT + 'external-authority' && r.k !== PT + 'internal-authority');
+    $('naKind').innerHTML = [...new Map(ks.map(r => [r.k, r])).values()].sort((a, b) => a.l.localeCompare(b.l)).map(r => `<option value="${esc(r.k)}">${esc(r.l)}</option>`).join('');
+    $('naJur').innerHTML = '<option value="">None</option>' + D.JUR.map(j => `<option value="${esc(j.iri)}">${esc(j.label)}</option>`).join('');
+    $('dlgAuth').showModal(); $('naLabel').focus();
+  };
+  $('naMem').onclick = e => KR.pick({ anchor: e.target, title: 'Member of', items: authItems(), onChoose: a => { naMem = a.iri; $('naMem').textContent = a.label; } });
+  $('naCancel').onclick = () => $('dlgAuth').close();
+  $('naOk').onclick = async () => {
+    const l = $('naLabel').value.trim(); if (!l) { $('naMsg').innerHTML = '<div class="err">Give the authority a name.</div>'; return; }
+    const slug = l.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), iri = AUTHR + slug;
+    if (D.A[iri]) { $('naMsg').innerHTML = '<div class="err">An authority with that name already exists.</div>'; return; }
+    const I = S.iri(iri), G = `<${GOV}>`, t = now();
+    const tr = [`${I} rdfs:label ${S.lit(l, 'en')} ; skos:prefLabel ${S.lit(l, 'en')} ; ccl:hasPartyKind ${S.iri($('naKind').value)} ; dct:created ${dt(t)}`];
+    if ($('naJur').value) tr.push(`ccl:appliesInJurisdiction ${S.iri($('naJur').value)}`); if (naMem) tr.push(`core:memberOf ${S.iri(naMem)}`);
+    $('dlgAuth').close();
+    const m = await run(`INSERT DATA { GRAPH ${G} { ${tr.join(' ; ')} . } } ;\n` + changeRecord(`New authority ${l}.`, iri), 'Authority created.', () => { selA = iri; go('authorities'); });
+    $('adetail').insertAdjacentHTML('beforeend', m);
+  };
+  /* ------------------------------------------------ mappings table */
+  function renderMappings() {
+    const rels = Object.values(D.RD).filter(r => D.M.some(m => m.p === r.iri)).sort((a, b) => a.label.localeCompare(b.label));
+    const cur = $('mrel').value; $('mrel').innerHTML = `<option value="">Every relation (${D.M.length})</option>` + rels.map(r => `<option value="${esc(r.iri)}" ${r.iri === cur ? 'selected' : ''}>${esc(r.label)} (${D.M.filter(m => m.p === r.iri).length})</option>`).join('');
+    const t = $('mq').value.trim().toLowerCase(), p = $('mrel').value;
+    const rows = D.M.filter(m => (!p || m.p === p) && (!t || (pLabel(m.a) + ' ' + pLabel(m.b)).toLowerCase().includes(t))).sort((a, b) => pLabel(a.a).localeCompare(pLabel(b.a)));
+    $('mcount').textContent = rows.length + ' mappings';
+    $('mtable').innerHTML = rows.length ? `<table><thead><tr><th>Policy</th><th>Relation</th><th>Policy</th><th>Stated in</th><th></th></tr></thead><tbody>` + rows.map(m => `<tr><td><a class="lk" data-pol="${esc(m.a)}">${esc(pLabel(m.a))}</a><div class="kind">${esc(D.P[m.a] ? D.P[m.a].kind : '')}</div></td><td title="${esc(D.RD[m.p].def)}">${esc(D.RD[m.p].label)}</td><td><a class="lk" data-pol="${esc(m.b)}">${esc(pLabel(m.b))}</a><div class="kind">${esc(D.P[m.b] ? D.P[m.b].kind : '')}</div></td><td class="kind">${m.g === GOV ? 'Policy governance' : esc(m.g)}</td><td>${m.g === GOV ? `<button class="btn sm" data-rm="${esc(m.a)}|${esc(m.p)}|${esc(m.b)}">Remove</button>` : ''}</td></tr>`).join('') + '</tbody></table>'
+      : '<p class="hint">No mappings match.</p>';
+    $('mtable').querySelectorAll('[data-pol]').forEach(el => el.addEventListener('click', () => { selP = el.dataset.pol; go('policies'); }));
+    $('mtable').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { const [a, p2, o] = b.dataset.rm.split('|'); writeMap(a, p2, o, false); }));
+  }
+  /* ------------------------------------------------ gaps */
+  function renderGaps() {
+    const ps = Object.values(D.P), supersededUsed = ps.filter(x => x.derived.length && x.inn.some(m => m.p === REL + 'supersedes'));
+    const G = [['noOwner', 'No internal owner', ps.filter(x => x.gaps.noOwner)], ['noIssuer', 'No issuer', ps.filter(x => x.gaps.noIssuer)], ['noEnf', 'Law or regulation with no enforcing authority', ps.filter(x => x.gaps.noEnf)],
+      ['noStatus', 'No lifecycle status', ps.filter(x => x.gaps.noStatus)], ['superseded', 'Superseded but still derived from', supersededUsed], ['unused', 'Nothing in the SSOT derives from it', ps.filter(x => !x.derived.length)]];
+    $('gcards').innerHTML = G.map(([k, l, xs]) => `<div class="metric${gapSel === k ? ' on' : ''}" data-g="${k}"><div class="v">${xs.length}</div><div class="l">${esc(l)}</div></div>`).join('');
+    $('gcards').querySelectorAll('.metric').forEach(m => m.addEventListener('click', () => { gapSel = m.dataset.g; renderGaps(); }));
+    const rows = (G.find(g => g[0] === gapSel) || G[0])[2].sort((a, b) => b.derived.length - a.derived.length || a.label.localeCompare(b.label));
+    $('gtable').innerHTML = `<table><thead><tr><th>Policy</th><th>Kind</th><th>Jurisdiction</th><th>Issued by</th><th>Owned by</th><th style="text-align:right">Derived by</th></tr></thead><tbody>` + rows.map(x => `<tr><td><a class="lk" data-pol="${esc(x.iri)}">${esc(x.label)}</a></td><td class="kind">${esc(x.kind)}</td><td class="kind">${esc(x.jur.join(', '))}</td><td class="kind">${esc(x.auth.issuedBy.map(a => a.label).join(', ')) || '—'}</td><td class="kind">${esc(x.auth.ownedBy.map(a => a.label).join(', ')) || '—'}</td><td style="text-align:right">${x.derived.length}</td></tr>`).join('') + '</tbody></table>'
+      + '<p class="hint">Sorted by how many SSOT items derive from the policy, so the gaps with the most impact come first.</p>';
+    $('gtable').querySelectorAll('[data-pol]').forEach(el => el.addEventListener('click', () => { selP = el.dataset.pol; go('policies'); }));
+  }
+  /* ------------------------------------------------ ingestion (planned) */
+  function renderIngestion() {
+    const src = [['Federal regulations and notices', 'Federal Register and eCFR (DOL, IRS, EEOC, OSHA, HHS, DHS, NLRB)', 'Final rules, effective dates and amendments to regulations issued under the statutes the register tracks', 'External · government agency'],
+      ['Federal statutes', 'Public laws and U.S. Code updates', 'Amendments to statutes (FLSA, ERISA, ACA …) and new statutes', 'External · legislature'],
+      ['State laws and regulations', 'State legislature and agency feeds for the jurisdictions in the SKL', 'New and amended state statutes, minimum-wage schedules, leave and pay-transparency laws', 'External · legislature, government agency'],
+      ['Local ordinances', 'Municipal and county codes (Chicago, Cook County, NYC, Los Angeles, San Francisco, Austin, Westchester)', 'Ordinances and annual rate changes', 'External · legislature'],
+      ['Standards catalogues', 'ISO, IEC, IEEE SA, NIST, W3C publication feeds', 'New editions, withdrawals, transitions (e.g. ISO 9001:2015 → 2026)', 'External · standards body'],
+      ['Internal policy repository', 'Approved policy documents and their owners', 'New and revised organizational policies, internal standards and procedures', 'Internal · governance body, policy owner']];
+    $('itable').innerHTML = `<table><thead><tr><th>Source</th><th>Feed</th><th>Would propose</th><th>Authorities</th><th>Status</th></tr></thead><tbody>` + src.map(s => `<tr><td><b>${esc(s[0])}</b></td><td class="kind">${esc(s[1])}</td><td>${esc(s[2])}</td><td class="kind">${esc(s[3])}</td><td><span class="st none">planned</span></td></tr>`).join('') + '</tbody></table>';
+  }
+  /* ------------------------------------------------ wiring */
+  function go(v) { if (!D) return; view = v; $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+    if (v === 'policies') { renderPolicyList(); renderPolicy(); const on = $('plist').querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+    if (v === 'authorities') { renderAuthList(); renderAuth(); const on = $('alist').querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+    try { history.replaceState(null, '', '#' + v); } catch (e) {} }
+  $('tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+  ['pq', 'pkind', 'pstate', 'pjur', 'pgap'].forEach(i => $(i).addEventListener('input', renderPolicyList));
+  ['aq', 'akind'].forEach(i => $(i).addEventListener('input', renderAuthList));
+  ['mq', 'mrel'].forEach(i => $(i).addEventListener('input', renderMappings));
+  $('btnReload').onclick = () => load().catch(e => $('status').textContent = e.message);
+  $('btnExport').onclick = async () => {
+    const r = await fetch(S.endpoint() + '/rdf-graphs/service?graph=' + encodeURIComponent(GOV), { headers: { Accept: 'text/turtle' } });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await r.text()], { type: 'text/turtle' })); a.download = 'policy-governance-' + new Date().toISOString().slice(0, 10) + '.ttl'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  load().then(() => { const h = (location.hash || '').slice(1); if (['policies', 'authorities', 'mappings', 'gaps', 'ingestion'].includes(h)) go(h); })
+    .catch(e => { $('status').textContent = 'Could not read GraphDB: ' + e.message; });
+})();
+</script>
+</body>
+</html>

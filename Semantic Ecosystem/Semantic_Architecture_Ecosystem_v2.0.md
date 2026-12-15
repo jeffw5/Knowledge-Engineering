@@ -43,6 +43,8 @@ Version 2.0 is the newest row; add each later version above it.
 
 **Revision note, 12 Dec 2026 (no new number).** The SAE Explorer is folded into the SAE Dashboard, one companion with a navigator in the KE Workbench style: ecosystem status, a page per member architecture, the rules, adoption, versioning, a reference document library and release notes. Sections 1 and 15.3 name the dashboard; nothing else changed.
 
+**Revision note, 14 Dec 2026 (no new number).** Section 5.6 is shortened to the Business Architecture's role in the ecosystem; the metamodel counts, portfolio examples and operating-model detail it dropped remain in the Business Architecture document and in sections 6.1 and 8.5. Nothing else changed.
+
 ### Changes in 2.0 that alter earlier statements
 
 - **Six members.** From 2.0 the SAE has six member architectures. Where an earlier version, row or note says five members or all five, that text stands for the version it describes.
@@ -155,11 +157,7 @@ The Engineering Realization Architecture owns the realization of released artifa
 
 ### 5.6 Business Architecture
 
-The Business Architecture connects strategy to execution and operations. It owns strategy (mission, goals, annual objectives, values, capabilities, strategic KPI and service-level targets and their line of sight), change (the portfolio of portfolios, its gated change portfolios and run portfolio, projects, work packages, dependencies, gates, business and portfolio decisions and portfolio risks) and the business model (service lines and the operating service model of domains, bounded contexts, services, processes, operational areas and systems). Its metamodel is 19 classes in five layers joined by 25 typed relations, held as a business-architecture module (`ba:`) over the HR Services ontology in the SKL.
-
-All change rolls up to one portfolio of portfolios. Gated change portfolios (today the HSGA build-out and the architecture change portfolio, which holds the SAE's own adoption waves) sit beside the run portfolio of nine service lines, so a project and the service it changes are seen in one place. Change is carried out as a portfolio of portfolios and ultimately drives operations: a project changes services, the services realize service lines, and their service levels and KPIs report back to the objectives.
-
-It says why change is made and where it lands, and depends on every other member for the rest: the SKL for meaning, the SSOT for KPI formulas and gate thresholds, the REG for the evidence that a gate is met, the TOM for the people in its owner roles and the ERA for the running components that change its services. It is built from the PEO Business Architecture Atlas; the values loaded there are illustrative until their owners replace them (Business Architecture decision B6).
+The Business Architecture connects strategy to execution and operations. It owns strategy (goals, objectives, capabilities, and the KPI and service-level targets that measure them), change (the portfolio of portfolios, with its projects, gates and decisions) and the business model (service lines and the services that deliver them). Every project rolls up to one portfolio of portfolios, beside the run portfolio, and changes the services it lands on. Service levels and KPIs report back to the objective it serves. It relies on the other members for meaning (SKL), formulas and thresholds (SSOT), gate evidence (REG), owners (TOM) and running components (ERA). Its current content is illustrative until owners supply governed values (B6).
 
 ## 6. Authority map
 

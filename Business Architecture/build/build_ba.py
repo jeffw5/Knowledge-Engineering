@@ -93,8 +93,10 @@ REFS = [
     ('Semantic Architecture Roadmap', 'Related', 'KE Roadmap/Semantic Architecture Roadmap.html'),
     ('HSGA Governance Overview', 'Related', 'KE Roadmap/overview.html'),
     ('SUDO Agility Blueprint', 'Related', 'KE Roadmap/SUDO Agility Blueprint.html'),
+    ('Business Architecture, version 1.1 (PDF)', 'Superseded', 'Business Architecture/Business_Architecture_v1.1.pdf'),
     ('Business Architecture, version 1.0 (PDF)', 'Superseded', 'Business Architecture/Business_Architecture_v1.0.pdf'),
-    ('Semantic Architecture Ecosystem (SAE), version 1.2', 'Related', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf'),
+    ('Business Architecture metamodel: strategy and change (BIZBOK and Gartner)', 'Related', 'Business Architecture/Business_Architecture_metamodel.pdf'),
+    ('Semantic Architecture Ecosystem (SAE), version 2.0', 'Related', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.pdf'),
     ('SAE Dashboard', 'Related', 'Semantic Ecosystem/SAE Dashboard.html'),
     ('Semantic Architecture 7.2', 'Related', 'Semantic Architecture/Semantic_Architecture_v7.2.pdf'),
 ]

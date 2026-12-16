@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic Governance</title>
+<!-- KE Governance: the Semantic Governance guide, drawn page by page with PDF.js so it shows in any browser.
+     Through the repository server it reads the PDF in the Semantic Governance folder; opened from disk it reads
+     guide-data.js, written by build_guide_js.py. ?file=<name> picks another PDF in that folder (server only). -->
+<link rel="stylesheet" href="../../KE Workbench/assets/ke-theme.css">
+<script src="../../KE Workbench/assets/ke-bridge.js"></script>
+<script src="../../KE Requirements/RE Workbench/assets/pdfjs/pdf.min.js"></script>
+<script src="guide-index.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--ke-sans);background:var(--ke-bg);color:var(--ke-ink);font-size:13px;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--ke-surface);border-bottom:1px solid var(--ke-line);flex:none}
+.eyebrow{font:700 10px/1.2 var(--ke-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ke-accent)}
+.t{font-weight:700;font-size:14px}.t small{font-weight:400;color:var(--ke-muted);margin-left:6px}
+.grow{flex:1}
+.grp{display:flex;align-items:center;gap:4px}
+.ib{height:28px;min-width:28px;padding:0 9px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-surface);color:var(--ke-ink2);font:600 12px var(--ke-sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none}
+.ib:hover{border-color:var(--ke-accent);color:var(--ke-ink)}.ib.on{background:var(--ke-accent-soft);border-color:var(--ke-accent)}
+#pgIn{width:46px;height:28px;text-align:center;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk);color:var(--ke-ink);font:12px var(--ke-sans)}
+.zm{min-width:44px;text-align:center;font:12px var(--ke-mono);color:var(--ke-muted)}
+.body{flex:1;display:flex;min-height:0}
+.toc{width:260px;flex:none;overflow:auto;border-right:1px solid var(--ke-line);background:var(--ke-surface);padding:10px 6px}
+.toc a{display:block;padding:4px 8px;border-radius:5px;color:var(--ke-ink2);text-decoration:none;font-size:12.5px;line-height:1.35}
+.toc a:hover{background:var(--ke-band);color:var(--ke-ink)}.toc a.l2{padding-left:20px;font-size:12px;color:var(--ke-muted)}
+.view{flex:1;overflow:auto;padding:16px}
+.pages{display:flex;flex-direction:column;align-items:center;gap:14px}
+.page{position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.page canvas{display:block;width:100%;height:100%}
+.pn{position:absolute;right:6px;bottom:4px;font:10px var(--ke-mono);color:#999}
+.state{margin:40px auto;max-width:520px;padding:20px;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:10px;color:var(--ke-ink2);line-height:1.55}
+@media (max-width:760px){.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div><div class="eyebrow">Reference · Standards guide</div><div class="t" id="title">Semantic Governance<small id="sub"></small></div></div>
+  <div class="grow"></div>
+  <button class="ib" id="tocBtn" title="Contents">☰</button>
+  <div class="grp"><button class="ib" id="prev" title="Previous page">‹</button><input id="pgIn" value="1" aria-label="Page"><span id="pgN" class="zm">/ –</span><button class="ib" id="next" title="Next page">›</button></div>
+  <div class="grp"><button class="ib" id="zOut" title="Zoom out">−</button><span class="zm" id="zLbl">Fit</span><button class="ib" id="zIn" title="Zoom in">+</button><button class="ib on" id="zFit">Fit width</button></div>
+  <a class="ib" id="dl" download>Download</a><a class="ib" id="dlw" download hidden>.docx</a>
+</div>
+<div class="body">
+  <nav class="toc" id="toc" hidden></nav>
+  <div class="view" id="view"><div class="pages" id="pages"><div class="state">Loading…</div></div></div>
+</div>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const G = window.KG_GUIDE || {}, lib = window.pdfjsLib, FROM_DISK = location.protocol === 'file:';
+  const want = new URLSearchParams(location.search).get('file');
+  const name = (!FROM_DISK && want) || G.pdf || want || '';
+  const m = name.match(/_v(\d+(?:\.\d+)*)(_DRAFT)?\.pdf$/);
+  const edition = m ? m[1] : (G.edition || ''), draft = m ? !!m[2] : G.status === 'Draft';
+  document.title = 'Semantic Governance' + (edition ? ' v' + edition : '');
+  $('#title').firstChild.textContent = 'Semantic Governance' + (edition ? ' v' + edition : '');
+  $('#sub').textContent = [draft ? 'Draft' : '', name === G.pdf ? G.date : ''].filter(Boolean).join(' · ');
+  const url = new URL('../' + encodeURIComponent(name), location.href).href;
+  $('#dl').href = url;
+  if (G.docx && name === G.pdf) { $('#dlw').hidden = false; $('#dlw').href = new URL('../' + encodeURIComponent(G.docx), location.href).href; }
+  const host = $('#pages'), view = $('#view');
+  const fail = msg => { host.innerHTML = '<div class="state">' + msg + '</div>'; };
+  if (!name) return fail('No guide found. Run <b>build_guide_js.py</b> in Semantic Governance/KE Governance.');
+  if (!lib) return fail('The PDF renderer did not load (KE Requirements/RE Workbench/assets/pdfjs). Use <b>Download</b>.');
+
+  function script(src){ return new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error(src)); document.head.appendChild(el); }); }
+  let source = { url, isEvalSupported: false };
+  try {
+    if (FROM_DISK) {
+      // a page opened from disk can't start a worker or read files: run the worker here and take the PDF from its script
+      await script(new URL('../../KE Requirements/RE Workbench/assets/pdfjs/pdf.worker.min.js', location.href).href);
+      await script(new URL('guide-data.js', location.href).href);
+      const b = atob(window.KG_GUIDE_PDF || ''), data = new Uint8Array(b.length);
+      for (let i = 0; i < b.length; i++) data[i] = b.charCodeAt(i);
+      source = { data, isEvalSupported: false };
+    } else {
+      lib.GlobalWorkerOptions.workerSrc = new URL('../../KE Requirements/RE Workbench/assets/pdfjs/pdf.worker.min.js', location.href).href;
+    }
+  } catch (e) { return fail('Opened from disk, the guide needs <b>guide-data.js</b>: run <b>build_guide_js.py</b> in Semantic Governance/KE Governance (the repository server runs it when it starts), then reload. Or use <b>Download</b>.'); }
+
+  let pdf;
+  try { pdf = await lib.getDocument(source).promise; } catch (e) { return fail('Could not open ' + esc(name) + ' (' + esc(e.message || e) + '). Use <b>Download</b>.'); }
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i); pages.push({ n: i, pg, base: pg.getViewport({ scale: 1 }), el: null, drawn: 0 }); }
+  $('#pgN').textContent = '/ ' + pdf.numPages;
+  host.innerHTML = '';
+  let fit = true, scale = 1;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) draw(pages[+e.target.dataset.n - 1]); }), { root: view, rootMargin: '600px 0px' });
+  pages.forEach(p => { const el = document.createElement('div'); el.className = 'page'; el.dataset.n = p.n; el.innerHTML = '<canvas></canvas><span class="pn">' + p.n + '</span>'; host.appendChild(el); p.el = el; io.observe(el); });
+  const fitScale = () => Math.max(0.3, Math.min(3, (view.clientWidth - 32) / pages[0].base.width));
+  async function draw(p){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), want = scale * dpr;
+    if (p.drawn === want) return; p.drawn = want;
+    const vp = p.pg.getViewport({ scale: want }), c = p.el.querySelector('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    try { await p.pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; } catch (e) {}
+  }
+  function layout(){
+    if (fit) scale = fitScale();
+    pages.forEach(p => { p.el.style.width = Math.floor(p.base.width * scale) + 'px'; p.el.style.height = Math.floor(p.base.height * scale) + 'px'; p.drawn = 0; });
+    $('#zLbl').textContent = fit ? 'Fit' : Math.round(scale * 100) + '%'; $('#zFit').classList.toggle('on', fit);
+    pages.forEach(p => { const r = p.el.getBoundingClientRect(), v = view.getBoundingClientRect(); if (r.bottom > v.top - 600 && r.top < v.bottom + 600) draw(p); });
+  }
+  const go = n => { n = Math.max(1, Math.min(pages.length, n)); pages[n - 1].el.scrollIntoView({ block: 'start' }); $('#pgIn').value = n; };
+  view.addEventListener('scroll', () => { const t = view.getBoundingClientRect().top + 40; const cur = pages.find(p => p.el.getBoundingClientRect().bottom > t); if (cur && document.activeElement !== $('#pgIn')) $('#pgIn').value = cur.n; });
+  $('#prev').onclick = () => go(+$('#pgIn').value - 1); $('#next').onclick = () => go(+$('#pgIn').value + 1);
+  $('#pgIn').onchange = () => go(parseInt($('#pgIn').value, 10) || 1);
+  $('#zIn').onclick = () => { fit = false; scale = Math.min(3, scale * 1.2); layout(); };
+  $('#zOut').onclick = () => { fit = false; scale = Math.max(0.3, scale / 1.2); layout(); };
+  $('#zFit').onclick = () => { fit = true; layout(); };
+  window.addEventListener('resize', () => { if (fit) layout(); });
+  layout();
+  // contents from the PDF outline
+  try {
+    const out = await pdf.getOutline();
+    if (out && out.length) {
+      const items = [];
+      const walk = (list, lvl) => list.forEach(o => { items.push({ o, lvl }); if (lvl < 2 && o.items && o.items.length) walk(o.items, lvl + 1); });
+      walk(out, 1);
+      $('#toc').innerHTML = items.map((x, i) => '<a href="#" data-i="' + i + '" class="l' + x.lvl + '">' + esc(x.o.title) + '</a>').join('');
+      $('#toc').hidden = false;
+      $('#toc').onclick = async e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+        try { let d = items[+a.dataset.i].o.dest; if (typeof d === 'string') d = await pdf.getDestination(d); go((await pdf.getPageIndex(d[0])) + 1); } catch (er) {} };
+    }
+  } catch (e) {}
+  $('#tocBtn').onclick = () => { const t = $('#toc'); if (t.innerHTML) t.hidden = !t.hidden; };
+})();
+</script>
+</body>
+</html>

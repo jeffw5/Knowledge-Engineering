@@ -52,7 +52,22 @@ code{font-family:var(--ke-mono);font-size:.9em}
 </div>
 <script>
 (function () {
-  const R = window.KE_RELEASES || [], cur = (window.KE_REGISTRY || {}).version || (R[0] && R[0].version) || '';
+  // ?scope=governance keeps only the Policy Authoring Point and Rules, Logic & Calcs items (opened from KE Governance)
+  const SCOPES = { governance: { name: 'KE Governance', what: 'the Policy Authoring Point and the Rules, Logic & Calcs tools',
+    re: /SSOT|Policy Authoring|\bpolic(y|ies)\b|Rules,? Logic|Rules (Registry|& Standards)|Compliance Map|Decision[- ]question|\bauthorit(y|ies)\b|\bmeasures?\b|calculations?|KE Governance/i } };
+  const scope = SCOPES[new URLSearchParams(location.search).get('scope')] || null;
+  const ALL = window.KE_RELEASES || [];
+  const R = !scope ? ALL : ALL.map(r => {
+    const hit = scope.re.test(r.title || '');
+    const groups = r.groups.map(g => ({ kind: g.kind, items: hit ? g.items : g.items.filter(i => scope.re.test(i)) })).filter(g => g.items.length);
+    return groups.length ? Object.assign({}, r, { groups }) : null;
+  }).filter(Boolean);
+  if (scope) {
+    document.title = 'Tool releases · ' + scope.name;
+    document.querySelector('h1').textContent = 'Tool releases';
+    document.querySelector('.lede').textContent = 'Workbench releases that changed ' + scope.what + ', newest first. Only the items about them are shown; the full notes are in the KE Workbench Release Notes.';
+  }
+  const cur = (window.KE_REGISTRY || {}).version || (R[0] && R[0].version) || '';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const label = { breaking: 'Breaking changes', new: 'New', improved: 'Improved', fixed: 'Fixed', removed: 'Removed' };
   const fmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return d; } };

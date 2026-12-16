@@ -2,6 +2,34 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.20.0', date: '2026-12-15', title: 'One repository server',
+    groups: [
+      { kind: 'changed', items: [
+        'The workbench runs from the repository server at the top of the Knowledge-Engineering folder: start.command (or python3 serve.py) serves the whole repository at http://localhost:3000/ with the same layout as the website, forwards /graphdb/* to GraphDB and answers /api/ingest/*. The workbench is at http://localhost:3000/KE%20Workbench/, KE Governance at /Semantic%20Governance/KE%20Governance.html, the RE Workbench at /KE%20Requirements/RE%20Workbench/. KE_ROOT, GRAPHDB_URL and PORT set the folder, GraphDB and port.',
+        'Every link between pages is relative to the repository, so pages work the same from disk, through the server and on the website. Messages that said to run proxy.py and open localhost:3000 now point to the repository server.',
+        'proxy.py and start-workbench.command in this folder still run the workbench on its own, as before; they will be retired once the repository server has been checked.'
+      ]}
+    ]
+  },
+  {
+    version: '4.19.0', date: '2026-12-15', title: 'KE Governance',
+    groups: [
+      { kind: 'new', items: [
+        'KE Governance (Semantic Governance/KE Governance.html; open http://localhost:3000/Semantic%20Governance/KE%20Governance.html through the repository server): the Governance Architecture (Policy & SSOT) in its own shell, in the workbench look, with the same GraphDB connection, settings and theme. Its navigator: Overview; 01 Policy Authoring Point; 02 Rules, Logic & Calcs; 03 Reference Docs; 04 Release Notes.',
+        'Overview (Semantic Governance/KE Governance/governance-overview.html): the Governance page of the SAE Dashboard: what the architecture owns, its states on the meta-lifecycle, adopting the SAE, required changes, decisions, versions and reference documents. Its Policy Authoring Point and SSOT (Rules, Logic, & Calcs) buttons open those tools as tabs.',
+        'Reference Docs: Governance reference documents (KE Governance/governance-reference.html) lists the SSOT Logic Architecture, SSOT Catalog, earlier issues and companion tools with their current versions; Semantic Governance opens the newest edition of the guide (v2.4 Draft today, named by assets/ke-guide.js) from the Semantic Governance folder.',
+        'KE Governance\u2019s sidebar is its own file, Semantic Governance/KE Governance/governance-registry.js, with paths relative to KE Governance.html: the Reference Docs and Release Notes entries are defined there; the Policy Authoring Point and Rules, Logic & Calcs tools are listed by id and stay defined in assets/ke-registry.js, where the tools live.',
+        'Release Notes: Architecture releases (KE Governance/governance-releases.html) gives the document versions, the SAE update waves that issued them and the required changes from the SAE architecture change list; Tool releases (tools/release-notes.html?scope=governance) shows only the workbench release items about the Policy Authoring Point and the Rules, Logic & Calcs tools.',
+        'The Overview, Reference Docs and Architecture releases pages are generated with the SAE Dashboard: from Semantic Ecosystem/build run build_dashboard.py with --governance "../../Semantic Governance".',
+        'KE Governance refers to the workbench by relative paths (../KE Workbench/). Run locally through the repository server (serve.py / start.command at the top of the Knowledge-Engineering folder), it shares the workbench origin: its tools, settings, theme and GraphDB connection.'
+      ]},
+      { kind: 'changed', items: [
+        'KE Workbench: the Policy Authoring Point and Rules, Logic & Calcs sections move to KE Governance and leave the workbench navigator and overview; the tools themselves, their addresses, data and deep links are unchanged, and links from other tools still open them as workbench tabs. Reference gains a KE Governance link.',
+        'KE Workbench/index.html and Semantic Governance/KE Governance.html are the same shell, set by the KE_APP block at the top of each (name, overview page, folders, and for KE Governance its own sidebar registry). A workbench registry group with shell: \'governance\' is left out of the workbench navigator. Each keeps its own open tabs.'
+      ]}
+    ]
+  },
+  {
     version: '4.18.0', date: '2026-12-15', title: 'A defined taxonomy of measures',
     groups: [
       { kind: 'new', items: [

@@ -12,6 +12,13 @@
     document.documentElement.setAttribute('data-theme',t);})();
   window.KE_SHELL = true;
 </script>
+<script>
+  // Which app this shell is: the KE Workbench and KE Governance share this file's code and differ only here.
+  // groups: registry groups whose shell is this id (a group without one belongs to the workbench).
+  // root: the folder registry paths are relative to. api: the KE Workbench folder (its /api/ingest/ calls).
+  window.KE_APP = { id:'workbench', name:'KE Workbench', mark:'KE', sub:'Semantic governance · Part III',
+    overview:'tools/workbench-overview.html', store:'ke', root:'.', api:'.' };
+</script>
 <script src="assets/ke-guide.js"></script>
 <script src="assets/ke-registry.js"></script>
 <style>
@@ -146,10 +153,10 @@ body.resizing .stage iframe{pointer-events:none}
 <div class="app" id="app">
   <aside class="sb" id="sb" aria-label="Workbench navigation">
     <div class="brand">
-      <div class="mark" aria-hidden="true">KE</div>
+      <div class="mark" aria-hidden="true" id="appMark">KE</div>
       <div class="brand-x">
-        <div class="brand-t">KE Workbench</div>
-        <div class="brand-s">Semantic governance · Part III</div>
+        <div class="brand-t" id="appName">KE Workbench</div>
+        <div class="brand-s" id="appSub">Semantic governance · Part III</div>
       </div>
     </div>
     <nav class="nav" id="nav"></nav>
@@ -189,7 +196,7 @@ body.resizing .stage iframe{pointer-events:none}
 <div class="scrim" id="popScrim"></div>
 <div class="pop" id="pop" role="dialog" aria-label="Workbench settings">
   <h3>Graph store &amp; standards</h3>
-  <div class="sub" id="popSub">Tools reach GraphDB through proxy.py at <code>/graphdb/</code>.</div>
+  <div class="sub" id="popSub">Tools reach GraphDB through the repository server (serve.py) at <code>/graphdb/</code>.</div>
   <div class="body">
     <div class="fld">
       <label for="repoIn">Repository</label>
@@ -218,6 +225,18 @@ body.resizing .stage iframe{pointer-events:none}
 <script>
 (function(){
   const R = window.KE_REGISTRY, T = window.KE_TOOLS;
+  const APP = window.KE_APP || { id:'workbench', name:'KE Workbench', overview:'tools/workbench-overview.html', store:'ke' };
+  // the sidebar: a registry of the app's own (APP.registry, e.g. KE Governance's governance-registry.js), else the
+  // workbench registry's groups for this app
+  const GROUPS = (APP.registry && window[APP.registry]) ? window[APP.registry].groups : R.groups.filter(g => (g.shell || 'workbench') === APP.id);
+  const KEY_TABS = APP.store + '-tabs', KEY_ACTIVE = APP.store + '-active';
+  (function(){
+    if (APP.id === 'workbench') return;
+    document.title = APP.name;
+    const m = document.getElementById('appMark'), n = document.getElementById('appName'), s = document.getElementById('appSub');
+    if (m) m.textContent = APP.mark; if (n) n.textContent = APP.name; if (s) s.textContent = APP.sub;
+    const sb = document.getElementById('sb'); if (sb) sb.setAttribute('aria-label', APP.name + ' navigation');
+  })();
   // ── Standards guide edition (assets/ke-guide.js) ─────
   (function(){
     const g = window.KE_GUIDE; if (!g) return;
@@ -230,7 +249,7 @@ body.resizing .stage iframe{pointer-events:none}
   (function(){
     const was = window.KE_GUIDE && window.KE_GUIDE.edition;
     try {
-      fetch('api/ingest/guide-sync', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}', cache:'no-store' })
+      fetch(new URL('api/ingest/guide-sync', new URL(APP.api || APP.root || '.', location.href)).href, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}', cache:'no-store' })
         .then(r => r.ok ? r.json() : null)
         .then(j => {
           if (!j || !j.ok || !j.changed || j.edition === was) return;
@@ -240,7 +259,7 @@ body.resizing .stage iframe{pointer-events:none}
         }).catch(() => {});
     } catch(e) {}
   })();
-  const OVERVIEW = { id:'overview', code:'OV', file:'tools/workbench-overview.html', title:'Overview', pinned:true };
+  const OVERVIEW = { id:'overview', code:'OV', file:APP.overview, title:'Overview', pinned:true };
   T.overview = OVERVIEW;
   const DEFAULT_BASES = ['https://www.insperity.com/','https://www.enablingvalue.com/'];
   const $ = s => document.querySelector(s);
@@ -249,7 +268,7 @@ body.resizing .stage iframe{pointer-events:none}
     set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const base = new URL('.', location.href);   // folder that holds index.html
+  const base = new URL(APP.root || '.', location.href);   // the workbench folder (registry paths are relative to it)
 
   // ── Theme ────────────────────────────────────────────
   function theme(){ return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
@@ -270,7 +289,7 @@ body.resizing .stage iframe{pointer-events:none}
   function renderNav(){
     const live = gdb.ok ? 'ok' : 'off';
     let h = `<div class="grp"><button class="item" data-open="overview"><span class="code">OV</span><span class="nm">Overview</span></button></div>`;
-    R.groups.forEach((g, i) => {
+    GROUPS.forEach((g, i) => {
       h += `<div class="grp"><div class="eyebrow">${String(i+1).padStart(2,'0')} · ${esc(g.label)}</div>`;
       g.tools.filter(t => !t.hidden).forEach(t => {
         h += `<button class="item" data-open="${t.id}" title="${esc(t.title)}"><span class="code">${t.code}</span><span class="nm">${esc(t.title)}</span>`
@@ -299,8 +318,8 @@ body.resizing .stage iframe{pointer-events:none}
   const frames = {};   // key → iframe
 
   function toolForPath(path){
-    const file = path.replace(/^\//,'').split(/[?#]/)[0];
-    return Object.values(T).find(t => t.file && file.endsWith(t.file));
+    let p; try { p = new URL(path, base).pathname; } catch(e) { return undefined; }
+    return Object.values(T).find(t => { try { return t.file && new URL(t.file, base).pathname === p; } catch(e) { return false; } });
   }
   function keyFor(url){ return url; }
   function labelFor(tool, url){
@@ -314,8 +333,8 @@ body.resizing .stage iframe{pointer-events:none}
   }
 
   function persist(){
-    ls.set('ke-tabs', JSON.stringify(tabs.map(t => ({ key:t.key, url:t.url, toolId:t.toolId, title:t.title, extra:t.extra }))));
-    ls.set('ke-active', active || '');
+    ls.set(KEY_TABS, JSON.stringify(tabs.map(t => ({ key:t.key, url:t.url, toolId:t.toolId, title:t.title, extra:t.extra }))));
+    ls.set(KEY_ACTIVE, active || '');
     const a = tabs.find(t => t.key === active);
     if (a && !a.extra) history.replaceState(null, '', '#/' + a.toolId); else if (a) history.replaceState(null, '', '#');
   }
@@ -324,7 +343,7 @@ body.resizing .stage iframe{pointer-events:none}
     const t = T[id]; if (!t) return;
     // A registry entry with external:true and a url (a page outside the workbench) keeps its own
     // sign-in and shared state, so they open in a browser tab instead of a workbench tab.
-    if (t.external && t.url) { window.open(t.url, '_blank', 'noopener'); return; }
+    if (t.external && t.url) { window.open(new URL(t.url, base).href, '_blank', 'noopener'); return; }
     openUrl(t.file, t, false);
   }
 
@@ -376,7 +395,7 @@ body.resizing .stage iframe{pointer-events:none}
     Object.entries(frames).forEach(([k, fr]) => fr.classList.toggle('on', k === key));
     if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.src) $('#loading').classList.remove('on');
     renderTabs(); markNav(); persist();
-    document.title = (tab.toolId === 'overview' ? '' : tab.title + ' — ') + 'KE Workbench';
+    document.title = (tab.toolId === 'overview' ? '' : tab.title + ' — ') + APP.name;
   }
 
   function closeTab(key){
@@ -489,7 +508,7 @@ body.resizing .stage iframe{pointer-events:none}
     const pill = $('#gdbPill');
     pill.classList.toggle('ok', gdb.ok); pill.classList.toggle('off', !gdb.ok);
     $('#gdbLbl').textContent = gdb.ok ? 'GraphDB · ' + repo() : 'GraphDB offline';
-    pill.title = gdb.ok ? 'Connected through proxy.py — click for settings' : 'GraphDB not reachable. Run proxy.py (python3 proxy.py) with GraphDB on :7200, then open http://localhost:3000/';
+    pill.title = gdb.ok ? 'Connected through serve.py — click for settings' : 'GraphDB not reachable. Start the repository server (start.command in the Knowledge-Engineering folder, or python3 serve.py) with GraphDB on :7200.';
     $('#repoList').innerHTML = gdb.repos.map(r => `<option value="${esc(r)}">`).join('');
     document.querySelectorAll('.nav .live').forEach(d => { d.classList.toggle('ok', gdb.ok); d.classList.toggle('off', !gdb.ok); });
     broadcast({ type:'ke-graphdb', ok:gdb.ok, repos:gdb.repos, repo:repo() });
@@ -503,7 +522,7 @@ body.resizing .stage iframe{pointer-events:none}
   $('#testBtn').addEventListener('click', async () => {
     $('#popMsg').textContent = 'Checking…'; $('#popMsg').className = 'msg';
     const ok = await ping();
-    $('#popMsg').textContent = ok ? `Connected · ${gdb.repos.length} repositories` : 'Not reachable — is proxy.py running?';
+    $('#popMsg').textContent = ok ? `Connected · ${gdb.repos.length} repositories` : 'Not reachable — is serve.py running?';
     $('#popMsg').className = 'msg ' + (ok ? 'ok' : 'bad');
   });
   $('#saveBtn').addEventListener('click', () => {
@@ -518,13 +537,13 @@ body.resizing .stage iframe{pointer-events:none}
   // ── Boot ─────────────────────────────────────────────
   renderNav();
   let saved = [];
-  try { saved = JSON.parse(ls.get('ke-tabs', '[]')) || []; } catch(e){}
+  try { saved = JSON.parse(ls.get(KEY_TABS, '[]')) || []; } catch(e){}
   tabs = [{ key:OVERVIEW.file, url:OVERVIEW.file, toolId:'overview', title:'Overview', code:'OV' }];
   saved.forEach(s => { if (s && s.key && s.toolId !== 'overview' && !tabs.find(t => t.key === s.key)) {
     const tool = T[s.toolId]; tabs.push({ ...s, code: tool ? tool.code : '··' }); } });
   const hashId = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
   if (hashId && T[hashId]) openTool(hashId);
-  else activate(tabs.find(t => t.key === ls.get('ke-active', '')) ? ls.get('ke-active', '') : OVERVIEW.file);
+  else activate(tabs.find(t => t.key === ls.get(KEY_ACTIVE, '')) ? ls.get(KEY_ACTIVE, '') : OVERVIEW.file);
   window.addEventListener('hashchange', () => {
     const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
     if (id && T[id]) openTool(id);

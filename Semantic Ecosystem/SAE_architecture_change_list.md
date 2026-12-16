@@ -1,8 +1,8 @@
 # SAE architecture change list
 
-Dec 12, 2026 · @jeffrey
+Dec 15, 2026 · @jeffrey
 
-Built from SAE version 2.0. The semantic architecture ecosystem (SAE) needs changes in all six architectures: the Semantic Architecture gains the meta-architecture, the other four adopt its authority map, common header, dependency edges and meta-lifecycle, and the Business Architecture joins as the sixth member in SAE 2.0, with changes each other member makes for it. Each change is tagged **Kotar** (closes a Kotar gap) or **Meta** (supports the meta-architecture).
+Built from SAE version 2.1. The semantic architecture ecosystem (SAE) needs changes in all six architectures: the Semantic Architecture gains the meta-architecture, the other four adopt its authority map, common header, dependency edges and meta-lifecycle, and the Business Architecture joins as the sixth member in SAE 2.0, with changes each other member makes for it. Each change is tagged **Kotar** (closes a Kotar gap) or **Meta** (supports the meta-architecture).
 
 ## Sequence
 
@@ -20,14 +20,16 @@ Settle ownership first, because the REG ownership table and the SSOT Catalog dis
 
 **Wave 6 issued 14 December 2026:** Business Architecture 1.1 (draft), built from the PEO Business Architecture Atlas, and SAE 2.0, which adds it as the sixth member (a major version, since a member is added). Seven of the twelve Business Architecture items are written into its document; the other five need council decisions or governed values. The new items for each other member are open and go into its next version. The deck and the SAE Dashboard are rebuilt from SAE 2.0.
 
+**Wave 7 issued 15 December 2026:** SAE 2.1 and Semantic Services Architecture 2.1. The Engineering Realization Architecture (ERA) is renamed the Semantic Services Architecture (SSA), after the semantic services it builds and runs, with no change in what it owns (E20); its folder KE Realization is now KE Semantic Services.
+
 | Order | Change | Architectures | Why at this point |
 | --- | --- | --- | --- |
 | 1 | Split policy and measure ownership: meaning in the SKL, logic in the SSOT | Semantic, Governance, Requirements | Two documents currently claim the same artifacts |
 | 2 | Add the meta-architecture section: authority map, common header, edge types, meta-checks | Semantic | Every other change points at it |
 | 3 | Add the SSOT row and a pinned SSOT snapshot to the REG | Requirements, Governance | Federates logic without copying it |
 | 4 | Adopt one meta-lifecycle and map each architecture's states onto it | All five | Makes "released" mean the same thing everywhere |
-| 5 | Treat SSOT compile targets as REG design elements and update the ERA handoff | Requirements, Governance, ERA | Gives the ERA one way in |
-| 6 | Compile SysML v2, publish to Flexo, map Kotar results | Requirements, Governance, ERA | Closes the Kotar gaps once identity and baselines are fixed |
+| 5 | Treat SSOT compile targets as REG design elements and update the SSA handoff | Requirements, Governance, SSA | Gives the SSA one way in |
+| 6 | Compile SysML v2, publish to Flexo, map Kotar results | Requirements, Governance, SSA | Closes the Kotar gaps once identity and baselines are fixed |
 | 7 | Assign people to every owner role and to impact dispositions | TOM | Needed before the change flow runs live |
 | 8 | Decide the Business Architecture's membership and instance namespace | Business, Semantic | Every business touchpoint depends on them (SAE E17, E18) |
 | 9 | Add the business realizes edges and MC-13 to MC-15 to the governance graph | Semantic, Business | Closes the thread from an objective to a running component |
@@ -45,7 +47,7 @@ The Semantic Architecture gains a new section, "Meta-model and governance graph"
 - [x] **Meta.** Publish the common artifact header as a SHACL shape: IRI, type, owning architecture, owner role, version, lifecycle state, effective dates, PROV-O provenance.
 - [x] **Meta.** Define dependency edge types with propagation rules: *breaks*, *requires review*, *informs*.
 - [x] **Meta.** Define "realizes" edges from each running component to its design element and baseline, SSOT item versions, SKL snapshot, TOM owner and build run.
-- [x] **Meta.** Define the meta-lifecycle and the state mapping for the REG, SSOT, SKL releases, TOM and ERA.
+- [x] **Meta.** Define the meta-lifecycle and the state mapping for the REG, SSOT, SKL releases, TOM and SSA.
 - [x] **Meta.** Write the meta-checks: single authority, closure to a source or root, no orphans, no reference to a retired version, complete lineage, complete realization chain.
 - [x] **Meta.** Publish the impact walk as a semantic service by extending the processing `impact-agent` from SKL changes to changes in all five architectures.
 - [x] **Meta.** Route changes to the meta-model and to the Semantic Architecture's own artifacts through Governance's approval rules.
@@ -120,7 +122,7 @@ The SSOT stays a separate store with its own owners. It adds two compile targets
 - [x] **Meta.** Resolve catalog §1a, which places measure templates in the SKL: keep the template as an SSOT Calculation item and the measure's identity as an SKL concept.
 - [x] **Meta.** Use the SSOT's five states (Draft, Candidate, Released, Deprecated, Retired) as the base of the meta-lifecycle.
 - [x] **Meta.** Extend the authority matrix (DEC-01) to approvals of impact sets, including changes to the meta-model.
-- [ ] **Meta.** Register the ERA Virtual Team's model in the AI registry, and decide whether build agents need certificates as runtime agents do (AI-01, AI-02).
+- [ ] **Meta.** Register the SSA Virtual Team's model in the AI registry, and decide whether build agents need certificates as runtime agents do (AI-01, AI-02).
 - [x] **Meta.** State in §5.3 why the REG uses GraphDB while the SSOT defaults to Postgres, so the two documents don't read as contradicting each other.
 - [ ] **Meta.** Propose a measure for the change flow, such as unpredicted effects per release, to show whether the dependency graph is complete.
 
@@ -137,7 +139,7 @@ The TOM assigns the people behind every role the other architectures name. These
 
 - [ ] **Meta.** Assign people to every owner role in the authority map: stewards, pillar owners, the RE Gateway Team, approvers, safety analysts.
 - [x] **Meta.** Name an owner for the meta-model and the governance graph.
-- [x] **Meta.** Name an owner for the ERA: build runs, handoff payloads and build-agent prompts.
+- [x] **Meta.** Name an owner for the SSA: build runs, handoff payloads and build-agent prompts.
 - [x] **Meta.** Define who disposes an impact set: each impacted owner directly, or a change board, and how quickly.
 - [x] **Meta.** Align TOM roles with the Personas and Jobs access layer that the REG and the semantic services already use.
 - [x] **Meta.** Map the TOM's change cycle onto the meta-lifecycle, and apply the common header to roles and assignments.
@@ -153,13 +155,14 @@ The TOM assigns the people behind every role the other architectures name. These
 - [ ] **Meta.** Assign owners for goals, objectives, KPIs, portfolios and service lines.
 - [ ] **Meta.** Say which of the 18 operating measures are the service-level expectations for the nine service lines.
 
-## Engineering Realization Architecture (ERA)
+## Semantic Services Architecture (SSA)
 
-The Engineering Realization Architecture, formerly the Virtual Team Architecture, is the only path from released artifacts to running systems, through two lanes: semantic services and governance engineering. Its work is carried out by the Virtual Team of agents. Six changes connect it to the REG, the SSOT and the meta-architecture.
+The Semantic Services Architecture, formerly the Semantic Services Architecture (SSA) and before that the Virtual Team Architecture, is the only path from released artifacts to running systems, through two lanes: semantic services and governance engineering. Its work is carried out by the Virtual Team of agents. Six changes connect it to the REG, the SSOT and the meta-architecture.
 
 **Meta**
 
 - [x] **Meta.** Rename the specification to the Engineering Realization Architecture in its next version, keeping the Virtual Team as the name of its agent team (SAE decision E15).
+- [x] **Meta.** Rename the architecture the Semantic Services Architecture (SSA), after the semantic services it builds and runs, and its folder KE Realization to KE Semantic Services (SAE decision E20); issued as Semantic Services Architecture 2.1.
 - [x] **Meta.** Add `baseline_iri` and `design_element_iri` to the handoff payload, and start each build from a build packet at a released baseline instead of a free-text prompt.
 - [x] **Meta.** Send acceptance criteria as IRIs with an origin of BASELINE or DERIVED. The Builder may add derived tests but may not remove baseline criteria.
 - [x] **Meta.** Take the Tester's verdict from executed tests and post the results to the Trace service as `oslc_qm:TestResult`. `APPROVED` means results were posted; the REG decides acceptance.

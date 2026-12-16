@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAE Dashboard</title>
-<meta name="claude:search" content="The dashboard for the Semantic Architecture Ecosystem, a meta-architecture over six architecture documents: Business, Semantic, Requirements Engineering, Governance (SSOT), Target Operating Model and Engineering Realization. A left-hand navigator opens the ecosystem status, a page per architecture, the shared rules with clickable diagrams, versioning, the reference document library and release notes. It looks like the KE Workbench: a grouped sidebar with code chips, a tab strip and light or dark themes.">
-<script>try{var t=localStorage.getItem('sae-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta name="claude:search" content="The dashboard for the Semantic Architecture Ecosystem, a meta-architecture over six architecture documents: Business, Semantic, Requirements Engineering, Governance (SSOT), Target Operating Model and Semantic Services. A left-hand navigator opens the ecosystem status, a page per architecture, the shared rules with clickable diagrams, versioning, the reference document library and release notes. It looks like the KE Workbench: a grouped sidebar with code chips, a tab strip and light or dark themes.">
+<script>var EMBED=__EMBED__;try{var t=localStorage.getItem(EMBED?'ke-theme':'sae-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+__HEADEXTRA__
 <style>
 /* ---- KE Workbench design tokens (KE Workbench/assets/ke-theme.css) ---- */
 __KETHEME__
@@ -28,6 +29,8 @@ body{font-size:14.5px;overflow:hidden;-webkit-font-smoothing:antialiased}
 
 /* ---- KE Workbench shell ---- */
 .wb{display:grid;grid-template-columns:var(--sb-w,288px) minmax(0,1fr);height:100vh;height:100dvh}
+/* embedded in KE Governance: one view, no navigator or tab strip (the shell has its own) */
+body.embed .wb{grid-template-columns:minmax(0,1fr)}body.embed .wb-sb,body.embed .wb-top,body.embed .wb-scrim{display:none}
 .wb.collapsed{--sb-w:56px}
 .wb-sb{position:relative;background:var(--ke-surface);border-right:1px solid var(--ke-line);display:flex;flex-direction:column;min-width:0;overflow:hidden;font-size:13px;line-height:1.45}
 .wb-grip{position:absolute;top:0;right:-3px;bottom:0;width:8px;cursor:col-resize;z-index:6;touch-action:none}
@@ -309,7 +312,7 @@ var MB=D.members.map(function(m){
   return m;
 });
 function mbByKey(k){return MB.filter(function(m){return m.key===k})[0]}
-var KEYWORDS={sem:/\bSKL\b|Semantic Architecture/,req:/\bREG\b|Requirements Engineering|\bREA\b/,gov:/\bSSOT\b|Governance Architecture/,bus:/Business Architecture|\bportfolio\b|\bba:/,tom:/\bTOM\b|Operating Model/,era:/\bERA\b|Virtual Team|Engineering Realization/};
+var KEYWORDS={sem:/\bSKL\b|Semantic Architecture/,req:/\bREG\b|Requirements Engineering|\bREA\b/,gov:/\bSSOT\b|Governance Architecture/,bus:/Business Architecture|\bportfolio\b|\bba:/,tom:/\bTOM\b|Operating Model/,ssa:/\bSSA\b|\bERA\b|Virtual Team|Semantic Services Architecture|Engineering Realization/};
 function memberDetail(mb){
   var s=sub(mb.sub);
   var owners=rowStarting(tables(sub('6.1'))[0],mb.own);
@@ -334,26 +337,27 @@ function docStatus(){var r=rowStarting(tables(sec('1'))[0],'Status');return r?st
 
 /* ---------- reference links ---------- */
 var EXT='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13H3V4.5h3.5"/></svg>';
+/* Every link is relative to this page inside the repository, which is laid out like the website: it works the
+   same from the local clone (opened from disk or through serve.py) and on ke.enablingvalue.com. */
 function htmlTarget(h){return h.href}
 function htmlPagesRow(m){
   var h='<div class="hpages"><span class="k">HTML pages</span>';
   m.html.forEach(function(x){
-    h+='<a class="hbtn" href="'+htmlTarget(x)+'" target="_blank" rel="noopener" title="'+esc(x.path)+' on GitHub Pages">'+esc(x.label)+EXT+(x.wb?' <small>live data needs proxy.py</small>':'')+'</a>'});
+    h+='<a class="hbtn" href="'+htmlTarget(x)+'"'+(x.same?'':' target="_blank" rel="noopener"')+' title="'+esc(x.path)+'">'+esc(x.label)+EXT+(x.wb&&!EMBED?' <small>'+esc(x.wb)+'</small>':'')+'</a>'});
   return h+'</div>';
 }
 function refLinks(r){
-  var gh=r.href.indexOf(D.pages)===0;
-  return '<span class="acts"><a href="'+r.href+'" target="_blank" rel="noopener">'+(gh?'Open page':'Open on GitHub')+'</a></span>';
+  return '<span class="acts"><a href="'+r.href+'" target="_blank" rel="noopener">Open</a></span>';
 }
 function refsTable(list,showMember){
-  var h='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr>'+(showMember?'<th>Architecture</th>':'')+'<th>Document</th><th>Kind</th><th>GitHub</th></tr></thead><tbody>';
+  var h='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr>'+(showMember?'<th>Architecture</th>':'')+'<th>Document</th><th>Kind</th><th>File</th></tr></thead><tbody>';
   list.forEach(function(r){var m=r.m==='sae'?null:mbByKey(r.m);
     h+='<tr data-m="'+r.m+'" data-k="'+r.kind+'">'+(showMember?'<td>'+(m?memChip(m,esc(m.short)):'<span class="mem"><i style="background:var(--coral)"></i>SAE</span>')+'</td>':'')+
       '<td>'+esc(r.title)+'<div class="path">'+esc(r.path)+'</div></td><td><span class="pl '+r.kind+'">'+r.kind+'</span></td><td>'+refLinks(r)+'</td></tr>'});
   return h+'</tbody></table></div>';
 }
 function whereNote(){
-  return '<div class="banner info">Every link opens the file in the <a href="'+D.repo+'" target="_blank" rel="noopener">Knowledge-Engineering repository on GitHub</a>. HTML pages open on its published site, <a href="'+D.pages+'" target="_blank" rel="noopener">'+D.pages.replace(/^https:\/\/|\/$/g,'')+'</a>; documents open in the repository, where they can be viewed or downloaded.</div>';
+  return '<div class="banner info">Links open the files themselves, relative to this page in the Knowledge-Engineering repository: from your local copy (opened from disk, or through <b>start.command</b> for the GraphDB tools) and on the website.</div>';
 }
 
 /* ---------- pages ---------- */
@@ -362,7 +366,7 @@ var PAGES=[
  {id:'ecosystem',g:'Overview',n:'Ecosystem at a glance',c:'EC',r:pEco},
  {id:'members',g:'Overview',n:'Member architectures',c:'MA',r:pMembers}
 ];
-MB.forEach(function(m){PAGES.push({id:m.page,g:'Architectures',n:m.short==='Operating model'?'Target Operating Model':m.short==='Realization'?'Engineering Realization':m.short==='Requirements'?'Requirements Engineering':m.short==='Governance'?'Governance (Policy & SSOT)':m.short+' Architecture',c:m.code,r:function(){return pMember(m)},dot:m.col})});
+MB.forEach(function(m){PAGES.push({id:m.page,g:'Architectures',n:m.short==='Operating model'?'Target Operating Model':m.short==='Semantic Services'?'Semantic Services Architecture':m.short==='Requirements'?'Requirements Engineering':m.short==='Governance'?'Governance (Policy & SSOT)':m.short+' Architecture',c:m.code,r:function(){return pMember(m)},dot:m.col})});
 PAGES=PAGES.concat([
  {id:'authority',g:'SAE rules',n:'Authority map',c:'AU',r:pAuthority},
  {id:'header',g:'SAE rules',n:'Common header',c:'HD',r:pHeader},
@@ -473,7 +477,7 @@ function pEco(){
   b+=T(156,240,'release')+T(368,240,'release')+T(580,240,'release')+T(792,240,'assign');
   b+=N('sae',50,270,830,72,'SAE meta-architecture','authority map · header · edges · meta-lifecycle · change flow · meta-checks','coral');
   b+=E(470,342,470,398)+T(480,376,'pinned, released versions');
-  b+=N('era',260,400,420,72,'Engineering Realization (ERA)','build · test · deploy · two lanes · Virtual Team','green');
+  b+=N('ssa',260,400,420,72,'Semantic Services (SSA)','build · test · deploy · two lanes · Virtual Team','green');
   b+=N('pj',700,400,180,72,'Personas and Jobs','outside the six','gray');
   b+='<path class="edge dash" d="M260 424 H150 V344" marker-end="url(#ar)"/>'+T(205,416,'findings','middle');
   b+='<path class="edge dash" d="M260 456 H24 V52 H48" marker-end="url(#ar)"/>'+T(140,450,'SLEs, KPIs to objectives','middle');
@@ -498,7 +502,7 @@ function pMember(m){
   var adopt=rowStarting(tables(sec('13'))[0],m.ad),ad=rowDict(adopt),od=rowDict(own);
   var vers=D.versions.filter(function(v){return v.m===m.key});
   var h='<div class="eyebrow">Architecture · '+m.code+'</div><div class="mhead"><span class="bar" style="background:'+m.col+'"></span><h1 class="page" style="margin:0">'+esc(m.title||(s?s.title.replace(/^5\.\d /,''):m.name))+'</h1></div>';
-  h+=htmlPagesRow(m);
+  if(!EMBED)h+=htmlPagesRow(m);   // in KE Governance the navigator already lists these pages
   h+='<p class="lede">'+(s?paras(s).map(function(p){return p.html}).join(' '):'')+'</p>'+stamp();
   var pct=m.total?Math.round(100*m.done/m.total):0;
   h+='<div class="grid g5">'+
@@ -537,7 +541,7 @@ function pDeps(){
   b+=N('ss',630,40,250,60,'SSOT item versions','Governance','amber');
   b+=N('sk',20,260,250,60,'SKL snapshot','Semantic','blue');
   b+=N('to',630,260,250,60,'Owner role','TOM','purple');
-  b+=N('br',330,300,240,60,'Build run','ERA','green');
+  b+=N('br',330,300,240,60,'Build run','SSA','green');
   b+=N('bs',20,150,250,60,'Business service','Business','rose');
   b+=N('wp',630,150,250,60,'Work package','Business','rose');
   b+=E(330,170,270,96)+E(570,170,630,96)+E(330,200,270,270)+E(570,200,630,270)+E(450,214,450,298)+E(330,182,272,180)+E(570,182,628,180);
@@ -656,6 +660,39 @@ function pWaves(){
   return h;
 }
 
+/* ---------- embedded views (KE Governance: Semantic Governance/KE Governance/governance-*.html) ---------- */
+function changesList(m){
+  return '<ul class="cl">'+m.items.map(function(i){return '<li class="'+(i.done?'done':'')+'"><span class="bx" aria-label="'+(i.done?'Done':'Open')+'">'+(i.done?'✓':'')+'</span><span><span class="tag">'+i.tag+'</span>'+i.text+'</span></li>'}).join('')+'</ul>';
+}
+function eRefs(m){
+  var h=head(m.title||m.name,'Reference documents','The documents that define the '+esc(m.title||m.name)+': the current issues, companions and tools, and the versions they replaced.')+stamp();
+  h+=whereNote()+refsTable(D.refs.filter(function(r){return r.m===m.key}),false);
+  h+='<h2>Current versions</h2>'+versionsTable(D.versions.filter(function(v){return v.m===m.key}),false);
+  return h;
+}
+function eReleases(m){
+  var kw=KEYWORDS[m.key],vers=D.versions.filter(function(v){return v.m===m.key});
+  var h=head(m.title||m.name,'Architecture releases','Versions of its documents, the SAE update waves that touch it, and the changes the SAE requires of it.')+stamp();
+  h+='<h2>Versions</h2>'+versionsTable(vers,false);
+  var w=D.waves.filter(function(x){return kw.test(strip(x.text))});
+  if(w.length)h+='<h2>Update waves</h2><p class="note">SAE update waves that issued its documents or name it in their open work.</p><div class="panel">'+w.map(function(x){return '<div class="wave"><b>Wave '+x.n+'<small>'+esc(x.date)+'</small></b><div>'+x.text+'</div></div>'}).join('')+'</div>';
+  h+='<h2>Required changes</h2><p class="note">From the SAE architecture change list: '+m.done+' of '+m.total+' done. <a href="'+D.changes+'" target="_blank" rel="noopener">Open the change list</a></p>'+changesList(m);
+  return h;
+}
+function goEmbed(){
+  var m=mbByKey(EMBED.m),views={overview:pMember,refs:eRefs,releases:eReleases};
+  var h;try{h=views[EMBED.view](m)}catch(err){h=head('Error','This page could not be built','The master document may have changed shape: '+esc(err.message))}
+  h+='<p class="foot">Generated from '+M.title+' and the SAE architecture change list by the SAE Dashboard build. Links to other SAE pages open the <a href="'+D.dash+'" target="_blank" rel="noopener">SAE Dashboard</a>.</p>';
+  $('#main').innerHTML=h;
+  document.title=({overview:'Overview',refs:'Reference documents',releases:'Architecture releases'})[EMBED.view]+' · '+(m.title||m.name);
+  wire();
+}
+if(EMBED){
+  document.body.classList.add('embed');
+  // links to other dashboard pages (#authority, #lifecycle …) open the SAE Dashboard itself
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();window.open(D.dash+a.getAttribute('href'),'_blank','noopener')});
+}
+
 /* ---------- shell: navigator and tabs ---------- */
 var TABS_KEY='sae-tabs',tabs=['dashboard'];
 try{var st=JSON.parse(localStorage.getItem(TABS_KEY)||'null');if(Array.isArray(st))tabs=st.filter(function(id){return pageById(id)})}catch(e){}
@@ -670,7 +707,7 @@ function nav(cur){
     if(p.dot){var m=MB.filter(function(x){return x.page===p.id})[0];extra='<span class="wb-cnt" title="Required changes done">'+m.done+'/'+m.total+'</span>'+extra}
     var item='<a class="wb-item'+(p.id===cur?' on':'')+'" href="#'+p.id+'" title="'+esc(p.n)+'"'+(p.id===cur?' aria-current="page"':'')+'><span class="wb-code">'+p.c+'</span><span class="wb-nm">'+esc(p.n)+'</span>'+extra+'</a>';
     if(p.dot){var mm=MB.filter(function(x){return x.page===p.id})[0],x0=mm.html[0],t=htmlTarget(x0);
-      item='<div class="wb-row">'+item+'<a class="wb-ext" href="'+t+'" target="_blank" rel="noopener" title="Open '+esc(x0.label)+' on GitHub Pages" aria-label="Open '+esc(x0.label)+'">'+EXT+'</a></div>'}
+      item='<div class="wb-row">'+item+'<a class="wb-ext" href="'+t+'"'+(x0.same?'':' target="_blank" rel="noopener"')+' title="Open '+esc(x0.label)+'" aria-label="Open '+esc(x0.label)+'">'+EXT+'</a></div>'}
     h+=item;
   });
   $('#nav').innerHTML=h+'</div>';
@@ -689,6 +726,7 @@ $('#tabs').addEventListener('click',function(e){
 $('#tabs').addEventListener('keydown',function(e){var t=e.target.closest('[data-tab]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='#'+t.getAttribute('data-tab')}});
 function currentId(){var id=(location.hash||'#dashboard').slice(1);id=ALIAS[id]||id;return pageById(id)?id:'dashboard'}
 function go(){
+  if(EMBED){goEmbed();return}
   var id=currentId(),i=PAGES.findIndex(function(p){return p.id===id}),p=PAGES[i];
   if(tabs.indexOf(id)<0){tabs.push(id);while(tabs.length>9)tabs.splice(1,1);saveTabs()}
   var h;try{h=p.r()}catch(err){h=head('Error','This page could not be built','The master document may have changed shape: '+esc(err.message))}

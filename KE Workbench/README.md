@@ -4,17 +4,12 @@ One workbench for knowledge engineering. It brings the modeling tools, the SSOT 
 
 ## Run it
 
-**Easiest (Mac):** double-click `start-workbench.command` in Finder. It stops any older workbench server on port 3000, starts this folder's `proxy.py` and opens http://localhost:3000/. (The first time, macOS may ask you to confirm: right-click → Open.)
+The workbench runs from the repository server at the top of the Knowledge-Engineering folder, which serves the whole repository with the same layout as the website:
 
-**From a terminal:**
+- **Easiest (Mac):** double-click `start.command` in the Knowledge-Engineering folder. It stops any older server on port 3000, starts `serve.py` and opens the SAE Dashboard. The workbench is at http://localhost:3000/KE%20Workbench/.
+- **From a terminal:** `cd ~/Documents/GitHub/Knowledge-Engineering && python3 serve.py` (GraphDB on http://localhost:7200; set `GRAPHDB_URL`, `PORT` or `KE_ROOT` to change them).
 
-```bash
-cd ~/Documents/GitHub/Knowledge-Engineering/"KE Workbench"
-python3 proxy.py            # GraphDB on http://localhost:7200
-# open http://localhost:3000/
-```
-
-Always open the workbench through `http://localhost:3000/`, never by double-clicking `index.html` (a `file://` page can't reach GraphDB). `proxy.py` serves the folder it sits in and prints that folder when it starts; it tells the browser not to cache the pages, so an updated tool shows up on the next reload. If it reports that port 3000 is in use, an older proxy is still running: `lsof -ti tcp:3000 | xargs kill`. It listens on this computer only; start it with `HOST=0.0.0.0` to share it on your network. To point it at another GraphDB, set `GRAPHDB_URL=http://host:7200` and/or `PORT=3000`.
+The server forwards `/graphdb/*` to GraphDB and answers `/api/ingest/*` from `ingest/ingest_api.py`; it tells the browser not to cache pages, so an updated tool shows on the next reload. Pages that don't read GraphDB also open straight from disk and on the website. `proxy.py` and `start-workbench.command` in this folder still run the workbench on its own; they will be retired once the repository server has been checked.
 
 The Overview shows the workbench release (currently **4.9.0**); click it, or open *Reference › Release Notes*, for the change log. To record a release, add an entry at the top of `assets/ke-releases.js` and bump `version` in `assets/ke-registry.js`.
 
@@ -348,6 +343,23 @@ The architecture document is the master (Semantic Architecture v7.1, titled HSGA
 - **Semantic Architecture Walkthrough** (guided overview) and **Semantic Architecture Explorer** (engineering reference), authored in `../Semantic Architecture/` as `Semantic Architecture Walkthrough.html` and `Semantic Architecture Explorer.html`.
 
 To change any of them, change the master first, then run the scripts in `../Semantic Architecture/build/` (see its CHANGELOG-v7.1.md): `build71.py` for the master, `build_html.py` for the master page, `build_walkthrough.py` and `build_explorer.py` for the two pages. Then run `python3 ingest/hsga_sync.py`: it publishes the Walkthrough and Explorer to `tools/hsga-walkthrough.html` and `tools/hsga-explorer.html` with the workbench bridge and keeps the copy it replaces in `legacy/hsga/<name>-<date>.html`. The earlier `tools/hsga-overview.html` is hidden but kept.
+
+## KE Governance (4.19.0)
+
+The Governance Architecture (Policy & SSOT) has its own shell, `KE Governance.html`, in `../Semantic Governance/`. Every path in it is relative to the repository layout (`../KE Workbench/`). Open it through the repository server: http://localhost:3000/Semantic%20Governance/KE%20Governance.html; it shares the workbench tools, settings, theme and GraphDB connection. Opened from disk or on the website, its pages load but the GraphDB tools show GraphDB offline. Its navigator: **Overview** (the Governance page of the SAE Dashboard), **01 Policy Authoring Point**, **02 Rules, Logic & Calcs**, **03 Reference Docs** and **04 Release Notes**. Those two tool sections left the workbench navigator; the tools stay in `tools/`, with the same addresses and deep links, and links from other tools still open them as workbench tabs.
+
+`index.html` and `../Semantic Governance/KE Governance.html` are the same shell code; only the `KE_APP` block at the top differs (name, overview page, storage key, folders, and `registry`), plus the `../KE Workbench/assets/` paths in its head. If you change the shell code in one file, copy the change to the other.
+
+KE Governance's sidebar is `../Semantic Governance/KE Governance/governance-registry.js`, and its paths are relative to `KE Governance.html`. It defines the Reference Docs and Release Notes entries (the reference and release pages, and the newest `Semantic_Governance_v*.pdf` in that folder, named by `assets/ke-guide.js`) and lists the Policy Authoring Point and Rules, Logic & Calcs groups by id. Those tools are still defined here in `assets/ke-registry.js`, where they live; `shell: 'governance'` keeps them out of the workbench navigator.
+
+The Overview, Governance reference documents and Architecture releases pages (`../Semantic Governance/KE Governance/governance-overview.html`, `governance-reference.html`, `governance-releases.html`) are generated with the SAE Dashboard from the SAE document and the change list. Rebuild them with the dashboard:
+
+```bash
+cd ~/Documents/GitHub/Knowledge-Engineering/"Semantic Ecosystem"/build
+python3 build_dashboard.py ../Semantic_Architecture_Ecosystem_v2.1.md ../SAE_architecture_change_list.md "../SAE Dashboard.html" --governance "../../Semantic Governance"
+```
+
+Tool releases is `tools/release-notes.html?scope=governance`: the workbench release notes, keeping only items about the Policy Authoring Point and the Rules, Logic & Calcs tools.
 
 ## Measure taxonomy (4.18.0)
 

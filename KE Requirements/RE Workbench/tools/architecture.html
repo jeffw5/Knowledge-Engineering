@@ -103,6 +103,18 @@ select.ib{padding:0 6px;font-weight:600}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ls = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
   const lib = window.pdfjsLib;
+  // Browsers block PDF.js from reading files when a page is opened from disk; the browser's own viewer can.
+  const FROM_DISK = location.protocol === 'file:';
+  // From disk, the editions come as scripts written by build_architecture_js.py (docs/architecture-*.js): a page
+  // opened from disk may load scripts but not read files, so the PDF arrives as data and PDF.js draws it here.
+  const loaded = {};
+  function script(src){
+    if (!loaded[src]) loaded[src] = new Promise((ok, no) => {
+      const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('missing ' + src.split('/').pop()));
+      document.head.appendChild(el);
+    });
+    return loaded[src];
+  }
   if (lib) lib.GlobalWorkerOptions.workerSrc = new URL('../assets/pdfjs/pdf.worker.min.js', location.href).href;
 
   const href = f => new URL(/^\/|^[a-z]+:/i.test(f) ? f : '../' + f, location.href).href;
@@ -113,6 +125,7 @@ select.ib{padding:0 6px;font-weight:600}
   // Registry entries add status, page count and notes; an edition the registry doesn't know still shows.
   async function discover(){
     try {
+      if (FROM_DISK) throw new Error('opened from disk');   // no server: the editions come from docs/architecture-index.js
       const r = await fetch(href('/architecture/index.json'), { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json(), eds = (j.editions || []).filter(e => e.file);
@@ -127,7 +140,27 @@ select.ib{padding:0 6px;font-weight:600}
             : latest && !impl ? `Version ${e.version} is the latest edition. The workbench tools are built to ${(R.architecture||{}).version}; switch the edition to read the one they implement.` : '' };
       }).sort((a, b) => newer(a.version, b.version) ? -1 : 1);
       SOURCE = j.folder || 'KE Requirements';
-    } catch (e) { /* not served by proxy.py: use the copies listed in the registry */ }
+    } catch (e) {
+      // Opened from disk (file://): read the editions where they are kept, the KE Requirements folder above the
+      // workbench, not the docs/ copies. Otherwise (another web server): use the copies listed in the registry.
+      if (FROM_DISK) {
+        let eds = null;
+        try { await script(new URL('../docs/architecture-index.js', location.href).href); eds = window.RE_ARCH_EDITIONS; } catch (e2) {}
+        if (eds && eds.length) {
+          DOCS = eds.map((e, i) => {
+            const meta = (R.documents || []).find(d => d.version === e.version) || {};
+            return { ...meta, version: e.version, date: meta.date || e.date, status: meta.status || '', current: i === 0,
+              implemented: e.version === (R.architecture || {}).version,
+              file: '../' + encodeURIComponent(e.pdf), docx: e.docx ? '../' + encodeURIComponent(e.docx) : '', name: e.pdf, note: meta.note || '' };
+          });
+        } else {
+          DOCS = DOCS.map(d => ({ ...d,
+            file: '../Requirements Engineering Architecture v' + d.version + '.pdf',
+            docx: '../Requirements Engineering Architecture v' + d.version + '.docx' }));
+        }
+        SOURCE = 'KE Requirements';
+      }
+    }
   }
 
   // ── Which edition ────────────────────────────────────────────────
@@ -189,9 +222,25 @@ select.ib{padding:0 6px;font-weight:600}
     if (pdf) { try { pdf.destroy(); } catch(e){} pdf = null; }
     const url = href(doc.file);
     if (!lib) return fallback(url, 'The PDF renderer (assets/pdfjs) did not load.');
+    let source = { url, isEvalSupported: false };
+    if (FROM_DISK) {
+      try {
+        // the worker runs on this page (a page opened from disk can't start one), and the PDF comes from its script
+        await script(new URL('../assets/pdfjs/pdf.worker.min.js', location.href).href);
+        await script(new URL('../docs/architecture-v' + doc.version + '.js', location.href).href);
+        const b = atob((window.RE_ARCH_PDF || {})[doc.version] || ''), data = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) data[i] = b.charCodeAt(i);
+        if (!data.length) throw new Error('no data');
+        source = { data, isEvalSupported: false };
+      } catch (e) {
+        if (my !== task) return;
+        return fallback(url, 'Opened from disk: showing ' + decodeURIComponent(doc.file.split('/').pop()) + ' from the KE Requirements folder in the browser\'s own viewer (run build_architecture_js.py in the RE Workbench folder to draw it here).', true);
+      }
+      if (my !== task) return;
+    }
     host.innerHTML = '<div class="state"><div class="eyebrow">Loading</div><p style="margin:6px 0 0">Opening ' + esc(doc.name || decodeURIComponent(doc.file.split('/').pop())) + '…</p></div>';
     try {
-      const p = await lib.getDocument({ url, isEvalSupported: false }).promise;
+      const p = await lib.getDocument(source).promise;
       if (my !== task) { p.destroy(); return; }
       pdf = p;
       for (let i = 1; i <= pdf.numPages; i++) {
@@ -217,12 +266,12 @@ select.ib{padding:0 6px;font-weight:600}
   }
 
   // Native fallback: some browsers can still show it themselves.
-  function fallback(url, why){
+  function fallback(url, why, plain){
     host.innerHTML = '';
     const f = document.createElement('iframe'); f.className = 'native'; f.src = url; f.title = 'Architecture PDF';
     view.appendChild(f);
     const n = $('#note'); n.hidden = false;
-    n.innerHTML = esc(why) + ' Showing the browser\'s own viewer instead. If it stays blank, use <b>Download</b>.';
+    n.innerHTML = esc(why) + (plain ? ' If it stays blank (a browser with no PDF viewer of its own), run <b>build_architecture_js.py</b> in the RE Workbench folder (or start the repository server, which runs it) and reload.' : ' Showing the browser\'s own viewer instead. If it stays blank, use <b>Download</b>.');
   }
 
   function layout(){

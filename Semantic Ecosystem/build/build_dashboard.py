@@ -12,6 +12,7 @@ Sources: the SAE master document and the SAE architecture change list (Claude Do
 Markdown exports). The registry below (VERSIONS, REFS) records where each member's
 documents live in the repository; update it when a member issues a new version.
 """
+import os
 import json, re, sys
 from urllib.parse import quote
 from parse_sae import parse, inline, clean
@@ -62,9 +63,9 @@ MEMBERS = [
      'cl': 'Governance Architecture (SSOT)', 'own': 'Governance', 'lc': 'Governance', 'ad': 'Governance Architecture', 'slot': 3},
     {'key': 'tom', 'code': 'TM', 'name': 'Target Operating Model', 'short': 'Operating model', 'sub': '5.4',
      'cl': 'Target Operating Model', 'own': 'Operating model', 'lc': 'Operating model', 'ad': 'Target Operating Model', 'slot': 4},
-    {'key': 'era', 'code': 'ER', 'name': 'Engineering Realization Architecture (ERA)', 'short': 'Realization', 'sub': '5.5',
-     'cl': 'Engineering Realization Architecture (ERA)', 'own': 'Engineering realization', 'lc': 'Engineering realization',
-     'ad': 'Engineering Realization', 'slot': 5},
+    {'key': 'ssa', 'code': 'SS', 'name': 'Semantic Services Architecture (SSA)', 'short': 'Semantic Services', 'sub': '5.5',
+     'cl': 'Semantic Services Architecture (SSA)', 'own': 'Semantic services', 'lc': 'Semantic services',
+     'ad': 'Semantic Services', 'slot': 5},
 ]
 # document versions, newest first per member (dates from the SAE sources table and the member documents)
 VERSIONS = [
@@ -75,7 +76,7 @@ VERSIONS = [
     ('gov', 'SSOT Logic Architecture', 'v4', '12 Dec 2026', 'v3', '3 Dec 2026'),
     ('gov', 'SSOT Catalog', '1.1', '12 Dec 2026', 'first issue', '3 Dec 2026'),
     ('tom', 'TOM Architecture', '1.6 (draft)', '12 Dec 2026', '1.5 (draft)', '20 Nov 2026'),
-    ('era', 'Engineering Realization Architecture', '2.0', '12 Dec 2026', 'Virtual Engineering Team & Agentic Fabric Specification, version 1', '23 Nov 2026'),
+    ('ssa', 'Semantic Services Architecture', '2.1', '15 Dec 2026', 'Engineering Realization Architecture (ERA) 2.0', '12 Dec 2026'),
 ]
 # reference documents: (member, title, kind, repo path relative to the repository root, or None, online url or None)
 REFS = [
@@ -113,12 +114,13 @@ REFS = [
     ('tom', 'TOM Architecture 1.6 draft (Word)', 'Current', 'Semantic TOM/TOM_Architecture_v1.6_DRAFT.docx', None),
     ('tom', 'TOM working demo 1.5', 'Tool', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
     ('tom', 'TOM Architecture 1.5 draft (PDF)', 'Previous', 'Semantic TOM/TOM_Architecture_v1.5_DRAFT.pdf', None),
-    ('era', 'Engineering Realization Architecture 2.0 (PDF)', 'Current', 'KE Realization/Engineering Realization Architecture v2.0.pdf', ONLINE['era']),
-    ('era', 'Engineering Realization Architecture 2.0 (Word)', 'Current', 'KE Realization/Engineering Realization Architecture v2.0.docx', None),
-    ('era', 'Virtual Team workbench (run with proxy.py)', 'Tool', 'KE Realization/index.html', None),
-    ('era', 'Workbench release notes', 'Tool', 'KE Realization/RELEASE_NOTES.md', None),
-    ('era', 'Virtual Engineering Team & Agentic Fabric Specification (version 1)', 'Previous',
-     'KE Realization/Virtual Engineering Team & Agentic Fabric Specification.pdf', None),
+    ('ssa', 'Semantic Services Architecture 2.1 (PDF)', 'Current', 'KE Semantic Services/Semantic Services Architecture v2.1.pdf', None),
+    ('ssa', 'Semantic Services Architecture 2.1 (Word)', 'Current', 'KE Semantic Services/Semantic Services Architecture v2.1.docx', None),
+    ('ssa', 'Semantic Services workbench (Virtual Team; run with proxy.py)', 'Tool', 'KE Semantic Services/index.html', None),
+    ('ssa', 'Workbench release notes', 'Tool', 'KE Semantic Services/RELEASE_NOTES.md', None),
+    ('ssa', 'Engineering Realization Architecture 2.0 (PDF)', 'Previous', 'KE Semantic Services/Engineering Realization Architecture v2.0.pdf', ONLINE['era']),
+    ('ssa', 'Virtual Engineering Team & Agentic Fabric Specification (version 1)', 'Previous',
+     'KE Semantic Services/Virtual Engineering Team & Agentic Fabric Specification.pdf', None),
 ]
 
 
@@ -126,45 +128,51 @@ REFS = [
 HTML_PAGES = {
     'bus': [('Business Architecture page', 'Business Architecture/Business Architecture.html', ONLINE['ba_page']),
             ('PEO Business Architecture Atlas', 'Business Architecture/PEO Business Architecture Atlas.html', ONLINE['atlas'])],
-    'sem': [('Semantic Architecture Explorer', 'Semantic Architecture/Semantic Architecture Explorer.html', ONLINE['sa_explorer']),
-            ('Semantic Architecture Walkthrough', 'Semantic Architecture/Semantic Architecture Walkthrough.html', ONLINE['sa_walk'])],
-    'req': [('RE Workbench', 'KE Requirements/RE Workbench/index.html', None),
-            ('REG explorer', 'KE Requirements/RE Workbench/tools/reg-explorer.html', None),
-            ('Traceability', 'KE Requirements/RE Workbench/tools/trace.html', None)],
-    'gov': [('Policy Authoring Point (PAP)', 'KE Workbench/tools/policy-authoring.html', None),
-            ('SSOT (Rules, Logic, & Calcs)', 'KE Workbench/tools/ssot-rules-map.html', None)],
+    'sem': [('KE Workbench', 'KE Workbench/index.html', None)],
+    'req': [('RE Workbench', 'KE Requirements/RE Workbench/index.html', None)],
+    'gov': [('KE Governance', 'Semantic Governance/KE Governance.html', None)],
     'tom': [('TOM working demo 1.5', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
             ('TOM Part 3 working demo 1.5', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html', None)],
-    'era': [('Virtual Team workbench', 'KE Realization/index.html', None),
-            ('Agent registry', 'KE Realization/tools/agent-registry.html', None),
-            ('Run console', 'KE Realization/tools/run-console.html', None)],
+    'ssa': [('Semantic Services Architecture', 'KE Semantic Services/index.html', None)],
 }
-WORKBENCH = {'KE Requirements/RE Workbench/index.html', 'KE Realization/index.html',
-             'KE Workbench/tools/policy-authoring.html', 'KE Workbench/tools/ssot-rules-map.html'}
+# HTML pages that need a server for their live data, with the note shown on their button
+WORKBENCH = {'KE Requirements/RE Workbench/index.html': 'live data: start.command',
+             'KE Workbench/index.html': 'live data: start.command',
+             'Semantic Governance/KE Governance.html': 'live data: start.command',
+             'KE Semantic Services/index.html': 'live data: start.command'}
 
 
-# GitHub: the repository, and the GitHub Pages site the repository publishes (.github/workflows/pages.yml, CNAME)
-GH_REPO = 'https://github.com/jeffw5/Knowledge-Engineering/blob/main/'
-GH_PAGES = 'https://ke.enablingvalue.com/'
+# HTML pages that open in the dashboard's own tab instead of a new one
+SAME_TAB = {'KE Requirements/RE Workbench/index.html', 'Semantic Governance/KE Governance.html',
+            'Semantic TOM/TOM_Working_Demo_v1.5.html', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html',
+            'KE Semantic Services/index.html',
+            'Business Architecture/Business Architecture.html', 'Business Architecture/PEO Business Architecture Atlas.html',
+            'KE Workbench/index.html'}
+
+
+# Links are relative to the page, inside the repository; the repository is laid out like the website
+# (ke.enablingvalue.com), so the same links work locally and online. ROOT stands for the way up to the
+# repository root from each generated page: ../ from the SAE Dashboard, ../../ from KE Governance's pages.
+ROOT = '@@ROOT@@'
+GH_REPO = 'https://github.com/jeffw5/Knowledge-Engineering'
 
 
 def href(path):
-    """GitHub address of a repository file: HTML pages open on the published site, other files in the repository."""
-    enc = '/'.join(quote(p) for p in path.split('/'))
-    return (GH_PAGES if path.lower().endswith('.html') else GH_REPO) + enc
+    """Relative address of a repository file, from the generated page."""
+    return ROOT + '/'.join(quote(p) for p in path.split('/'))
 
 
 refs = [{'m': m, 'title': t, 'kind': k, 'path': p, 'href': href(p)} for m, t, k, p, u in REFS if p]
 versions = [{'m': m, 'doc': d, 'cur': c, 'date': dt, 'prev': p, 'pdate': pd} for m, d, c, dt, p, pd in VERSIONS]
 for mb in MEMBERS:
-    mb['html'] = [{'label': l, 'path': p, 'href': href(p), 'wb': p in WORKBENCH} for l, p, u in HTML_PAGES[mb['key']]]
+    mb['html'] = [{'label': l, 'path': p, 'href': href(p), 'wb': WORKBENCH.get(p, ''), 'same': p in SAME_TAB} for l, p, u in HTML_PAGES[mb['key']]]
     cl = next((c for c in members_cl if c['name'] == mb['cl']), {'items': []})
     mb['items'] = cl['items']
 
 data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions,
-        'changes': href('Semantic Ecosystem/SAE_architecture_change_list.md'), 'repo': GH_REPO.replace('/blob/main/', ''), 'pages': GH_PAGES,
+        'changes': href('Semantic Ecosystem/SAE_architecture_change_list.md'), 'repo': GH_REPO, 'dash': href('Semantic Ecosystem/SAE Dashboard.html'),
         'repo_paths': sorted({r['path'] for r in refs if r['path']} | {p for v in HTML_PAGES.values() for _, p, _ in v})}
-# links in the SAE text point at claude.ai copies; point them at the same documents on GitHub
+# links in the SAE text point at claude.ai copies; point them at the same documents in the repository
 TO_GITHUB = {
     ONLINE['sae']: 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.pdf',
     ONLINE['sae12']: 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf',
@@ -174,7 +182,7 @@ TO_GITHUB = {
     ONLINE['changes']: 'Semantic Ecosystem/SAE_architecture_change_list.md',
     ONLINE['deck']: 'Semantic Ecosystem/Semantic architecture ecosystem.pptx',
     ONLINE['rea']: 'KE Requirements/Requirements Engineering Architecture v1.1.pdf',
-    ONLINE['era']: 'KE Realization/Engineering Realization Architecture v2.0.pdf',
+    ONLINE['era']: 'KE Semantic Services/Engineering Realization Architecture v2.0.pdf',
     ONLINE['catalog']: 'Semantic Architecture/Governance SSOT/SSOT_Catalog_v1.1.pdf',
     ONLINE['sa_explorer']: 'Semantic Architecture/Semantic Architecture Explorer.html',
     ONLINE['sa_walk']: 'Semantic Architecture/Semantic Architecture Walkthrough.html',
@@ -185,7 +193,7 @@ for url, path in TO_GITHUB.items():
     model = model.replace(url, href(path))
 left = re.findall(r'https://claude\.ai/artifact/\w+', model)
 if left:
-    print('warning: claude.ai links with no GitHub file:', sorted(set(left)))
+    print('warning: claude.ai links with no repository file:', sorted(set(left)))
 model = model.replace('</', '<\\/')
 m = re.search(r'Version (\d+\.\d+)', sae['title'])
 version = m.group(1) if m else '?'
@@ -193,8 +201,22 @@ version = m.group(1) if m else '?'
 HTML = open('dashboard_template.html', encoding='utf-8').read()
 css = open('sa_style.css', encoding='utf-8').read()
 ke = open('ke-theme.css', encoding='utf-8').read()  # copy of KE Workbench/assets/ke-theme.css
-html = HTML.replace('__KETHEME__', ke).replace('__CSS__', css).replace('__MODEL__', model).replace('__VERSION__', version)
+base = HTML.replace('__KETHEME__', ke).replace('__CSS__', css).replace('__MODEL__', model).replace('__VERSION__', version)
+html = base.replace('__EMBED__', 'null').replace('__HEADEXTRA__', '').replace(ROOT, '../')
 open(out, 'w', encoding='utf-8').write(html)
 print('wrote', out, len(html), 'bytes; SAE', version, '; refs', len(refs))
+
+# --governance <Semantic Governance folder>: the Overview, Reference Docs and Release Notes pages of KE Governance
+# (Semantic Governance/KE Governance.html), one view each of the Governance member, in the workbench look.
+# They go in its KE Governance/ subfolder and reach the workbench as ../../KE Workbench/ (relative to the repository).
+if '--governance' in sys.argv:
+    sg = sys.argv[sys.argv.index('--governance') + 1]
+    os.makedirs(os.path.join(sg, 'KE Governance'), exist_ok=True)
+    for view, name in (('overview', 'governance-overview'), ('refs', 'governance-reference'), ('releases', 'governance-releases')):
+        page = base.replace('__EMBED__', json.dumps({'m': 'gov', 'view': view})).replace(
+            '__HEADEXTRA__', '<script src="../../KE Workbench/assets/ke-bridge.js"></script>').replace(ROOT, '../../')
+        path = os.path.join(sg, 'KE Governance', name + '.html')
+        open(path, 'w', encoding='utf-8').write(page)
+        print('wrote', path, len(page), 'bytes')
 if len(sys.argv) > 4 and sys.argv[4] == '--paths':
     print('\n'.join(data['repo_paths']))

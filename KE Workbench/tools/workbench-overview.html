@@ -312,7 +312,8 @@ footer{margin-top:56px;padding-top:14px;border-top:1px solid var(--ke-line);font
 
   function open(id){
     const t = T[id];
-    if (t && t.external && t.url) { window.open(t.url, '_blank', 'noopener'); return; }
+    // registry urls are relative to the shell (index.html), one folder up from this page
+    if (t && t.external && t.url) { window.open(new URL(t.url, new URL('../', location.href)).href, '_blank', 'noopener'); return; }
     if (inShell) { window.top.postMessage({ type:'ke-open', tool:id }, '*'); return; }
     if (t) location.href = '../' + t.file;
   }
@@ -322,7 +323,8 @@ footer{margin-top:56px;padding-top:14px;border-top:1px solid var(--ke-line);font
   });
 
   // Tool groups
-  $('#groups').innerHTML = R.groups.map((g, i) => `
+  // groups that belong to another shell (KE Governance) are listed there, not here
+  $('#groups').innerHTML = R.groups.filter(g => (g.shell || 'workbench') === 'workbench').map((g, i) => `
     <div class="group">
       <div class="group-h"><div><div class="eyebrow" style="margin-bottom:4px">${String(i+1).padStart(2,'0')} <span class="sep">•</span> ${esc(g.eyebrow)}</div><div class="t">${esc(g.label)}</div></div><div class="b">${esc(g.blurb)}</div></div>
       <div class="tools">${g.tools.filter(t => !t.hidden || t.id === 'model-visualize').map(t => `
@@ -392,7 +394,7 @@ footer{margin-top:56px;padding-top:14px;border-top:1px solid var(--ke-line);font
     } catch(e) {
       ['#nVoc','#nTax','#nOnt','#nOth'].forEach(s => $(s).textContent = '—');
       $('#conn').classList.remove('ok'); $('#connT').textContent = 'GraphDB not connected';
-      $('#connS').innerHTML = 'Run <code>python3 proxy.py</code> with GraphDB on :7200, then open <code>localhost:3000</code>';
+      $('#connS').innerHTML = 'Start the repository server (<code>start.command</code> in the Knowledge-Engineering folder) with GraphDB on :7200';
     }
   }
   counts();

@@ -1,0 +1,107 @@
+#!/bin/bash
+# Double-click in Finder to (re)start everything for the Knowledge-Engineering repository, in the background.
+#
+#   1. Stops anything still listening on the servers' ports (3000, 3001 and the old RE Workbench port 8765),
+#      so no old instance keeps running or overlaps.
+#   2. Checks GraphDB on :7200 and, if it is down, starts GraphDB Desktop (or `graphdb -d` if that is installed).
+#      GraphDB itself is never stopped.
+#   3. Starts, in the background with logs instead of terminal windows:
+#        serve.py                          the repository at http://localhost:3000/ (KE Workbench, KE Governance,
+#                                          RE Workbench, SAE Dashboard; /graphdb, /api/ingest, /architecture)
+#        KE Semantic Services/proxy.py     the Virtual Team workbench at http://localhost:3001/
+#   4. Waits until both answer, then opens the SAE Dashboard.
+#
+# Logs: ~/Library/Logs/Knowledge-Engineering/   Stop everything: stop.command in this folder.
+# Settings: KE_ROOT, GRAPHDB_URL and PORT are passed to serve.py as usual.
+
+cd "$(dirname "$0")"
+ROOT="$(pwd)"
+LOGS="$HOME/Library/Logs/Knowledge-Engineering"
+mkdir -p "$LOGS"
+PORT="${PORT:-3000}"
+SSA_PORT=3001
+GRAPHDB="${GRAPHDB_URL:-http://127.0.0.1:7200}"
+
+say() { printf '%s\n' "$*"; }
+listening() { lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null; }
+answers() { curl -s -o /dev/null --max-time 2 "$1"; }
+
+say "Knowledge-Engineering: clean restart"
+say ""
+
+# 1. stop old instances
+for p in "$PORT" "$SSA_PORT" 8765; do
+  pids=$(listening "$p")
+  if [ -n "$pids" ]; then
+    say "  stopping the old server on port $p ($pids)"
+    kill $pids 2>/dev/null
+  fi
+done
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  [ -z "$(listening "$PORT")$(listening "$SSA_PORT")$(listening 8765)" ] && break
+  sleep 0.5
+done
+for p in "$PORT" "$SSA_PORT" 8765; do
+  pids=$(listening "$p"); [ -n "$pids" ] && { say "  port $p still busy, forcing it ($pids)"; kill -9 $pids 2>/dev/null; }
+done
+
+# 2. GraphDB
+if answers "$GRAPHDB/rest/repositories"; then
+  say "✓ GraphDB is running ($GRAPHDB)"
+else
+  say "  GraphDB is not answering at $GRAPHDB; starting it"
+  if open -a "GraphDB Desktop" 2>/dev/null || open -a "GraphDB" 2>/dev/null; then
+    :
+  elif command -v graphdb >/dev/null 2>&1; then
+    graphdb -d >"$LOGS/graphdb.log" 2>&1
+  else
+    say "  ✗ couldn't find GraphDB Desktop or the graphdb command; start GraphDB yourself"
+  fi
+  for i in $(seq 1 60); do answers "$GRAPHDB/rest/repositories" && break; sleep 1; done
+  answers "$GRAPHDB/rest/repositories" && say "✓ GraphDB is running" || say "  ✗ GraphDB is still not answering; the pages work, the GraphDB tools show offline"
+fi
+
+# 3. start the servers in the background
+# A double-clicked .command does not read your shell profile, so pick up the Anthropic API key (needed by the
+# Semantic Services Workbench's agents and the KE Workbench's "Write with Claude") from ~/.ke-workbench.env, or
+# else from your login shell's environment. The key is never printed.
+if [ -z "$ANTHROPIC_API_KEY" ] && [ -f "$HOME/.ke-workbench.env" ]; then
+  k=$(grep -E '^(export )?ANTHROPIC_API_KEY=' "$HOME/.ke-workbench.env" | tail -1 | sed -E 's/^(export )?ANTHROPIC_API_KEY=//; s/^["'"'"']//; s/["'"'"']$//')
+  [ -n "$k" ] && export ANTHROPIC_API_KEY="$k"
+fi
+if [ -z "$ANTHROPIC_API_KEY" ] && command -v zsh >/dev/null 2>&1; then
+  k=$(zsh -lic 'printf %s "$ANTHROPIC_API_KEY"' 2>/dev/null </dev/null)
+  [ -n "$k" ] && export ANTHROPIC_API_KEY="$k"
+fi
+[ -n "$ANTHROPIC_API_KEY" ] && say "✓ Anthropic API key found" || say "  no ANTHROPIC_API_KEY found (in ~/.ke-workbench.env or your shell profile): the agents can't run until it is set"
+
+nohup python3 serve.py >"$LOGS/serve.log" 2>&1 &
+echo $! >"$LOGS/serve.pid"
+
+SSA="$ROOT/KE Semantic Services"
+if [ -f "$SSA/proxy.py" ]; then
+  (
+    cd "$SSA"
+    [ -f .venv/bin/activate ] && source .venv/bin/activate
+    nohup python3 proxy.py --no-open >"$LOGS/semantic-services.log" 2>&1 &
+    echo $! >"$LOGS/semantic-services.pid"
+  )
+fi
+
+# 4. wait for them, then open the dashboard
+ok_serve=no; ok_ssa=no
+for i in $(seq 1 30); do
+  answers "http://localhost:$PORT/" && ok_serve=yes
+  answers "http://localhost:$SSA_PORT/" && ok_ssa=yes
+  [ "$ok_serve" = yes ] && [ "$ok_ssa" = yes ] && break
+  sleep 0.5
+done
+say ""
+[ "$ok_serve" = yes ] && say "✓ Repository        http://localhost:$PORT/   (SAE Dashboard, KE Workbench, KE Governance, RE Workbench)" \
+                      || say "✗ Repository server did not start: see $LOGS/serve.log"
+[ "$ok_ssa" = yes ]   && say "✓ Semantic Services http://localhost:$SSA_PORT/   (Virtual Team workbench)" \
+                      || say "✗ Semantic Services did not start: see $LOGS/semantic-services.log"
+[ "$ok_serve" = yes ] && open "http://localhost:$PORT/Semantic%20Ecosystem/SAE%20Dashboard.html"
+say ""
+say "Everything runs in the background. You can close this window."
+say "Logs: $LOGS    Stop everything: stop.command"

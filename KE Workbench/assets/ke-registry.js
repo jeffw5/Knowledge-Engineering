@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.18.0',
+  version: '4.20.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -51,7 +51,9 @@ window.KE_REGISTRY = {
       ]
     },
     {
-      id: 'pap', label: 'Policy Authoring Point', eyebrow: 'Policies, authorities and their mapping · §3.5',
+      // shell: 'governance' = not in the workbench navigator; KE Governance lists these tools in its own sidebar
+      // (../Semantic Governance/KE Governance/governance-registry.js). The tools live here, in tools/.
+      id: 'pap', shell: 'governance', label: 'Policy Authoring Point', eyebrow: 'Policies, authorities and their mapping · §3.5',
       blurb: 'The authority layer: every policy (laws, regulations, standards, organizational policies, contracts), who issued, enforces and owns it, its lifecycle and effective dates, and how policies map to each other. Ingestion from external and internal authorities lands here as candidate changes.',
       tools: [
         { id: 'policy-authoring', code: 'PA', file: 'tools/policy-authoring.html', title: 'Policy Authoring Point', live: true, isNew: true,
@@ -66,7 +68,7 @@ window.KE_REGISTRY = {
       ]
     },
     {
-      id: 'rules', label: 'Rules, Logic & Calcs', eyebrow: 'Single source of truth in GraphDB · §3.5',
+      id: 'rules', shell: 'governance', label: 'Rules, Logic & Calcs', eyebrow: 'Single source of truth in GraphDB · §3.5',
       blurb: 'The governed rules, constraints, logic, calculations and decision questions that implement policies, each mapped to the policies it derives from. Every tool here reads and stores its data only in GraphDB.',
       tools: [
         { id: 'ssot-rules-map', code: 'RS', file: 'tools/ssot-rules-map.html', title: 'SSOT Rules, Logic & Calcs Registry', live: true,

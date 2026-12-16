@@ -69,7 +69,7 @@ a{color:var(--ke-accent)}
   }
   async function render() {
     let els;
-    try { els = await load(st.c); } catch (e) { document.getElementById('out').innerHTML = '<div class="hint">Could not read the category file. Open this page through the workbench (http://localhost:3000/).</div>'; return; }
+    try { els = await load(st.c); } catch (e) { document.getElementById('out').innerHTML = '<div class="hint">Could not read the category file. Open this page through the repository server (start.command in the Knowledge-Engineering folder, or python3 serve.py).</div>'; return; }
     const q = st.q.toLowerCase();
     const rows = els.filter((e) => e.lv <= st.l && (!q || e.name.toLowerCase().includes(q) || e.n.startsWith(q) || e.id === q));
     document.getElementById('out').innerHTML = rows.length ? rows.map((e) => `<div class="el l${e.lv}" style="padding-left:${8 + (e.lv - 1) * 18}px"><span class="n">${esc(e.n)}</span><span class="t">${esc(e.name)}</span><span class="id">${esc(e.id)}</span></div>`).join('') : '<div class="hint">No element matches.</div>';

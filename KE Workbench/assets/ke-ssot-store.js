@@ -203,7 +203,7 @@
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var deferred = [].slice.call(document.querySelectorAll('script[data-ke-deferred]'));
     function fail(msg) {
-      banner('<b>Can’t load from GraphDB.</b> ' + msg + '<br>This tool reads and stores its data only in GraphDB (repository <code>' + repo() + '</code>). Open it through the workbench at <code>http://localhost:3000</code> with GraphDB running, and load the data with <code>python3 ingest/ssot_tools_load.py</code>.', 'err');
+      banner('<b>Can’t load from GraphDB.</b> ' + msg + '<br>This tool reads and stores its data only in GraphDB (repository <code>' + repo() + '</code>). Open it through the repository server (<code>start.command</code> in the Knowledge-Engineering folder) with GraphDB running, and load the data with <code>python3 ingest/ssot_tools_load.py</code>.', 'err');
     }
     if (!/^https?:$/.test(location.protocol)) return fail('The page was opened as a file, so it can’t reach the workbench proxy.');
     banner('Loading ' + (opt.title || 'data') + ' from GraphDB repository <code>' + repo() + '</code>…');

@@ -184,7 +184,7 @@ body.resizing .stage iframe{pointer-events:none}
 <div class="scrim" id="popScrim"></div>
 <div class="pop" id="pop" role="dialog" aria-label="Workbench settings">
   <h3>Graph store &amp; standards</h3>
-  <div class="sub" id="popSub">Tools reach GraphDB through proxy.py at <code>/graphdb/</code>.</div>
+  <div class="sub" id="popSub">Tools reach GraphDB through the repository server (serve.py) at <code>/graphdb/</code>.</div>
   <div class="body">
     <div class="fld">
       <label for="repoIn">Repository</label>
@@ -474,7 +474,7 @@ body.resizing .stage iframe{pointer-events:none}
     const pill = $('#gdbPill');
     pill.classList.toggle('ok', gdb.ok); pill.classList.toggle('off', !gdb.ok);
     $('#gdbLbl').textContent = gdb.ok ? 'GraphDB · ' + repo() : 'GraphDB offline';
-    pill.title = gdb.ok ? 'Connected through proxy.py — click for settings' : 'GraphDB not reachable. Run proxy.py (python3 proxy.py) with GraphDB on :7200, then open http://localhost:3000/';
+    pill.title = gdb.ok ? 'Connected through serve.py — click for settings' : 'GraphDB not reachable. Start the repository server (start.command in the Knowledge-Engineering folder, or python3 serve.py) with GraphDB on :7200.';
     $('#repoList').innerHTML = gdb.repos.map(r => `<option value="${esc(r)}">`).join('');
     document.querySelectorAll('.nav .live').forEach(d => { d.classList.toggle('ok', gdb.ok); d.classList.toggle('off', !gdb.ok); });
     broadcast({ type:'ke-graphdb', ok:gdb.ok, repos:gdb.repos, repo:repo() });
@@ -488,7 +488,7 @@ body.resizing .stage iframe{pointer-events:none}
   $('#testBtn').addEventListener('click', async () => {
     $('#popMsg').textContent = 'Checking…'; $('#popMsg').className = 'msg';
     const ok = await ping();
-    $('#popMsg').textContent = ok ? `Connected · ${gdb.repos.length} repositories` : 'Not reachable — is proxy.py running?';
+    $('#popMsg').textContent = ok ? `Connected · ${gdb.repos.length} repositories` : 'Not reachable — is serve.py running?';
     $('#popMsg').className = 'msg ' + (ok ? 'ok' : 'bad');
   });
   $('#saveBtn').addEventListener('click', () => {

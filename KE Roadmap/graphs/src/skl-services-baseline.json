@@ -1,0 +1,1941 @@
+{
+ "start": "2026-11-09",
+ "pause": {
+  "s": 6,
+  "e": 8
+ },
+ "phases": [
+  {
+   "id": "P0",
+   "name": "Decide & contract",
+   "goal": "Make the alternate-label decision on benchmark evidence, seat the council, agree naming and ID rules, and publish the inbound, processing and outbound contracts so the three service families can be built in parallel."
+  },
+  {
+   "id": "P1",
+   "name": "Inbound & processing pilot",
+   "goal": "Ingest the pilot customer’s four source types, extract and match terms, triage them into scoped lexicons and hold the core at zero customer-driven triples."
+  },
+  {
+   "id": "P2",
+   "name": "Review, release & outbound",
+   "goal": "Give operations teams the review screens, then publish the pilot vocabularies and the approved customer lexicon into Visier through the contract, with parity and reconcile checks and a rehearsed rollback."
+  },
+  {
+   "id": "P3",
+   "name": "Operate & scale",
+   "goal": "Prove scale, write the playbook and runbooks, onboard a second customer and a second target, and hand the baseline over for all future projects."
+  }
+ ],
+ "workstreams": [
+  {
+   "id": "W1",
+   "name": "Governance, design decisions & core content",
+   "short": "Governance",
+   "what": "Council and change lifecycle, naming and ID conventions, the alternate-label architecture decision, pilot scope, and the pilot vocabularies authored in the SKL."
+  },
+  {
+   "id": "W2",
+   "name": "Platform, environments & security",
+   "short": "Platform",
+   "what": "Sandbox, benchmark spike, dev/test/stage/prod release pipeline with change records as triples, tenant model and isolation, privacy review."
+  },
+  {
+   "id": "W3",
+   "name": "Inbound services",
+   "short": "Inbound",
+   "what": "Ingestion of customer documentation, the content management system, customer data feeds and employee handbooks, with provenance, change capture, OCR and PII screening."
+  },
+  {
+   "id": "W4",
+   "name": "Processing services",
+   "short": "Processing",
+   "what": "Term and definition extraction, matching to core and domain vocabularies, triage, the scoped lexicon builder, conflict detection and the Label Resolution Service."
+  },
+  {
+   "id": "W5",
+   "name": "Review & stewardship screens",
+   "short": "Review",
+   "what": "Data-entry and review screens for operations teams: candidate queue, evidence, concept picker, alternate-label editor, local concepts, lexicon maintenance, promotion and escalation."
+  },
+  {
+   "id": "W6",
+   "name": "Outbound publishing services",
+   "short": "Outbound",
+   "what": "One publishing contract (publish, validate, reconcile, status and rollback) with an adapter per execution point. Visier first, a second target to prove the contract."
+  },
+  {
+   "id": "W7",
+   "name": "Operations, measurement & scale",
+   "short": "Operations",
+   "what": "Measures and telemetry, scale test, onboarding playbook, runbooks and training, onboarding of a second customer, pilot review and handover."
+  },
+  {
+   "id": "W8",
+   "name": "Provisioning, personas & access",
+   "short": "Access",
+   "what": "Operational personas, jobs and job steps from Personas & Jobs; access decided per job step beyond ACLs; policy decision and enforcement in the services; tenant and person provisioning; persona-scoped screens; audit and recertification."
+  }
+ ],
+ "outcomes": [
+  {
+   "id": "O1",
+   "name": "Customer terminology is onboarded quickly",
+   "drv": "spd",
+   "stake": 2,
+   "measure": "Lead time from first source received to approved customer lexicon",
+   "target": "Set from the pilot; reduce on customer 2"
+  },
+  {
+   "id": "O2",
+   "name": "Core vocabularies stay lean and stable",
+   "drv": "scl",
+   "stake": 3,
+   "measure": "Customer-driven triples added to core per onboarding",
+   "target": "0"
+  },
+  {
+   "id": "O3",
+   "name": "Labels resolve fast and only within the right scope",
+   "drv": "cnf",
+   "stake": 3,
+   "measure": "P95 label lookup time; cross-tenant results",
+   "target": "Threshold from the spike; 0 cross-tenant"
+  },
+  {
+   "id": "O4",
+   "name": "Reviewers clear the queue efficiently",
+   "drv": "scl",
+   "stake": 2,
+   "measure": "Candidates decided per reviewer-hour; age of oldest item",
+   "target": "Set from usability test"
+  },
+  {
+   "id": "O5",
+   "name": "One definition, published many times",
+   "drv": "trs",
+   "stake": 3,
+   "measure": "Share of Visier semantic objects sourced from the SKL; drift incidents per release",
+   "target": "Rising share; drift is a defect"
+  },
+  {
+   "id": "O6",
+   "name": "Changes ship safely",
+   "drv": "trs",
+   "stake": 2,
+   "measure": "Parity-test failures caught before publish; time to roll back",
+   "target": "All caught before publish"
+  },
+  {
+   "id": "O7",
+   "name": "Every term, label and mapping is traceable",
+   "drv": "trs",
+   "stake": 2,
+   "measure": "Share of records with source, reviewer, version and publish record",
+   "target": "100%"
+  },
+  {
+   "id": "O8",
+   "name": "The baseline is reusable by the next project",
+   "drv": "spd",
+   "stake": 2,
+   "measure": "Time to add a source type or a target adapter",
+   "target": "Shorter on each reuse"
+  },
+  {
+   "id": "O9",
+   "name": "Tenants and people are provisioned and insulated at scale",
+   "drv": "cnf",
+   "stake": 3,
+   "measure": "Time to provision a tenant or a person; unauthorized requests denied in tests; share of access decisions logged",
+   "target": "Set from the pilot; 0 cross-tenant; 100% logged"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "W1-01",
+   "ph": "P0",
+   "ws": "W1",
+   "life": "Discover",
+   "name": "Mobilize: charter, sponsor, success measures and cost-to-serve baseline",
+   "dur": 1,
+   "deps": [],
+   "deliv": "Charter; definitions of the five proposal measures (share of Visier objects sourced from the SKL, drift incidents and time to resolve, parity failures caught before publish, lead time from approved change to live, cost to serve); baseline cost to serve for the downturn advisory pilot.",
+   "owner": "Program manager · Semantic architect",
+   "accept": "Sponsor signs the charter; baseline recorded before any build starts.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 0,
+    "e": 1,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "W2-01",
+   "ph": "P0",
+   "ws": "W2",
+   "life": "Develop",
+   "name": "Sandbox: graph store, landing zone and CI skeleton",
+   "dur": 1,
+   "deps": [],
+   "deliv": "Stack-independent sandbox with a graph store, object-storage landing zone, repository and CI skeleton. No production data.",
+   "owner": "Platform/DevOps · Semantic engineer",
+   "accept": "A sample vocabulary loads, queries and validates end to end.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 0,
+    "e": 1,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "W1-02",
+   "ph": "P0",
+   "ws": "W1",
+   "life": "Define",
+   "name": "Governance council, RACI and the change lifecycle",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Council charter and decision rights; RACI for domain stewards, semantic architect, semantic engineers, Visier model developer and ops reviewers; the eight-step change lifecycle (propose, author, review, validate, approve and release, publish, reconcile, learn).",
+   "owner": "Governance council · Semantic architect",
+   "accept": "Council seated and first meeting held; lifecycle approved.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W1-03",
+   "ph": "P0",
+   "ws": "W1",
+   "life": "Define",
+   "name": "Naming, URI and ID conventions, including the multi-parent rule",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Names for vocabulary-core, taxonomy-core, ontology-core, vocabulary-domain, taxonomy-domain and ontology-domain assets (vocabularies, taxonomies and ontologies only, no modules); URI and ID scheme for concepts, labels, lexicons and extension vocabularies; the fully qualified term rule for concepts with several parents.",
+   "owner": "Semantic architect",
+   "accept": "Council approves; rule tested on five sample concepts, one of them with two parents.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W1-04",
+   "ph": "P0",
+   "ws": "W1",
+   "life": "Design",
+   "name": "Alternate-label options analysis and benchmark specification",
+   "dur": 1,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Four options scored against agreed criteria (labels on core concepts, scoped lexicons, customer extension vocabularies, per-customer copies); the spike specification with pass thresholds.",
+   "owner": "Semantic architect",
+   "accept": "Criteria and thresholds agreed before the spike runs.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 1,
+    "e": 2,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "W1-06",
+   "ph": "P0",
+   "ws": "W1",
+   "life": "Define",
+   "name": "Pilot scope: customer, vocabularies and stewards",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Pilot customer chosen; downturn workforce advisory vocabularies named (employment actions such as furlough, reduced hours and reduction in force, with their reasons and benefit classes); stewards named; written permission to use the customer’s documents and feeds.",
+   "owner": "Program manager · Domain stewards",
+   "accept": "Customer, stewards and permission confirmed in writing.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W2-03",
+   "ph": "P0",
+   "ws": "W2",
+   "life": "Design",
+   "name": "Tenant model and isolation design",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Tenant IDs; one named graph per tenant lexicon; the rule that no repository is exposed to people, other systems or third parties and graphs are reached only through the semantic services; retention and residency; the rule that tenant labels never appear in core or in another tenant’s results.",
+   "owner": "Security & privacy · Semantic architect",
+   "accept": "Security review passed.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W2-04",
+   "ph": "P0",
+   "ws": "W2",
+   "life": "Define",
+   "name": "Security and privacy review for documents, handbooks and feeds",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Data classes; PII handling and redaction rules; data-use terms; retention; who may see raw content.",
+   "owner": "Security & privacy",
+   "accept": "Approved by security and legal.",
+   "slack": 9,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W3-01",
+   "ph": "P0",
+   "ws": "W3",
+   "life": "Define",
+   "name": "Inbound contract and source register",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Source registration (type, owner, tenant, permissions); provenance record (source, version, hash, time); change capture and canonical identity rules; accepted formats for customer documentation, the content management system, data feeds and employee handbooks.",
+   "owner": "Data engineer · Semantic architect",
+   "accept": "Reviewed with the pilot customer’s IT; source register filled in for the pilot.",
+   "slack": 2,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W5-01",
+   "ph": "P0",
+   "ws": "W5",
+   "life": "Discover",
+   "name": "Reviewer discovery and paper prototypes",
+   "dur": 3,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Interviews with operations teams: review jobs, volumes, hours available, service levels; paper prototypes of the review screens.",
+   "owner": "UX/UI developer · Ops review lead",
+   "accept": "Ops lead signs the job list and expected volumes.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 4,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W6-01",
+   "ph": "P0",
+   "ws": "W6",
+   "life": "Discover",
+   "name": "Confirm Visier capabilities: Dimensions API, dimension types, project publishing, joins",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Written answers from Visier on the Dimensions API status (Alpha today) and dimension-type limits, project-based publishing with the ProjectID header, and SQL-like join and reference support; fallback chosen (file-based or Direct Data Intake loading).",
+   "owner": "Visier model developer · Semantic architect",
+   "accept": "Answers recorded in the decision log; fallback agreed if the API is not ready.",
+   "slack": 3,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W7-01",
+   "ph": "P0",
+   "ws": "W7",
+   "life": "Define",
+   "name": "Measures and telemetry design",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Telemetry for lead time, drift incidents, parity failures, reviewer throughput, label lookup time and cost to serve; where each is captured and who reads it.",
+   "owner": "Program manager · Semantic engineer",
+   "accept": "Every measure has a source, an owner and a baseline.",
+   "slack": 13.9,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W8-01",
+   "ph": "P0",
+   "ws": "W8",
+   "life": "Discover",
+   "name": "Operational persona and job discovery with Personas & Jobs",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "The operational personas (tenant provisioner, onboarding lead, ops reviewer, domain steward, ontologist, platform operator, council member, auditor), their jobs and job steps, and which screens and services present each step.",
+   "owner": "Semantic architect · Ops review lead",
+   "accept": "The owner of Personas & Jobs and the ops lead sign catalog v0.1.",
+   "slack": 2,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W8-03",
+   "ph": "P0",
+   "ws": "W8",
+   "life": "Define",
+   "name": "Provisioning, configuration and customization model",
+   "dur": 2,
+   "deps": [
+    "W1-01"
+   ],
+   "deliv": "Tenant and person lifecycles (provision, suspend, deprovision; joiner, mover, leaver); what a tenant can configure (sources, languages, thresholds, review queues), customize (its lexicon and extension vocabularies) and what is personalized by persona (screens, queues, views); the insulation rules between tenants.",
+   "owner": "Program manager · Semantic architect",
+   "accept": "Council and security approve the model; every setting is classed as configure, customize or personalize.",
+   "slack": 11,
+   "crit": false,
+   "plan": {
+    "s": 1,
+    "e": 3,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W2-02",
+   "ph": "P0",
+   "ws": "W2",
+   "life": "Design",
+   "name": "Benchmark spike: label volume against core load, reasoning and lookup",
+   "dur": 2,
+   "deps": [
+    "W1-04",
+    "W2-01"
+   ],
+   "deliv": "A synthetic core with the same labels held in-core versus in scoped lexicons, at rising label volumes and tenant counts (parameters set in W1-04); load time, reasoning time, query time, index size and release size.",
+   "owner": "Semantic engineer · Semantic architect",
+   "accept": "Results reported against the W1-04 thresholds.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 2,
+    "e": 4,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W1-05",
+   "ph": "P0",
+   "ws": "W1",
+   "life": "Design",
+   "name": "ADR: alternate-label and extension architecture, triage rules, promotion policy",
+   "dur": 1,
+   "deps": [
+    "W2-02",
+    "W1-02"
+   ],
+   "deliv": "Decision record with the benchmark evidence; label scopes and precedence; triage rules; promotion and demotion policy; the design rule that onboarding a customer adds zero triples to core.",
+   "owner": "Semantic architect · Governance council",
+   "accept": "Council approves the record.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 4,
+    "e": 5,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "W4-01",
+   "ph": "P0",
+   "ws": "W4",
+   "life": "Define",
+   "name": "Candidate and label data model with SHACL shapes",
+   "dur": 2,
+   "deps": [
+    "W1-03",
+    "W3-01"
+   ],
+   "deliv": "Candidate term (text, evidence span, source, tenant, frequency), triage class, label record (SKOS-XL style), match relation (exact, close, broad, narrow) and the shapes that validate them.",
+   "owner": "Semantic architect · Semantic engineer",
+   "accept": "Sample candidates validate; the processing contract is published.",
+   "slack": 2,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 5,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W6-02",
+   "ph": "P0",
+   "ws": "W6",
+   "life": "Define",
+   "name": "Publishing service contract and adapter interface",
+   "dur": 2,
+   "deps": [
+    "W1-03"
+   ],
+   "deliv": "The contract: publish, validate, reconcile, status and rollback; release object; provenance stamp (SKL ID, version, publish record) on every published object; one adapter interface per execution point.",
+   "owner": "Semantic architect · Semantic engineer",
+   "accept": "Contract reviewed by the Visier model developer and one second consumer.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 5,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W8-02",
+   "ph": "P0",
+   "ws": "W8",
+   "life": "Design",
+   "name": "Access model: persona and job-step policy design",
+   "dur": 2,
+   "deps": [
+    "W8-01",
+    "W2-03",
+    "W1-02"
+   ],
+   "deliv": "The decision inputs (persona assignments, job and step, resource, context); rule forms authored in the SKL, with maker-checker, scope limits and time-bound elevation; identity provider and policy engine options; the audit record format; the no-direct-access rule for the store.",
+   "owner": "Semantic architect · Security & privacy",
+   "accept": "Security and the council approve; one worked example per persona.",
+   "slack": 6,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 5,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "BF-0",
+   "ph": "P0",
+   "ws": "BUF",
+   "life": "",
+   "name": "Phase buffer",
+   "dur": 1,
+   "deps": [
+    "W1-05",
+    "W1-02",
+    "W1-06",
+    "W2-03",
+    "W2-04",
+    "W3-01",
+    "W4-01",
+    "W5-01",
+    "W6-01",
+    "W6-02",
+    "W7-01",
+    "W8-01",
+    "W8-02",
+    "W8-03"
+   ],
+   "deliv": "",
+   "owner": "",
+   "accept": "",
+   "slack": 30,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 6,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "M-0",
+   "ph": "P0",
+   "ws": "GATE",
+   "life": "",
+   "name": "G0 · Decisions made",
+   "dur": 0,
+   "deps": [
+    "BF-0"
+   ],
+   "deliv": "ADR approved with benchmark evidence; council seated; naming, ID and multi-parent rule agreed; inbound, processing and publishing contracts published; Visier answers recorded; pilot customer, stewards and data permission confirmed; operational persona catalog v0.1 and the access model approved.",
+   "owner": "",
+   "accept": "",
+   "slack": 0,
+   "crit": false,
+   "plan": {
+    "s": 6,
+    "e": 6,
+    "used": 0
+   }
+  },
+  {
+   "id": "W1-07",
+   "ph": "P1",
+   "ws": "W1",
+   "life": "Develop",
+   "name": "Author the pilot core and domain vocabularies and taxonomies",
+   "dur": 3,
+   "deps": [
+    "W1-03",
+    "W1-06"
+   ],
+   "deliv": "Concepts with ID, preferred label, definition and status for the downturn workforce advisory pilot, plus taxonomies; test cases for each definition. Preferred labels only: no customer labels.",
+   "owner": "Domain stewards · Semantic engineer",
+   "accept": "Stewards sign off every definition; SHACL passes.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 6,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W2-05",
+   "ph": "P1",
+   "ws": "W2",
+   "life": "Develop",
+   "name": "Environments and release pipeline: dev, test, stage, prod",
+   "dur": 3,
+   "deps": [
+    "W2-01",
+    "W1-03"
+   ],
+   "deliv": "Promotion pipeline with validation gates, versioned releases, release notes, approvals and rollback; knowledge-layer change records captured as triples.",
+   "owner": "Platform/DevOps · Semantic engineer",
+   "accept": "A sample release is promoted from dev to prod and rolled back.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 6,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W2-06",
+   "ph": "P1",
+   "ws": "W2",
+   "life": "Develop",
+   "name": "Tenant isolation built: scoped graphs, service identities, audit log",
+   "dur": 3,
+   "deps": [
+    "W2-03",
+    "W2-01"
+   ],
+   "deliv": "Per-tenant named graphs; service identities with separate read and write; store workbench and admin access closed to normal use, with logged break-glass; audit log of reads and writes.",
+   "owner": "Platform/DevOps · Security & privacy",
+   "accept": "Isolation tests show zero cross-tenant results.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 6,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W3-02",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "Ingestion framework: landing zone, tenant-tagged raw store, change capture, retries",
+   "dur": 2,
+   "deps": [
+    "W3-01",
+    "W2-01"
+   ],
+   "deliv": "Landing zone; tenant tag and provenance stamp on every item; delta capture; retry and dead-letter handling.",
+   "owner": "Data engineer",
+   "accept": "100% of items carry tenant, source and hash.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 3,
+    "e": 5,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W3-03",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "Format extraction and OCR for PDF, Word, HTML and scans",
+   "dur": 2,
+   "deps": [
+    "W3-02"
+   ],
+   "deliv": "Text and section structure; language detection; OCR with a confidence score; low-confidence items routed to review.",
+   "owner": "Data engineer · NLP/ML engineer",
+   "accept": "Extraction accuracy measured on a sample set.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 9,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W3-04",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "Employee-handbook connector",
+   "dur": 2,
+   "deps": [
+    "W3-03"
+   ],
+   "deliv": "Policy and section structure; defined-terms and glossary sections identified.",
+   "owner": "Data engineer",
+   "accept": "The pilot customer’s handbook ingests with sections and defined terms.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 9,
+    "e": 11,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W3-05",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "Customer-documentation connector",
+   "dur": 2,
+   "deps": [
+    "W3-02"
+   ],
+   "deliv": "Upload and file-share intake for manuals, policy documents and FAQs, with version detection.",
+   "owner": "Data engineer",
+   "accept": "Pilot documents ingest; a changed file is detected.",
+   "slack": 7,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 9,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W3-06",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "Content management system connector",
+   "dur": 3,
+   "deps": [
+    "W3-02"
+   ],
+   "deliv": "API or export intake of pages, glossaries and taxonomies; incremental sync; page-level provenance. The CMS product is confirmed in W3-01.",
+   "owner": "Data engineer",
+   "accept": "One changed page is picked up within the agreed interval.",
+   "slack": 6,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 10,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W3-07",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "Customer data-feed connector with mappings to the candidate model",
+   "dur": 3,
+   "deps": [
+    "W3-02",
+    "W4-01"
+   ],
+   "deliv": "File, SFTP or API intake of code lists and reference data (job titles, departments, pay and benefit codes); declarative R2RML-style mappings; rejected rows reported.",
+   "owner": "Data engineer · Semantic engineer",
+   "accept": "The pilot feed maps with a rejected-row report.",
+   "slack": 6,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 10,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W3-08",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Develop",
+   "name": "PII and sensitivity screening before processing (fail closed)",
+   "dur": 2,
+   "deps": [
+    "W3-03",
+    "W2-04"
+   ],
+   "deliv": "Detection, redaction or quarantine ahead of every processing step; red-team test set.",
+   "owner": "Security & privacy · NLP/ML engineer",
+   "accept": "Zero PII leaks in the red-team set.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 9,
+    "e": 11,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W3-09",
+   "ph": "P1",
+   "ws": "W3",
+   "life": "Deliver",
+   "name": "Inbound pilot: all four source types for the pilot customer",
+   "dur": 2,
+   "deps": [
+    "W3-04",
+    "W3-05",
+    "W3-06",
+    "W3-07",
+    "W3-08",
+    "W2-06"
+   ],
+   "deliv": "Documentation, CMS, data feed and handbook content landed, screened and stamped; ingest report.",
+   "owner": "Data engineer",
+   "accept": "Provenance on 100% of records; customer contact signs off the ingest report.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 13,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W4-02",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Term and definition extraction",
+   "dur": 3,
+   "deps": [
+    "W4-01",
+    "W3-02"
+   ],
+   "deliv": "Term extraction; glossary and defined-term patterns; definition drafting that is grounded in source spans (no definition without evidence).",
+   "owner": "NLP/ML engineer",
+   "accept": "Every drafted definition links to a source span.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 10,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W4-03",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Normalization and de-duplication",
+   "dur": 2,
+   "deps": [
+    "W4-01"
+   ],
+   "deliv": "Case, morphology, abbreviations and locale variants; frequency and context features.",
+   "owner": "NLP/ML engineer",
+   "accept": "Variants of one term collapse to one candidate on the test set.",
+   "slack": 6,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 9,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W4-04",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Concept matching to core and domain vocabularies",
+   "dur": 3,
+   "deps": [
+    "W4-01",
+    "W1-07"
+   ],
+   "deliv": "Lexical matching first, embedding-assisted second; confidence scores; proposed match type (exact, close, broad, narrow).",
+   "owner": "NLP/ML engineer · Semantic engineer",
+   "accept": "Precision and recall reported on the gold set.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 8,
+    "e": 11,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W4-06",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Lexicon builder: scoped label records and extension vocabularies",
+   "dur": 3,
+   "deps": [
+    "W4-01",
+    "W1-05",
+    "W2-05",
+    "W2-06"
+   ],
+   "deliv": "Label records written to customer, Insperity and domain lexicon graphs with scope, status and provenance; extension-vocabulary writer; SHACL validation.",
+   "owner": "Semantic engineer",
+   "accept": "Zero customer-driven triples appear in core.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 8,
+    "e": 11,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W4-05",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Triage: label only, new local concept, general candidate, noise",
+   "dur": 3,
+   "deps": [
+    "W4-04",
+    "W4-03",
+    "W1-05"
+   ],
+   "deliv": "Rules and classifier that implement the ADR triage and attach evidence and a recommended destination.",
+   "owner": "NLP/ML engineer · Semantic architect",
+   "accept": "Triage precision meets the G1 target on the gold set.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 14,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W4-07",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Conflict and homonym detection",
+   "dur": 2,
+   "deps": [
+    "W4-06"
+   ],
+   "deliv": "Same label to different concepts in one scope; a label equal to another concept’s preferred label; cross-tenant collisions.",
+   "owner": "Semantic engineer",
+   "accept": "All seeded conflicts are flagged.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 13,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W4-08",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Label Resolution Service",
+   "dur": 3,
+   "deps": [
+    "W4-06"
+   ],
+   "deliv": "Scoped lookup in the order customer, Insperity, domain, core; derived index (label to concept); API that takes tenant context.",
+   "owner": "Semantic engineer",
+   "accept": "P95 lookup time within the ADR threshold.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 14,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W4-09",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Develop",
+   "name": "Gold set and evaluation harness",
+   "dur": 3,
+   "deps": [
+    "W4-02",
+    "W5-01"
+   ],
+   "deliv": "Reviewer-labelled gold set; precision and recall for extraction, matching and triage; a regression run on every release.",
+   "owner": "NLP/ML engineer · Ops review lead",
+   "accept": "The harness runs in CI.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 10,
+    "e": 13,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W4-10",
+   "ph": "P1",
+   "ws": "W4",
+   "life": "Deliver",
+   "name": "Processing pilot: the pilot customer’s candidates triaged into the review queue",
+   "dur": 1,
+   "deps": [
+    "W4-05",
+    "W4-07",
+    "W4-08",
+    "W4-09",
+    "W3-09"
+   ],
+   "deliv": "Candidates for the pilot customer triaged to label, local concept, core candidate or noise, each with evidence.",
+   "owner": "Semantic engineer · NLP/ML engineer",
+   "accept": "Queue loaded; spot check of 50 items by a steward finds no mis-scoped item.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 14,
+    "e": 15,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "W5-02",
+   "ph": "P1",
+   "ws": "W5",
+   "life": "Define",
+   "name": "Review workflow and requirements",
+   "dur": 2,
+   "deps": [
+    "W5-01",
+    "W1-02",
+    "W1-05",
+    "W8-01"
+   ],
+   "deliv": "States (proposed, in review, approved, published, rejected, deprecated); roles; service levels; bulk actions; audit; what a reviewer may approve and what escalates to a steward or the council.",
+   "owner": "Ops review lead · Semantic architect",
+   "accept": "Ops lead and architect sign the specification.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 5,
+    "e": 9,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W5-03",
+   "ph": "P1",
+   "ws": "W5",
+   "life": "Design",
+   "name": "Review screen designs",
+   "dur": 3,
+   "deps": [
+    "W5-02"
+   ],
+   "deliv": "Candidate queue, evidence viewer, concept picker, alternate-label editor, conflict panel, local-concept creator, lexicon browser, escalation inbox and reviewer dashboard, prototyped and tried with reviewers.",
+   "owner": "UX/UI developer · Ops review lead",
+   "accept": "Reviewers complete the core tasks on the prototype.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 9,
+    "e": 12,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W5-04",
+   "ph": "P1",
+   "ws": "W5",
+   "life": "Develop",
+   "name": "Review service and data model",
+   "dur": 3,
+   "deps": [
+    "W5-02",
+    "W4-01"
+   ],
+   "deliv": "State machine, assignment, decisions, and an audit trail of every decision recorded as triples.",
+   "owner": "Semantic engineer",
+   "accept": "Every decision is recorded with reviewer, time and evidence.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 9,
+    "e": 12,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W8-04",
+   "ph": "P1",
+   "ws": "W8",
+   "life": "Develop",
+   "name": "Persona and job catalog and access rules authored in the SKL",
+   "dur": 3,
+   "deps": [
+    "W8-02",
+    "W1-03",
+    "W2-05"
+   ],
+   "deliv": "Personas, jobs and job steps as governed content; access rules with test cases for each persona (reviewer, steward first); maker-checker and scope rules.",
+   "owner": "Semantic architect · Semantic engineer",
+   "accept": "Every rule passes its test cases; each persona has at least one allowed and one denied case.",
+   "slack": 8,
+   "crit": false,
+   "plan": {
+    "s": 8,
+    "e": 11,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W8-05",
+   "ph": "P1",
+   "ws": "W8",
+   "life": "Develop",
+   "name": "Policy decision service and enforcement points in the semantic services",
+   "dur": 3,
+   "deps": [
+    "W8-02",
+    "W2-06"
+   ],
+   "deliv": "Decision per request from persona, job step, resource and context; enforcement in every service; service identities with separate read and write; no raw queries from callers or screens; decision logging.",
+   "owner": "Semantic engineer · Security & privacy",
+   "accept": "Seeded forbidden requests are all denied and every decision is logged.",
+   "slack": 6,
+   "crit": false,
+   "plan": {
+    "s": 8,
+    "e": 11,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W8-06",
+   "ph": "P1",
+   "ws": "W8",
+   "life": "Develop",
+   "name": "Persona assignment store and identity provider integration",
+   "dur": 3,
+   "deps": [
+    "W8-02",
+    "W2-05"
+   ],
+   "deliv": "Assign personas with tenant and domain scope and an end date; sign-in through the identity provider; recertification and revocation.",
+   "owner": "Semantic engineer · Platform/DevOps",
+   "accept": "A mover’s and a leaver’s assignments are revoked within the agreed time.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 8,
+    "e": 11,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W8-07",
+   "ph": "P1",
+   "ws": "W8",
+   "life": "Develop",
+   "name": "Tenant and person provisioning services and screens",
+   "dur": 3,
+   "deps": [
+    "W8-03",
+    "W8-06",
+    "W2-06"
+   ],
+   "deliv": "Provision, suspend and deprovision a tenant (graphs, indexes, review queue, policy bindings); provision a person into one or more personas; all through logged screens.",
+   "owner": "Semantic engineer · UX/UI developer",
+   "accept": "A tenant and a reviewer are provisioned and deprovisioned end to end with a complete audit trail.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 14,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "BF-1",
+   "ph": "P1",
+   "ws": "BUF",
+   "life": "",
+   "name": "Phase buffer",
+   "dur": 2,
+   "deps": [
+    "W1-07",
+    "W2-05",
+    "W3-09",
+    "W4-10",
+    "W5-04",
+    "W5-03"
+   ],
+   "deliv": "",
+   "owner": "",
+   "accept": "",
+   "slack": 30,
+   "crit": false,
+   "plan": {
+    "s": 15,
+    "e": 17,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "M-1",
+   "ph": "P1",
+   "ws": "GATE",
+   "life": "",
+   "name": "G1 · Inbound and processing pilot complete",
+   "dur": 0,
+   "deps": [
+    "BF-1"
+   ],
+   "deliv": "All four source types ingested with provenance on 100% of records; 0 PII leaks in the red team; triage precision at or above 0.90 on the gold set (proposed); 0 customer-driven triples in core; 0 cross-tenant results in isolation tests; lookup P95 within the ADR threshold.",
+   "owner": "",
+   "accept": "",
+   "slack": 0,
+   "crit": false,
+   "plan": {
+    "s": 17,
+    "e": 17,
+    "used": 0
+   }
+  },
+  {
+   "id": "W6-03",
+   "ph": "P2",
+   "ws": "W6",
+   "life": "Develop",
+   "name": "Projection engine: SKL release to target shape, tenant-aware",
+   "dur": 4,
+   "deps": [
+    "W6-02",
+    "W6-01",
+    "W1-03"
+   ],
+   "deliv": "Flattens taxonomies to leveled or parent-child dimensions; applies the multi-parent qualified-term rule with the canonical ID carried as a property; resolves labels per tenant through the Label Resolution Service contract (integrated in W6-09); leaves ontology, rules and mappings in the SKL.",
+   "owner": "Semantic engineer · Visier model developer",
+   "accept": "Projection of the pilot vocabularies reproduces the SKL hierarchy with one parent path per member.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 11,
+    "used": 0,
+    "work": 4
+   }
+  },
+  {
+   "id": "W6-04",
+   "ph": "P2",
+   "ws": "W6",
+   "life": "Develop",
+   "name": "Validate: structure checks, ID checks and parity tests",
+   "dur": 3,
+   "deps": [
+    "W6-02"
+   ],
+   "deliv": "Checks for the dimension types a target supports and for unique IDs; parity-test harness comparing SKL calculation definitions with the target’s implementation; release notes generated.",
+   "owner": "Semantic engineer",
+   "accept": "Seeded structure, ID and parity faults are all caught.",
+   "slack": 2,
+   "crit": false,
+   "plan": {
+    "s": 5,
+    "e": 10,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W5-05",
+   "ph": "P2",
+   "ws": "W5",
+   "life": "Develop",
+   "name": "Review screens v1: queue, evidence, concept picker, decisions, conflicts",
+   "dur": 4,
+   "deps": [
+    "W5-03",
+    "W5-04"
+   ],
+   "deliv": "Candidate queue; evidence viewer; concept picker with match suggestions; accept, edit, reject and escalate; conflict panel.",
+   "owner": "UX/UI developer · Semantic engineer",
+   "accept": "Reviewers decide a seeded batch end to end; the real pilot queue is used in W5-09.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 12,
+    "e": 16,
+    "used": 0,
+    "work": 4
+   }
+  },
+  {
+   "id": "W8-08",
+   "ph": "P2",
+   "ws": "W8",
+   "life": "Develop",
+   "name": "Persona-scoped screens: each persona sees only its jobs and steps",
+   "dur": 2,
+   "deps": [
+    "W5-05",
+    "W8-05"
+   ],
+   "deliv": "The review screens show each persona only the jobs, steps, queues and tenants it holds, with a decision per action.",
+   "owner": "UX/UI developer",
+   "accept": "A reviewer cannot see or act on another tenant’s items or on a steward’s steps.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 16,
+    "e": 18,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W8-09",
+   "ph": "P2",
+   "ws": "W8",
+   "life": "Deliver",
+   "name": "Provisioning pilot: the pilot tenant, reviewers and stewards through the screens",
+   "dur": 2,
+   "deps": [
+    "W8-07",
+    "W8-04",
+    "W8-05",
+    "W8-08"
+   ],
+   "deliv": "The pilot tenant, its reviewers and stewards are provisioned through the screens; access tests cover maker-checker, tenant insulation and time-bound elevation.",
+   "owner": "Onboarding lead · Security & privacy",
+   "accept": "All access tests pass and each decision is traceable to a persona, job and step.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 18,
+    "e": 20,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W8-10",
+   "ph": "P2",
+   "ws": "W8",
+   "life": "Develop",
+   "name": "Access and provisioning audit reports and recertification",
+   "dur": 2,
+   "deps": [
+    "W8-05",
+    "W7-01",
+    "W8-06"
+   ],
+   "deliv": "Reports of who held which persona, what decisions were made and what was denied; recertification workflow.",
+   "owner": "Semantic engineer · Security & privacy",
+   "accept": "The auditor persona can answer who did what, when and under which persona.",
+   "slack": 9,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 13,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W5-06",
+   "ph": "P2",
+   "ws": "W5",
+   "life": "Develop",
+   "name": "Alternate-label maintenance screens",
+   "dur": 3,
+   "deps": [
+    "W5-05"
+   ],
+   "deliv": "Label editor (text, type, language, scope, effective dates); lexicon browser by scope (customer, Insperity, domain); deprecate; bulk import and export.",
+   "owner": "UX/UI developer",
+   "accept": "A reviewer can find, edit and retire any label in scope without touching core.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 16,
+    "e": 19,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W5-07",
+   "ph": "P2",
+   "ws": "W5",
+   "life": "Develop",
+   "name": "Local-concept and escalation screens",
+   "dur": 3,
+   "deps": [
+    "W5-05"
+   ],
+   "deliv": "Create a customer extension concept with a match relation (exact, close, broad, narrow) to a core or domain concept; raise a core change request routed to the steward.",
+   "owner": "UX/UI developer · Semantic engineer",
+   "accept": "A local concept and a core request are created and routed end to end.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 16,
+    "e": 19,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W6-05",
+   "ph": "P2",
+   "ws": "W6",
+   "life": "Develop",
+   "name": "Visier adapter: dimensions and selection concepts through the API inside a project",
+   "dur": 4,
+   "deps": [
+    "W6-03",
+    "W6-04",
+    "W6-01"
+   ],
+   "deliv": "Writes through Visier’s APIs inside a project so a publish lands as one production version; stamps the SKL ID and version on every object; file-based and Direct Data Intake loader as fallback; published objects locked.",
+   "owner": "Visier model developer · Semantic engineer",
+   "accept": "A test-tenant publish lands as one version with the stamp on every object.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 11,
+    "e": 15,
+    "used": 0,
+    "work": 4
+   }
+  },
+  {
+   "id": "W7-02",
+   "ph": "P2",
+   "ws": "W7",
+   "life": "Develop",
+   "name": "Telemetry and dashboards for the five measures",
+   "dur": 3,
+   "deps": [
+    "W7-01",
+    "W2-05"
+   ],
+   "deliv": "Dashboards for the measures defined in W7-01, fed from release, review and publish records.",
+   "owner": "Semantic engineer · Program manager",
+   "accept": "Each measure shows a value and its source.",
+   "slack": 11,
+   "crit": false,
+   "plan": {
+    "s": 8,
+    "e": 11,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W5-08",
+   "ph": "P2",
+   "ws": "W5",
+   "life": "Develop",
+   "name": "Reviewer analytics and service-level dashboard",
+   "dur": 2,
+   "deps": [
+    "W5-05",
+    "W7-01"
+   ],
+   "deliv": "Backlog, age, throughput, reviewer agreement and service-level timers.",
+   "owner": "UX/UI developer",
+   "accept": "Ops lead can see the queue state without asking.",
+   "slack": 5,
+   "crit": false,
+   "plan": {
+    "s": 16,
+    "e": 18,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W5-10",
+   "ph": "P2",
+   "ws": "W5",
+   "life": "Develop",
+   "name": "Promotion and demotion workflow",
+   "dur": 2,
+   "deps": [
+    "W5-07",
+    "W4-07"
+   ],
+   "deliv": "Evidence that a label recurs across customers; steward and council approval to promote it to the domain or core vocabulary; demotion when it conflicts.",
+   "owner": "Semantic architect · Governance council",
+   "accept": "One label is promoted and one is demoted in a rehearsal, each through a core release.",
+   "slack": 2,
+   "crit": false,
+   "plan": {
+    "s": 19,
+    "e": 21,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W6-06",
+   "ph": "P2",
+   "ws": "W6",
+   "life": "Develop",
+   "name": "Reconcile and rollback",
+   "dur": 3,
+   "deps": [
+    "W6-05"
+   ],
+   "deliv": "Reads back what the target holds and compares it with the release; flags any object that differs; reverts to the previous version on request.",
+   "owner": "Semantic engineer · Visier model developer",
+   "accept": "A seeded local edit in Visier is flagged; rollback completes within the agreed time.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 15,
+    "e": 18,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W6-08",
+   "ph": "P2",
+   "ws": "W6",
+   "life": "Deliver",
+   "name": "Pilot publish 1: downturn vocabularies into Visier (test, then production)",
+   "dur": 2,
+   "deps": [
+    "W6-06",
+    "W1-07",
+    "W2-05"
+   ],
+   "deliv": "Dimensions and selection concepts for the pilot vocabularies published in one project version; locks applied; parity and reconcile checks run; rollback rehearsed.",
+   "owner": "Visier model developer · Semantic engineer",
+   "accept": "Parity passes; reconcile shows no unexplained difference; rollback rehearsed.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 18,
+    "e": 20,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W5-09",
+   "ph": "P2",
+   "ws": "W5",
+   "life": "Deliver",
+   "name": "Usability test, calibration and reviewer training",
+   "dur": 2,
+   "deps": [
+    "W5-06",
+    "W5-07",
+    "W4-10",
+    "W8-08"
+   ],
+   "deliv": "Test with ops reviewers on the pilot queue; calibration set for agreement; training material.",
+   "owner": "Ops review lead · UX/UI developer",
+   "accept": "Task completion at or above 90% and reviewer agreement at or above 0.8 (proposed).",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 19,
+    "e": 21,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W6-09",
+   "ph": "P2",
+   "ws": "W6",
+   "life": "Deliver",
+   "name": "Pilot publish 2: the approved customer lexicon projected per tenant",
+   "dur": 2,
+   "deps": [
+    "W6-08",
+    "W5-09",
+    "M-1"
+   ],
+   "deliv": "Approved labels for the pilot customer resolved and published for that tenant only; no other tenant sees them.",
+   "owner": "Visier model developer · Semantic engineer",
+   "accept": "Tenant-only visibility confirmed; the core release is unchanged.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 21,
+    "e": 23,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "BF-2",
+   "ph": "P2",
+   "ws": "BUF",
+   "life": "",
+   "name": "Phase buffer",
+   "dur": 2,
+   "deps": [
+    "W6-09",
+    "W5-09",
+    "W5-08",
+    "W5-10",
+    "W7-02",
+    "W8-09",
+    "W8-10"
+   ],
+   "deliv": "",
+   "owner": "",
+   "accept": "",
+   "slack": 30,
+   "crit": false,
+   "plan": {
+    "s": 23,
+    "e": 25,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "M-2",
+   "ph": "P2",
+   "ws": "GATE",
+   "life": "",
+   "name": "G2 · End-to-end pilot live",
+   "dur": 0,
+   "deps": [
+    "BF-2"
+   ],
+   "deliv": "Pilot vocabularies live in Visier production in one version; parity tests pass; reconcile clean; rollback rehearsed; the pilot customer’s lexicon reviewed by ops and published for its tenant; the pilot tenant, reviewers and stewards provisioned through the screens with access tests passed; the core is unchanged by onboarding.",
+   "owner": "",
+   "accept": "",
+   "slack": 0,
+   "crit": false,
+   "plan": {
+    "s": 25,
+    "e": 25,
+    "used": 0
+   }
+  },
+  {
+   "id": "W1-08",
+   "ph": "P3",
+   "ws": "W1",
+   "life": "Define",
+   "name": "Settle the skills option and its open questions",
+   "dur": 3,
+   "deps": [
+    "W6-05",
+    "W1-02"
+   ],
+   "deliv": "Decision among A (map ESCO in the SKL, expose downstream), B (adopt Visier’s skills ontology as is) and C (per-customer skill sets); answers on Visier skill IDs against ESCO, load alongside or replace, ESCO version and licence, update ownership, and who approves a customer term that maps to nothing.",
+   "owner": "Semantic architect · Governance council",
+   "accept": "Decision recorded before any skills publish.",
+   "slack": 7,
+   "crit": false,
+   "plan": {
+    "s": 15,
+    "e": 18,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W7-03",
+   "ph": "P3",
+   "ws": "W7",
+   "life": "Develop",
+   "name": "Scale test: label volume, tenants, personas and publish time",
+   "dur": 3,
+   "deps": [
+    "W4-08",
+    "W6-03",
+    "W2-06",
+    "W8-05",
+    "W8-07"
+   ],
+   "deliv": "Synthetic load at the volumes agreed in W1-04; core load and reasoning time, lookup P95, isolation, access decision time, tenant and person provisioning time, and publish time measured against the ADR thresholds.",
+   "owner": "Semantic engineer · Platform/DevOps",
+   "accept": "Core load and reasoning time within the ADR tolerance at the top volume.",
+   "slack": 8,
+   "crit": false,
+   "plan": {
+    "s": 14,
+    "e": 17,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W7-04",
+   "ph": "P3",
+   "ws": "W7",
+   "life": "Define",
+   "name": "Customer onboarding playbook and checklist",
+   "dur": 2,
+   "deps": [
+    "W4-10",
+    "W5-07"
+   ],
+   "deliv": "Steps from source intake and permissions through PII screening, mapping, review, release and publish; effort and time targets; entry and exit checks.",
+   "owner": "Program manager · Semantic architect",
+   "accept": "A second team can follow it without the authors.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 19,
+    "e": 21,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "W6-07",
+   "ph": "P3",
+   "ws": "W6",
+   "life": "Develop",
+   "name": "Second target adapter on the same contract",
+   "dur": 3,
+   "deps": [
+    "W6-06"
+   ],
+   "deliv": "An adapter for a second consumer (Copilot or Compass feed, HRScale or a partner API, chosen at G2) to show define once, publish many.",
+   "owner": "Semantic engineer",
+   "accept": "Same release published to both targets with no change to the SKL.",
+   "slack": 4,
+   "crit": false,
+   "plan": {
+    "s": 18,
+    "e": 21,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W7-05",
+   "ph": "P3",
+   "ws": "W7",
+   "life": "Deliver",
+   "name": "Runbooks, on-call, service levels and ops training",
+   "dur": 3,
+   "deps": [
+    "W7-02",
+    "W6-06",
+    "W5-09",
+    "W8-10"
+   ],
+   "deliv": "Runbooks for failed ingest, PII quarantine, drift, failed publish and rollback, access denials and break-glass, tenant provisioning and deprovisioning; on-call and service levels; training for ops teams.",
+   "owner": "Program manager · Ops review lead",
+   "accept": "Ops completes a drift and a rollback drill from the runbook.",
+   "slack": 1,
+   "crit": false,
+   "plan": {
+    "s": 21,
+    "e": 24,
+    "used": 0,
+    "work": 3
+   }
+  },
+  {
+   "id": "W7-06",
+   "ph": "P3",
+   "ws": "W7",
+   "life": "Run",
+   "name": "Onboard customer 2 with the playbook and a different source mix",
+   "dur": 4,
+   "deps": [
+    "W7-04",
+    "W6-08",
+    "W8-09"
+   ],
+   "deliv": "Second customer provisioned through the screens; its sources ingested, reviewed and published for its tenant (the publish step uses the pattern proven in W6-09); lead time and reviewer effort recorded.",
+   "owner": "Ops review lead · Data engineer · Semantic engineer",
+   "accept": "Lead time and cost to serve reported against the pilot baseline.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 21,
+    "e": 25,
+    "used": 0,
+    "work": 4
+   }
+  },
+  {
+   "id": "W7-07",
+   "ph": "P3",
+   "ws": "W7",
+   "life": "Run",
+   "name": "Pilot review, measures against baseline and handover",
+   "dur": 2,
+   "deps": [
+    "W7-06",
+    "W6-09",
+    "M-2",
+    "W7-03",
+    "W7-05",
+    "W6-07",
+    "W1-08"
+   ],
+   "deliv": "The five measures against the baseline; lessons learned fed back into standards and tests; backlog for the next projects; handover to operations.",
+   "owner": "Program manager · Governance council",
+   "accept": "Council accepts the baseline as the base for future projects.",
+   "slack": 0,
+   "crit": true,
+   "plan": {
+    "s": 25,
+    "e": 27,
+    "used": 0,
+    "work": 2
+   }
+  },
+  {
+   "id": "BF-3",
+   "ph": "P3",
+   "ws": "BUF",
+   "life": "",
+   "name": "Project buffer",
+   "dur": 1,
+   "deps": [
+    "W7-07"
+   ],
+   "deliv": "",
+   "owner": "",
+   "accept": "",
+   "slack": 30,
+   "crit": false,
+   "plan": {
+    "s": 27,
+    "e": 28,
+    "used": 0,
+    "work": 1
+   }
+  },
+  {
+   "id": "M-3",
+   "ph": "P3",
+   "ws": "GATE",
+   "life": "",
+   "name": "G3 · Baseline operational",
+   "dur": 0,
+   "deps": [
+    "BF-3"
+   ],
+   "deliv": "Scale test passed, including access decisions and provisioning; second customer onboarded from the playbook with no core change; second target live; runbooks drilled; measures reported against the baseline; council accepts handover.",
+   "owner": "",
+   "accept": "",
+   "slack": 0,
+   "crit": false,
+   "plan": {
+    "s": 28,
+    "e": 28,
+    "used": 0
+   }
+  }
+ ]
+}

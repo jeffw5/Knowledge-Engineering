@@ -1,0 +1,37 @@
+# SHACL shapes for the delivery-roadmap program graphs · https://www.insperity.com/shapes/delivery-roadmap/ · 2026-12-17T20:00:00Z
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rm: <https://www.insperity.com/ontology/delivery-roadmap/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rmsh: <https://www.insperity.com/shapes/delivery-roadmap/> .
+
+rmsh:ProgrammeShape a sh:NodeShape ; sh:targetClass rm:programme ;
+  sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ] ;
+  sh:property [ sh:path rm:startDate ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+  sh:property [ sh:path rm:requestedStart ; sh:maxCount 1 ; sh:datatype xsd:date ] .
+
+rmsh:GateShape a sh:NodeShape ; sh:targetClass rm:gate ;
+  sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path rm:week ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+  sh:property [ sh:path rm:inProgramme ; sh:minCount 1 ; sh:class rm:programme ] .
+
+rmsh:DeliverableShape a sh:NodeShape ; sh:targetClass rm:deliverable ;
+  sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ] ;
+  sh:property [ sh:path rm:inProgramme ; sh:minCount 1 ; sh:maxCount 1 ; sh:class rm:programme ] ;
+  sh:property [ sh:path rm:inPackage ; sh:maxCount 1 ; sh:class rm:package ] ;
+  sh:property [ sh:path rm:atGate ; sh:maxCount 1 ; sh:class rm:gate ] ;
+  sh:property [ sh:path rm:baselineWeek ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+  sh:property [ sh:path rm:forecastWeek ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+  sh:property [ sh:path rm:status ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path rm:requires ; sh:class rm:deliverable ] .
+
+rmsh:CrossProgramLinkShape a sh:NodeShape ; sh:targetClass rm:cross-program-link ;
+  sh:property [ sh:path rm:fromItem ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path rm:toItem ; sh:maxCount 1 ] ;
+  sh:property [ sh:path rm:linkKind ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( rm:link-satisfies rm:link-partly-satisfies rm:link-same-work rm:link-same-gate rm:link-external rm:link-starts-after ) ] ;
+  sh:property [ sh:path rm:mappingStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:in ( rm:mapping-proposed rm:mapping-approved rm:mapping-rejected ) ] .

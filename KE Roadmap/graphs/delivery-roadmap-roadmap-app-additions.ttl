@@ -1,0 +1,38 @@
+# delivery-roadmap ontology · additions for the KE Roadmap app · 2026-12-17
+# POST (append) to the ontology graph after the program-graph additions. No owl:versionInfo: graphsync owns the version line. Adds the queue, components and the new link kinds.
+
+@prefix rm: <https://www.insperity.com/ontology/delivery-roadmap/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.insperity.com/ontology/delivery-roadmap/> skos:changeNote "KE Roadmap app (2026-12-17): queue (requested start, status, priority), planned pauses, components a program reuses or requests, starts-after and same-gate links; written by the KE Roadmap app." .
+
+rm:pause a owl:Class ; rdfs:label "Planned pause" ; skos:definition "A period in which no work is scheduled; planned work moves past it." ; rdfs:isDefinedBy rm: .
+rm:component-use a owl:Class ; rdfs:label "Component use" ; skos:definition "A component a program reuses from the agent registry or the SKL, pointing at it by IRI." ; rdfs:isDefinedBy rm: .
+rm:component-request a owl:Class ; rdfs:label "Component request" ; skos:definition "A new component a program needs and neither the registry nor the SKL holds; the Semantic Services workbench builds it." ; rdfs:isDefinedBy rm: .
+
+rm:usesComponent a owl:ObjectProperty ; rdfs:label "uses component" ; skos:definition "The registry entry or SKL resource a component use points at." ; rdfs:isDefinedBy rm: .
+rm:buildsComponent a owl:ObjectProperty ; rdfs:label "builds component" ; skos:definition "A component a deliverable builds, configures or integrates." ; rdfs:isDefinedBy rm: .
+rm:queueStatus a owl:ObjectProperty ; rdfs:label "queue status" ; rdfs:isDefinedBy rm: .
+rm:managedBy a owl:DatatypeProperty ; rdfs:label "Managed by" ; skos:definition "The application that owns and rewrites this program graph." ; rdfs:isDefinedBy rm: .
+rm:requestedStart a owl:DatatypeProperty ; rdfs:label "Requested start" ; rdfs:isDefinedBy rm: .
+rm:queuePriority a owl:DatatypeProperty ; rdfs:label "Queue priority (1 first)" ; rdfs:isDefinedBy rm: .
+rm:folder a owl:DatatypeProperty ; rdfs:label "Folder in KE Roadmap" ; rdfs:isDefinedBy rm: .
+rm:sourceNote a owl:DatatypeProperty ; rdfs:label "Where the program came from" ; rdfs:isDefinedBy rm: .
+rm:componentSource a owl:DatatypeProperty ; rdfs:label "Component source (registry, skl, skl-asset, new)" ; rdfs:isDefinedBy rm: .
+rm:componentGroup a owl:DatatypeProperty ; rdfs:label "Component group" ; rdfs:isDefinedBy rm: .
+rm:reviewStatus a owl:DatatypeProperty ; rdfs:label "Review status (proposed, approved, rejected)" ; rdfs:isDefinedBy rm: .
+rm:mentions a owl:DatatypeProperty ; rdfs:label "Times the source document names it" ; rdfs:isDefinedBy rm: .
+
+rm:scheme-queue-status a skos:ConceptScheme ; skos:prefLabel "Queue status" .
+rm:queue-intake a skos:Concept ; skos:inScheme rm:scheme-queue-status ; skos:prefLabel "Intake" ; skos:definition "Created from a solution architecture; components under review." .
+rm:queue-queued a skos:Concept ; skos:inScheme rm:scheme-queue-status ; skos:prefLabel "Queued" ; skos:definition "Waiting for a start date or for its prerequisite gates." .
+rm:queue-scheduled a skos:Concept ; skos:inScheme rm:scheme-queue-status ; skos:prefLabel "Scheduled" ; skos:definition "Has a requested start that is not yet confirmed; the plan sets its weeks." .
+rm:queue-active a skos:Concept ; skos:inScheme rm:scheme-queue-status ; skos:prefLabel "Active" ; skos:definition "Start confirmed; forecasts belong to the people updating the tracker." .
+rm:queue-closed a skos:Concept ; skos:inScheme rm:scheme-queue-status ; skos:prefLabel "Closed" .
+rm:link-same-gate a skos:Concept ; skos:inScheme rm:scheme-link-kind ; skos:prefLabel "Same gate in two plans" .
+rm:link-starts-after a skos:Concept ; skos:inScheme rm:scheme-link-kind ; skos:prefLabel "Starts after a gate (queue rule)" .

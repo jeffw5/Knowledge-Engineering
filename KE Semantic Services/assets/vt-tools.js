@@ -32,6 +32,15 @@ window.VT_REGISTRY = {
       ]
     },
     {
+      id: 'service-builder', label: 'Service Builder', eyebrow: 'Design-time services',
+      blurb: 'Assemble and run the semantic services that change the SKL at design time: proposals, human review, the validation gate and the governed commit.',
+      tools: [
+        { id: 'mapping-agent-dashboard', code: 'MA', file: 'tools/mapping-agent-dashboard.html', title: 'Mapping Agent Dashboard',
+          desc: 'Build a mapping workflow from pipeline stages and domain agents, run it over the demand queue, review every proposal in the human-in-the-loop queue, and watch the validation gate (SHACL, SWRL, PEP), the KGCL commit log and each agent\u2019s circuit breaker and drift. In-browser simulation: not yet connected to the registry or the graph.',
+          functions: ['Governance workflow', 'Change monitoring'] }
+      ]
+    },
+    {
       id: 'knowledge', label: 'Knowledge & versions', eyebrow: 'Documents, change log, releases',
       blurb: 'Reference documents under version control, and the release history of the workbench.',
       tools: [

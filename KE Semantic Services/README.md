@@ -43,6 +43,7 @@ The layout matches the KE Workbench: `index.html`, `assets/` (including the Work
 | Operate | **Run Console** | Write a request, attach files or built registry entries, start a run, follow it live, stop it |
 | | **Operations Dashboard** | KPIs, team load, run history; each run's timeline, artifacts, criteria, logs and record; Run again; Save to registry |
 | Registry | **Agent Registry** | **Virtual Team:** versioned prompts with the protected lines enforced. **Semantic Services:** Inbound, Processing, Outbound and Common (shared) agents and microservices, each with spec, contract, guardrails, dependencies, system prompt, status, spec history, versions and runs; Build, Re-test, Extend |
+| Service Builder | **Mapping Agent Dashboard** | Design-time mapping runs: build a workflow from pipeline stages and domain agents, run it over the demand queue, review proposals in the human-in-the-loop queue, and follow the validation gate, KGCL commit log, circuit breakers and drift. An in-browser simulation for now; not yet connected to the registry or the graph |
 | Knowledge & versions | **Document Library** | Versioned reference documents (PDF, Markdown, Office, images, RDF and more), read in place. Seeded with the Agentic Fabric Specification, the **Semantic Services Workbench Design** and the release notes |
 | | **Releases & Versions** | Unreleased changes, cutting a release, release history with notes and manifests; Git status, commit and tag for this folder |
 | Reference | **Fabric Reference** | Routing matrix, allowed handoffs, guardrails, handoff schema |

@@ -1,0 +1,44 @@
+# delivery-roadmap ontology · additions for one graph per program (step 0) · 2026-12-17T20:00:00Z
+# POST (append) to the ontology graph; does not replace existing terms. No owl:versionInfo: graphsync owns the version line.
+
+@prefix rm: <https://www.insperity.com/ontology/delivery-roadmap/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.insperity.com/ontology/delivery-roadmap/> skos:changeNote "Program graphs (step 0, 2026-12-17): programme membership, deliverable-to-deliverable dependencies, cross-program links and plan attributes, for one graph per program (KE Roadmap step 0)." .
+
+rm:cross-program-link a owl:Class ; rdfs:label "Cross-program link" ; skos:definition "A proposed or approved link from an item in one program graph to an item in another. Lives only in the cross-program graph." ; rdfs:subClassOf prov:Entity ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:inProgramme a owl:ObjectProperty ; rdfs:label "in programme" ; skos:definition "The programme a track, package, gate, deliverable or register item belongs to." ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:requires a owl:ObjectProperty ; rdfs:label "requires" ; skos:definition "Finish-to-start dependency on another deliverable. Inside a program graph it names the same program; across programs it is stated only in the cross-program graph." ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:fromItem a owl:ObjectProperty ; rdfs:label "from item" ; skos:definition "The item in the program that needs or overlaps." ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:toItem a owl:ObjectProperty ; rdfs:label "to item" ; skos:definition "The item in the other program." ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:linkKind a owl:ObjectProperty ; rdfs:label "link kind" ; skos:definition "satisfies, partly satisfies, same work, or external." ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:mappingStatus a owl:ObjectProperty ; rdfs:label "mapping status" ; skos:definition "proposed, approved or rejected." ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:planWeeks a owl:DatatypeProperty ; rdfs:label "Planned length in weeks" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:pauseFrom a owl:DatatypeProperty ; rdfs:label "First day of a planned pause" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:pauseTo a owl:DatatypeProperty ; rdfs:label "Last day of a planned pause" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:acceptance a owl:DatatypeProperty ; rdfs:label "Acceptance criterion" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:lifecycleStage a owl:DatatypeProperty ; rdfs:label "PLM lifecycle stage" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:durationWeeks a owl:DatatypeProperty ; rdfs:label "Working weeks" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:plannedStartDate a owl:DatatypeProperty ; rdfs:label "Derived planned start" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:onCriticalPath a owl:DatatypeProperty ; rdfs:label "On the critical path at plan time" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:slackWeeks a owl:DatatypeProperty ; rdfs:label "Slack in weeks at plan time" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:deliverableText a owl:DatatypeProperty ; rdfs:label "What the task delivers" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:neededByWeek a owl:DatatypeProperty ; rdfs:label "Week of the needing program by which the item is needed" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:neededByDate a owl:DatatypeProperty ; rdfs:label "Derived date it is needed" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:plannedFinishDate a owl:DatatypeProperty ; rdfs:label "Derived planned finish of the satisfying item" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+rm:slackDays a owl:DatatypeProperty ; rdfs:label "Days between planned finish and need; negative is late" ; rdfs:isDefinedBy <https://www.insperity.com/ontology/delivery-roadmap/> .
+
+rm:scheme-link-kind a skos:ConceptScheme ; skos:prefLabel "Cross-program link kind" .
+rm:link-satisfies a skos:Concept ; skos:inScheme rm:scheme-link-kind ; skos:prefLabel "Satisfies" .
+rm:link-partly-satisfies a skos:Concept ; skos:inScheme rm:scheme-link-kind ; skos:prefLabel "Partly satisfies" .
+rm:link-same-work a skos:Concept ; skos:inScheme rm:scheme-link-kind ; skos:prefLabel "Same work in both plans" .
+rm:link-external a skos:Concept ; skos:inScheme rm:scheme-link-kind ; skos:prefLabel "Delivered by neither plan" .
+rm:scheme-mapping-status a skos:ConceptScheme ; skos:prefLabel "Mapping status" .
+rm:mapping-proposed a skos:Concept ; skos:inScheme rm:scheme-mapping-status ; skos:prefLabel "Proposed" .
+rm:mapping-approved a skos:Concept ; skos:inScheme rm:scheme-mapping-status ; skos:prefLabel "Approved" .
+rm:mapping-rejected a skos:Concept ; skos:inScheme rm:scheme-mapping-status ; skos:prefLabel "Rejected" .

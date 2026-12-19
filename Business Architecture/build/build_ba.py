@@ -105,13 +105,19 @@ data = {'doc': doc, 'refs': refs, 'repo': GH_REPO.replace('/blob/main/', ''), 'p
         'repo_paths': [r['path'] for r in refs]}
 model = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 
+# The Execution group embeds the roadmap page of the KE Roadmap app (KE Roadmap/app). Its pages call the app's own
+# API, so the page is loaded from the running app, not as a file.
+ROADMAP_SRC = 'http://127.0.0.1:3002/web/roadmap.html'
+if '--roadmap-src' in sys.argv:
+    ROADMAP_SRC = sys.argv[sys.argv.index('--roadmap-src') + 1]
 HTML = open('ba_template.html', encoding='utf-8').read()
 html = (HTML.replace('__KETHEME__', open('ke-theme.css', encoding='utf-8').read())
         .replace('__CSS__', open('sa_style.css', encoding='utf-8').read())
         .replace('__ATLAS_CSS__', atlas_css)
         .replace('__ATLAS_JS__', js.replace('</', '<\\/'))
-        .replace('__MODEL__', model).replace('__VERSION__', version))
+        .replace('__MODEL__', model).replace('__VERSION__', version)
+        .replace('__ROADMAP_SRC__', ROADMAP_SRC))
 open(out, 'w', encoding='utf-8').write(html)
 print('wrote', out, len(html), 'bytes; Business Architecture', version)
-if len(sys.argv) > 4 and sys.argv[4] == '--paths':
+if '--paths' in sys.argv:
     print('\n'.join(data['repo_paths']))

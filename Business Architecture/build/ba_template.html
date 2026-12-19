@@ -199,6 +199,7 @@ __ATLAS_CSS__
 .wb-view{font:700 8.5px/1 var(--ke-mono);letter-spacing:.06em;color:var(--ke-accent);border:1px solid var(--ke-accent-soft);background:var(--ke-accent-soft);border-radius:3px;padding:2px 4px;flex:none}
 .collapsed .wb-view{display:none}
 .atlas{min-width:0}
+.rm-open{margin:0 0 10px;font-size:13px}.rm-frame{display:block;width:100%;height:calc(100vh - 190px);min-height:640px;border:1px solid var(--ke-line);border-radius:10px;background:#fff}
 /* In the shell the view is narrower than the stand-alone Atlas: stack each view's side panel under its diagram so the diagram gets the full width, and fit the metamodel lineage to that width */
 .atlas .split{grid-template-columns:minmax(0,1fr)}.atlas .side{position:static;max-height:none}
 .atlas #mm{max-height:none}.atlas #mm svg{width:100%;height:auto;max-width:1398px}.atlas .split>*,.atlas .grid2>*,.atlas .grid3>*,.atlas .grid5>*,.atlas .persp>*{min-width:0}
@@ -295,9 +296,9 @@ var PAGES=[
  {id:'overview',g:'Overview',n:'Metamodel explorer',c:'MM',r:atlasPage('overview','4'),atlas:1},
  {id:'d5',g:'Strategy',n:'Strategy',c:'05',r:docPage('5','Strategy',['strategy'])},
  {id:'strategy',g:'Strategy',n:'Strategy map',c:'SM',r:atlasPage('strategy','5'),atlas:1},
- {id:'d6',g:'Execution',n:'Portfolio of portfolios',c:'06',r:docPage('6','Execution',['portfolio','activities'])},
+ {id:'d6',g:'Execution',n:'Portfolio of portfolios',c:'06',r:docPage('6','Execution',['portfolio','roadmap'])},
  {id:'portfolio',g:'Execution',n:'Multi-dimensional portfolio',c:'PF',r:atlasPage('portfolio','6'),atlas:1},
- {id:'activities',g:'Execution',n:'Activities and dependencies',c:'AC',r:atlasPage('activities','6.4'),atlas:1},
+ {id:'roadmap',g:'Execution',n:'Semantic Architecture Roadmap',c:'RM',r:pRoadmap},
  {id:'d7',g:'Operations',n:'Service offerings and operations',c:'07',r:docPage('7','Operations',['offerings','operations'])},
  {id:'offerings',g:'Operations',n:'Service offerings',c:'SO',r:atlasPage('offerings','7.1'),atlas:1},
  {id:'operations',g:'Operations',n:'Operational services',c:'OS',r:atlasPage('operations','7.2'),atlas:1},
@@ -326,6 +327,9 @@ function pageById(id){return PAGES.filter(function(p){return p.id===id})[0]}
 function decisions(){var out=[];tables(sub('14.2')).forEach(function(t){t.raw.forEach(function(r,i){out.push({id:r[0],text:t.rows[i][1],status:r[2],note:t.rows[i][3]})})});return out}
 function docStatus(){var r=(tables(sec('1'))[0]||{raw:[]}).raw.filter(function(x){return x[0]==='Status'})[0];return r?r[1].split('.')[0]:''}
 
+var ROADMAP_SRC='__ROADMAP_SRC__';
+function pRoadmap(){setTimeout(checkRoadmap,0);return head('Execution','Semantic Architecture Roadmap','Every program of the change portfolio on one timeline: tracks, packages, gates, the start queue and the cross-program links, harmonized from the program graphs in GraphDB. It comes from the KE Roadmap app and takes the place of the Atlas\u2019s illustrative activities and dependencies view.')+'<div id="rm-down" class="banner" hidden>The KE Roadmap app is not running. Start it with <code>KE Roadmap/app/start-roadmap.command</code> (or <code>python3 roadmap_server.py</code> in that folder); it serves the roadmap on <code>127.0.0.1:3002</code>. Then reload this page.</div>'+'<p class="rm-open"><a href="'+ROADMAP_SRC+'" target="_blank" rel="noopener">Open the roadmap in the KE Roadmap app \u2197</a></p>'+'<iframe class="rm-frame" src="'+ROADMAP_SRC+'" title="Semantic Architecture Roadmap"></iframe>'}
+function checkRoadmap(){var b=document.getElementById('rm-down');if(!b)return;var u;try{u=new URL(ROADMAP_SRC,location.href)}catch(e){return}fetch(u.origin+'/api/settings',{mode:'no-cors',cache:'no-store'}).then(function(){b.hidden=true}).catch(function(){b.hidden=false})}
 function pHome(){
   var A=window.ATLAS,by=A.byType,dec=decisions(),cnt=function(s){return dec.filter(function(d){return d.status===s}).length};
   var sl=by('serviceline'),below=sl.filter(function(s){return s.sle<s.sleTarget}).length;
@@ -402,7 +406,7 @@ $('#tabs').addEventListener('click',function(e){
   var t=e.target.closest('[data-tab]');if(t)location.hash='#'+t.getAttribute('data-tab');
 });
 $('#tabs').addEventListener('keydown',function(e){var t=e.target.closest('[data-tab]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='#'+t.getAttribute('data-tab')}});
-function currentId(){var id=(location.hash||'#home').slice(1);return pageById(id)?id:'home'}
+function currentId(){var id=(location.hash||'#home').slice(1);if(id==='activities')id='roadmap';return pageById(id)?id:'home'}
 function go(){
   var id=currentId(),i=PAGES.findIndex(function(p){return p.id===id}),p=PAGES[i];
   if(tabs.indexOf(id)<0){tabs.push(id);while(tabs.length>9)tabs.splice(1,1);saveTabs()}

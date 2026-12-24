@@ -1,0 +1,491 @@
+@prefix prn: <https://www.insperity.com/ontology/core-principles/> .
+@prefix prin: <https://www.insperity.com/resource/principle/> .
+@prefix psh: <https://www.insperity.com/shapes/principle/> .
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix rel: <https://www.insperity.com/ontology/core-relations/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix partytax: <https://www.insperity.com/taxonomy/core-party/> .
+@prefix authr: <https://www.insperity.com/resource/authority/> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.insperity.com/resource/principle/> a owl:Ontology ;
+    rdfs:label "Principle registry"@en ; dcterms:title "Principle registry"@en ;
+    dcterms:description "Architecture and design thinking principles, consolidated from 112 statements in seven architecture documents, with their checks and quality scenarios. Thresholds, enforcement levels and owners are proposed; the Semantic Governance Council approves."@en ;
+    owl:versionIRI <https://www.insperity.com/resource/principle/0.1.0/> ; owl:versionInfo "0.1.0" ;
+    skos:changeNote "0.1.0 (2026-12-21): first version: 19 principles, 19 checks, 10 scenarios, 112 source statements."@en ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ;
+    dcterms:created "2026-12-21"^^xsd:date ; dcterms:modified "2026-12-21T15:00:00Z"^^xsd:dateTime .
+
+prin:ap-01 rdfs:label "One owner, referenced not copied"@en ; skos:prefLabel "One owner, referenced not copied"@en ; skos:notation "AP-01" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Every concept, rule, metric and requirement has one owning source; everything else refers to it by identifier and version."@en ;
+    prn:rationale "Two copies drift apart, and nobody can say which is right."@en ;
+    prn:implication "A generated view is rebuilt from its source, never edited. A gap goes to the owner as a change request."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-01 ;
+    prn:illustratedBy prin:qs-07 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-02 rdfs:label "Meaning before technology"@en ; skos:prefLabel "Meaning before technology"@en ; skos:notation "AP-02" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Business terms are defined in the governed vocabularies before any data model, metric, prompt or agent uses them."@en ;
+    prn:rationale "Systems agree only when they share definitions; a model that invents a term creates a new silo."@en ;
+    prn:implication "The core stays small. Customer names and labels stay out of it."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-02 ;
+    prn:illustratedBy prin:qs-06 ;
+    rel:alignsWith ke:ISO11179 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-03 rdfs:label "Rules are executed, not recalled"@en ; skos:prefLabel "Rules are executed, not recalled"@en ; skos:notation "AP-03" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Rules, limits and calculations run from the governed logic source with the version in force; no model, prompt, skill or search index holds its own copy."@en ;
+    prn:rationale "Retrieved text can look right and be out of date, or belong to another state or plan."@en ;
+    prn:implication "Each rule is written once and compiled to every place that needs it."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-03 ;
+    prn:illustratedBy prin:qs-03 ;
+    rel:alignsWith ke:ISO42001 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-04 rdfs:label "One front door"@en ; skos:prefLabel "One front door"@en ; skos:notation "AP-04" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Knowledge is reached only through governed services, never by direct access to a graph, index or store."@en ;
+    prn:rationale "Direct access bypasses entitlement, logging and version control, and ties callers to the storage product."@en ;
+    prn:implication "Every consumer, including an agent, is a client of a service contract."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-04 ;
+    prn:illustratedBy prin:qs-02 ;
+    prn:inTensionWith prin:ap-13 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-05 rdfs:label "Access comes from identity"@en ; skos:prefLabel "Access comes from identity"@en ; skos:notation "AP-05" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "What a person or agent may see or do comes from authenticated identity and tenant, and is applied before search, ranking or reasoning."@en ;
+    prn:rationale "Relevance is not permission. A persuasive prompt must not widen access."@en ;
+    prn:implication "Persona shapes the answer but never grants access. Tenant data stays in its own graph."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-05 ;
+    prn:illustratedBy prin:qs-06 ;
+    rel:alignsWith ke:ISO27701 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-06 rdfs:label "Ground it or withhold it"@en ; skos:prefLabel "Ground it or withhold it"@en ; skos:notation "AP-06" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "An answer or action rests on a cited, governed source; without one the system asks, degrades or hands over to a person."@en ;
+    prn:rationale "A confident wrong answer about pay, leave or benefits harms the person who acts on it."@en ;
+    prn:implication "Every service has a defined degraded mode."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-06 ;
+    prn:illustratedBy prin:qs-08 ;
+    prn:inTensionWith prin:ap-13 ;
+    rel:alignsWith ke:ISO42001 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-07 rdfs:label "The generator never grades itself"@en ; skos:prefLabel "The generator never grades itself"@en ; skos:notation "AP-07" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Whatever produces an output does not judge it; executed tests and independent checks decide."@en ;
+    prn:rationale "A model that reviews its own work shares its own blind spots."@en ;
+    prn:implication "Checks run at each transition, not only at the end. Model review may add findings, never a pass."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-07 ;
+    prn:illustratedBy prin:qs-09 ;
+    prn:inTensionWith prin:ap-11 ;
+    rel:alignsWith ke:ISO42001 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-08 rdfs:label "Machines propose, people decide"@en ; skos:prefLabel "Machines propose, people decide"@en ; skos:notation "AP-08" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Nothing a machine proposes changes meaning, rules, access or a person's situation until an accountable person approves it."@en ;
+    prn:rationale "Accountability cannot be delegated to a tool."@en ;
+    prn:implication "Every approval names a person and is logged. Routine cases are approved once, as a rule or plan."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-08 ;
+    prn:illustratedBy prin:qs-09 ;
+    rel:alignsWith ke:ISO42001 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-09 rdfs:label "Released is fixed and traceable"@en ; skos:prefLabel "Released is fixed and traceable"@en ; skos:notation "AP-09" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "A released item is never edited, only superseded, and every running component traces to the exact versions it was built from."@en ;
+    prn:rationale "Without this, no one can explain a past answer or see what a change will affect."@en ;
+    prn:implication "Builds use pinned versions. The same package moves through every environment."@en ;
+    prn:hasEnforcement prn:enforcement-blocks ;
+    prn:checkedBy prin:pc-09 ;
+    prn:illustratedBy prin:qs-03 , prin:qs-07 , prin:qs-09 ;
+    rel:alignsWith ke:ISO15288 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-10 rdfs:label "Vendors are replaceable; meaning is not"@en ; skos:prefLabel "Vendors are replaceable; meaning is not"@en ; skos:notation "AP-10" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Meaning, logic, decision contracts, tests and evidence are held in open form; models, runtimes and platforms are bound to them by configuration and can be replaced after requalification."@en ;
+    prn:rationale "Models and platforms will change faster than the business does."@en ;
+    prn:implication "Every vendor binding has a requalification test and an exit path. Native features are used freely for execution."@en ;
+    prn:hasEnforcement prn:enforcement-warns ;
+    prn:checkedBy prin:pc-10 ;
+    prn:illustratedBy prin:qs-01 , prin:qs-02 ;
+    prn:inTensionWith prin:ap-13 ;
+    rel:alignsWith ke:ISO25010 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-11 rdfs:label "Use the simplest runtime that passes"@en ; skos:prefLabel "Use the simplest runtime that passes"@en ; skos:notation "AP-11" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "A decision runs as code if code passes its tests, as a skill if not, and as a separate agent only when isolation, permissions, parallel work or independent checking requires it."@en ;
+    prn:rationale "Each extra agent adds cost, a handoff and a place to fail; each needless instruction can hold back a better model."@en ;
+    prn:implication "The choice is recorded with evidence and tested again when the model changes."@en ;
+    prn:hasEnforcement prn:enforcement-warns ;
+    prn:checkedBy prin:pc-11 ;
+    prn:illustratedBy prin:qs-01 , prin:qs-05 ;
+    prn:inTensionWith prin:ap-07 ;
+    rel:alignsWith ke:ISO25010 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-12 rdfs:label "Isolate what changes often"@en ; skos:prefLabel "Isolate what changes often"@en ; skos:notation "AP-12" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Parts that change at different rates sit behind separate contracts, so that a likely change touches one part."@en ;
+    prn:rationale "Large refactoring happens when a frequent change cuts across many parts."@en ;
+    prn:implication "Each design names its likely changes and the parts each one touches."@en ;
+    prn:hasEnforcement prn:enforcement-warns ;
+    prn:checkedBy prin:pc-12 ;
+    prn:illustratedBy prin:qs-03 , prin:qs-06 ;
+    prn:inTensionWith prin:ap-13 ;
+    rel:alignsWith ke:ISO25010 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:ap-13 rdfs:label "Scale and cost are designed, then measured"@en ; skos:prefLabel "Scale and cost are designed, then measured"@en ; skos:notation "AP-13" ;
+    ccl:hasArtifactKind pol:architecture-principle ;
+    prn:statement "Every service has a latency, volume and unit cost target before it is built, tested at expected growth and measured in operation."@en ;
+    prn:rationale "Performance found late is fixed by redesign."@en ;
+    prn:implication "Loops and retries have budgets. A service without a target is not ready to build."@en ;
+    prn:hasEnforcement prn:enforcement-warns ;
+    prn:checkedBy prin:pc-13 ;
+    prn:illustratedBy prin:qs-04 ;
+    prn:inTensionWith prin:ap-04 , prin:ap-06 , prin:ap-10 , prin:ap-12 ;
+    rel:alignsWith ke:ISO25010 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:dt-01 rdfs:label "Start from the job to be done"@en ; skos:prefLabel "Start from the job to be done"@en ; skos:notation "DT-01" ;
+    ccl:hasArtifactKind pol:design-principle ;
+    prn:statement "Each solution names the person, the job they are doing and the outcome they want before it names a technology."@en ;
+    prn:rationale "A service is judged by the outcome it delivers, not by its activity."@en ;
+    prn:implication "A solution with no named job is not funded or built."@en ;
+    prn:hasEnforcement prn:enforcement-warns ;
+    prn:checkedBy prin:pc-14 ;
+    prn:illustratedBy prin:qs-10 ;
+    rel:alignsWith ke:ISO9241_210 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:dt-02 rdfs:label "Design with the people affected"@en ; skos:prefLabel "Design with the people affected"@en ; skos:notation "DT-02" ;
+    ccl:hasArtifactKind pol:design-principle ;
+    prn:statement "The people who use, own, assure and run a solution take part in its design, including those affected by its decisions."@en ;
+    prn:rationale "They know the exceptions, and they carry the consequences."@en ;
+    prn:implication "Business experts define a correct answer. Legal, risk and security take part at design time."@en ;
+    prn:hasEnforcement prn:enforcement-guides ;
+    prn:checkedBy prin:pc-15 ;
+    prn:illustratedBy prin:qs-10 ;
+    prn:inTensionWith prin:dt-04 ;
+    rel:alignsWith ke:ISO9241_210 , ke:IEEE7000 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:dt-03 rdfs:label "Frame the problem before the solution"@en ; skos:prefLabel "Frame the problem before the solution"@en ; skos:notation "DT-03" ;
+    ccl:hasArtifactKind pol:design-principle ;
+    prn:statement "The problem, its evidence and at least two options, one of them without AI, are recorded before a design is chosen."@en ;
+    prn:rationale "The first idea is usually the familiar one, and it quietly sets every later decision."@en ;
+    prn:implication "The rejected options and the reasons are kept with the decision."@en ;
+    prn:hasEnforcement prn:enforcement-guides ;
+    prn:checkedBy prin:pc-16 ;
+    prn:illustratedBy prin:qs-10 ;
+    rel:alignsWith ke:ISO9241_210 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:dt-04 rdfs:label "Prove it small, then scale"@en ; skos:prefLabel "Prove it small, then scale"@en ; skos:notation "DT-04" ;
+    ccl:hasArtifactKind pol:design-principle ;
+    prn:statement "A design is tested with real users or in shadow on real cases before it is baselined, and gains autonomy only by passing a measured gate."@en ;
+    prn:rationale "A small test is the cheapest place to be wrong."@en ;
+    prn:implication "A pilot has a question, a measure and a stopping rule."@en ;
+    prn:hasEnforcement prn:enforcement-warns ;
+    prn:checkedBy prin:pc-17 ;
+    prn:illustratedBy prin:qs-10 ;
+    prn:inTensionWith prin:dt-02 ;
+    rel:alignsWith ke:ISO9241_210 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:dt-05 rdfs:label "Make it understandable"@en ; skos:prefLabel "Make it understandable"@en ; skos:notation "DT-05" ;
+    ccl:hasArtifactKind pol:design-principle ;
+    prn:statement "The person using an answer can see where it came from, how current it is, what it does not cover and what to do next."@en ;
+    prn:rationale "People can only correct what they can understand."@en ;
+    prn:implication "Information is not presented as advice. Uncertainty is stated."@en ;
+    prn:hasEnforcement prn:enforcement-guides ;
+    prn:checkedBy prin:pc-18 ;
+    prn:illustratedBy prin:qs-10 ;
+    rel:alignsWith ke:ISO9241_210 , ke:IEEE7001 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:dt-06 rdfs:label "Learn from use, under control"@en ; skos:prefLabel "Learn from use, under control"@en ; skos:notation "DT-06" ;
+    ccl:hasArtifactKind pol:design-principle ;
+    prn:statement "Results, corrections and failures feed one reviewed backlog, and predicted effects are compared with what happened."@en ;
+    prn:rationale "A system that cannot learn decays; one that learns without review drifts."@en ;
+    prn:implication "Nothing learned in operation changes meaning or behaviour without approval."@en ;
+    prn:hasEnforcement prn:enforcement-guides ;
+    prn:checkedBy prin:pc-19 ;
+    prn:illustratedBy prin:qs-10 ;
+    rel:alignsWith ke:ISO9241_210 , ke:ISO42001 ;
+    rel:issuedBy <https://www.insperity.com/resource/core/Organization/insperity> ;
+    rel:ownedBy authr:semantic-governance-council ;
+    owl:versionInfo "0.1.0" ; core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ; dcterms:created "2026-12-21"^^xsd:date .
+
+prin:pc-01 a prn:PrincipleCheck ; rdfs:label "No artifact is asserted by an architecture that does not own its type."@en ; skos:notation "PC-01" ;
+    prn:hasPillar prn:pillar-semantics ; prn:runsAt prn:stage-change ; prn:checkKind "automated" ; prn:basis "MC-01"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-02 a prn:PrincipleCheck ; rdfs:label "Every domain term has a path to a core root."@en ; skos:notation "PC-02" ;
+    prn:hasPillar prn:pillar-semantics ; prn:runsAt prn:stage-change ; prn:checkKind "automated" ; prn:basis "MC-03"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-03 a prn:PrincipleCheck ; rdfs:label "No prompt, skill or search index holds an eligibility rule, limit or calculation without an SSOT item identifier and version."@en ; skos:notation "PC-03" ;
+    prn:hasPillar prn:pillar-decisions ; prn:runsAt prn:stage-build ; prn:checkKind "automated" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-04 a prn:PrincipleCheck ; rdfs:label "No component outside the semantic services holds a graph, index or store credential."@en ; skos:notation "PC-04" ;
+    prn:hasPillar prn:pillar-semantics ; prn:runsAt prn:stage-build ; prn:checkKind "automated" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-05 a prn:PrincipleCheck ; rdfs:label "Entitlement violations are 0, and 100% of queries run under a persona role."@en ; skos:notation "PC-05" ;
+    prn:hasPillar prn:pillar-data ; prn:runsAt prn:stage-run ; prn:checkKind "automated" ; prn:basis "RT-10, SU-13"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-06 a prn:PrincipleCheck ; rdfs:label "Ungrounded releases are 0."@en ; skos:notation "PC-06" ;
+    prn:hasPillar prn:pillar-ai ; prn:runsAt prn:stage-run ; prn:checkKind "automated" ; prn:basis "SU-05"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-07 a prn:PrincipleCheck ; rdfs:label "No build is accepted on a model's verdict without executed test results."@en ; skos:notation "PC-07" ;
+    prn:hasPillar prn:pillar-ai ; prn:runsAt prn:stage-build ; prn:checkKind "automated" ; prn:basis "MC-09"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-08 a prn:PrincipleCheck ; rdfs:label "Every release and activation record names the person who approved it."@en ; skos:notation "PC-08" ;
+    prn:hasPillar prn:pillar-decisions ; prn:runsAt prn:stage-change ; prn:checkKind "automated" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-09 a prn:PrincipleCheck ; rdfs:label "Every build pins its versions, and every running component has a full realization chain."@en ; skos:notation "PC-09" ;
+    prn:hasPillar prn:pillar-semantics ; prn:runsAt prn:stage-build ; prn:checkKind "automated" ; prn:basis "MC-07, MC-08"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-10 a prn:PrincipleCheck ; rdfs:label "No released component holds meaning or rules only in a vendor's format, and every vendor binding has a requalification test and an exit path."@en ; skos:notation "PC-10" ;
+    prn:hasPillar prn:pillar-ai ; prn:runsAt prn:stage-design ; prn:checkKind "automated" ; prn:basis "New (proposed MC-16)"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-11 a prn:PrincipleCheck ; rdfs:label "A decision that runs as a skill or an agent has a gold-set result showing that the next simpler runtime did not pass, or a recorded isolation reason."@en ; skos:notation "PC-11" ;
+    prn:hasPillar prn:pillar-ai ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-12 a prn:PrincipleCheck ; rdfs:label "The design lists the parts that each likely change touches, and no likely change touches more than one component contract."@en ; skos:notation "PC-12" ;
+    prn:hasPillar prn:pillar-semantics ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-13 a prn:PrincipleCheck ; rdfs:label "Latency, volume and unit cost targets exist, and a load test at 10 times expected volume meets them."@en ; skos:notation "PC-13" ;
+    prn:hasPillar prn:pillar-analytics ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "RT-14, SU-11; load test is new"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-14 a prn:PrincipleCheck ; rdfs:label "Every requirement traces to a stakeholder need with a persona, a job step and a desired outcome."@en ; skos:notation "PC-14" ;
+    prn:hasPillar prn:pillar-decisions ; prn:runsAt prn:stage-design ; prn:checkKind "automated" ; prn:basis "MC-04, extended"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-15 a prn:PrincipleCheck ; rdfs:label "A business expert, an affected user and an assurance reviewer are named on the design record."@en ; skos:notation "PC-15" ;
+    prn:hasPillar prn:pillar-decisions ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-16 a prn:PrincipleCheck ; rdfs:label "The decision record holds the problem, its evidence and at least two options, one without AI."@en ; skos:notation "PC-16" ;
+    prn:hasPillar prn:pillar-decisions ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-17 a prn:PrincipleCheck ; rdfs:label "A pilot or shadow result is attached before the design is baselined."@en ; skos:notation "PC-17" ;
+    prn:hasPillar prn:pillar-ai ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-18 a prn:PrincipleCheck ; rdfs:label "A usability test shows that users can find the source, the date and the next step."@en ; skos:notation "PC-18" ;
+    prn:hasPillar prn:pillar-ai ; prn:runsAt prn:stage-design ; prn:checkKind "evidence" ; prn:basis "New"@en ;
+    core:hasLifecycleStatus core:Draft .
+prin:pc-19 a prn:PrincipleCheck ; rdfs:label "Predicted and observed effects are compared within 90 days of release."@en ; skos:notation "PC-19" ;
+    prn:hasPillar prn:pillar-analytics ; prn:runsAt prn:stage-run ; prn:checkKind "evidence" ; prn:basis "New; uses SAE 10.3"@en ;
+    core:hasLifecycleStatus core:Draft .
+
+prin:qs-01 a prn:QualityScenario ; rdfs:label "The model provider is replaced"@en ; skos:notation "QS-01" ;
+    prn:response "Only bindings change; no decision contract is edited; the gold set passes within 10 working days."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-02 a prn:QualityScenario ; rdfs:label "Cortex is replaced as the execution platform"@en ; skos:notation "QS-02" ;
+    prn:response "Definitions and rules are rebuilt from a release on the new target; consumers keep the same service contract."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-03 a prn:QualityScenario ; rdfs:label "A new state law takes effect"@en ; skos:notation "QS-03" ;
+    prn:response "One SSOT item changes and its compiled outputs are rebuilt; live within 5 working days of approval."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-04 a prn:QualityScenario ; rdfs:label "Client volume grows 10 times"@en ; skos:notation "QS-04" ;
+    prn:response "Search stays within 2 seconds and an assembled answer within 8; unit cost does not rise."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-05 a prn:QualityScenario ; rdfs:label "A better model makes an agent unnecessary"@en ; skos:notation "QS-05" ;
+    prn:response "The runtime changes from agent to skill or code; the decision contract and its tests do not."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-06 a prn:QualityScenario ; rdfs:label "A client joins with its own vocabulary"@en ; skos:notation "QS-06" ;
+    prn:response "No statement is added to a core or domain graph."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-07 a prn:QualityScenario ; rdfs:label "A core definition changes"@en ; skos:notation "QS-07" ;
+    prn:response "Every affected rule, metric, service and agent is listed before release."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-08 a prn:QualityScenario ; rdfs:label "A model or source is unavailable"@en ; skos:notation "QS-08" ;
+    prn:response "The service degrades as designed; no ungrounded answer is released."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-09 a prn:QualityScenario ; rdfs:label "An auditor asks why an answer was given six months ago"@en ; skos:notation "QS-09" ;
+    prn:response "The sources, rule versions, checks and approver are retrieved within 1 working day."@en ; core:hasLifecycleStatus core:Draft .
+prin:qs-10 a prn:QualityScenario ; rdfs:label "Users do not adopt a delivered service"@en ; skos:notation "QS-10" ;
+    prn:response "The gap between desired and delivered outcome is known within 90 days and becomes a ranked change."@en ; core:hasLifecycleStatus core:Draft .
+
+prin:src-001 a prn:SourceStatement ; rdfs:label "Add a layer; do not replace systems of record"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-12 .
+prin:src-002 a prn:SourceStatement ; rdfs:label "Keep the core small"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-003 a prn:SourceStatement ; rdfs:label "Scope terminology by where it is stored"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-004 a prn:SourceStatement ; rdfs:label "Author each rule once and generate its runtime forms"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-03 .
+prin:src-005 a prn:SourceStatement ; rdfs:label "Machines propose, people decide"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-08 .
+prin:src-006 a prn:SourceStatement ; rdfs:label "Measure trust instead of assuming it"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-007 a prn:SourceStatement ; rdfs:label "Reach every graph through a service"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-008 a prn:SourceStatement ; rdfs:label "Persona selects relevance, never access"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-009 a prn:SourceStatement ; rdfs:label "Degrade, don't guess"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-010 a prn:SourceStatement ; rdfs:label "Every claim is grounded or withheld"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-011 a prn:SourceStatement ; rdfs:label "One pattern at every level"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:staysLocal true .
+prin:src-012 a prn:SourceStatement ; rdfs:label "Check every transition"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-013 a prn:SourceStatement ; rdfs:label "The generator never grades itself"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-014 a prn:SourceStatement ; rdfs:label "Governed holons run on the fabric; consumers call them"@en ; prn:citation "Semantic Architecture 7.2, section 4.2"@en ; prn:consolidatedInto prin:ap-10 .
+prin:src-015 a prn:SourceStatement ; rdfs:label "Immutable core"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-016 a prn:SourceStatement ; rdfs:label "Primitives are rare and rooted"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:staysLocal true .
+prin:src-017 a prn:SourceStatement ; rdfs:label "Rooted acyclic derivation"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:staysLocal true .
+prin:src-018 a prn:SourceStatement ; rdfs:label "Three edge types, default deny"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:staysLocal true .
+prin:src-019 a prn:SourceStatement ; rdfs:label "Core holds meaning; lexicons hold names"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-020 a prn:SourceStatement ; rdfs:label "Three orphan checks"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:staysLocal true .
+prin:src-021 a prn:SourceStatement ; rdfs:label "Six asset types, no modules"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:staysLocal true .
+prin:src-022 a prn:SourceStatement ; rdfs:label "Four tiers with fixed content"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:consolidatedInto prin:ap-12 .
+prin:src-023 a prn:SourceStatement ; rdfs:label "Scope lives in the graph"@en ; prn:citation "Semantic Architecture 7.2, section 6.1"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-024 a prn:SourceStatement ; rdfs:label "The core holds meaning, not vocabulary variety"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-025 a prn:SourceStatement ; rdfs:label "A label is a record"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:staysLocal true .
+prin:src-026 a prn:SourceStatement ; rdfs:label "Scope is enforced by where a label lives"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-027 a prn:SourceStatement ; rdfs:label "References point one way, by ID"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-028 a prn:SourceStatement ; rdfs:label "Machines propose, people decide"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-08 .
+prin:src-029 a prn:SourceStatement ; rdfs:label "Derived is not source"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-030 a prn:SourceStatement ; rdfs:label "Every change is traceable"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-031 a prn:SourceStatement ; rdfs:label "One contract per function, an adapter per target"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-10 .
+prin:src-032 a prn:SourceStatement ; rdfs:label "No direct access to a graph"@en ; prn:citation "Semantic Architecture 7.2, section 7.2"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-033 a prn:SourceStatement ; rdfs:label "P1 Persona from identity"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-034 a prn:SourceStatement ; rdfs:label "P2 Filter first, tailor second"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-035 a prn:SourceStatement ; rdfs:label "P3 Anchor before answering"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-036 a prn:SourceStatement ; rdfs:label "P4 Every claim grounded or withheld"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-037 a prn:SourceStatement ; rdfs:label "P5 Rules are executed, not recalled"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-03 .
+prin:src-038 a prn:SourceStatement ; rdfs:label "P6 Degrade, don't guess"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-039 a prn:SourceStatement ; rdfs:label "P7 Information, not advice"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:dt-05 .
+prin:src-040 a prn:SourceStatement ; rdfs:label "P8 Nothing learned without approval"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:dt-06 .
+prin:src-041 a prn:SourceStatement ; rdfs:label "P9 One front door"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-042 a prn:SourceStatement ; rdfs:label "P10 One definition per metric"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-043 a prn:SourceStatement ; rdfs:label "P11 One pattern at every level"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:staysLocal true .
+prin:src-044 a prn:SourceStatement ; rdfs:label "P12 Check every transition"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-045 a prn:SourceStatement ; rdfs:label "P13 Bound every loop by budget"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-13 .
+prin:src-046 a prn:SourceStatement ; rdfs:label "P14 Route on two axes"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-11 .
+prin:src-047 a prn:SourceStatement ; rdfs:label "P15 The generator never grades itself"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-048 a prn:SourceStatement ; rdfs:label "P16 Measure first-pass yield"@en ; prn:citation "Semantic Architecture 7.2, section 16.2"@en ; prn:consolidatedInto prin:ap-13 .
+prin:src-049 a prn:SourceStatement ; rdfs:label "One authority"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-050 a prn:SourceStatement ; rdfs:label "Reference, never copy"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-051 a prn:SourceStatement ; rdfs:label "Released means immutable"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-052 a prn:SourceStatement ; rdfs:label "Generated views are never sources"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-053 a prn:SourceStatement ; rdfs:label "The generator never grades itself"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-054 a prn:SourceStatement ; rdfs:label "Every running component has a full chain"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-055 a prn:SourceStatement ; rdfs:label "Machines propose, people decide"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:ap-08 .
+prin:src-056 a prn:SourceStatement ; rdfs:label "Impact is measured, not assumed"@en ; prn:citation "SAE 2.1, section 4.2"@en ; prn:consolidatedInto prin:dt-06 .
+prin:src-057 a prn:SourceStatement ; rdfs:label "One job per agent"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-11 .
+prin:src-058 a prn:SourceStatement ; rdfs:label "Context hygiene"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-059 a prn:SourceStatement ; rdfs:label "Deterministic transitions"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-060 a prn:SourceStatement ; rdfs:label "Build from released, pinned versions"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-061 a prn:SourceStatement ; rdfs:label "The generator never grades itself"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-062 a prn:SourceStatement ; rdfs:label "Machines propose, people decide"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-08 .
+prin:src-063 a prn:SourceStatement ; rdfs:label "Every running component has a full chain"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-064 a prn:SourceStatement ; rdfs:label "The architecture owns realization, nothing else"@en ; prn:citation "Semantic Services Architecture 2.1, Principles"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-065 a prn:SourceStatement ; rdfs:label "SKL owns meaning, SSOT owns logic, REG owns intent"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-066 a prn:SourceStatement ; rdfs:label "One model, many renderings"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-067 a prn:SourceStatement ; rdfs:label "Nothing is released unvalidated"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-068 a prn:SourceStatement ; rdfs:label "Traceability runs both ways"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-069 a prn:SourceStatement ; rdfs:label "Hazards are model elements"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:staysLocal true .
+prin:src-070 a prn:SourceStatement ; rdfs:label "Access only through semantic services"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-071 a prn:SourceStatement ; rdfs:label "Baselines are immutable"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-072 a prn:SourceStatement ; rdfs:label "Standards-aligned, not standards-bound"@en ; prn:citation "Requirements Engineering Architecture 1.1, section 4"@en ; prn:consolidatedInto prin:ap-10 .
+prin:src-073 a prn:SourceStatement ; rdfs:label "Business leads"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-02 .
+prin:src-074 a prn:SourceStatement ; rdfs:label "Assurance validates"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-02 .
+prin:src-075 a prn:SourceStatement ; rdfs:label "Technology supports"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-02 .
+prin:src-076 a prn:SourceStatement ; rdfs:label "Design time and run time are one team"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-02 .
+prin:src-077 a prn:SourceStatement ; rdfs:label "Meaning before model"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-078 a prn:SourceStatement ; rdfs:label "One front door"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-079 a prn:SourceStatement ; rdfs:label "Graph insulation"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-080 a prn:SourceStatement ; rdfs:label "Graduated autonomy"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-04 .
+prin:src-081 a prn:SourceStatement ; rdfs:label "Provenance by default"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-082 a prn:SourceStatement ; rdfs:label "Fine-grained entitlement"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-083 a prn:SourceStatement ; rdfs:label "One prioritized demand backlog"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-06 .
+prin:src-084 a prn:SourceStatement ; rdfs:label "Fail safe"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-085 a prn:SourceStatement ; rdfs:label "Observe the whole supply chain"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-13 .
+prin:src-086 a prn:SourceStatement ; rdfs:label "Design for the twin"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-087 a prn:SourceStatement ; rdfs:label "Every service has a level and a unit cost"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-13 .
+prin:src-088 a prn:SourceStatement ; rdfs:label "Lean and Six Sigma are built in"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-06 .
+prin:src-089 a prn:SourceStatement ; rdfs:label "Outcomes are the measure of value"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:dt-01 .
+prin:src-090 a prn:SourceStatement ; rdfs:label "Everything leaves a trail"@en ; prn:citation "TOM Architecture 1.6, section 1.3"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-091 a prn:SourceStatement ; rdfs:label "R1 Graphs reached only through a service"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-04 .
+prin:src-092 a prn:SourceStatement ; rdfs:label "R2 Microservices do the work, agents decide"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-11 .
+prin:src-093 a prn:SourceStatement ; rdfs:label "R3 Every decision passes the circuit breaker"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-094 a prn:SourceStatement ; rdfs:label "R4 Core holds meaning, lexicons hold names"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-095 a prn:SourceStatement ; rdfs:label "R5 Six asset types at four tiers"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:staysLocal true .
+prin:src-096 a prn:SourceStatement ; rdfs:label "R6 One named graph per tenant"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-097 a prn:SourceStatement ; rdfs:label "R7 Rules defined once and compiled"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-03 .
+prin:src-098 a prn:SourceStatement ; rdfs:label "R8 Targets consume and never edit"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-099 a prn:SourceStatement ; rdfs:label "R9 Persona never grants access"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-05 .
+prin:src-100 a prn:SourceStatement ; rdfs:label "R10 Machines propose and people decide"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:consolidatedInto prin:ap-08 .
+prin:src-101 a prn:SourceStatement ; rdfs:label "R11 Names follow the Guide"@en ; prn:citation "Semantic Services Design Frameworks and Agent Catalog, R1 to R11"@en ; prn:staysLocal true .
+prin:src-102 a prn:SourceStatement ; rdfs:label "Make meaning explicit"@en ; prn:citation "Semantic Governance Guide 2.4, section 1.7"@en ; prn:consolidatedInto prin:ap-02 .
+prin:src-103 a prn:SourceStatement ; rdfs:label "Validate before acting"@en ; prn:citation "Semantic Governance Guide 2.4, section 1.7"@en ; prn:consolidatedInto prin:ap-07 .
+prin:src-104 a prn:SourceStatement ; rdfs:label "Ground every answer"@en ; prn:citation "Semantic Governance Guide 2.4, section 1.7"@en ; prn:consolidatedInto prin:ap-06 .
+prin:src-105 a prn:SourceStatement ; rdfs:label "Stay standards-based"@en ; prn:citation "Semantic Governance Guide 2.4, section 1.7"@en ; prn:consolidatedInto prin:ap-10 .
+prin:src-106 a prn:SourceStatement ; rdfs:label "Evolve incrementally"@en ; prn:citation "Semantic Governance Guide 2.4, section 1.7"@en ; prn:consolidatedInto prin:ap-12 .
+prin:src-107 a prn:SourceStatement ; rdfs:label "Source control is the source of truth"@en ; prn:citation "Semantic Governance Guide 2.4, section 3.3 release pipeline"@en ; prn:consolidatedInto prin:ap-01 .
+prin:src-108 a prn:SourceStatement ; rdfs:label "Build once"@en ; prn:citation "Semantic Governance Guide 2.4, section 3.3 release pipeline"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-109 a prn:SourceStatement ; rdfs:label "Promote the same package"@en ; prn:citation "Semantic Governance Guide 2.4, section 3.3 release pipeline"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-110 a prn:SourceStatement ; rdfs:label "Replace, do not patch"@en ; prn:citation "Semantic Governance Guide 2.4, section 3.3 release pipeline"@en ; prn:consolidatedInto prin:ap-09 .
+prin:src-111 a prn:SourceStatement ; rdfs:label "Same IRIs everywhere"@en ; prn:citation "Semantic Governance Guide 2.4, section 3.3 release pipeline"@en ; prn:consolidatedInto prin:ap-10 .
+prin:src-112 a prn:SourceStatement ; rdfs:label "KGCL is for review, not transport"@en ; prn:citation "Semantic Governance Guide 2.4, section 3.3 release pipeline"@en ; prn:staysLocal true .

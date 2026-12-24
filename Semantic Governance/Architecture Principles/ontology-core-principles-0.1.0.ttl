@@ -1,0 +1,97 @@
+@prefix prn: <https://www.insperity.com/ontology/core-principles/> .
+@prefix prin: <https://www.insperity.com/resource/principle/> .
+@prefix psh: <https://www.insperity.com/shapes/principle/> .
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix rel: <https://www.insperity.com/ontology/core-relations/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix partytax: <https://www.insperity.com/taxonomy/core-party/> .
+@prefix authr: <https://www.insperity.com/resource/authority/> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.insperity.com/ontology/core-principles/> a owl:Ontology ;
+    rdfs:label "Core principles ontology"@en ; dcterms:title "Core principles ontology"@en ;
+    dcterms:description "The classes and relations that make a principle testable: the quality scenarios that illustrate it, the checks that test it, the statements it consolidates and the waivers granted against it. A principle itself is a policy (ccl:hasArtifactKind pol:principle or narrower), so issuer, owner, dates and policy-to-policy mappings reuse the core relations ontology."@en ;
+    owl:versionIRI <https://www.insperity.com/ontology/core-principles/0.1.0/> ; owl:versionInfo "0.1.0" ;
+    skos:changeNote "0.1.0 (2026-12-21): first version."@en ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ;
+    dcterms:created "2026-12-21"^^xsd:date ; dcterms:modified "2026-12-21T15:00:00Z"^^xsd:dateTime .
+
+prn:QualityScenario a owl:Class ; rdfs:label "Quality scenario"@en ; skos:prefLabel "Quality scenario"@en ;
+    skos:definition "A likely change or event and the measurable response an architecture must give. Used to compare designs before they are built."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:PrincipleCheck a owl:Class ; rdfs:label "Principle check"@en ; skos:prefLabel "Principle check"@en ;
+    skos:definition "A proposed SSOT item that tests a principle. The SSOT assigns its item identifier and owns its logic once approved; this resource then refers to that item."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:PrincipleWaiver a owl:Class ; rdfs:label "Principle waiver"@en ; skos:prefLabel "Principle waiver"@en ;
+    skos:definition "A time-limited, approved decision that a named solution need not meet a principle, with the reason, the compensating control and the way back to conformance."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:SourceStatement a owl:Class ; rdfs:label "Source statement"@en ; skos:prefLabel "Source statement"@en ;
+    skos:definition "A principle, invariant or rule stated in an existing architecture document, with its citation."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:Enforcement a owl:Class ; rdfs:label "Enforcement level"@en ; skos:prefLabel "Enforcement level"@en ;
+    skos:definition "How strongly a principle is applied: blocks, warns or guides."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:Pillar a owl:Class ; rdfs:label "Governance pillar"@en ; skos:prefLabel "Governance pillar"@en ;
+    skos:definition "One of the five governance pillars. Provisional: replaced by the pillar scheme of Semantic Architecture 18.4 when it is published."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:Stage a owl:Class ; rdfs:label "Check stage"@en ; skos:prefLabel "Check stage"@en ;
+    skos:definition "When a check runs: design, build, run or change."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+
+prn:statement a owl:DatatypeProperty ; rdfs:label "statement"@en ; skos:prefLabel "statement"@en ;
+    skos:definition "The rule the principle states, without naming a technology."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:rationale a owl:DatatypeProperty ; rdfs:label "rationale"@en ; skos:prefLabel "rationale"@en ;
+    skos:definition "Why the principle exists."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:implication a owl:DatatypeProperty ; rdfs:label "implication"@en ; skos:prefLabel "implication"@en ;
+    skos:definition "What following the principle requires."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:hasEnforcement a owl:ObjectProperty ; rdfs:label "has enforcement"@en ; skos:prefLabel "has enforcement"@en ;
+    skos:definition "Relates a principle to its enforcement level."@en ; rdfs:range prn:Enforcement ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:checkedBy a owl:ObjectProperty ; rdfs:label "checked by"@en ; skos:prefLabel "checked by"@en ;
+    skos:definition "Relates a principle to a check that tests it."@en ; rdfs:range prn:PrincipleCheck ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:illustratedBy a owl:ObjectProperty ; rdfs:label "illustrated by"@en ; skos:prefLabel "illustrated by"@en ;
+    skos:definition "Relates a principle to a quality scenario."@en ; rdfs:range prn:QualityScenario ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:inTensionWith a owl:SymmetricProperty ; rdfs:label "in tension with"@en ; skos:prefLabel "in tension with"@en ;
+    skos:definition "Relates two principles that can pull a design in different directions. The design's decision record states which one won and why."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:consolidatedInto a owl:ObjectProperty ; rdfs:label "consolidated into"@en ; skos:prefLabel "consolidated into"@en ;
+    skos:definition "Relates a source statement to the principle that now carries it."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:staysLocal a owl:DatatypeProperty ; rdfs:label "stays local"@en ; skos:prefLabel "stays local"@en ;
+    skos:definition "True when a source statement is a design rule of one architecture and is not a shared principle."@en ; rdfs:range xsd:boolean ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:citation a owl:DatatypeProperty ; rdfs:label "citation"@en ; skos:prefLabel "citation"@en ;
+    skos:definition "The document and section a source statement comes from."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:hasPillar a owl:ObjectProperty ; rdfs:label "has pillar"@en ; skos:prefLabel "has pillar"@en ;
+    skos:definition "Relates a check to the governance pillar that owns it."@en ; rdfs:range prn:Pillar ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:runsAt a owl:ObjectProperty ; rdfs:label "runs at"@en ; skos:prefLabel "runs at"@en ;
+    skos:definition "Relates a check to the stage at which it runs."@en ; rdfs:range prn:Stage ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:checkKind a owl:DatatypeProperty ; rdfs:label "check kind"@en ; skos:prefLabel "check kind"@en ;
+    skos:definition "automated or evidence."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:basis a owl:DatatypeProperty ; rdfs:label "basis"@en ; skos:prefLabel "basis"@en ;
+    skos:definition "The existing meta-check or measure that the check reuses, or New."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:response a owl:DatatypeProperty ; rdfs:label "response"@en ; skos:prefLabel "response"@en ;
+    skos:definition "The measurable response a quality scenario requires. Thresholds are proposed until approved."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:waives a owl:ObjectProperty ; rdfs:label "waives"@en ; skos:prefLabel "waives"@en ;
+    skos:definition "Relates a waiver to the principle it waives."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:appliesToSolution a owl:ObjectProperty ; rdfs:label "applies to solution"@en ; skos:prefLabel "applies to solution"@en ;
+    skos:definition "Relates a waiver to the design element or component it covers."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:reason a owl:DatatypeProperty ; rdfs:label "reason"@en ; skos:prefLabel "reason"@en ;
+    skos:definition "Why the waiver is needed."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:compensatingControl a owl:DatatypeProperty ; rdfs:label "compensating control"@en ; skos:prefLabel "compensating control"@en ;
+    skos:definition "What limits the risk while the waiver is in force."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:exitPlan a owl:DatatypeProperty ; rdfs:label "exit plan"@en ; skos:prefLabel "exit plan"@en ;
+    skos:definition "How and by when the solution returns to conformance."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:approvedBy a owl:ObjectProperty ; rdfs:label "approved by"@en ; skos:prefLabel "approved by"@en ;
+    skos:definition "Relates a waiver to the internal authority that approved it."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+
+prn:enforcement-blocks a prn:Enforcement , skos:Concept ; rdfs:label "Blocks"@en ; skos:prefLabel "Blocks"@en ; skos:definition "A failed check stops the baseline or release unless a waiver is in force."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:enforcement-warns a prn:Enforcement , skos:Concept ; rdfs:label "Warns"@en ; skos:prefLabel "Warns"@en ; skos:definition "A failed check is reported and needs a recorded response."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:enforcement-guides a prn:Enforcement , skos:Concept ; rdfs:label "Guides"@en ; skos:prefLabel "Guides"@en ; skos:definition "The check is advisory."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:pillar-data a prn:Pillar , skos:Concept ; rdfs:label "Data"@en ; skos:prefLabel "Data"@en ; skos:definition "The data governance pillar."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:pillar-analytics a prn:Pillar , skos:Concept ; rdfs:label "Analytics"@en ; skos:prefLabel "Analytics"@en ; skos:definition "The analytics governance pillar."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:pillar-semantics a prn:Pillar , skos:Concept ; rdfs:label "Semantics"@en ; skos:prefLabel "Semantics"@en ; skos:definition "The semantics governance pillar."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:pillar-ai a prn:Pillar , skos:Concept ; rdfs:label "AI"@en ; skos:prefLabel "AI"@en ; skos:definition "The AI governance pillar."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:pillar-decisions a prn:Pillar , skos:Concept ; rdfs:label "Decisions"@en ; skos:prefLabel "Decisions"@en ; skos:definition "The decisions governance pillar."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:stage-design a prn:Stage , skos:Concept ; rdfs:label "Design"@en ; skos:prefLabel "Design"@en ; skos:definition "Before a solution design is baselined."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:stage-build a prn:Stage , skos:Concept ; rdfs:label "Build"@en ; skos:prefLabel "Build"@en ; skos:definition "In the build pipeline."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:stage-run a prn:Stage , skos:Concept ; rdfs:label "Run"@en ; skos:prefLabel "Run"@en ; skos:definition "In operation."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .
+prn:stage-change a prn:Stage , skos:Concept ; rdfs:label "Change"@en ; skos:prefLabel "Change"@en ; skos:definition "When an item, model, vendor, law or standard changes."@en ; rdfs:isDefinedBy <https://www.insperity.com/ontology/core-principles/> .

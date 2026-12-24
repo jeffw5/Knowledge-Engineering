@@ -1,0 +1,71 @@
+@prefix prn: <https://www.insperity.com/ontology/core-principles/> .
+@prefix prin: <https://www.insperity.com/resource/principle/> .
+@prefix psh: <https://www.insperity.com/shapes/principle/> .
+@prefix ccl: <https://www.insperity.com/ontology/core-classification/> .
+@prefix rel: <https://www.insperity.com/ontology/core-relations/> .
+@prefix core: <https://www.insperity.com/ontology/core/> .
+@prefix pol: <https://www.insperity.com/taxonomy/core-policy/> .
+@prefix partytax: <https://www.insperity.com/taxonomy/core-party/> .
+@prefix authr: <https://www.insperity.com/resource/authority/> .
+@prefix ke: <https://enablingvalue.com/ontology/ke-scheme#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.insperity.com/shapes/principle/> a owl:Ontology ;
+    rdfs:label "Principle shapes"@en ; dcterms:title "Principle shapes"@en ;
+    dcterms:description "SHACL shapes for the principle registry and for waivers. Load with the principles ontology, the registry, the core policy taxonomy and the authority registry."@en ;
+    owl:versionIRI <https://www.insperity.com/shapes/principle/0.1.0/> ; owl:versionInfo "0.1.0" ;
+    skos:changeNote "0.1.0 (2026-12-21): first version."@en ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:creator "Jeffrey Wallk" ; dcterms:contributor "Claude (AI assistant), at the direction of Jeffrey Wallk" ;
+    dcterms:created "2026-12-21"^^xsd:date ; dcterms:modified "2026-12-21T15:00:00Z"^^xsd:dateTime .
+
+psh:PrincipleShape a sh:NodeShape ; rdfs:label "Principle"@en ;
+    sh:targetSubjectsOf prn:statement ;
+    sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^(AP|DT)-[0-9]{2}$" ; sh:message "A principle needs one identifier, AP-nn or DT-nn." ] ;
+    sh:property [ sh:path ccl:hasArtifactKind ; sh:minCount 1 ; sh:in ( pol:principle pol:architecture-principle pol:design-principle ) ; sh:message "A principle is classified as a principle in the core policy taxonomy." ] ;
+    sh:property [ sh:path prn:statement ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prn:rationale ; sh:minCount 1 ] ;
+    sh:property [ sh:path prn:implication ; sh:minCount 1 ] ;
+    sh:property [ sh:path prn:hasEnforcement ; sh:minCount 1 ; sh:maxCount 1 ; sh:class prn:Enforcement ] ;
+    sh:property [ sh:path prn:checkedBy ; sh:minCount 1 ; sh:class prn:PrincipleCheck ; sh:message "A principle without a check is guidance; add a check." ] ;
+    sh:property [ sh:path rel:ownedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A principle has one internal owner." ] ;
+    sh:property [ sh:path rel:issuedBy ; sh:minCount 1 ] .
+
+psh:CheckShape a sh:NodeShape ; rdfs:label "Principle check"@en ;
+    sh:targetClass prn:PrincipleCheck ;
+    sh:property [ sh:path prn:hasPillar ; sh:minCount 1 ; sh:maxCount 1 ; sh:class prn:Pillar ; sh:message "A check belongs to one governance pillar." ] ;
+    sh:property [ sh:path prn:runsAt ; sh:minCount 1 ; sh:class prn:Stage ] ;
+    sh:property [ sh:path prn:checkKind ; sh:minCount 1 ; sh:in ( "automated" "evidence" ) ] ;
+    sh:property [ sh:path [ sh:inversePath prn:checkedBy ] ; sh:minCount 1 ; sh:message "A check tests at least one principle." ] .
+
+psh:SourceShape a sh:NodeShape ; rdfs:label "Source statement"@en ;
+    sh:targetClass prn:SourceStatement ;
+    sh:property [ sh:path prn:citation ; sh:minCount 1 ] ;
+    sh:xone ( [ sh:path prn:consolidatedInto ; sh:minCount 1 ; sh:maxCount 1 ] [ sh:path prn:staysLocal ; sh:hasValue true ] ) ;
+    sh:message "A source statement is consolidated into one principle or marked as staying local." .
+
+psh:WaiverShape a sh:NodeShape ; rdfs:label "Principle waiver"@en ;
+    sh:targetClass prn:PrincipleWaiver ;
+    sh:property [ sh:path prn:waives ; sh:minCount 1 ; sh:node psh:WaivableShape ; sh:message "Only a principle can be waived. A law, regulation, contract or adopted standard cannot." ] ;
+    sh:property [ sh:path prn:appliesToSolution ; sh:minCount 1 ; sh:message "A waiver names the solution it covers." ] ;
+    sh:property [ sh:path prn:reason ; sh:minCount 1 ] ;
+    sh:property [ sh:path prn:compensatingControl ; sh:minCount 1 ] ;
+    sh:property [ sh:path prn:exitPlan ; sh:minCount 1 ] ;
+    sh:property [ sh:path prn:approvedBy ; sh:minCount 1 ; sh:node psh:InternalAuthorityShape ; sh:message "A waiver is approved by an internal authority." ] ;
+    sh:property [ sh:path rel:effectiveFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ; sh:lessThan rel:effectiveUntil ] ;
+    sh:property [ sh:path rel:effectiveUntil ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ; sh:message "A waiver has an end date after its start date." ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:message "A waiver lasts 12 months at most; renew it with a new record." ;
+        sh:select """PREFIX rel: <https://www.insperity.com/ontology/core-relations/>
+SELECT $this WHERE { $this rel:effectiveFrom ?f ; rel:effectiveUntil ?u .
+  FILTER ( (YEAR(?u)*10000 + MONTH(?u)*100 + DAY(?u)) - (YEAR(?f)*10000 + MONTH(?f)*100 + DAY(?f)) > 10000 ) }""" ] .
+
+psh:WaivableShape a sh:NodeShape ;
+    sh:property [ sh:path ccl:hasArtifactKind ; sh:minCount 1 ; sh:in ( pol:principle pol:architecture-principle pol:design-principle ) ] .
+psh:InternalAuthorityShape a sh:NodeShape ;
+    sh:property [ sh:path ( ccl:hasPartyKind [ sh:zeroOrMorePath skos:broader ] ) ; sh:qualifiedValueShape [ sh:in ( partytax:internal-authority partytax:governance-body partytax:policy-owner ) ] ; sh:qualifiedMinCount 1 ] .

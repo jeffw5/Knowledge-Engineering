@@ -1,0 +1,140 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix vaem:    <http://www.linkedmodel.org/schema/vaem#> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix core:    <https://www.insperity.com/ontology/core/> .
+@prefix jtbd:    <https://www.insperity.com/ontology/jobs-to-be-done/> .
+@prefix ai:      <https://www.insperity.com/ontology/appreciative-inquiry/> .
+@prefix pr:      <https://www.insperity.com/ontology/domain-persona-registry/> .
+@prefix domaintax:<https://www.insperity.com/taxonomy/core-domain/> .
+@prefix roletax: <https://www.insperity.com/taxonomy/core-role/> .
+@prefix titletax:<https://www.insperity.com/taxonomy/core-title/> .
+@prefix ptax:    <https://www.insperity.com/taxonomy/core-persona/> .
+@prefix phase:   <https://www.insperity.com/vocabulary/inquiry-phase/> .
+@prefix voc:     <https://www.insperity.com/resource/customer-360/voice-of-the-customer-interview/> .
+@prefix pint:    <https://www.insperity.com/resource/customer-360/persona-interview/> .
+@prefix person:  <https://www.insperity.com/resource/customer-360/person/> .
+@prefix org:     <https://www.insperity.com/resource/customer-360/organization/> .
+@prefix title:   <https://www.insperity.com/resource/customer-360/title/> .
+@prefix role:    <https://www.insperity.com/resource/customer-360/role/> .
+@prefix job:     <https://www.insperity.com/resource/customer-360/job/> .
+@prefix step:    <https://www.insperity.com/resource/customer-360/job-step/> .
+@prefix outc:    <https://www.insperity.com/resource/customer-360/desired-outcome/> .
+@prefix pi:      <https://www.insperity.com/resource/customer-360/persona/> .
+
+# SYNTHETIC EXAMPLE, change package CHG-004, 2026-12-29. Not a real interview, person or company.
+# One VOC interview (VOC-0001) mapped to the ten Customer 360 instance graphs of the instances-customer-360 repository.
+# Every instance IRI is built from the VOC interview's stable identifier, except shared titles and parties.
+
+GRAPH <https://www.insperity.com/graph/customer-360/voice-of-the-customer-interview> {
+  voc:VOC-0001 a ai:voice-of-the-customer-interview ;
+    ai:hasDocumentIdentifier "VOC-0001" ;
+    ai:hasDocumentLocation "https://documents.insperity.example/voc/VOC-0001.txt"^^xsd:anyURI ;
+    ai:hasMediaType "text/plain" ;
+    ai:hasDocumentChecksum "sha256:5f2b0c1e9a7d4b3c8e6f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d" ;
+    ai:isPersonalDataScreened true ;
+    ai:isRecordOf pint:VOC-0001 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/persona-interview> {
+  pint:VOC-0001 a ai:persona-interview ;
+    ai:hasInterviewIdentifier "VOC-0001" ;
+    ai:isRecordedIn voc:VOC-0001 ;
+    ai:hasInterviewDate "2026-12-10"^^xsd:date ;
+    ai:hasInterviewer "Researcher A" ;
+    ai:isConsentRecorded true ;
+    ai:hasAffirmativeTopic "Payroll runs that close without surprises" ;
+    ai:hasInterviewee person:p-7f3a91 ;
+    ai:speaksFor org:o-2c18d4 ;
+    ai:interviewsPersonaInstance pi:VOC-0001 ;
+    ai:hasInterviewNote pint:VOC-0001-n1 , pint:VOC-0001-n2 .
+  pint:VOC-0001-n1 a ai:interview-note ; ai:hasInquiryPhase phase:discover ;
+    ai:hasNoteText "Best payroll close: every change was in before the cutoff and nothing came back from the bank." .
+  pint:VOC-0001-n2 a ai:interview-note ; ai:hasInquiryPhase phase:dream ;
+    ai:hasNoteText "Ideal: I see exceptions the day they happen, not on payday." .
+  pint:VOC-0001-x1 a ai:interview-excerpt ; ai:hasInquiryPhase phase:discover ;
+    ai:hasExcerptText "nothing came back from the bank" ;
+    ai:isEvidenceFor outc:VOC-0001-j1-s1-o1 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/person> {
+  person:p-7f3a91 a core:person ;
+    core:hasRole role:p-7f3a91-external-customer ;
+    core:hasTitle title:payroll-manager ;
+    core:memberOf org:o-2c18d4 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/organization> {
+  org:o-2c18d4 a core:organization ;
+    skos:prefLabel "Example Manufacturing Co."@en ;
+    core:hasRole role:o-2c18d4-client ;
+    core:hasMember person:p-7f3a91 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/title> {
+  title:payroll-manager a core:title ;
+    skos:prefLabel "Payroll manager"@en ;
+    dcterms:subject titletax:management-title ;
+    core:signifiesRole role:p-7f3a91-external-customer .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/role> {
+  role:p-7f3a91-external-customer a core:role ;
+    core:roleOf person:p-7f3a91 ;
+    dcterms:subject roletax:external-customer .
+  role:o-2c18d4-client a core:role ;
+    core:roleOf org:o-2c18d4 ;
+    dcterms:subject roletax:client .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/job> {
+  job:VOC-0001-j1 a core:job , jtbd:core-functional-job ;
+    skos:prefLabel "Close payroll for a pay period"@en ;
+    core:hasStep step:VOC-0001-j1-s1 ;
+    prov:wasDerivedFrom voc:VOC-0001 .
+  job:VOC-0001-j2 a core:job , jtbd:emotional-job ;
+    skos:prefLabel "Feel confident that employees are paid correctly"@en ;
+    prov:wasDerivedFrom voc:VOC-0001 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/job-step> {
+  step:VOC-0001-j1-s1 a core:job-step ;
+    skos:prefLabel "Confirm all pay changes are in before the cutoff"@en ;
+    core:isStepOf job:VOC-0001-j1 ;
+    core:hasOutcome outc:VOC-0001-j1-s1-o1 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/desired-outcome> {
+  outc:VOC-0001-j1-s1-o1 a core:desired-outcome ;
+    skos:prefLabel "Minimize the number of pay changes that arrive after the cutoff"@en ;
+    pr:hasOutcomeDirection "Minimize" ;
+    core:outcomeOf step:VOC-0001-j1-s1 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/persona> {
+  pi:VOC-0001 a pr:persona-instance ;
+    skos:prefLabel "Persona instance VOC-0001"@en ;
+    pr:hasRegistryStatus "Draft" ;
+    pr:isAssembledFrom voc:VOC-0001 ;
+    pr:wasAssembledBy pi:VOC-0001-assembly-1 ;
+    pr:representsPerson person:p-7f3a91 ;
+    pr:representsOrganization org:o-2c18d4 ;
+    pr:includesTitle title:payroll-manager ;
+    pr:includesRole role:p-7f3a91-external-customer ;
+    core:performsJob job:VOC-0001-j1 , job:VOC-0001-j2 ;
+    pr:hasProfileAttribute pi:VOC-0001-a1 , pi:VOC-0001-a2 .
+  pi:VOC-0001-a1 a pr:profile-attribute ; pr:hasAttributeKey "persona-industry" ; pr:hasAttributeValue "Manufacturing" ;
+    pr:isInFacet pr:demographics-facet ; dcterms:subject ptax:persona-industry ; pr:isPersonalData false .
+  pi:VOC-0001-a2 a pr:profile-attribute ; pr:hasAttributeKey "preferred-communication" ; pr:hasAttributeValue "Email summary each Monday" ;
+    pr:isInFacet pr:preferences-facet ; dcterms:subject ptax:preferred-communication ; pr:isPersonalData false .
+  pi:VOC-0001-assembly-1 a pr:persona-assembly ;
+    pr:hasAssemblyTime "2026-12-29T15:00:00Z"^^xsd:dateTime ;
+    pr:usedPart voc:VOC-0001 , pint:VOC-0001 , person:p-7f3a91 , org:o-2c18d4 , title:payroll-manager , role:p-7f3a91-external-customer ,
+      job:VOC-0001-j1 , job:VOC-0001-j2 , step:VOC-0001-j1-s1 , outc:VOC-0001-j1-s1-o1 .
+}

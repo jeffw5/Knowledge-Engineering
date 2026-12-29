@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Authoring</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-levels.js"></script>
+<style>
+.ol label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--ke-line-soft);border-radius:6px;margin-bottom:5px;font-size:12.5px;cursor:pointer}
+.ol label.on{background:var(--ke-accent-soft);border-color:var(--ke-accent)}
+.act{font:700 10px/1 var(--ke-sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:var(--ke-sunk)}
+.act.Fix{background:#FCEBEB;color:#A32D2D} .act.Innovate{background:#FAEEDA;color:#854F0B} .act.Protect{background:#E6F1FB;color:#185FA5} .act.Simplify{background:#EEEDFE;color:#534AB7}
+:root[data-theme="dark"] .act.Fix{background:#501313;color:#F7C1C1} :root[data-theme="dark"] .act.Innovate{background:#412402;color:#FAC775} :root[data-theme="dark"] .act.Protect{background:#042C53;color:#B5D4F4} :root[data-theme="dark"] .act.Simplify{background:#26215C;color:#CECBF6}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Requirements <span class="sep">•</span> features and sub-features from approved outcomes <span class="sep">•</span> REA 2.0 §12.1</div>
+      <h1>Feature Authoring</h1>
+      <p class="lede">Requirements are the features and sub-features that move approved outcomes. Start from the approved outcomes with the widest value gap, or promote a demand request from the Demand Gateway. A new feature is Proposed until the product owner and architect approve it in Feature Approval (LR-03); it carries the policies of its outcomes (LR-07) and the capability it realizes (LR-08). The decomposition agent may propose sub-features; a person approves them.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" data-goto="feature-approval">Feature Approval</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)">
+    <div class="card"><div class="card-h"><h2>Approved outcomes by value gap</h2><span class="muted">tick the outcomes a new feature will move</span></div><div class="tw"><table id="outT"></table></div></div>
+    <div class="card"><div class="card-h"><h2 id="formH">New feature</h2><button class="btn sm" id="clear">Clear</button></div>
+      <div class="form">
+        <div class="fld w6"><label>Name</label><input id="fName" placeholder="What the feature does, in the SKL's terms"></div>
+        <div class="fld w3"><label>Project</label><select id="fProject"></select></div>
+        <div class="fld w3"><label>Parent (for a sub-feature)</label><select id="fParent"></select></div>
+        <div class="fld w3"><label>Realizes capability</label><select id="fCap"></select></div>
+        <div class="fld w3"><label>Serves objective</label><select id="fObj"></select></div>
+        <div class="fld w6"><label>Outcomes it addresses</label><div id="fOuts" class="muted" style="font-size:12.5px"></div></div>
+        <div class="fld w6"><label>Policies it carries (from its outcomes)</label><div id="fPols" class="muted" style="font-size:12.5px"></div></div>
+        <div class="fld w6"><label>From demand request</label><div id="fDemand" class="muted" style="font-size:12.5px">none</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><button class="btn pri" id="create">Create feature (Proposed)</button><span class="note" id="why" style="margin:0"></span></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Demand requests</h2><span class="muted">pm:DemandRequest pinned from the Customer 360 Demand Gateway; promote one to a feature</span></div><div class="tw"><table id="dmT"></table></div></div>
+  <div class="card"><div class="card-h"><h2>Requirements</h2><span class="muted">pm:Feature and pm:SubFeature · checks LR-01 to LR-09</span></div><div class="tw"><table id="ftT"></table></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI, L = RLEV; let m = REM.load(), picked = new Set(), fromDemand = null;
+  const VERSION = 'decomposition-agent@0.2.0';
+  const gapOf = id => (m.valueGaps || []).find(g => g.outcome === id && !g.example) || (m.valueGaps || []).find(g => g.outcome === id);
+  const opp = id => { const s = (m.scores || []).find(x => x.outcome === id && x.segment === 'PEO clients'); return s ? s.opportunity : null; };
+  const rank = { Fix: 0, Innovate: 1, Protect: 2, Simplify: 3, Maintain: 4 };
+  function approvedOutcomes(){
+    return m.outcomes.filter(o => o.status === 'Approved').map(o => ({ o, g: gapOf(o.id), cov: m.features.filter(f => (f.outcomes || []).indexOf(o.id) >= 0) }))
+      .sort((a, b) => (a.cov.length ? 1 : 0) - (b.cov.length ? 1 : 0) || (rank[a.g ? a.g.action : ''] ?? 9) - (rank[b.g ? b.g.action : ''] ?? 9) || ((b.g ? b.g.gap : -99) - (a.g ? a.g.gap : -99)));
+  }
+  function inherit(outIds, parent){ const p = parent ? m.features.find(f => f.id === parent) : null;
+    return Array.from(new Set(outIds.flatMap(o => ((m.outcomes.find(x => x.id === o) || {}).policies || [])).concat(p ? p.policies || [] : []))); }
+  function opts(sel, arr, label, blank){ sel.innerHTML = `<option value="">${blank}</option>` + arr.map(x => `<option value="${esc(x.id)}">${esc(x.id)} · ${esc(label(x))}</option>`).join(''); }
+  function render(){
+    const V = RLIN.check(m), A = approvedOutcomes(), lr = V.filter(v => v.level === 'requirement' && !v.disp);
+    const M = RLIN.measures(m, V);
+    $('#kpis').innerHTML = [['Approved outcomes', A.length, 'ready to be addressed', ''], ['Covered', M['LM-02'].n + ' / ' + M['LM-02'].d, 'by an approved feature (LM-02)', M['LM-02'].n === M['LM-02'].d ? 'ok' : 'warn'],
+      ['Requirement readiness', M['LM-03'].d ? Math.round(100 * M['LM-03'].n / M['LM-03'].d) + '%' : '—', 'portfolio, strategy and policy carried (LM-03)', ''], ['Requirement-level violations', lr.length, lr.filter(v => v.effect !== 'advisory').length + ' blocking', lr.length ? 'warn' : 'ok'],
+      ['Demand requests', (m.demand || []).length, (m.demand || []).filter(d => !d.feature).length + ' not promoted', '']]
+      .map(([a, b, c, d]) => `<div class="kpi"><div class="k">${esc(a)}</div><div class="v ${d}">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+    const parent = $('#fParent').value, allowed = parent ? (m.features.find(f => f.id === parent) || {}).outcomes || [] : null;
+    $('#outT').innerHTML = `<thead><tr><th></th><th>Outcome</th><th>Value gap</th><th>Addressed by</th><th>Policies</th></tr></thead><tbody>${A.map(({ o, g, cov }) => {
+      const dis = allowed && allowed.indexOf(o.id) < 0, op = opp(o.id);
+      return `<tr><td><input type="checkbox" data-out="${esc(o.id)}" ${picked.has(o.id) ? 'checked' : ''} ${dis ? 'disabled title="Not an outcome of the parent (LR-02)"' : ''}></td><td><span class="id">${esc(o.id)}</span> ${esc(o.text)}</td>
+      <td>${g ? `<span class="act ${esc(g.action)}">${esc(g.action)}</span> gap ${g.gap}${g.significant ? '' : ' (n.s.)'}${g.example ? ' <span class="chip warn">example</span>' : ''}${op != null ? '<br><span class="faint">opportunity ' + op + '</span>' : ''}` : '<span class="faint">no score (LO-09)</span>'}</td>
+      <td>${cov.length ? cov.map(f => `<span class="chip ${f.status === 'Approved' ? 'ok' : 'warn'}">${esc(f.id)}</span>`).join(' ') : '<span class="chip bad">none</span>'}</td><td>${L.chipList(o.policies)}</td></tr>`; }).join('')}</tbody>`;
+    const outs = Array.from(picked);
+    $('#fOuts').innerHTML = outs.length ? outs.map(x => `<span class="chip acc">${esc(x)}</span>`).join(' ') : 'Tick approved outcomes on the left.';
+    const pols = inherit(outs, parent); $('#fPols').innerHTML = pols.length ? pols.map(x => `<span class="chip">${esc(x)}</span>`).join(' ') : 'none';
+    $('#fDemand').innerHTML = fromDemand ? `<span class="id">${esc(fromDemand)}</span> <a href="#" id="dropDm">remove</a>` : 'none';
+    $('#formH').textContent = parent ? 'New sub-feature of ' + parent : 'New feature';
+    const name = $('#fName').value.trim(), why = !name ? 'Name the feature.' : !outs.length ? 'Pick at least one approved outcome (LR-01).' : !parent && !$('#fProject').value ? 'Choose the project (LR-04).' : '';
+    $('#create').disabled = !!why; $('#why').textContent = why;
+    $('#dmT').innerHTML = (m.demand || []).length ? `<thead><tr><th>ID</th><th>Request</th><th>Status</th><th>Outcomes</th><th>Value</th><th>Feature</th><th></th></tr></thead><tbody>${m.demand.map(d => `<tr><td class="id">${esc(d.id)}</td><td><b>${esc(d.name)}</b><br><span class="muted" style="font-size:12px">${esc(d.statement || '')}</span></td>
+      <td>${esc(d.status || '')}</td><td>${L.chipList(d.outcomes)}</td><td>${d.value || ''}</td><td>${d.feature ? `<span class="chip ok">${esc(d.feature)}</span>` : '<span class="faint">—</span>'}</td><td>${d.feature ? '' : `<button class="btn sm" data-promote="${esc(d.id)}">Promote</button>`}</td></tr>`).join('')}</tbody>`
+      : '<tbody><tr><td class="muted">No demand requests pinned. Pin Customer 360 after requests are admitted in the Demand Gateway.</td></tr></tbody>';
+    const tops = m.features.filter(f => !f.parent);
+    $('#ftT').innerHTML = `<thead><tr><th>ID</th><th>Requirement</th><th>Outcomes</th><th>Capabilities</th><th>Policies</th><th>Status</th><th>Rules</th><th></th></tr></thead><tbody>${tops.flatMap(f => [f].concat(m.features.filter(c => c.parent === f.id))).map(f => `<tr>
+      <td class="id">${f.parent ? '↳ ' : ''}${esc(f.id)}</td><td>${esc(f.name)}${f.generatedBy ? ` <span class="chip" title="proposed by an agent">${esc(f.generatedBy)}</span>` : ''}</td><td>${L.chipList(f.outcomes)}</td><td>${L.chipList(f.capabilities)}</td><td>${L.chipList(f.policies)}</td>
+      <td>${L.status(f.status)}</td><td>${L.dots(V.filter(v => v.level === 'requirement' || v.rule === 'LS-05'), f.id)}</td>
+      <td style="white-space:nowrap">${!f.parent && f.status === 'Approved' ? `<button class="btn sm" data-decomp="${esc(f.id)}" title="The decomposition agent proposes one sub-feature per outcome no sub-feature covers yet">Propose sub-features</button> ` : ''}${f.status === 'Approved' ? `<button class="btn sm" data-author="${esc(f.id)}">Write shall-statements</button>` : ''}</td></tr>`).join('')}</tbody>`;
+  }
+  function fill(){
+    opts($('#fProject'), m.projects, x => x.name, 'Choose a project'); opts($('#fParent'), m.features.filter(f => !f.parent), x => x.name, 'None: a top-level feature');
+    opts($('#fCap'), m.capabilities, x => x.name, 'None'); opts($('#fObj'), m.objectives, x => x.name, 'None');
+    if (m.projects.length) $('#fProject').value = m.projects[0].id;
+  }
+  function clear(){ picked = new Set(); fromDemand = null; $('#fName').value = ''; $('#fParent').value = ''; $('#fCap').value = ''; $('#fObj').value = ''; render(); }
+  $('#create').addEventListener('click', () => {
+    const parent = $('#fParent').value, outs = Array.from(picked), name = $('#fName').value.trim();
+    const id = parent ? parent + '.' + (m.features.filter(f => f.parent === parent).length + 1) : L.nextId(m.features.filter(f => !f.parent), 'FT-');
+    const f = { id, name, outcomes: outs, status: 'Proposed', policies: inherit(outs, parent), capabilities: $('#fCap').value ? [$('#fCap').value] : [], objectives: $('#fObj').value ? [$('#fObj').value] : [], dependsOn: [], conflictsWith: [], contributesTo: [] };
+    if (parent) f.parent = parent; else f.project = $('#fProject').value;
+    m.features.push(f);
+    if (fromDemand) { const d = m.demand.find(x => x.id === fromDemand); if (d) d.feature = id; }
+    REM.log(m, 'create', id, `${parent ? 'Sub-feature' : 'Feature'} ${id} "${name}" proposed, addressing ${outs.join(', ')}${fromDemand ? ', promoted from ' + fromDemand : ''}.`);
+    REM.save(m); clear(); UI.toast(id + ' created: send it to Feature Approval');
+  });
+  document.addEventListener('change', e => {
+    const o = e.target.closest('[data-out]'); if (o) { o.checked ? picked.add(o.dataset.out) : picked.delete(o.dataset.out); return render(); }
+    if (e.target.id === 'fParent') { const p = m.features.find(f => f.id === e.target.value); if (p) picked = new Set(Array.from(picked).filter(x => (p.outcomes || []).indexOf(x) >= 0)); render(); }
+  });
+  $('#fName').addEventListener('input', render); $('#fProject').addEventListener('change', render); $('#clear').addEventListener('click', clear);
+  document.addEventListener('click', e => {
+    if (e.target.id === 'dropDm') { e.preventDefault(); fromDemand = null; return render(); }
+    const p = e.target.closest('[data-promote]'); if (p) { const d = m.demand.find(x => x.id === p.dataset.promote); fromDemand = d.id; $('#fName').value = d.name;
+      picked = new Set((d.outcomes || []).filter(o => (m.outcomes.find(x => x.id === o) || {}).status === 'Approved')); $('#fParent').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); return render(); }
+    const a = e.target.closest('[data-author]'); if (a) return L.go('re-authoring.html?feature=' + encodeURIComponent(a.dataset.author));
+    const dc = e.target.closest('[data-decomp]'); if (dc) {
+      const f = m.features.find(x => x.id === dc.dataset.decomp), kids = m.features.filter(x => x.parent === f.id), made = [];
+      (f.outcomes || []).filter(o => (m.outcomes.find(x => x.id === o) || {}).status === 'Approved' && !kids.some(k => (k.outcomes || []).indexOf(o) >= 0)).forEach(o => {
+        const out = m.outcomes.find(x => x.id === o), id = f.id + '.' + (m.features.filter(x => x.parent === f.id).length + 1);
+        m.features.push({ id, name: (out.text || o).replace(/^(Minimize|Maximize|Increase|Decrease|Reduce|Avoid|Feel)\s+/i, '').replace(/^the\s+/i, '').replace(/^./, c => c.toUpperCase()).replace(/^(.{0,70})(\s.*)?$/, '$1'), parent: f.id, outcomes: [o], status: 'Proposed', generatedBy: VERSION, policies: [], capabilities: [], objectives: [], dependsOn: [], conflictsWith: [], contributesTo: [] });
+        m.reviews.push({ id: L.nextId(m.reviews, 'RV-'), of: id, decision: 'Approved', reviewer: 'decomposition-agent', kind: 'Agent', rights: '', at: new Date().toISOString(), note: 'Recommended: one sub-feature for ' + o + '. A person decides (LR-03).' });
+        made.push(id);
+      });
+      if (!made.length) return UI.toast('Every approved outcome of ' + f.id + ' already has a sub-feature');
+      REM.log(m, 'propose-sub-features', f.id, `decomposition-agent proposed ${made.join(', ')} for ${f.id} (Proposed; pm:generatedBy ${VERSION}).`);
+      REM.save(m); render(); UI.toast(made.length + ' sub-features proposed for review');
+    }
+  });
+  L.wire(); UI.resetButton(mm => { m = mm; fill(); clear(); });
+  REM.onChange(() => { m = REM.load(); render(); });
+  fill(); render();
+})();
+</script>
+</body></html>

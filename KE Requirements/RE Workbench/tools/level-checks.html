@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Checks</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-levels.js"></script>
+<style>
+.lvtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.lvtabs a{padding:6px 12px;border:1px solid var(--ke-line);border-radius:16px;font-size:12.5px;color:var(--ke-ink2);text-decoration:none}
+.lvtabs a.on{background:var(--ke-accent);border-color:var(--ke-accent);color:#fff}
+.vl{display:grid;grid-template-columns:90px 110px 1fr auto;gap:10px;align-items:start;padding:9px 12px;border:1px solid var(--ke-line-soft);border-left:3px solid var(--ke-bad);border-radius:0 6px 6px 0;margin-bottom:6px;background:var(--ke-surface)}
+.vl.advisory{border-left-color:var(--ke-warn)} .vl .fix{font-size:12px;color:var(--ke-muted);margin-top:3px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow" id="eb">Checks <span class="sep">•</span> REA 2.0 §12.5</div>
+      <h1 id="h1">Level Checks</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn pri" id="rec">Record a check run</button></div>
+  </div>
+  <div class="lvtabs" id="tabs"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div class="card-h"><h2>Rules at this level</h2><span class="muted" id="rs"></span></div><div class="tw"><table id="rulesT"></table></div></div>
+  <div class="card"><div class="card-h"><h2 id="vH">Open violations</h2><button class="btn sm" id="all">Show all</button></div><div id="vl"></div></div>
+  <div class="card"><div class="card-h"><h2>Recorded check runs</h2><span class="muted">gov:CheckRun records in graph verification; findings of the latest run per source</span></div><div class="tw"><table id="runT"></table></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI, D = RLIN.data; let m = REM.load(), only = null;
+  const LV = { outcome: ['outcome'], requirement: ['requirement'], specification: ['specification'], release: ['cross', 'roadmap'] };
+  const NAME = { outcome: 'Outcome checks', requirement: 'Requirement checks', specification: 'Specification checks', release: 'Release and roadmap checks' };
+  const LEDE = { outcome: 'Desired outcomes: persona instance and job context, typing, evidence, approval by the outcome owner, mappings within the level, conflicts, strategy and value gap.',
+    requirement: 'Features and sub-features: from approved outcomes, parentage, approval by the product owner, portfolio chain, mappings and conflicts, policy carried down, strategy and coverage.',
+    specification: 'Shall-statements and design (SysML v2): on approved requirements, upstream chain, specification chain, design elements in approved features, policy implemented, and the section 9 consistency checks.',
+    release: 'Across levels and at release (links between levels, suspect links, open findings, baseline pins, verification) and the execution roadmaps for the SSOT, SKL and registry.' };
+  const MEAS = { outcome: ['LM-01'], requirement: ['LM-02', 'LM-03'], specification: ['LM-04'], release: ['LM-05', 'LM-06', 'LM-07'] };
+  const level = (new URLSearchParams(location.search).get('level') || 'outcome');
+  const lv = LV[level] ? level : 'outcome';
+  function pct(x){ return !x ? '—' : x.d ? Math.round(100 * x.n / x.d) + '%' : '—'; }
+  function render(){
+    $('#h1').textContent = NAME[lv]; $('#lede').textContent = LEDE[lv]; document.title = NAME[lv];
+    $('#tabs').innerHTML = Object.keys(LV).map(k => `<a href="?level=${k}" class="${k === lv ? 'on' : ''}">${esc(NAME[k])}</a>`).join('');
+    REF.recordAll(m, { by: NAME[lv] });
+    const V = RLIN.check(m), mine = V.filter(v => LV[lv].indexOf(v.level) >= 0), M = RLIN.measures(m, V);
+    const blk = mine.filter(v => v.effect !== 'advisory'), adv = mine.filter(v => v.effect === 'advisory' && !v.disp);
+    const k = [['Blocking', blk.length, 'must be 0 to freeze', blk.length ? 'bad' : 'ok'], ['Advisory open', adv.length, 'accept or act before a baseline', adv.length ? 'warn' : 'ok']]
+      .concat(MEAS[lv].map(id => { const d = D.measures.find(x => x.id === id), v = M[id]; return [d.name, id === 'LM-07' ? v.n : v ? pct(v) : '—', id === 'LM-07' ? Object.entries(v.per).map(([a, b]) => b + ' ' + a).join(' · ') : v ? v.n + ' of ' + v.d : 'no baseline yet', '']; }));
+    $('#kpis').innerHTML = k.map(([a, b, c, d]) => `<div class="kpi"><div class="k">${esc(a)}</div><div class="v ${d}">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+    const rules = D.rules.filter(r => LV[lv].indexOf(r.level) >= 0);
+    $('#rs').textContent = D.ruleSet + ' · ' + D.status;
+    $('#rulesT').innerHTML = `<thead><tr><th style="width:64px">ID</th><th>Rule</th><th>Effect</th><th>Result</th><th></th></tr></thead><tbody>${rules.map(r => { const n = mine.filter(v => v.rule === r.id && !v.disp).length;
+      return `<tr><td class="id" style="white-space:nowrap">${r.id}</td><td><b>${esc(r.name)}.</b> ${esc(r.text)}${r.replaces.length ? ` <span class="faint">Replaces ${r.replaces.join(', ')}.</span>` : ''}</td><td>${esc(r.effectLabel)}</td><td>${n ? `<span class="chip ${r.effect === 'advisory' ? 'warn' : 'bad'}">${n} open</span>` : '<span class="chip ok">Pass</span>'}</td><td>${n ? `<button class="btn sm" data-only="${r.id}">Show</button>` : ''}</td></tr>`; }).join('')}</tbody>`;
+    const list = mine.filter(v => !v.disp && (!only || v.rule === only));
+    $('#vH').textContent = only ? 'Open violations of ' + only : 'Open violations';
+    const toolOf = st => (D.stages.find(s => s.key === st) || {}).tool;
+    $('#vl').innerHTML = list.length ? list.map(v => { const r = RLIN.rule[v.rule], t = toolOf(r.stage);
+      return `<div class="vl ${v.effect === 'advisory' ? 'advisory' : ''}"><span class="id">${v.rule}</span><span class="id">${esc(v.node)}</span><div>${esc(v.msg)}<div class="fix">Fix: ${esc(r.fix)}</div></div><div>${t ? `<button class="btn sm" data-goto="${t}">Open</button>` : ''}</div></div>`; }).join('') : '<p class="muted">Nothing open at this level.</p>';
+    const runs = (m.checkRuns || []).slice(0, 8);
+    $('#runT').innerHTML = runs.length ? `<thead><tr><th>Run</th><th>Source</th><th>When</th><th>Rule set</th><th>Findings</th><th>By</th></tr></thead><tbody>${runs.map(r => `<tr><td class="id">${esc(r.id)}</td><td>${esc(r.source)}</td><td>${esc(String(r.at).slice(0, 16).replace('T', ' '))}</td><td>${esc(r.ruleSet)}</td><td>${r.total} (${r.blocking} blocking)</td><td>${esc(r.by)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="muted">No run recorded yet.</td></tr></tbody>';
+  }
+  document.addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only; render(); } });
+  $('#all').addEventListener('click', () => { only = null; render(); });
+  $('#rec').addEventListener('click', () => { const r = REF.recordAll(m, { by: NAME[lv], force: true }); render(); UI.toast(r.length + ' check runs recorded'); });
+  RLEV.wire(); UI.resetButton(mm => { m = mm; render(); });
+  REM.onChange(() => { m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

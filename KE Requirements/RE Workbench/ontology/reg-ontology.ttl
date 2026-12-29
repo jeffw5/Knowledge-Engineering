@@ -1,7 +1,19 @@
 # Requirements Engineering Graph (REG) — lifecycle ontology
-# RE Workbench 1.3.0 · built to Requirements Engineering Architecture v1.0 (Draft);
+# RE Workbench 2.1.0 · ontology 2.1.0 (28 Dec 2026): Persona Registry terms (job:customerKind, job:organization,
+# job:role) for persona instances added and edited in the REG.
+# RE Workbench 2.0.0 · ontology 2.0.0 (28 Dec 2026), built to REA 2.0: three levels (desired outcomes,
+# requirements as features and sub-features, specifications in SysML v2), the map: vocabulary within each
+# level, strategy pinned from the Business Architecture, policy kinds, and the execution roadmaps.
+# RE Workbench 1.10.0 · ontology 1.7.0 (28 Dec 2026): base IRI https://www.insperity.com/; Customer 360
+# pins (persona, job, step and outcome copies with skos:exactMatch, job kind and stage, value-gap
+# scores, demand requests, source pins), check runs and findings, and outputs generated from a baseline.
+# Built to Requirements Engineering Architecture v1.0 (Draft);
 # ontology terms updated for REA v1.1 (12 Dec 2026): SSOT snapshot, SSOT change requests,
 # content digest, sunset date. The workbench tools do not use the v1.1 terms yet.
+# REA v1.2 (28 Dec 2026) adds the lineage terms: persona instances, functional and
+# emotional outcomes, outcome and feature reviews, features that address outcomes,
+# generated sub-features, suspect links and the lineage rule set a baseline pins.
+# The new job: terms are proposed to the RDSG Requirements Ontology first (REA RE-D11).
 #
 # The REG is a GraphDB repository separate from the SKL (REA §5). It holds the
 # requirements lifecycle and maps to SKL-owned concepts by IRI; it never copies them.
@@ -14,31 +26,44 @@
 #              requests, decisions, gates and change records.
 #   SSOT owns: rules, constraints, logic and calculations, including policy logic and
 #              measure templates (REA v1.1). The REG pins released SSOT items per baseline
-#              in <B>reg/ssot-snapshot/<version> and refers to them by IRI and version.
+#              in <B>graph/reg/ssot-snapshot/<version> and refers to them by IRI and version.
 #   SKL owns:  vocabularies, domains, policy and measure identity (skl-core-domain);
-#              Personas & Jobs owns the persona and job catalog. The REG holds a pinned,
+#              Personas & Jobs owns the persona and job catalog, persona instances
+#              (Customer 360) and outcomes (REA v1.2). The REG holds a pinned,
 #              read-only copy of what it uses (job:Persona, job:Job, job:JobStep,
 #              job:Outcome, gov:Domain, gov:Vocabulary, gov:Policy, gov:SSOTDesignation),
 #              each linked to its SKL source with skos:exactMatch.
 #
-# Named graphs (graph IRIs follow Semantic Architecture v7.2 §6.4; <B> is the REG base IRI)
-#   <B>reg/ontology                 this file
-#   <B>reg/lifecycle                portfolio, initiative, project, feature; persona, job,
-#                                   job step, outcome; domain, vocabulary, policy, SSOT
-#   <B>reg/requirements             stakeholder needs, requirements, UCAs, acceptance criteria
-#   <B>reg/specification            design parameters, process variables, design elements,
-#                                   interfaces
-#   <B>reg/governance               SKL update requests, dispositions, gates, decisions,
-#                                   baseline records
-#   <B>reg/verification             build cycles, verification results, runtime findings
-#   <B>reg/changes                  KGCL change records; append-only
-#   <B>reg/skl-snapshot/<version>   pinned SKL concepts used by the REG; read-only
-#   <B>reg/ssot-snapshot/<version>  pinned SSOT items and their compiled SHACL bundle; read-only (REA v1.1)
-#   <B>reg/requirements/<semver>    baseline version graph; permanent, never edited
-#   <B>reg/specification/<semver>   baseline version graph; permanent, never edited
+# IRIs (RE Workbench 1.10.0). <B> is the REG base IRI, https://www.insperity.com/ by default.
+#   terms       <B>ontology/reg/{req,job,dp,spec,pm,gov}#   shapes <B>ontology/reg/shapes#
+#   records     <B>resource/reg/<kind>/<id>, e.g. <B>resource/reg/outcome/O001
+# Records pinned from Customer 360 keep skos:exactMatch to their value-kb IRI
+# (<B>resource/outcome-benchmark/…, …/appreciative-inquiry/…, …/demand-planning/…).
 #
-# The default base IRI below is a placeholder. Set your own in the RE Workbench
-# (REG Explorer → Connection) before initializing the repository.
+# Named graphs (the reserved graph families of Semantic Governance; version graphs are graph + /semver)
+#   <B>graph/reg/ontology                 this file
+#   <B>graph/reg/lifecycle                portfolio, initiative, project, feature; persona, persona
+#                                         instance, job, job step, outcome, value-gap scores and
+#                                         demand requests pinned from Customer 360; source pins;
+#                                         domain, vocabulary, policy, SSOT
+#   <B>graph/reg/requirements             stakeholder needs, requirements, UCAs, acceptance criteria
+#   <B>graph/reg/specification            design parameters, process variables, design elements,
+#                                         interfaces
+#   <B>graph/reg/governance               SKL update requests, dispositions, gates, decisions,
+#                                         reviews, suspect links, baseline records
+#   <B>graph/reg/verification             build cycles, verification results, runtime findings,
+#                                         check runs and their findings
+#   <B>graph/reg/generated                outputs generated from each baseline (specification,
+#                                         SysML v2, OSLC, build packet); permanent
+#   <B>graph/reg/changes                  KGCL change records; append-only
+#   <B>graph/reg/skl-snapshot/<version>   pinned SKL concepts used by the REG; read-only
+#   <B>graph/reg/ssot-snapshot/<version>  pinned SSOT items and their compiled SHACL bundle; read-only (REA v1.1)
+#   <B>graph/reg/requirements/<semver>    baseline version graph; permanent, never edited
+#   <B>graph/reg/specification/<semver>   baseline version graph; permanent, never edited
+#   <B>graph/reg/lineage/<semver>         what the baseline was traced to; permanent (1.10.0)
+#
+# Before 1.10.0 the base was the placeholder http://example.org/reg/ with graphs at <B>reg/…
+# A REG written then is re-initialized from REG Explorer under the new base.
 
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
@@ -48,17 +73,18 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix prov:    <http://www.w3.org/ns/prov#> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
-@prefix req:     <http://example.org/reg/ont/req#> .
-@prefix job:     <http://example.org/reg/ont/job#> .
-@prefix dp:      <http://example.org/reg/ont/dp#> .
-@prefix spec:    <http://example.org/reg/ont/spec#> .
-@prefix pm:      <http://example.org/reg/ont/pm#> .
-@prefix gov:     <http://example.org/reg/ont/gov#> .
-@prefix regsh:   <http://example.org/reg/ont/shapes#> .
+@prefix req:     <https://www.insperity.com/ontology/reg/req#> .
+@prefix job:     <https://www.insperity.com/ontology/reg/job#> .
+@prefix dp:      <https://www.insperity.com/ontology/reg/dp#> .
+@prefix spec:    <https://www.insperity.com/ontology/reg/spec#> .
+@prefix pm:      <https://www.insperity.com/ontology/reg/pm#> .
+@prefix gov:     <https://www.insperity.com/ontology/reg/gov#> .
+@prefix map:     <https://www.insperity.com/ontology/reg/map#> .
+@prefix regsh:   <https://www.insperity.com/ontology/reg/shapes#> .
 
-<http://example.org/reg/ont> a owl:Ontology ;
+<https://www.insperity.com/ontology/reg> a owl:Ontology ;
   rdfs:label "Requirements Engineering Graph lifecycle ontology" ;
-  owl:versionInfo "1.3.0" ;
+  owl:versionInfo "2.1.0" ;
   dcterms:description "Maps the requirements lifecycle from portfolio to running agent or service, reusing the RDSG Requirements Ontology (req:, job:, dp:) and adding the specification layer (spec:), portfolio and product structure (pm:) and governance (gov:)." .
 
 ########## Portfolio and product structure (pm:) ##########
@@ -189,7 +215,57 @@ spec:governedByItem a owl:ObjectProperty ; rdfs:domain spec:DesignElement ; rdfs
   rdfs:comment "An SSOT compile target modelled as a design element, governed by the item versions it compiles." .
 req:sunsetDate a owl:DatatypeProperty ; rdfs:range xsd:date ; rdfs:comment "Set when an element is deprecated; it becomes Retired on this date." .
 
+########## REA v1.2: requirements lineage ##########
+# The rules that check these links are SSOT items (lineage rule set LIN 0.1.0, proposed under
+# CHG-002), pinned in <B>graph/reg/ssot-snapshot/<version>. The REG holds the links, not the rules.
+
+job:PersonaInstance a owl:Class ; rdfs:label "Persona instance" ;
+  rdfs:comment "A real or representative person profile, such as an interviewee or an account contact, that instantiates a persona model. Pinned from Persona Instances (Customer 360); proposed to the RDSG Requirements Ontology (RE-D10, RE-D11)." .
+job:instanceOf a owl:ObjectProperty ; rdfs:domain job:PersonaInstance ; rdfs:range job:Persona ; rdfs:label "instance of" .
+# Persona Registry (RE Workbench 2.1.0)
+job:customerKind a owl:DatatypeProperty ; rdfs:label "customer kind" ;
+  rdfs:comment "Internal or External: whether the persona or persona instance is an internal Customer (an Insperity employee or team) or an external one (a client or worksite employee)." .
+job:organization a owl:DatatypeProperty ; rdfs:domain job:PersonaInstance ; rdfs:label "organization" ;
+  rdfs:comment "The client, business unit or team the persona instance belongs to." .
+job:role a owl:DatatypeProperty ; rdfs:domain job:PersonaInstance ; rdfs:label "role" ;
+  rdfs:comment "The persona instance's role or title in its organization." .
+job:FunctionalOutcome a owl:Class ; rdfs:subClassOf job:Outcome ; rdfs:label "Functional outcome" ;
+  rdfs:comment "What the persona wants the job step to achieve, with a direction and a metric." .
+job:EmotionalOutcome a owl:Class ; rdfs:subClassOf job:Outcome ; rdfs:label "Emotional outcome" ;
+  rdfs:comment "How the persona wants to feel, or avoid feeling, while doing the job step, with a direction." .
+[] a owl:AllDisjointClasses ; owl:members ( job:FunctionalOutcome job:EmotionalOutcome ) .
+job:evidencedBy a owl:ObjectProperty ; rdfs:domain job:Outcome ; rdfs:range job:PersonaInstance ; rdfs:label "evidenced by" ;
+  rdfs:comment "The persona instances whose interviews or data support the outcome." .
+req:forPersonaInstance a owl:ObjectProperty ; rdfs:domain req:StakeholderNeed ; rdfs:range job:PersonaInstance ; rdfs:label "for persona instance" .
+
+pm:addressesOutcome a owl:ObjectProperty ; rdfs:domain [ owl:unionOf ( pm:Feature pm:DemandRequest ) ] ; rdfs:range job:Outcome ; rdfs:label "addresses outcome" ;
+  rdfs:comment "The approved outcomes a feature or sub-feature is meant to move (LIN-006, LIN-007)." .
+pm:generatedBy a owl:DatatypeProperty ; rdfs:domain pm:SubFeature ; rdfs:label "generated by" ;
+  rdfs:comment "The registry entry and version that proposed the sub-feature, as entry@major.minor.patch (LIN-007)." .
+
+gov:approvalStatus a owl:DatatypeProperty ; rdfs:label "approval status" ;
+  rdfs:comment "Proposed, Approved, Revise, Rejected or Deferred. Set only by the latest review a person made (LIN-005)." .
+gov:Review a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Review" ;
+  rdfs:comment "A recorded review of an outcome, feature or sub-feature. Only a review by a person with decision rights can approve; an agent's review is a recommendation." .
+gov:reviewOf a owl:ObjectProperty ; rdfs:domain gov:Review ; rdfs:label "review of" .
+gov:reviewDecision a owl:DatatypeProperty ; rdfs:domain gov:Review ; rdfs:label "decision" ;
+  rdfs:comment "Approved, Revise, Rejected or Deferred." .
+gov:reviewer a owl:DatatypeProperty ; rdfs:domain gov:Review ; rdfs:label "reviewer" .
+gov:reviewerKind a owl:DatatypeProperty ; rdfs:domain gov:Review ; rdfs:label "reviewer kind" ; rdfs:comment "Human or Agent." .
+gov:decisionRights a owl:DatatypeProperty ; rdfs:domain gov:Review ; rdfs:label "decision rights" ;
+  rdfs:comment "The role under which the reviewer decides, such as outcome owner or product owner (RE-D12)." .
+gov:SuspectLink a owl:Class ; rdfs:label "Suspect link" ;
+  rdfs:comment "A lineage link made doubtful by a later change upstream. Blocks the next baseline until a person clears it (LIN-015)." .
+gov:upstream   a owl:ObjectProperty ; rdfs:domain gov:SuspectLink ; rdfs:label "upstream element" .
+gov:downstream a owl:ObjectProperty ; rdfs:domain gov:SuspectLink ; rdfs:label "downstream element" .
+gov:causedBy   a owl:ObjectProperty ; rdfs:domain gov:SuspectLink ; rdfs:range gov:ChangeRecord ; rdfs:label "caused by" .
+gov:linkStatus a owl:DatatypeProperty ; rdfs:domain gov:SuspectLink ; rdfs:label "link status" ; rdfs:comment "Suspect or Cleared." .
+spec:lineageRuleSet a owl:DatatypeProperty ; rdfs:domain spec:Baseline ; rdfs:label "lineage rule set" ;
+  rdfs:comment "The lineage rule-set version the baseline was checked against, such as LIN 0.1.0 (LIN-013)." .
+
 ########## Lifecycle linkage shapes ##########
+# Kept until the SSOT snapshot carries the lineage rule set (REA 1.2, federation rule 8);
+# the SSOT's LIN shapes then replace them.
 regsh:RequirementLineage a sh:NodeShape ; sh:targetClass req:Requirement ;
   sh:property [ sh:path req:derivesFrom ; sh:minCount 1 ; sh:message "Every requirement derives from a stakeholder need." ] ;
   sh:property [ sh:path req:allocatedTo ; sh:minCount 1 ; sh:severity sh:Warning ; sh:message "Allocate the requirement to a feature or sub-feature." ] ;
@@ -204,3 +280,127 @@ regsh:StepOfJob a sh:NodeShape ; sh:targetClass job:JobStep ; sh:property [ sh:p
 regsh:PinnedFromSKL a sh:NodeShape ; sh:targetClass job:Persona, job:Job, gov:Domain, gov:Vocabulary, gov:Policy ;
   sh:property [ sh:path skos:exactMatch ; sh:minCount 1 ; sh:severity sh:Warning ; sh:message "Pinned concepts link to their SKL source." ] .
 regsh:ElementRealizes a sh:NodeShape ; sh:targetClass spec:DesignElement ; sh:property [ sh:path spec:realizes ; sh:minCount 1 ] .
+
+########## Customer 360 pins (ontology 1.7.0, RE Workbench 1.10.0) ##########
+job:jobKind a owl:DatatypeProperty ; rdfs:domain job:Job ; rdfs:label "job kind" ;
+  rdfs:comment "Functional, Consumption chain or Emotional, as typed in Customer 360." .
+job:participant a owl:ObjectProperty ; rdfs:domain job:Job ; rdfs:range job:Persona ; rdfs:label "participant" ;
+  rdfs:comment "A persona that takes part in the job without performing it." .
+job:stage a owl:DatatypeProperty ; rdfs:domain job:JobStep ; rdfs:label "stage" ;
+  rdfs:comment "The universal job map stage the step is placed in (Define, Locate, Prepare, Confirm, Execute, Monitor, Modify, Conclude)." .
+job:theme a owl:DatatypeProperty ; rdfs:domain job:Outcome ; rdfs:label "benchmark theme" .
+job:OpportunityScore a owl:Class ; rdfs:label "Opportunity score" ;
+  rdfs:comment "Importance and satisfaction of one outcome for one segment from the Job Study, on the 0–10 scale; opportunity = importance + max(importance − satisfaction, 0)." .
+job:scoreOf a owl:ObjectProperty ; rdfs:domain job:OpportunityScore ; rdfs:range job:Outcome ; rdfs:label "score of" .
+job:segment a owl:DatatypeProperty ; rdfs:label "segment" .
+job:importance a owl:DatatypeProperty ; rdfs:domain job:OpportunityScore ; rdfs:range xsd:decimal ; rdfs:label "importance" .
+job:satisfaction a owl:DatatypeProperty ; rdfs:domain job:OpportunityScore ; rdfs:range xsd:decimal ; rdfs:label "satisfaction" .
+job:opportunity a owl:DatatypeProperty ; rdfs:domain job:OpportunityScore ; rdfs:range xsd:decimal ; rdfs:label "opportunity" .
+job:sampleSize a owl:DatatypeProperty ; rdfs:domain job:OpportunityScore ; rdfs:range xsd:integer ; rdfs:label "sample size" .
+job:ValueGap a owl:Class ; rdfs:label "Value gap" ;
+  rdfs:comment "The opportunity gap between PEO clients and non-PEO employers for one outcome, its 95% confidence interval and the Outcome Playbook action (Fix, Innovate, Protect, Simplify, Maintain)." .
+job:gapOf a owl:ObjectProperty ; rdfs:domain job:ValueGap ; rdfs:range job:Outcome ; rdfs:label "gap of" .
+job:opportunityGap a owl:DatatypeProperty ; rdfs:domain job:ValueGap ; rdfs:range xsd:decimal ; rdfs:label "opportunity gap" .
+job:confidenceInterval a owl:DatatypeProperty ; rdfs:domain job:ValueGap ; rdfs:range xsd:decimal ; rdfs:label "confidence interval" .
+job:significant a owl:DatatypeProperty ; rdfs:domain job:ValueGap ; rdfs:range xsd:boolean ; rdfs:label "significant" .
+job:playbookAction a owl:DatatypeProperty ; rdfs:domain job:ValueGap ; rdfs:label "playbook action" .
+job:study a owl:DatatypeProperty ; rdfs:label "study" ; rdfs:comment "The Job Study results the scores came from." .
+job:exampleData a owl:DatatypeProperty ; rdfs:range xsd:boolean ; rdfs:label "example data" ;
+  rdfs:comment "True when the scores are the Job Study example data, not fielded results." .
+
+pm:DemandRequest a owl:Class ; rdfs:label "Demand request" ;
+  rdfs:comment "A candidate feature raised in the Customer 360 Demand Gateway. A person promotes it to a feature (pm:realizedBy)." .
+pm:requestStatement a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "request statement" .
+pm:demandType a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "demand type" .
+pm:gatewayStatus a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "gateway status" .
+pm:valueScore a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "value score" .
+pm:priorityScore a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "priority score" .
+pm:effortEstimate a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "effort estimate" .
+pm:remeasureWave a owl:DatatypeProperty ; rdfs:domain pm:DemandRequest ; rdfs:label "re-measure wave" .
+pm:servesPersona a owl:ObjectProperty ; rdfs:domain pm:DemandRequest ; rdfs:range job:Persona ; rdfs:label "serves persona" .
+pm:realizedBy a owl:ObjectProperty ; rdfs:domain pm:DemandRequest ; rdfs:range pm:Feature ; rdfs:label "realized by" .
+
+gov:SourcePin a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Source pin" ;
+  rdfs:comment "One copy of Customer 360 into the REG: the repository and origin read, when, what was copied and a hash of it." .
+gov:origin a owl:DatatypeProperty ; rdfs:domain gov:SourcePin ; rdfs:label "origin" .
+gov:contents a owl:DatatypeProperty ; rdfs:domain gov:SourcePin ; rdfs:label "contents" .
+spec:sourcePin a owl:DatatypeProperty ; rdfs:domain spec:Baseline ; rdfs:label "source pin" ;
+  rdfs:comment "The Customer 360 pin the baseline was traced to." .
+
+########## Check runs and findings (ontology 1.7.0) ##########
+gov:CheckRun a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Check run" ;
+  rdfs:comment "One run of the consistency checks or the lineage rules over the REG." .
+gov:checkSource a owl:DatatypeProperty ; rdfs:label "check source" ; rdfs:comment "consistency or lineage." .
+gov:ruleSet a owl:DatatypeProperty ; rdfs:domain gov:CheckRun ; rdfs:label "rule set" .
+gov:findingCount a owl:DatatypeProperty ; rdfs:domain gov:CheckRun ; rdfs:range xsd:integer ; rdfs:label "finding count" .
+gov:blockingCount a owl:DatatypeProperty ; rdfs:domain gov:CheckRun ; rdfs:range xsd:integer ; rdfs:label "blocking count" .
+gov:advisoryCount a owl:DatatypeProperty ; rdfs:domain gov:CheckRun ; rdfs:range xsd:integer ; rdfs:label "advisory count" .
+gov:LineageFinding a owl:Class ; rdfs:subClassOf req:RequirementsFinding ; rdfs:label "Lineage finding" .
+req:ConsistencyFinding a owl:Class ; rdfs:subClassOf req:RequirementsFinding ; rdfs:label "Consistency finding" .
+gov:foundIn a owl:ObjectProperty ; rdfs:domain req:RequirementsFinding ; rdfs:range gov:CheckRun ; rdfs:label "found in" .
+gov:violatesRule a owl:DatatypeProperty ; rdfs:domain req:RequirementsFinding ; rdfs:label "violates rule" ;
+  rdfs:comment "The lineage rule (LIN-nnn) or consistency check that raised the finding." .
+gov:severity a owl:DatatypeProperty ; rdfs:domain req:RequirementsFinding ; rdfs:label "severity" ; rdfs:comment "block, blocking or advisory." .
+gov:findingSubject a owl:ObjectProperty ; rdfs:domain req:RequirementsFinding ; rdfs:label "finding subject" .
+gov:subjectIdentifier a owl:DatatypeProperty ; rdfs:domain req:RequirementsFinding ; rdfs:label "subject identifier" .
+gov:relatedTo a owl:DatatypeProperty ; rdfs:domain req:RequirementsFinding ; rdfs:label "related to" .
+
+########## Outputs generated from a baseline (ontology 1.7.0) ##########
+spec:GeneratedArtifact a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Generated artifact" ;
+  rdfs:comment "A specification output generated from a baseline and stored with it: readable specification, SysML v2 text, OSLC RM/QM Turtle or JSON-LD build packet." .
+spec:generatedFrom a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ; rdfs:domain spec:GeneratedArtifact ; rdfs:range spec:Baseline ; rdfs:label "generated from" .
+spec:format a owl:DatatypeProperty ; rdfs:domain spec:GeneratedArtifact ; rdfs:label "format" .
+spec:scope a owl:DatatypeProperty ; rdfs:domain spec:GeneratedArtifact ; rdfs:label "scope" .
+spec:fileName a owl:DatatypeProperty ; rdfs:domain spec:GeneratedArtifact ; rdfs:label "file name" .
+spec:generator a owl:DatatypeProperty ; rdfs:domain spec:GeneratedArtifact ; rdfs:label "generator" .
+spec:content a owl:DatatypeProperty ; rdfs:domain spec:GeneratedArtifact ; rdfs:label "content" ; rdfs:comment "The generated text, exactly as released." .
+
+regsh:PinnedFromCustomer360 a sh:NodeShape ; sh:targetClass job:OpportunityScore ;
+  sh:property [ sh:path job:scoreOf ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path job:segment ; sh:minCount 1 ] .
+regsh:GeneratedFromBaseline a sh:NodeShape ; sh:targetClass spec:GeneratedArtifact ;
+  sh:property [ sh:path spec:generatedFrom ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path spec:hash ; sh:minCount 1 ] .
+gov:disposition a owl:DatatypeProperty ; rdfs:label "disposition" ; rdfs:comment "How an advisory finding was dispositioned, on a gov:Disposition or a finding." .
+gov:c360Pin a owl:DatatypeProperty ; rdfs:label "Customer 360 pin" ; rdfs:comment "On the REG model record: the latest Customer 360 pin, its date and hash." .
+
+########## Three levels (ontology 2.0.0, REA 2.0 section 6.7) ##########
+# Mappings inside a level. Both ends sit at the same level (LX-01).
+map:refines a owl:ObjectProperty ; rdfs:label "refines" ; rdfs:comment "A narrower element of the same level refines a broader one." .
+map:dependsOn a owl:ObjectProperty ; rdfs:label "depends on" ; rdfs:comment "One element of a level needs another of the same level first; never cyclic." .
+map:conflictsWith a owl:SymmetricProperty, owl:ObjectProperty ; rdfs:label "conflicts with" ; rdfs:comment "Both elements cannot hold; approved conflicting elements need a recorded resolution (LO-07, LR-06)." .
+map:contributesTo a owl:ObjectProperty ; rdfs:label "contributes to" ; rdfs:comment "One element helps another of the same level." .
+map:conflictResolution a owl:DatatypeProperty ; rdfs:label "conflict resolution" ; rdfs:comment "The decision that resolves a conflict between approved elements." .
+pm:subFeatureOf rdfs:subPropertyOf map:refines .
+req:refines rdfs:subPropertyOf map:refines .
+req:dependsOn rdfs:subPropertyOf map:dependsOn .
+req:conflictsWith a owl:ObjectProperty ; rdfs:subPropertyOf map:conflictsWith ; rdfs:label "conflicts with" ; rdfs:comment "RDSG term: two shall-statements that cannot both hold (section 9 asserts it at design time)." .
+# Strategy, pinned from the Business Architecture (namespace pending BA decision B2, RE-D15)
+pm:StrategicObjective a owl:Class ; rdfs:label "Strategic objective" ; rdfs:comment "A pinned copy of a Business Architecture objective, with skos:exactMatch to its source." .
+pm:Capability a owl:Class ; rdfs:label "Capability" ; rdfs:comment "A pinned copy of a Business Architecture capability, with skos:exactMatch to its source." .
+pm:advancesGoal a owl:DatatypeProperty ; rdfs:domain pm:StrategicObjective ; rdfs:label "advances goal" .
+pm:enables a owl:ObjectProperty ; rdfs:domain pm:Capability ; rdfs:range pm:StrategicObjective ; rdfs:label "enables" .
+map:servesObjective a owl:ObjectProperty ; rdfs:range pm:StrategicObjective ; rdfs:label "serves objective" ; rdfs:comment "An outcome or feature to the strategic objective it serves (LO-08, LR-08)." .
+map:realizesCapability a owl:ObjectProperty ; rdfs:domain pm:Feature ; rdfs:range pm:Capability ; rdfs:label "realizes capability" .
+spec:strategyPin a owl:DatatypeProperty ; rdfs:domain spec:Baseline ; rdfs:label "strategy pin" ; rdfs:comment "The Business Architecture pin the baseline was traced to (LX-04)." .
+# Policy at every level
+map:governedBy a owl:ObjectProperty ; rdfs:range gov:Policy ; rdfs:label "governed by" ; rdfs:comment "An element at any level to the policy that governs it; carried down from outcomes to features (LR-07) and implemented by shall-statements (LS-05)." .
+gov:policyKind a owl:DatatypeProperty ; rdfs:domain gov:Policy ; rdfs:label "policy kind" ; rdfs:comment "Regulation, Standard, Guideline or Internal policy, from the SKL policy taxonomy (RE-D18)." .
+gov:implementsPolicy a owl:ObjectProperty ; rdfs:range gov:Policy ; rdfs:label "implements policy" ; rdfs:comment "An SSOT item version to the policy whose logic it implements (SAE E1)." .
+# Execution roadmaps
+pm:ExecutionRoadmap a owl:Class ; rdfs:label "Execution roadmap" ; rdfs:comment "The roadmap for one target: SSOT, SKL or Registry." .
+pm:RoadmapItem a owl:Class ; rdfs:label "Roadmap item" ; rdfs:comment "Work an owner releases so a specification can be built: an SSOT change request, an SKL update request or a registry entry proposal." .
+gov:SSOTChangeRequest rdfs:subClassOf pm:RoadmapItem .
+gov:SKLUpdateRequest rdfs:subClassOf pm:RoadmapItem .
+pm:RegistryEntryProposal a owl:Class ; rdfs:subClassOf pm:RoadmapItem ; rdfs:label "Registry entry proposal" ; rdfs:comment "A proposed agent, microservice or skill for the Semantic Services registry, with its decision contract." .
+pm:roadmapKind a owl:DatatypeProperty ; rdfs:domain pm:ExecutionRoadmap ; rdfs:label "roadmap kind" .
+pm:inRoadmap a owl:ObjectProperty ; rdfs:domain pm:RoadmapItem ; rdfs:range pm:ExecutionRoadmap ; rdfs:label "in roadmap" .
+pm:wave a owl:DatatypeProperty ; rdfs:domain pm:RoadmapItem ; rdfs:range xsd:integer ; rdfs:label "wave" .
+pm:fulfils a owl:ObjectProperty ; rdfs:domain pm:RoadmapItem ; rdfs:label "fulfils" ; rdfs:comment "The specification element the item makes buildable (RM-03)." .
+pm:dependsOn a owl:ObjectProperty ; rdfs:domain pm:RoadmapItem ; rdfs:range pm:RoadmapItem ; rdfs:label "depends on" .
+pm:proposedEntry a owl:DatatypeProperty ; rdfs:domain pm:RegistryEntryProposal ; rdfs:label "proposed entry" .
+pm:entryType a owl:DatatypeProperty ; rdfs:domain pm:RegistryEntryProposal ; rdfs:label "entry type" ; rdfs:comment "agent, microservice or skill." .
+gov:raisedBy a owl:ObjectProperty ; rdfs:label "raised by" .
+spec:registryEntry a owl:DatatypeProperty ; rdfs:domain spec:DesignElement ; rdfs:label "registry entry" .
+spec:registryStatus a owl:DatatypeProperty ; rdfs:domain spec:DesignElement ; rdfs:label "registry status" ; rdfs:comment "Released or Planned (RM-01)." .
+dcterms:source a owl:AnnotationProperty .

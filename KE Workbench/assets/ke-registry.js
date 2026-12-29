@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.20.0',
+  version: '4.21.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -101,32 +101,6 @@ window.KE_REGISTRY = {
         { id: 'plm-lifecycle-dashboard', code: 'PL', file: 'tools/plm-lifecycle-dashboard.html', title: 'PLM Lifecycle Dashboard',
           desc: 'Lifecycle view of knowledge artifacts from draft to retired, with phase, buffer and critical-path tracking.',
           functions: ['Governance workflow', 'Artifact versioning'], std: ['3.3', '3.4'] }
-      ]
-    },
-    {
-      id: 'c360', label: 'Customer 360', eyebrow: 'Personas · jobs · outcomes · demand · §3.8',
-      blurb: 'From persona interviews to demand planning and back: the jobs-to-be-done model in the graph, the job study, SME review and playbook, and the requirements gateway.',
-      tools: [
-        { id: 'appreciative-inquiry', code: 'AI', file: 'tools/appreciative-inquiry.html', title: 'Appreciative Inquiry', live: true, isNew: true,
-          desc: 'Qualitative persona research: capture interviews through the 4-D cycle, code what people say into functional, emotional and social jobs, job steps and desired outcomes, and publish them to the graph.',
-          functions: ['Unified modeling', 'Governance workflow'], std: ['3.8'] },
-        { id: 'peo-buyer-personas', code: 'BP', file: 'tools/peo-buyer-personas.html', title: 'Persona Models', live: true,
-          desc: 'Persona instances read from GraphDB, with a job pull-down showing each job\u2019s steps and desired outcomes, study scores, review status, interview evidence and demand.',
-          functions: ['Impact visualization'], std: ['3.8'] },
-        { id: 'job-study', code: 'JS', file: 'tools/peo-benchmark/study.html', title: 'PEO Job Study',
-          desc: 'The outcome-driven benchmark: opportunity landscape, job map and PEO vs non-PEO comparison. Load survey results here; the other Customer 360 tools use the same scores.',
-          functions: ['Impact visualization'], std: ['3.8'] },
-        { id: 'job-study-overview', code: 'JO', file: 'tools/peo-benchmark/index.html', title: 'PEO Outcome Benchmark', hidden: true },
-        { id: 'outcome-review', code: 'OR', file: 'tools/peo-outcome-review.html', title: 'PEO Outcome Review', live: true, isNew: true,
-          desc: 'Business and compliance SMEs review every persona, job and outcome: verdict, suggested wording, risk flags and approved uses, then a final decision. Reviews are shared through GraphDB (one named graph per reviewer and per decision) and the Demand Gateway reads the decisions directly.',
-          functions: ['Governance workflow'], std: ['3.3'] },
-        { id: 'outcome-playbook', code: 'OP', file: 'tools/peo-outcome-playbook.html', title: 'PEO Outcome Playbook', isNew: true,
-          desc: 'Battle cards, the Fix / Innovate / Protect / Simplify action matrix, the concept scorer and the sales advisor agent, built on the same outcomes and the scores loaded in the Job Study.',
-          functions: ['Impact visualization'], std: [] },
-        { id: 'demand-gateway', code: 'DG', file: 'tools/demand-gateway.html', title: 'Demand Gateway', live: true, isNew: true,
-          desc: 'Requirements engineering semantic gateway: bundle under-served outcomes into demand requests, check them (traced, reviewed, evidenced, measurable, owned, unflagged) and admit them to demand planning, written back to the graph.',
-          functions: ['Governance workflow', 'Artifact versioning'], std: ['3.5'] },
-        { id: 'peo-buyer-personas-legacy', code: 'BL', file: 'tools/peo-buyer-personas-legacy.html', title: 'Sales Advisor Personas (legacy)', hidden: true }
       ]
     },
     {

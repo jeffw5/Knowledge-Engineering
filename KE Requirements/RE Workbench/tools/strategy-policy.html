@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy &amp; Policy</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-levels.js"></script>
+<style>
+.vchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--ke-line);border-radius:12px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+.vchip .x{cursor:pointer;color:var(--ke-muted)}
+td select.add{max-width:150px;font-size:12px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Outcomes <span class="sep">•</span> Lineage back to strategy and policy <span class="sep">•</span> REA 2.0 §12.3</div>
+      <h1>Strategy &amp; Policy</h1>
+      <p class="lede">Strategy is pinned from the Business Architecture: its objectives and capabilities, each with <code>skos:exactMatch</code> to its source. Approved outcomes serve objectives (LO-08); approved features realize capabilities or serve objectives (LR-08). Policies are regulations, standards, guidelines or internal policies; they govern every level and carry down from outcomes to features (LR-07) to the shall-statements that implement them (LS-05).</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn pri" id="pinBA">Pin the Business Architecture</button></div>
+  </div>
+  <div id="banner"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="card"><div class="card-h"><h2>Objectives</h2><span class="muted">pm:StrategicObjective · served by outcomes and features</span></div><div class="tw"><table id="objT"></table></div></div>
+    <div class="card"><div class="card-h"><h2>Capabilities</h2><span class="muted">pm:Capability · realized by features</span></div><div class="tw"><table id="capT"></table></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Outcomes to strategy and policy</h2><span class="muted">map:servesObjective · map:governedBy</span></div><div class="tw"><table id="outT"></table></div></div>
+  <div class="card"><div class="card-h"><h2>Requirements to strategy and policy</h2><span class="muted">map:realizesCapability · map:servesObjective · map:governedBy (carried from outcomes, LR-07)</span></div><div class="tw"><table id="ftT"></table></div></div>
+  <div class="card"><div class="card-h"><h2>Policies</h2><span class="muted">gov:Policy · identity in the SKL, logic in SSOT items (SAE E1) · kind from the SKL policy taxonomy (RE-D18)</span></div>
+    <div class="tw"><table id="polT"></table></div>
+    <div class="form" style="margin-top:12px"><div class="fld w2"><label>Name</label><input class="inp" id="pName"></div><div class="fld w1"><label>Kind</label><select id="pKind"><option>Regulation</option><option>Standard</option><option>Guideline</option><option>Internal policy</option></select></div>
+      <div class="fld w2"><label>Source (citation)</label><input class="inp" id="pSrc"></div><div class="fld w1"><label>&nbsp;</label><button class="btn" id="addPol">Add policy</button></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Strategy and policy rule results</h2></div><div id="rv"></div></div>
+  <div class="card"><div class="card-h"><h2>Pins</h2></div><div class="tw"><table id="pinT"></table></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI, L = RLEV; let m = REM.load();
+  const KINDS = ['Regulation', 'Standard', 'Guideline', 'Internal policy'];
+  const nm = (coll, id) => { const x = (m[coll] || []).find(y => y.id === id); return x ? (x.name || x.text) : id; };
+  function chips(arr, coll, field, owner){ return (arr || []).map(id => `<span class="vchip" title="${esc(nm(coll, id))}">${esc(id)}<span class="x" data-rm="${owner}|${field}|${esc(id)}">×</span></span>`).join('') }
+  function adder(coll, field, owner, options){ return `<select class="add" data-add="${owner}|${field}"><option value="">+ add</option>${options.map(o => `<option value="${esc(o.id)}">${esc(o.id)} · ${esc((o.name || '').slice(0, 50))}</option>`).join('')}</select>`; }
+  function render(){
+    const V = RLIN.check(m), pins = (m.pins || []).filter(p => p.source === 'Business Architecture');
+    $('#banner').innerHTML = pins.length ? `<div class="banner ok"><b>Strategy pinned:</b>&nbsp;${esc(pins[0].id)} · ${esc(pins[0].origin)} · ${esc(String(pins[0].at).slice(0, 10))}.</div>` : '<div class="banner"><b>Strategy not pinned yet.</b>&nbsp;Pin the Business Architecture to bring its objectives and capabilities into the REG.</div>';
+    const ao = m.outcomes.filter(o => o.status === 'Approved'), af = m.features.filter(f => f.status === 'Approved' && !f.parent);
+    const k = [['Objectives', m.objectives.length, 'pinned', ''], ['Capabilities', m.capabilities.length, 'pinned', ''], ['Outcomes serving the strategy', ao.filter(o => (o.objectives || []).length).length + ' / ' + ao.length, 'approved outcomes (LO-08)', ''],
+      ['Requirements serving the strategy', af.filter(f => (f.capabilities || []).length || (f.objectives || []).length).length + ' / ' + af.length, 'approved features (LR-08)', ''], ['Policies', m.policies.length, m.policies.filter(p => !p.kind).length + ' without a kind', '']];
+    $('#kpis').innerHTML = k.map(([a, b, c, d]) => `<div class="kpi"><div class="k">${esc(a)}</div><div class="v ${d}">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+    $('#objT').innerHTML = `<thead><tr><th>ID</th><th>Objective</th><th>Goals</th><th>Outcomes</th><th>Features</th></tr></thead><tbody>${m.objectives.map(o => `<tr><td class="id">${esc(o.id)}</td><td>${esc(o.name)}</td><td>${esc(o.goal || '')}</td>
+      <td>${L.chipList(m.outcomes.filter(x => (x.objectives || []).indexOf(o.id) >= 0).map(x => x.id))}</td><td>${L.chipList(m.features.filter(x => (x.objectives || []).indexOf(o.id) >= 0).map(x => x.id))}</td></tr>`).join('')}</tbody>`;
+    $('#capT').innerHTML = `<thead><tr><th>ID</th><th>Capability</th><th>Enables</th><th>Realized by</th></tr></thead><tbody>${m.capabilities.map(c => `<tr><td class="id">${esc(c.id)}</td><td>${esc(c.name)}</td><td>${L.chipList(c.objectives)}</td>
+      <td>${L.chipList(m.features.filter(x => (x.capabilities || []).indexOf(c.id) >= 0).map(x => x.id))}</td></tr>`).join('')}</tbody>`;
+    $('#outT').innerHTML = `<thead><tr><th>Outcome</th><th>Status</th><th>Serves objectives</th><th>Governed by</th></tr></thead><tbody>${m.outcomes.map(o => `<tr><td><span class="id">${esc(o.id)}</span> ${esc((o.text || '').slice(0, 80))}</td><td>${L.status(o.status)}</td>
+      <td>${chips(o.objectives, 'objectives', 'objectives', 'outcomes:' + o.id)}${adder('objectives', 'objectives', 'outcomes:' + o.id, m.objectives.filter(x => (o.objectives || []).indexOf(x.id) < 0))}</td>
+      <td>${chips(o.policies, 'policies', 'policies', 'outcomes:' + o.id)}${adder('policies', 'policies', 'outcomes:' + o.id, m.policies.filter(x => (o.policies || []).indexOf(x.id) < 0))}</td></tr>`).join('')}</tbody>`;
+    $('#ftT').innerHTML = `<thead><tr><th>Feature</th><th>Status</th><th>Realizes capabilities</th><th>Serves objectives</th><th>Governed by</th><th>Should carry</th></tr></thead><tbody>${m.features.map(f => {
+      const par = f.parent ? m.features.find(x => x.id === f.parent) : null, carried = (f.policies || []).concat(par ? par.policies || [] : []);
+      const should = Array.from(new Set((f.outcomes || []).flatMap(o => ((m.outcomes.find(x => x.id === o) || {}).policies || [])))), miss = should.filter(p => carried.indexOf(p) < 0);
+      return `<tr><td><span class="id">${esc(f.id)}</span> ${esc(f.name)}${f.parent ? ' <span class="faint">↳ ' + esc(f.parent) + '</span>' : ''}</td><td>${L.status(f.status)}</td>
+      <td>${chips(f.capabilities, 'capabilities', 'capabilities', 'features:' + f.id)}${adder('capabilities', 'capabilities', 'features:' + f.id, m.capabilities.filter(x => (f.capabilities || []).indexOf(x.id) < 0))}</td>
+      <td>${chips(f.objectives, 'objectives', 'objectives', 'features:' + f.id)}${adder('objectives', 'objectives', 'features:' + f.id, m.objectives.filter(x => (f.objectives || []).indexOf(x.id) < 0))}</td>
+      <td>${chips(f.policies, 'policies', 'policies', 'features:' + f.id)}${adder('policies', 'policies', 'features:' + f.id, m.policies.filter(x => (f.policies || []).indexOf(x.id) < 0))}</td>
+      <td>${miss.length ? miss.map(p => `<button class="btn sm" data-carry="${esc(f.id)}|${esc(p)}">Carry ${esc(p)}</button>`).join(' ') : should.length ? '<span class="chip ok">carried</span>' : '<span class="faint">—</span>'}</td></tr>`; }).join('')}</tbody>`;
+    $('#polT').innerHTML = `<thead><tr><th>ID</th><th>Policy</th><th>Kind</th><th>Source</th><th>Outcomes</th><th>Features</th><th>Shall-statements</th></tr></thead><tbody>${m.policies.map(p => `<tr><td class="id">${esc(p.id)}</td><td><b>${esc(p.name)}</b><br><span class="muted" style="font-size:12px">${esc(p.text || '')}</span></td>
+      <td><select data-kind="${esc(p.id)}"><option value="">—</option>${KINDS.map(k => `<option ${p.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></td><td>${esc(p.source || '')}</td>
+      <td>${L.chipList(m.outcomes.filter(x => (x.policies || []).indexOf(p.id) >= 0).map(x => x.id))}</td><td>${L.chipList(m.features.filter(x => (x.policies || []).indexOf(p.id) >= 0).map(x => x.id))}</td>
+      <td>${L.chipList(m.reqs.filter(x => (x.policies || []).indexOf(p.id) >= 0).map(x => x.id))}</td></tr>`).join('')}</tbody>`;
+    const mine = V.filter(v => ['LO-08', 'LR-07', 'LR-08', 'LS-05'].indexOf(v.rule) >= 0 && !v.disp);
+    $('#rv').innerHTML = mine.length ? mine.map(v => `<div class="callout" style="border-left-color:var(--ke-${v.effect === 'advisory' ? 'warn' : 'bad'})"><b>${v.rule}</b> <span class="id">${esc(v.node)}</span> ${esc(v.msg)}</div>`).join('') : '<p class="muted">LO-08, LR-07, LR-08 and LS-05 pass.</p>';
+    $('#pinT').innerHTML = (m.pins || []).length ? `<thead><tr><th>Pin</th><th>Source</th><th>When</th><th>Origin</th><th>Contents</th><th>Hash</th></tr></thead><tbody>${m.pins.map(p => `<tr><td class="id">${esc(p.id)}</td><td>${esc(p.source || 'Customer 360')}</td><td>${esc(String(p.at).slice(0, 10))}</td><td>${esc(p.origin)}</td><td style="font-size:12px">${esc(p.contents)}</td><td class="mono">${esc(p.hash)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="muted">No pins yet.</td></tr></tbody>';
+  }
+  function save(note, target){ REM.log(m, 'link', target, note); REM.save(m); render(); }
+  function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+  // Pin: objectives and capabilities from the bundled Business Architecture 2.0 data. A renamed or removed objective or
+  // capability makes the approved outcomes and features linked to it suspect (LX-02).
+  $('#pinBA').addEventListener('click', async () => {
+    let d; try { d = await (await fetch('../data/business-architecture/strategy-2.0.json', { cache: 'no-store' })).json(); } catch (e) { return UI.toast('Business Architecture data not found'); }
+    const was = {}; m.objectives.concat(m.capabilities).forEach(x => was[x.id] = x.name);
+    const objs = d.objectives.map(o => ({ id: 'BA-' + o.id, name: o.name, goal: o.advances, src: o.iri }));
+    const caps = d.capabilities.map(c => ({ id: 'BA-' + c.id, name: c.name, objectives: c.enables.map(x => 'BA-' + x), src: c.iri }));
+    const keep = (arr, nw) => arr.filter(x => !x.src && !nw.some(y => y.id === x.id));
+    m.objectives = keep(m.objectives, objs).concat(objs); m.capabilities = keep(m.capabilities, caps).concat(caps);
+    const changed = objs.concat(caps).filter(x => was[x.id] && was[x.id] !== x.name).map(x => x.id), at = new Date().toISOString();
+    const n = (m.pins || []).filter(p => p.source === 'Business Architecture').length + 1;
+    const pin = { id: 'PIN-BA-' + String(n).padStart(2, '0'), source: 'Business Architecture', repo: 'business-architecture (bundled)', origin: d.source + ' · ' + d.note.split('.')[0], at,
+      contents: objs.length + ' objectives · ' + caps.length + ' capabilities', hash: hash(JSON.stringify([objs, caps])), study: '', by: 'Jeffrey Wallk' };
+    m.pins = [pin].concat(m.pins || []);
+    REM.log(m, 'pin-business-architecture', pin.id, `Pinned the Business Architecture (${pin.contents})${changed.length ? '; changed: ' + changed.join(', ') : ''}.`);
+    const cause = m.changes[0].id, flagged = [];
+    changed.forEach(id => m.outcomes.concat(m.features).forEach(x => { if (x.status === 'Approved' && ((x.objectives || []).indexOf(id) >= 0 || (x.capabilities || []).indexOf(id) >= 0)) {
+      const sid = L.nextId(m.suspects, 'SL-'); m.suspects.push({ id: sid, up: id, down: x.id, cause, status: 'Suspect', clearedBy: '', note: id + ' changed in the Business Architecture (' + pin.id + ') after ' + x.id + ' was approved.' }); flagged.push(sid); } }));
+    REM.save(m); render(); UI.toast(pin.id + ' pinned' + (flagged.length ? ' · ' + flagged.length + ' suspect links' : ''));
+  });
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-rm]'); if (r) { const [own, field, id] = r.dataset.rm.split('|'), [coll, oid] = own.split(':'), x = m[coll].find(y => y.id === oid);
+      x[field] = (x[field] || []).filter(z => z !== id); return save(`${oid}: removed ${id} from ${field}.`, oid); }
+    const c = e.target.closest('[data-carry]'); if (c) { const [fid, p] = c.dataset.carry.split('|'), f = m.features.find(x => x.id === fid); f.policies = Array.from(new Set((f.policies || []).concat([p]))); return save(`${fid} now carries ${p} from its outcomes (LR-07).`, fid); }
+    if (e.target.id === 'addPol') { const name = $('#pName').value.trim(); if (!name) return UI.toast('Name the policy first');
+      const id = L.nextId(m.policies, 'POL-'); m.policies.push({ id, name, kind: $('#pKind').value, source: $('#pSrc').value.trim(), text: '' }); $('#pName').value = ''; $('#pSrc').value = ''; return save(`Policy ${id} added (${$('#pKind').value}).`, id); }
+  });
+  document.addEventListener('change', e => {
+    const a = e.target.closest('[data-add]'); if (a && a.value) { const [own, field] = a.dataset.add.split('|'), [coll, oid] = own.split(':'), x = m[coll].find(y => y.id === oid);
+      x[field] = Array.from(new Set((x[field] || []).concat([a.value]))); return save(`${oid}: added ${a.value} to ${field}.`, oid); }
+    const k = e.target.closest('[data-kind]'); if (k) { const p = m.policies.find(x => x.id === k.dataset.kind); p.kind = k.value; return save(`${p.id} kind set to ${p.kind || '(none)'}.`, p.id); }
+  });
+  L.wire(); UI.resetButton(mm => { m = mm; render(); });
+  REM.onChange(() => { m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

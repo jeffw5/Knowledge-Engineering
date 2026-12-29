@@ -1,0 +1,171 @@
+# Customer 360 instance shapes  ·  https://www.insperity.com/shapes/domain-customer-360/  ·  version 0.1.0  ·  Draft
+# Change package CHG-004, written 2026-12-29T15:00:00Z
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix vaem:    <http://www.linkedmodel.org/schema/vaem#> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix core:    <https://www.insperity.com/ontology/core/> .
+@prefix jtbd:    <https://www.insperity.com/ontology/jobs-to-be-done/> .
+@prefix ai:      <https://www.insperity.com/ontology/appreciative-inquiry/> .
+@prefix pr:      <https://www.insperity.com/ontology/domain-persona-registry/> .
+@prefix domaintax:<https://www.insperity.com/taxonomy/core-domain/> .
+@prefix c360sh:  <https://www.insperity.com/shapes/domain-customer-360/> .
+
+<https://www.insperity.com/shapes/domain-customer-360/> a owl:Ontology ;
+    rdfs:label "Customer 360 instance shapes"@en ;
+    skos:prefLabel "Customer 360 instance shapes"@en ;
+    dcterms:title "Customer 360 instance shapes"@en ;
+    skos:altLabel "Shapes | Domain | Customer 360"@en ;
+    dcterms:description "SHACL shapes that the Customer 360 instance graphs must meet before they are loaded into the instances-customer-360 repository: the voice of the customer interview document, its persona interview record, the person, organization, title and role it captured, the jobs, job steps and desired outcomes coded from it, and the persona instance assembled from those parts."@en ;
+    owl:imports <https://www.insperity.com/ontology/core/> , <https://www.insperity.com/ontology/appreciative-inquiry/> , <https://www.insperity.com/ontology/domain-persona-registry/> ;
+    dcterms:subject domaintax:EnterpriseArchitecture ;
+    vaem:namespace "https://www.insperity.com/shapes/domain-customer-360/"^^xsd:anyURI ;
+    vann:preferredNamespacePrefix "c360sh" ;
+    dcterms:language "en" ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:publisher <https://www.insperity.com/resource/core/Organization/insperity> ;
+    dcterms:conformsTo <https://www.insperity.com/standard/semantic-governance/2.5/> ;
+    skos:changeNote "0.1.0 (2026-12-29): new asset, change package CHG-004."@en ;
+    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://www.insperity.com/shapes/domain-customer-360/0.1.0/> ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:created "2026-12-29"^^xsd:date ;
+    dcterms:modified "2026-12-29T15:00:00Z"^^xsd:dateTime .
+
+c360sh:voice-of-the-customer-interview-shape a sh:NodeShape ;
+    rdfs:label "Voice of the customer interview shape"@en ;
+    skos:prefLabel "Voice of the customer interview shape"@en ;
+    skos:definition "A VOC interview document has one identifier, one location in its repository, one media type and at most one checksum (recorded when the ingestion service reads the document), has been screened for personal data, and is the record of exactly one persona interview."@en ;
+    sh:targetClass ai:voice-of-the-customer-interview ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path ai:hasDocumentIdentifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^VOC-[0-9]{4,}$" ] ;
+    sh:property [ sh:path ai:hasDocumentLocation ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:anyURI ] ;
+    sh:property [ sh:path ai:hasMediaType ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ai:hasDocumentChecksum ; sh:maxCount 1 ] ;
+    sh:property [ sh:path ai:isPersonalDataScreened ; sh:minCount 1 ; sh:hasValue true ] ;
+    sh:property [ sh:path ai:isRecordOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ai:persona-interview ] .
+
+c360sh:persona-interview-shape a sh:NodeShape ;
+    rdfs:label "Persona interview shape"@en ;
+    skos:prefLabel "Persona interview shape"@en ;
+    skos:definition "A persona interview is recorded in one VOC interview document, has recorded consent, one interviewee and at most one persona instance, and its notes are placed in an inquiry phase."@en ;
+    sh:targetClass ai:persona-interview ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path ai:isRecordedIn ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ai:voice-of-the-customer-interview ] ;
+    sh:property [ sh:path ai:isConsentRecorded ; sh:minCount 1 ; sh:hasValue true ] ;
+    sh:property [ sh:path ai:hasInterviewDate ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path ai:hasInterviewee ; sh:minCount 1 ; sh:maxCount 1 ; sh:class core:person ] ;
+    sh:property [ sh:path ai:speaksFor ; sh:maxCount 1 ; sh:class core:organization ] ;
+    sh:property [ sh:path ai:interviewsPersonaInstance ; sh:maxCount 1 ; sh:class pr:persona-instance ] ;
+    sh:property [ sh:path ai:hasInterviewNote ; sh:class ai:interview-note ] .
+
+c360sh:interview-note-shape a sh:NodeShape ;
+    rdfs:label "Interview note shape"@en ;
+    skos:prefLabel "Interview note shape"@en ;
+    skos:definition "An interview note is placed in exactly one appreciative inquiry phase: discover, dream, design or destiny."@en ;
+    sh:targetClass ai:interview-note ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path ai:hasInquiryPhase ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path ai:hasNoteText ; sh:minCount 1 ] .
+
+c360sh:person-shape a sh:NodeShape ;
+    rdfs:label "Person shape"@en ;
+    skos:prefLabel "Person shape"@en ;
+    skos:definition "A person in the person instance graph bears at least one role and holds titles only through core:hasTitle; names and contact details are not held on the person."@en ;
+    sh:targetClass core:person ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path core:hasRole ; sh:minCount 1 ; sh:class core:role ] ;
+    sh:property [ sh:path core:hasTitle ; sh:class core:title ] ;
+    sh:property [ sh:path core:memberOf ; sh:class core:organization ] ;
+    sh:property [ sh:path rdfs:label ; sh:maxCount 0 ; sh:message "Person instances carry no name; names are profile attributes marked as personal data."@en ] ;
+    sh:property [ sh:path skos:prefLabel ; sh:maxCount 0 ] .
+
+c360sh:organization-shape a sh:NodeShape ;
+    rdfs:label "Organization shape"@en ;
+    skos:prefLabel "Organization shape"@en ;
+    skos:definition "An organization in the organization instance graph has one name; the roles it bears, such as client, are core:role instances."@en ;
+    sh:targetClass core:organization ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path core:hasRole ; sh:class core:role ] .
+
+c360sh:title-shape a sh:NodeShape ;
+    rdfs:label "Title shape"@en ;
+    skos:prefLabel "Title shape"@en ;
+    skos:definition "A title in the title instance graph has one name and is classified by one concept of the core title taxonomy."@en ;
+    sh:targetClass core:title ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dcterms:subject ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^https://www.insperity.com/taxonomy/core-title/" ] ;
+    sh:property [ sh:path core:signifiesRole ; sh:nodeKind sh:IRI ] .
+
+c360sh:role-shape a sh:NodeShape ;
+    rdfs:label "Role shape"@en ;
+    skos:prefLabel "Role shape"@en ;
+    skos:definition "A role in the role instance graph is borne by exactly one party and classified by one concept of the core role taxonomy."@en ;
+    sh:targetClass core:role ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path core:roleOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class core:party ] ;
+    sh:property [ sh:path dcterms:subject ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^https://www.insperity.com/taxonomy/core-role/" ] .
+
+c360sh:job-shape a sh:NodeShape ;
+    rdfs:label "Job shape"@en ;
+    skos:prefLabel "Job shape"@en ;
+    skos:definition "A job in the job instance graph has one statement and names what it was derived from: the VOC interview it was coded from, or the benchmark job template it was copied from."@en ;
+    sh:targetClass core:job ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .
+
+c360sh:job-step-shape a sh:NodeShape ;
+    rdfs:label "Job step shape"@en ;
+    skos:prefLabel "Job step shape"@en ;
+    skos:definition "A job step is a step of exactly one job."@en ;
+    sh:targetClass core:job-step ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path core:isStepOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class core:job ] ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+c360sh:desired-outcome-shape a sh:NodeShape ;
+    rdfs:label "Desired outcome shape"@en ;
+    skos:prefLabel "Desired outcome shape"@en ;
+    skos:definition "A desired outcome is mapped to exactly one job step and has a direction, Minimize or Maximize."@en ;
+    sh:targetClass core:desired-outcome ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path core:outcomeOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class core:job-step ] ;
+    sh:property [ sh:path pr:hasOutcomeDirection ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "Minimize" "Maximize" ) ] ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+c360sh:persona-instance-shape a sh:NodeShape ;
+    rdfs:label "Persona instance shape"@en ;
+    skos:prefLabel "Persona instance shape"@en ;
+    skos:definition "A persona instance is assembled from at most one VOC interview, represents one person and includes at least one customer role; its jobs are core:job instances. A Draft instance may have no jobs yet."@en ;
+    sh:targetClass pr:persona-instance ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path pr:isAssembledFrom ; sh:maxCount 1 ; sh:class ai:voice-of-the-customer-interview ] ;
+    sh:property [ sh:path pr:representsPerson ; sh:minCount 1 ; sh:maxCount 1 ; sh:class core:person ] ;
+    sh:property [ sh:path pr:representsOrganization ; sh:maxCount 1 ; sh:class core:organization ] ;
+    sh:property [ sh:path pr:includesRole ; sh:minCount 1 ; sh:class core:role ] ;
+    sh:property [ sh:path pr:includesTitle ; sh:class core:title ] ;
+    sh:property [ sh:path core:performsJob ; sh:class core:job ] ;
+    sh:property [ sh:path pr:hasProfileAttribute ; sh:class pr:profile-attribute ] ;
+    sh:property [ sh:path pr:hasRegistryStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "Draft" "Active" "Retired" ) ] .
+
+c360sh:profile-attribute-shape a sh:NodeShape ;
+    rdfs:label "Profile attribute shape"@en ;
+    skos:prefLabel "Profile attribute shape"@en ;
+    skos:definition "A profile attribute has one key, one value, one facet, one taxonomy concept and says whether it is personal data."@en ;
+    sh:targetClass pr:profile-attribute ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path pr:hasAttributeKey ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path pr:hasAttributeValue ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path pr:isInFacet ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pr:profile-facet ] ;
+    sh:property [ sh:path dcterms:subject ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path pr:isPersonalData ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] .

@@ -26,6 +26,7 @@
 @prefix jobvoc: <https://www.insperity.com/vocabulary/core-job/> .
 @prefix partyvoc: <https://www.insperity.com/vocabulary/core-party/> .
 @prefix rolevoc: <https://www.insperity.com/vocabulary/core-role/> .
+@prefix titlevoc: <https://www.insperity.com/vocabulary/core-title/> .
 @prefix assetvoc: <https://www.insperity.com/vocabulary/core-asset/> .
 @prefix productvoc: <https://www.insperity.com/vocabulary/core-product/> .
 @prefix servicesvoc: <https://www.insperity.com/vocabulary/core-services/> .
@@ -75,10 +76,12 @@
       <https://www.insperity.com/taxonomy/core-product/> ,
       <https://www.insperity.com/taxonomy/core-requirements/> ,
       <https://www.insperity.com/taxonomy/core-role/> ,
+      <https://www.insperity.com/taxonomy/core-title/> ,
       <https://www.insperity.com/taxonomy/core-rules/> ,
       <https://www.insperity.com/taxonomy/core-services/> ,
       <https://www.insperity.com/taxonomy/core-time/> ,
       <https://www.insperity.com/taxonomy/core-value/> ;
+  skos:changeNote "0.2.0 (2026-12-29): change package CHG-004 (voice of the customer, persona and party). Adds the title class (core:title) with core:hasTitle and core:titleOf, mapped to the party classes, person and organization, the way core:hasRole and core:roleOf are, and core:signifiesRole from a title to the roles its holder is expected to bear; imports the core title taxonomy."@en ;
   skos:changeNote "0.1.0 (2026-10-20): imports the 23 core taxonomies, so the core domain ontology includes every core taxonomy and its concepts (at the direction of Jeffrey Wallk)."@en ;
   dct:created "2024-10-02"^^xsd:date .
 
@@ -334,6 +337,16 @@ core:role
   skos:definition "A role that an independent continuant bears because of the organizational, legal or social situation it is in, and that is realized in the steps it takes part in."@en ;
   skos:scopeNote "Personas are not typed by role; a mapping between a persona and a title, role or position is a curated instance mapping (decisions 22, 23)."@en ;
   core:hasPrimaryTerm rolevoc:role .
+
+# 0.2.0: title, mapped to the party classes (person and organization) the way role is
+core:title
+  a owl:Class ;
+  rdfs:subClassOf obo:BFO_0000031 ;
+  skos:prefLabel "Title"@en ;
+  skos:altLabel "Job title"@en , "Position title"@en ;
+  skos:definition "A generically dependent continuant that names a position a party holds in or for an organization, such as payroll manager or chief executive officer, and that signifies the roles its holder is expected to bear."@en ;
+  skos:scopeNote "Mapped to person and organization the way role is: a party, person or organization, has a title through core:hasTitle, as it bears a role through core:hasRole. A title is a designation that many parties can hold, so one title instance is shared by every party that holds it; a role is borne by one party, so a role instance belongs to its bearer. A title signifies roles through core:signifiesRole. A persona is not typed by title; a persona instance reaches the title through the person it represents (decisions 22, 23)."@en ;
+  core:hasPrimaryTerm titlevoc:title .
 
 core:asset-role
   a owl:Class ;
@@ -671,6 +684,31 @@ core:hasRole
   owl:inverseOf core:roleOf ;
   skos:prefLabel "has role"@en ;
   skos:definition "A relation between a party or physical asset and a role it bears."@en .
+
+core:hasTitle
+  a owl:ObjectProperty ;
+  rdfs:subPropertyOf obo:IAO_0000235 ;
+  owl:inverseOf core:titleOf ;
+  rdfs:domain core:party ;
+  rdfs:range core:title ;
+  skos:prefLabel "has title"@en ;
+  skos:definition "A relation between a party, a person or an organization, and a title it holds."@en .
+
+core:titleOf
+  a owl:ObjectProperty ;
+  rdfs:subPropertyOf obo:IAO_0000219 ;
+  rdfs:domain core:title ;
+  rdfs:range core:party ;
+  skos:prefLabel "title of"@en ;
+  skos:definition "A relation between a title and a party, a person or an organization, that holds it."@en .
+
+core:signifiesRole
+  a owl:ObjectProperty ;
+  rdfs:subPropertyOf obo:IAO_0000219 ;
+  rdfs:domain core:title ;
+  rdfs:range core:role ;
+  skos:prefLabel "signifies role"@en ;
+  skos:definition "A relation between a title and a role that a holder of the title is expected to bear."@en .
 
 core:roleOf
   a owl:ObjectProperty ;

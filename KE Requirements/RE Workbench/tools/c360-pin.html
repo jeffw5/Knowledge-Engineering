@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Evidence Pin</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-pin.js"></script>
+<!-- Customer 360 data layer (value-kb and instances-customer-360) and the Persona Registry -->
+<script src="../assets/ke-turtle.js"></script><script src="../assets/c360-data.js"></script><script src="../assets/re-persona.js"></script>
+<style>
+.diff td.n{font-variant-numeric:tabular-nums;text-align:right}
+.diff .add{color:var(--ke-ok)} .diff .chg{color:var(--ke-warn)} .diff .rem{color:var(--ke-bad)}
+.plist{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px}
+.plist label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.maptab td:first-child,.maptab td:nth-child(2){font:12px var(--ke-mono)}
+.notes li{margin:3px 0}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">01 Outcomes <span class="sep">•</span> REA v2.1 §12.1, §12.9</div>
+      <h1>Customer Evidence Pin</h1>
+      <p class="lede">Pins the customer evidence the outcome level rests on into the REG as a recorded snapshot (formerly Customer 360 Pin). It reads the Customer 360 model and benchmark from <code>value-kb</code> and everything captured from people from <code>instances-customer-360</code>, and copies: personas, jobs, job steps, desired outcomes, interviews as persona instances, Outcome Review verdicts and decisions, Job Study value-gap scores and Demand Gateway requests. Every copy keeps <code>skos:exactMatch</code> to its Customer 360 IRI, every pin is recorded, and each baseline names the pin it was traced to. Customer 360 stays the store of record: change things there, then pin again.</p>
+    </div>
+    <div class="acts"><button class="btn" id="reload">Read the evidence again</button><button class="btn pri" id="pin" disabled>Pin into the REG</button></div>
+  </div>
+  <div id="srcBanner"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="card">
+      <div class="card-h"><h2>What the pin will change</h2><span class="muted" id="diffNote"></span></div>
+      <div class="tw"><table class="diff" id="diffT"></table></div>
+      <ul class="notes note" id="notes" style="margin:10px 0 0 18px;padding:0"></ul>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Scope</h2><span class="muted">Jobs, steps, outcomes and interviews follow their persona</span></div>
+      <div class="plist" id="plist"></div>
+      <input type="checkbox" id="incEx" hidden>
+      <p class="note" id="studyNote" style="margin-top:6px"></p>
+      <div class="card-h" style="margin-top:14px"><h2>Pins</h2></div>
+      <div class="tw"><table id="pinT"></table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Lineage after the pin</h2><span class="muted">Lineage rules (LIN) on the REG with the pinned records · open <a href="#" data-goto="lineage">Lineage Lanes</a></span></div>
+    <div class="tw"><table id="linT"></table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>How Customer 360 maps into the REG</h2><span class="muted">Graph <code id="lcG"></code></span></div>
+    <div class="tw"><table class="maptab">
+      <thead><tr><th>Customer 360 (value-kb, instances-customer-360)</th><th>REG</th><th>Carried across</th></tr></thead>
+      <tbody>
+        <tr><td>jtbd:client-persona</td><td>job:Persona</td><td>label, definition; <code>skos:exactMatch</code> to the persona</td></tr>
+        <tr><td>jtbd:core-functional-job, consumption-chain-job, emotional-job</td><td>job:Job</td><td>statement; <code>job:performedBy</code> the first executor; <code>job:participant</code>; <code>job:jobKind</code></td></tr>
+        <tr><td>jtbd:job-map-step</td><td>job:JobStep</td><td>statement, order, universal stage (<code>job:stage</code>). A job with no map steps gets one step per stage.</td></tr>
+        <tr><td>jtbd:desired-outcome</td><td>job:Outcome, job:FunctionalOutcome or job:EmotionalOutcome</td><td>statement, step, direction, metric, theme; status from the latest review by a person</td></tr>
+        <tr><td>ai:persona-interview, ai:interview-excerpt</td><td>job:PersonaInstance; <code>job:evidencedBy</code></td><td>an excerpt that is evidence for an outcome becomes that outcome's evidence (LO-04)</td></tr>
+        <tr><td>orv:review-decision</td><td>gov:Review (Human, decision maker)</td><td>accepted → Approved, dropped → Rejected; reviewer, recorded time, note</td></tr>
+        <tr><td>orv:item-review</td><td>gov:Review (Human, recommends)</td><td>approve → Approved, approve with edits or needs discussion → Revise, reject → Rejected</td></tr>
+        <tr><td>Job Study results</td><td>job:OpportunityScore, job:ValueGap</td><td>importance, satisfaction, opportunity and sample size per segment; gap, confidence interval, significance and playbook action per outcome</td></tr>
+        <tr><td>dp:demand-request</td><td>pm:DemandRequest</td><td>statement, type, gateway status, value and priority, outcomes it targets, personas it serves. A person promotes one to a feature (<code>pm:realizedBy</code>).</td></tr>
+        <tr><td>each pin</td><td>gov:SourcePin; <code>spec:sourcePin</code> on a baseline</td><td>repository, origin, time, contents, hash. A changed or no longer approved outcome flags its downstream links as suspect (LX-02).</td></tr>
+      </tbody></table></div>
+  </div>
+</div>
+<script>
+(function(){
+  let PIRD = null;
+  const {$, esc} = UI; let m = REM.load(), M = null, origin = '', results = null, busy = false;
+  const LBL = REPIN.LABEL, KEYS = ['personas', 'jobs', 'jobSteps', 'outcomes', 'personaInstances', 'reviews', 'scores', 'valueGaps', 'demand'];
+  const SUPERSEDED = 'persona-jobs-0.4.0/';
+
+  // Customer evidence: the model and benchmark from value-kb, and VOC interviews, persona instances, reviews, Job Study results
+  // and demand from instances-customer-360 (REA 2.1 §12.11). Nothing is read from files or browser storage.
+  async function read(){
+    $('#srcBanner').innerHTML = '<div class="banner">Reading the customer evidence…</div>'; $('#pin').disabled = true;
+    try {
+      const res = await C360.load();
+      if (res.source !== 'graphdb') { M = null; $('#srcBanner').innerHTML = `<div class="banner bad"><b>Not connected to GraphDB.</b>&nbsp;Open the workbench through start.command with GraphDB running. ${esc(res.note || '')}</div>`; $('#kpis').innerHTML = ''; return; }
+      M = res.model; const rp = C360.repos(), nInst = res.quads.filter(q => q.inst).length;
+      origin = 'GraphDB ' + C360.repo() + ' (model and benchmark, ' + (res.quads.length - nInst).toLocaleString() + ' triples) and ' + (rp.inst ? C360.instRepo() + ' (' + nInst.toLocaleString() + ' instance triples)' : 'no ' + C360.instRepo() + ' repository');
+      try { PIRD = null; if (await PIR.probe()) { PIRD = await PIR.read(); origin += ', ' + PIRD.instances.length + ' persona instances'; } } catch (e) { console.warn(e); }
+      results = C360.studyResults();
+      $('#srcBanner').innerHTML = `<div class="banner ${/GraphDB repository/.test(origin) ? 'ok' : ''}"><b>Source:</b>&nbsp;${esc(origin)}.</div>`;
+      drawScope(); render();
+    } catch (e) { $('#srcBanner').innerHTML = `<div class="banner bad"><b>Customer 360 could not be read.</b>&nbsp;${esc(e.message)}</div>`; }
+  }
+  function chosen(){ return [...document.querySelectorAll('#plist input:checked')].map(i => i.value); }
+  function drawScope(){
+    const keep = new Set(chosen()); const first = !document.querySelector('#plist input');
+    $('#plist').innerHTML = M.personas.map(p => `<label><input type="checkbox" value="${esc(p.id)}" ${first || keep.has(p.id) ? 'checked' : ''}> ${esc(p.id)} ${esc(p.short || p.label)}</label>`).join('');
+    document.querySelectorAll('#plist input').forEach(i => i.addEventListener('change', render));
+    const r = results;
+    $('#studyNote').innerHTML = !r ? 'No Job Study results in GraphDB yet: load a results CSV in the PEO Job Study (01 Outcomes) to pin value-gap scores.' : `Job Study results: <b>${esc(r.name)}</b>${r.at ? ' · loaded ' + esc(new Date(r.at).toISOString().slice(0,10)) : ''}.`;
+  }
+  function plan(){ const P = REPIN.plan(M, { NS: C360.NS, personas: chosen(), results, includeExample: $('#incEx').checked, score: C360.score, opp: C360.opp }); if (PIRD) PIR.addToPlan(P, PIRD.instances, PIRD.templates); return P; }
+  function render(){
+    $('#lcG').textContent = REG.G('lifecycle');
+    drawPins();
+    if (!M) return;
+    const P = plan(), D = REPIN.diff(m, P), any = KEYS.some(k => D[k].add.length || D[k].change.length || D[k].remove.length);
+    $('#kpis').innerHTML = [['Personas', P.personas.length], ['Jobs', P.jobs.length], ['Job steps', P.jobSteps.length], ['Outcomes', P.outcomes.length], ['Reviews', P.reviews.length], ['Scores', P.scores.length + P.valueGaps.length], ['Demand', P.demand.length]]
+      .map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">from Customer 360</div></div>`).join('');
+    $('#diffT').innerHTML = `<thead><tr><th>REG records</th><th>Pinned now</th><th>New</th><th>Changed</th><th>Removed</th></tr></thead><tbody>${KEYS.map(k => {
+      const d = D[k], tip = a => esc(a.slice(0, 40).join(', ') + (a.length > 40 ? ' …' : ''));
+      return `<tr><td>${esc(LBL[k])}</td><td class="n">${d.same + d.change.length + d.remove.length}</td><td class="n add" title="${tip(d.add)}">${d.add.length || ''}</td><td class="n chg" title="${tip(d.change)}">${d.change.length || ''}</td><td class="n rem" title="${tip(d.remove)}">${d.remove.length || ''}</td></tr>`; }).join('')}</tbody>`;
+    $('#diffNote').textContent = any ? 'Hover a number for the identifiers' : 'The REG already matches Customer 360';
+    $('#notes').innerHTML = P.notes.map(n => `<li>${esc(n)}</li>`).join('');
+    $('#pin').disabled = busy || !P.personas.length;
+    $('#pin').textContent = (m.pins || []).length ? (any ? 'Pin again (changes)' : 'Pin again') : 'Pin into the REG';
+    // lineage on a trial copy with the pin applied
+    const trial = JSON.parse(JSON.stringify(m)); const save = REM.log; REM.log = function(mm, op, t, n){ mm.changes.unshift({ id: 'CR-TRIAL', at: '', op, target: t, note: n }); };
+    try { REPIN.apply(trial, P, { origin, repo: C360.repo() }); } finally { REM.log = save; }
+    const now = count(RLIN.check(m)), after = count(RLIN.check(trial)), rules = [...new Set(Object.keys(now).concat(Object.keys(after)))].sort();
+    const R = RLIN_DATA.rules.reduce((a, r) => (a[r.id] = r, a), {});
+    $('#linT').innerHTML = `<thead><tr><th>Rule</th><th>Effect</th><th>Violations now</th><th>After the pin</th></tr></thead><tbody>${rules.map(r => `<tr><td class="id">${r}</td><td>${esc((R[r] || {}).effectLabel || '')}</td><td>${now[r] || 0}</td><td><b>${after[r] || 0}</b></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No lineage violations.</td></tr>'}</tbody>`;
+  }
+  function count(V){ return V.reduce((a, v) => (a[v.rule] = (a[v.rule] || 0) + 1, a), {}); }
+  function drawPins(){
+    const P = m.pins || [];
+    $('#pinT').innerHTML = P.length ? `<thead><tr><th>Pin</th><th>When</th><th>Origin</th><th>Contents</th><th>Hash</th></tr></thead><tbody>${P.slice(0, 12).map(p => `<tr><td class="id">${esc(p.id)}</td><td>${esc(String(p.at).slice(0, 16).replace('T', ' '))}</td><td>${esc(p.origin)}</td><td style="font-size:12px">${esc(p.contents)}</td><td class="mono">${esc(p.hash)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="muted">Nothing pinned yet.</td></tr></tbody>';
+  }
+  $('#pin').addEventListener('click', () => {
+    if (!M || busy) return; busy = true;
+    const P = plan(), r = REPIN.apply(m, P, { origin, repo: C360.repo(), study: results && (P.scores.length ? results.name : '') });
+    REF.recordAll(m, { by: 'Customer Evidence Pin', save: false, force: true });
+    REM.save(m); busy = false; render();
+    UI.toast(r.pin.id + ' pinned' + (r.flagged.length ? ' · ' + r.flagged.length + ' suspect links flagged' : ''));
+  });
+  $('#incEx').addEventListener('change', render);
+  $('#reload').addEventListener('click', read);
+  document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); if (window.top !== window) window.top.postMessage({ type: 'ke-open', tool: g.dataset.goto }, '*'); else location.href = g.dataset.goto + '.html'; } });
+  REM.onChange(() => { m = REM.load(); render(); });
+  read();
+})();
+</script>
+</body></html>

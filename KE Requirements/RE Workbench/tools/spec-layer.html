@@ -7,11 +7,11 @@
 <div class="wrap">
   <div class="head">
     <div>
-      <div class="eyebrow">Specify &amp; bind <span class="sep">•</span> REA v1.0 §6–7</div>
+      <div class="eyebrow">03 Specifications <span class="sep">•</span> REA v2.0 §6–7</div>
       <h1>Specification Layer</h1>
       <p class="lede">The REG ontology at work: requirements in structured form bound to SKL concepts, the <code>spec:</code> design elements and interfaces that realize them, the Axiomatic Design matrices that keep the design uncoupled, and the SysML v2 the model renders to. Click a matrix cell to add or remove a link; every edit is a change record.</p>
     </div>
-    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="consistency">Run checks →</button></div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" data-goto="consistency">Run checks →</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="tabsx">
@@ -21,7 +21,7 @@
     <button data-pane="p-b">[B] DP → PV · §6.3</button>
     <button data-pane="p-uca">Safety allocation · §8</button>
     <button data-pane="p-skl">SKL binding · §7</button>
-    <button data-pane="p-sysml">SysML v2 · §6.5 (REA v1.1)</button>
+    <button data-pane="p-sysml">SysML v2 · §6.5</button>
   </div>
 
   <div class="pane on" id="p-req"><div class="card"><div class="card-h"><h2>Requirements in structured form</h2><span class="muted">Subject and object must be SKL IRIs; green resolves, amber is deprecated, red does not resolve.</span></div><div class="tw"><table id="reqT"></table></div></div></div>
@@ -130,7 +130,7 @@
       <td>${x.kind==='expressed'?`<code>require constraint { ${esc(x.expr)} }</code><div class="faint" style="font-size:10.5px">on <code>${esc(x.concept)}</code>${x.unitNote?' · '+esc(x.unitNote):''}</div>`:x.kind==='prose'?'<span class="faint">kept in prose</span>':'<span class="faint">no measurable bound</span>'}</td>
       <td>${x.kind==='expressed'?'<span class="chip ok">Constraint</span>':x.kind==='prose'?`<span class="chip warn" title="${esc(x.why)}">Flagged</span><div class="faint" style="font-size:10.5px">${esc(x.why)}</div>`:'<span class="chip">Statement only</span>'}</td></tr>`).join('') + '</tbody>';
     const S = sysScope(live);
-    $('#sysOut').textContent = RESYSML.generate(S, { des: m.des, ifs: m.ifs }, { pkg: 'REG working model (preview)', base: REG.base(),
+    $('#sysOut').textContent = RESYSML.generate(S, { des: m.des, ifs: m.ifs }, { pkg: 'REG working model (preview)', node: REG.node,
       doc: 'Preview of the working model, pinned ' + m.skl.snapshot + '. Scope: ' + S.title + '. Not a release: publish from a frozen baseline.' });
   }
   $('#sysScope').addEventListener('change', () => renderSysml(REM.live(m)));

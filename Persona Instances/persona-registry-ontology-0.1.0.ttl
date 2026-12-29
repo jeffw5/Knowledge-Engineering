@@ -1,0 +1,53 @@
+# ==========================================================================
+#  Persona Registry ontology 0.1.0 (Draft, proposed)
+#  Target named graph: <https://www.insperity.com/graph/persona-registry/ontology>
+#  A thin layer over the SKL Core Domain. The persona model is the SKL's (core:persona, core:job,
+#  core:job-step, core:desired-outcome); the profile facets are classified by the SKL persona and
+#  party taxonomies. These few terms only let the registry hold one persona instance per VOC
+#  interview in GraphDB without adding instance data to the SKL. Proposed for SKL review.
+# ==========================================================================
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix core:  <https://www.insperity.com/ontology/core/> .
+@prefix pr:    <https://www.insperity.com/ontology/persona-registry/> .
+
+<https://www.insperity.com/ontology/persona-registry> a owl:Ontology ;
+    rdfs:label "Persona Registry ontology"@en ;
+    owl:versionInfo "0.1.0" ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:created "2026-12-29"^^xsd:date ;
+    skos:editorialNote "Draft, proposed: a thin registry layer over the SKL Core Domain. Not part of the SKL."@en .
+
+pr:PersonaInstance a owl:Class ; rdfs:subClassOf core:persona ;
+    rdfs:label "Persona instance"@en ;
+    skos:definition "A persona as captured from one voice-of-the-customer interview: one real internal or external customer, with their profile, their functional and emotional jobs, the steps of each functional job and the desired outcomes at each step."@en .
+
+pr:ProfileAttribute a owl:Class ; rdfs:label "Profile attribute"@en ;
+    skos:definition "One value in a persona instance's profile, classified by a concept of the SKL persona or party taxonomy (dcterms:subject) and placed in one profile facet."@en .
+pr:ProfileFacet a owl:Class ; rdfs:label "Profile facet"@en .
+pr:identification a pr:ProfileFacet ; rdfs:label "Identification"@en ; pr:order 1 .
+pr:demographics   a pr:ProfileFacet ; rdfs:label "Demographics"@en ; pr:order 2 .
+pr:party          a pr:ProfileFacet ; rdfs:label "Party"@en ; pr:order 3 ; skos:definition "Whether the persona is an internal or an external customer, and the party it represents."@en .
+pr:preferences    a pr:ProfileFacet ; rdfs:label "Preferences"@en ; pr:order 4 .
+pr:type           a pr:ProfileFacet ; rdfs:label "Type"@en ; pr:order 5 .
+pr:history        a pr:ProfileFacet ; rdfs:label "History"@en ; pr:order 6 .
+pr:event          a pr:ProfileFacet ; rdfs:label "Event"@en ; pr:order 7 ; skos:definition "The voice-of-the-customer interview the instance was captured in, and other events that matter to it."@en .
+
+pr:hasAttribute a owl:ObjectProperty ; rdfs:domain pr:PersonaInstance ; rdfs:range pr:ProfileAttribute ; rdfs:label "has attribute"@en .
+pr:inFacet a owl:ObjectProperty ; rdfs:domain pr:ProfileAttribute ; rdfs:range pr:ProfileFacet ; rdfs:label "in facet"@en .
+pr:attributeKey a owl:DatatypeProperty ; rdfs:domain pr:ProfileAttribute ; rdfs:label "attribute key"@en .
+pr:order a owl:DatatypeProperty ; rdfs:label "order"@en .
+pr:customerKind a owl:DatatypeProperty ; rdfs:domain pr:PersonaInstance ; rdfs:label "customer kind"@en ;
+    skos:definition "Internal or External."@en .
+pr:hasPersonaType a owl:ObjectProperty ; rdfs:domain pr:PersonaInstance ; rdfs:label "has persona type"@en ;
+    skos:definition "The persona type the instance belongs to, such as a client persona of the PEO Outcome Benchmark."@en .
+pr:capturedIn a owl:ObjectProperty ; rdfs:domain pr:PersonaInstance ; rdfs:range core:event ; rdfs:label "captured in"@en ;
+    skos:definition "The voice-of-the-customer interview, an event, that the persona instance was captured in."@en .
+pr:interviewer a owl:DatatypeProperty ; rdfs:domain core:event ; rdfs:label "interviewer"@en .
+pr:channel a owl:DatatypeProperty ; rdfs:domain core:event ; rdfs:label "channel"@en .
+pr:status a owl:DatatypeProperty ; rdfs:label "status"@en ; skos:definition "Draft, Active or Retired."@en .
+pr:direction a owl:DatatypeProperty ; rdfs:domain core:desired-outcome ; rdfs:label "direction"@en ; skos:definition "Minimize or Maximize."@en .

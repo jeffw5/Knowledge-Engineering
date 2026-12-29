@@ -8,7 +8,7 @@
 <script src="../assets/ke-bridge.js"></script>
 <script src="../assets/re-registry.js"></script>
 <script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script>
-<script src="../assets/re-checks.js"></script>
+<script src="../assets/re-checks.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--ke-sans);background:var(--ke-bg);color:var(--ke-ink);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -27,7 +27,7 @@ h1{font-size:34px;line-height:1.12;letter-spacing:-.015em;font-weight:700;margin
 .draft{color:var(--ke-draft);font-weight:700;letter-spacing:.08em}
 
 /* status band */
-.band{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:0;margin-top:28px;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);overflow:hidden}
+.band{display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:0;margin-top:28px;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);overflow:hidden}
 .cellx{padding:14px 18px;border-left:1px solid var(--ke-line-soft);min-width:0}
 .cellx:first-child{border-left:0}
 .cellx .k{font:700 10px/1.2 var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted)}
@@ -100,6 +100,133 @@ footer{margin-top:56px;padding-top:14px;border-top:1px solid var(--ke-line);font
 .relv{font:700 13px var(--ke-mono);color:var(--ke-accent);white-space:nowrap}
 ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:var(--ke-ink2)}
 .v.bad{color:var(--ke-bad)}.v.ok{color:var(--ke-ok)}.v.warn{color:var(--ke-warn)}
+/* value story (1.9) */
+.val{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.val p{color:var(--ke-ink2);margin:0 0 10px;font-size:14px}
+.val ol{padding-left:20px;color:var(--ke-ink2);font-size:13.5px}.val ol li{margin:5px 0}.val b{color:var(--ke-ink)}
+.fig{background:#fff;border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:10px;cursor:zoom-in}
+.fig img{width:100%;height:auto;display:block;border-radius:4px}
+.figcap{font-size:11.5px;color:var(--ke-muted);margin-top:6px}
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.rvc{border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);background:var(--ke-surface);padding:12px 14px;border-top:4px solid var(--c)}
+.rvc .n{font:700 10px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted)}
+.rvc .t{font-size:16px;font-weight:700;color:var(--c);margin:2px 0 6px}
+.rvc ul{padding-left:16px;font-size:12.5px;color:var(--ke-ink2)}.rvc li{margin:2px 0}
+.rvc.planet{--c:#2E6F6A}.rvc.people{--c:#8B2635}.rvc.profit{--c:#B07A1A}
+:root[data-theme="dark"] .rvc.planet{--c:#5FB8B0}:root[data-theme="dark"] .rvc.people{--c:#E07A88}:root[data-theme="dark"] .rvc.profit{--c:#E2B04A}
+
+/* three promises (business summary) */
+.promise{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.pr{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:14px 16px;display:grid;grid-template-columns:40px 1fr;gap:4px 12px;align-items:start}
+.pr svg{grid-row:span 2;width:40px;height:40px}
+.pr .t{font-weight:700;font-size:14.5px}.pr .d{font-size:12.5px;color:var(--ke-ink2);line-height:1.5}
+
+/* end-to-end flow (2.1) */
+.flow{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:14px 14px 4px;overflow-x:auto}
+.flow svg{display:block;width:100%;min-width:980px;height:auto}
+.f-band{fill:var(--ke-accent-soft);stroke:var(--ke-accent);stroke-opacity:.35}
+.f-bt{font:700 11px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;fill:var(--ke-accent)}
+.f-bs{font:12px var(--ke-sans);fill:var(--ke-ink2)}
+.f-chip rect{fill:var(--ke-surface);stroke:var(--ke-accent);stroke-opacity:.5}.f-chip text{font:600 11.5px var(--ke-sans);fill:var(--ke-ink)}
+.f-st{cursor:pointer;outline:none}
+.f-st rect.card{fill:var(--ke-surface);stroke:var(--ke-line);stroke-width:1.3;transition:stroke .15s}
+.f-st .ico{fill:none;stroke:var(--ke-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f-st .k{font:700 9.5px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;fill:var(--ke-muted)}
+.f-st .t{font:700 13px var(--ke-sans);fill:var(--ke-ink)}
+.f-st .s{font:11px var(--ke-sans);fill:var(--ke-ink2)}
+.f-st .c{font:700 10.5px var(--ke-sans);fill:var(--ke-accent)}
+.f-st:hover rect.card,.f-st:focus rect.card{stroke:var(--ke-accent);stroke-width:2}
+.f-st.on rect.card{stroke:var(--ke-accent);stroke-width:2.6;fill:var(--ke-accent-soft)}
+.f-st.cust rect.card{stroke:#8B2635}.f-st.cust .ico{stroke:#8B2635}
+.f-st.done rect.card{fill:var(--ke-ok-soft);stroke:var(--ke-ok)}.f-st.done .ico{stroke:var(--ke-ok)}
+:root[data-theme="dark"] .f-st.cust rect.card,:root[data-theme="dark"] .f-st.cust .ico{stroke:#E07A88}
+.f-gate{cursor:pointer;outline:none}
+.f-gate path{fill:var(--ke-surface);stroke-width:2}
+.f-gate.ok path{stroke:var(--ke-ok)}.f-gate.warn path{stroke:var(--ke-warn)}.f-gate.bad path{stroke:var(--ke-bad)}
+.f-gate.ok .g{fill:var(--ke-ok)}.f-gate.warn .g{fill:var(--ke-warn)}.f-gate.bad .g{fill:var(--ke-bad)}
+.f-gate .g{font:700 11px var(--ke-sans)}
+.f-gate .gl{font:700 10.5px var(--ke-sans);fill:var(--ke-ink)}
+.f-gate:hover path,.f-gate:focus path,.f-gate.on path{stroke-width:3.2}
+.f-gate.on path{fill:var(--ke-accent-soft)}
+.f-a{fill:none;stroke:var(--ke-faint);stroke-width:1.6}
+.f-d{fill:none;stroke:var(--ke-accent);stroke-width:1.3;stroke-dasharray:4 4;opacity:.7}
+.f-dl{font:italic 10.5px var(--ke-sans);fill:var(--ke-accent)}
+.f-fb{fill:none;stroke:var(--ke-ok);stroke-width:1.8;stroke-dasharray:7 5}
+.f-fbl{font:600 11.5px var(--ke-sans);fill:var(--ke-ok)}
+.f-lv line{stroke:var(--ke-line);stroke-width:1.4}.f-lv text{font:700 10px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;fill:var(--ke-muted)}
+.f-lv.l text{fill:var(--ke-accent)}.f-lv.l line{stroke:var(--ke-accent);stroke-opacity:.5}
+.f-bar{cursor:pointer}.f-bar rect{fill:var(--ke-sunk);stroke:var(--ke-line)}.f-bar text{font:600 11.5px var(--ke-sans);fill:var(--ke-ink2)}.f-bar:hover rect{stroke:var(--ke-accent)}
+@media (prefers-reduced-motion:no-preference){.f-fb{animation:fbm 1.6s linear infinite}@keyframes fbm{to{stroke-dashoffset:-24}}}
+.walk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
+.walk .pos{font:600 12px var(--ke-mono);color:var(--ke-muted);min-width:70px;text-align:center}
+.detail{margin-top:12px;background:var(--ke-surface);border:1px solid var(--ke-line);border-left:4px solid var(--ke-accent);border-radius:var(--ke-radius-lg);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.detail h3{margin:2px 0 6px;color:var(--ke-ink);font-size:17px}
+.detail .q{font-size:15px;font-style:italic;color:var(--ke-accent);margin:6px 0 10px}
+.detail p{font-size:13px;color:var(--ke-ink2);margin:0 0 8px}
+.detail dl{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;font-size:12.5px;margin:0}
+.detail dt{font:700 10px/1.6 var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted)}
+.detail dd{margin:0;color:var(--ke-ink2)}
+.detail .live{background:var(--ke-sunk);border:1px solid var(--ke-line-soft);border-radius:8px;padding:12px 14px}
+.detail .live .k{font:700 10px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted);margin-bottom:6px}
+.detail .live .row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--ke-line-soft)}
+.detail .live .row:last-child{border-bottom:0}.detail .live .row b{font-variant-numeric:tabular-nums}
+.detail .opens{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.obtn{height:28px;padding:0 11px;border-radius:6px;border:1px solid var(--ke-line);background:var(--ke-surface);font-size:12px;font-weight:600;color:var(--ke-ink)}
+.obtn:hover{border-color:var(--ke-accent);color:var(--ke-accent)}.obtn.pri{background:var(--ke-accent);border-color:var(--ke-accent);color:var(--ke-accent-ink)}
+@media (max-width:900px){.detail{grid-template-columns:1fr}.promise{grid-template-columns:1fr}}
+
+/* design reviews (2.1) */
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gc{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:14px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left}
+.gc:hover{border-color:var(--ke-accent)}
+.gc .hd{display:flex;align-items:center;gap:10px}
+.gc .dm{width:26px;height:26px;transform:rotate(45deg);border:2px solid var(--ke-ok);border-radius:4px;display:grid;place-items:center;flex:none}
+.gc .dm span{transform:rotate(-45deg);font:700 11px var(--ke-sans);color:var(--ke-ok)}
+.gc.warn .dm{border-color:var(--ke-warn)}.gc.warn .dm span{color:var(--ke-warn)}.gc.bad .dm{border-color:var(--ke-bad)}.gc.bad .dm span{color:var(--ke-bad)}
+.gc .nm{font-weight:700;font-size:14.5px}.gc .who{font-size:11.5px;color:var(--ke-muted)}
+.gc .q{font-size:13.5px;font-style:italic;color:var(--ke-accent);line-height:1.45}
+.gc ul{padding-left:16px;margin:0;font-size:12px;color:var(--ke-ink2)}.gc li{margin:2px 0}
+.gc .stop{font-size:11.5px;color:var(--ke-ink2);border-top:1px solid var(--ke-line-soft);padding-top:8px}
+.gc .stop b{color:var(--ke-ink)}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:var(--ke-surface)}
+.meter span{display:block;height:100%;border-radius:2px}
+.meter .a{background:var(--ke-ok)}.meter .w{background:var(--ke-warn)}.meter .b{background:var(--ke-bad)}.meter .n{background:var(--ke-line)}
+.mleg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--ke-ink2)}
+.mleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.thread{margin-top:16px;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);padding:16px 18px}
+.thread .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.thread .top .t{font-weight:700;font-size:15px}
+.chain{display:flex;align-items:stretch;flex-wrap:wrap;row-gap:10px;padding-bottom:4px}
+.lk{flex:0 1 190px;min-width:150px;background:var(--ke-sunk);border:1px solid var(--ke-line);border-radius:8px;padding:9px 11px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.lk:hover{border-color:var(--ke-accent)}
+.lk .k{font:700 9.5px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ke-muted)}
+.lk .v{font-size:12.5px;color:var(--ke-ink);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lk .id{font:600 10.5px var(--ke-mono);color:var(--ke-accent)}
+.lk.cust{border-color:#8B2635}.lk.gap{border-style:dashed;border-color:var(--ke-bad);background:var(--ke-bad-soft)}
+.lk.ok{border-color:var(--ke-ok);background:var(--ke-ok-soft)}
+.jn{flex:0 0 22px;display:grid;place-items:center;color:var(--ke-faint);font-size:15px}
+@media (max-width:1100px){.gates{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.gates{grid-template-columns:1fr}}
+
+/* reference library and viewer (1.9) */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);overflow:hidden;display:flex;flex-direction:column}
+.card .th{background:#fff;border-bottom:1px solid var(--ke-line-soft);aspect-ratio:16/10;display:grid;place-items:center;cursor:zoom-in;overflow:hidden}
+.card .th img{max-width:100%;max-height:100%;object-fit:contain}
+.card .bd{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .ti{font-weight:700}.card .de{font-size:12.5px;color:var(--ke-ink2);flex:1}
+.card .ac{display:flex;gap:12px;font-size:12.5px;font-weight:600}
+.card .ac a,.card .ac button{color:var(--ke-accent);background:none;border:0;padding:0;text-decoration:none}
+.card .ac a:hover,.card .ac button:hover{text-decoration:underline}
+.lb{position:fixed;inset:0;background:rgba(10,14,20,.82);display:none;z-index:50;padding:24px;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.lb.on{display:flex}
+.lb img{max-width:min(1200px,100%);max-height:calc(100vh - 120px);background:#fff;border-radius:6px}
+.lb .bar{display:flex;gap:10px;align-items:center;color:#fff;font-size:13px}
+.lb button{background:#fff;color:#1F2933;border:0;border-radius:6px;padding:6px 12px;font-weight:700}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.toc a{font-size:12px;font-weight:600;color:var(--ke-ink2);text-decoration:none;border:1px solid var(--ke-line);border-radius:14px;padding:4px 11px;background:var(--ke-surface)}
+.toc a:hover{border-color:var(--ke-accent);color:var(--ke-accent)}
+@media (max-width:900px){.val{grid-template-columns:1fr}.rv{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -107,10 +234,10 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
   <header>
     <div class="eyebrow">Requirements engineering <span class="sep">•</span> Workbench release <span id="ver">1.0.0</span></div>
     <h1>Requirements Engineering Workbench</h1>
-    <div class="subtitle">Elicit, specify, assure, baseline and verify requirements in one governed model</div>
-    <p class="lede">The workbench brings RE Authoring and the REG Explorer together with new tools for the specification layer that <i>Requirements Engineering Architecture v1.0</i> adds below the requirements: SKL binding, design elements and interfaces, the [A] and [B] design matrices, the eleven consistency checks, immutable baselines, generated specifications and build packets, and L1–L4 trace closure.</p>
+    <div class="subtitle">Desired outcomes, requirements and specifications in one governed model, traced from strategy and policy to the execution roadmaps</div>
+    <p class="lede">This workbench makes sure we build what Customers value. It starts from the <b>desired outcomes</b> of real Customers, internal and external, and the value gap between what they want and what they get today. It turns the biggest gaps into <b>requirements</b> (the features that move those outcomes) and then <b>specifications</b> (exactly how the solution must work), with a design review by a person at every step. Every link is kept in one governed graph, traced back to strategy and policy and forward to the work that builds it. Release 2.1 implements <i>Requirements Engineering Architecture v2.0</i>.</p>
     <div class="meta">
-      <span>Architecture <b>Requirements Engineering Architecture v1.0</b> · <span class="draft">DRAFT</span> · December 11, 2026</span>
+      <span>Architecture <b>Requirements Engineering Architecture v2.0</b> · <span class="draft">DRAFT</span> · December 28, 2026</span>
       <span>Graph <b class="mono">REG</b>, separate from the SKL</span>
       <span><a href="#" data-tool="rea-pdf">Open the architecture</a> · <a href="#" data-tool="release-notes">Release notes</a></span>
     </div>
@@ -118,25 +245,94 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
 
   <div class="band" id="band" aria-live="polite">
     <div class="cellx"><div class="k">REG store</div><div class="conn" id="conn"><span class="dot"></span><span id="connT">Loading…</span></div><div class="s" id="connS">&nbsp;</div></div>
-    <div class="cellx"><div class="k">Requirements</div><div class="v" id="nReq">—</div><div class="s" id="sReq">live in the REG</div></div>
-    <div class="cellx"><div class="k">Design elements</div><div class="v" id="nDe">—</div><div class="s" id="sDe">&nbsp;</div></div>
+    <div class="cellx"><div class="k">Outcomes · features</div><div class="v" id="nLv">—</div><div class="s" id="sLv">&nbsp;</div></div>
+    <div class="cellx"><div class="k">Shall-statements</div><div class="v" id="nReq">—</div><div class="s" id="sReq">live in the REG</div></div>
+    <div class="cellx"><div class="k">Lineage violations</div><div class="v" id="nLin">—</div><div class="s" id="sLin">&nbsp;</div></div>
     <div class="cellx"><div class="k">Blocking findings</div><div class="v" id="nBlk">—</div><div class="s" id="sBlk">&nbsp;</div></div>
     <div class="cellx"><div class="k">Latest baseline</div><div class="v" id="nBl">—</div><div class="s" id="sBl">&nbsp;</div></div>
   </div>
+
+  <nav class="toc" aria-label="On this page"><a href="#value">Why: the value gap</a><a href="#flow">How it flows</a><a href="#reviews">Design reviews</a><a href="#tools">Tools by level</a><a href="#library">Reference library</a><a href="#coverage">Architecture coverage</a><a href="#releases">Releases</a></nav>
+
+  <section id="value">
+    <div class="sec-head"><div>
+      <div class="eyebrow">Why <span class="sep">•</span> The value gap</div>
+      <h2>We build what Customers want, and can prove it</h2>
+      <p class="sec-lede">Value is intrinsic, not only transactional: it is measured by how well a product or service helps a Customer get a job done and how it makes them feel doing it. Everything in this workbench starts there.</p>
+    </div></div>
+    <div class="val">
+      <div>
+        <ol>
+          <li><b>The Customer has a job to get done.</b> Internal or external, every Customer is a persona instance in the <a href="#" data-tool="persona-registry">Persona Registry</a>, doing a job made of steps.</li>
+          <li><b>Each job has desired outcomes, on two paths.</b> Functional: does it help me get the job done? Emotional: how does it make me feel while I do it?</li>
+          <li><b>Correlation is not causality.</b> Profiles and data correlations do not explain why Customers buy. The causal factors are the jobs and their outcomes, so those are what we measure.</li>
+          <li><b>The value gap</b> is the difference between desired outcomes and the outcomes our products and services deliver: the unmet and under-met needs. Value gaps are the pipeline for innovation, rather than reacting to the competition.</li>
+          <li><b>Requirements turn value gaps into specifications</b> that guide the design of products, systems and services. Design reviews at each level check that we are still building what Customers asked for, and the Customer's experienced gain and pain closes the loop.</li>
+        </ol>
+      </div>
+      <div><div class="fig" data-zoom="../docs/value/measuring-the-value-gap.jpg" data-cap="Measuring the Value Gap. The Value Enablement Group."><img src="../docs/value/measuring-the-value-gap.jpg" alt="Measuring the Value Gap: Provider effectuation and delivered outcomes, the customer journey, and the Consumer's desired outcomes, functional and emotional needs and customer job"></div>
+        <div class="figcap">Measuring the Value Gap: the Provider's delivered outcomes against the Consumer's desired outcomes. Click to enlarge.</div></div>
+    </div>
+    <div class="promise">
+      <div class="pr"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="6" fill="none" stroke="#8B2635" stroke-width="2"/><path d="M8 34c1.5-7 6-10 12-10s10.5 3 12 10" fill="none" stroke="#8B2635" stroke-width="2" stroke-linecap="round"/></svg><div class="t">Start from a real Customer</div><div class="d">Every desired outcome names the persona instances we heard it from. No Customer, no requirement.</div></div>
+      <div class="pr"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30h28M10 30V18M18 30V10M26 30V22M34 30V14" fill="none" stroke="var(--ke-accent)" stroke-width="2.4" stroke-linecap="round"/></svg><div class="t">Spend where the gap is biggest</div><div class="d">Outcomes are ranked by how important they are and how poorly they are served today, so the largest gaps are worked first.</div></div>
+      <div class="pr"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l12 5v9c0 8-5.5 13-12 16C13.5 32 8 27 8 19v-9z" fill="none" stroke="var(--ke-ok)" stroke-width="2"/><path d="M14 20l4 4 8-9" fill="none" stroke="var(--ke-ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="t">Review at every level</div><div class="d">People approve outcomes, features and specifications. A change upstream flags everything downstream for another look.</div></div>
+    </div>
+    <div class="rv">
+      <div class="rvc planet"><div class="n">Right Value · 1</div><div class="t">Planet</div><ul><li><b>Inputs:</b> what we take from the earth</li><li><b>Operations:</b> how we treat the earth while working</li><li><b>Outputs:</b> what we leave behind</li></ul></div>
+      <div class="rvc people"><div class="n">Right Value · 2</div><div class="t">People</div><ul><li><b>Who we employ:</b> internal culture</li><li><b>Who we serve:</b> Customers</li><li><b>Who we affect:</b> supply chains and communities</li></ul></div>
+      <div class="rvc profit"><div class="n">Right Value · 3</div><div class="t">Profit</div><ul><li><b>Generation:</b> making money ethically</li><li><b>Resilience:</b> ensuring the business lasts</li><li><b>Reinvestment:</b> fueling the purpose</li></ul></div>
+    </div>
+    <p class="figcap" style="margin-top:8px">The Right Value: delivering the right value by helping organizations change responsibly, balancing human needs with planetary impact to create the greatest good with the least harm. Every outcome and every shall-statement carries one anchor (lineage rules LO-03 and LS-02).</p>
+  </section>
+
+  <section id="flow">
+    <div class="sec-head"><div>
+      <div class="eyebrow">How <span class="sep">•</span> End to end <span class="sep">•</span> REA 2.0 §12</div>
+      <h2>From what Customers want to what they get</h2>
+      <p class="sec-lede">Six stages and four design reviews. Click any stage or review (the diamonds) to see what happens there, who decides and what it looks like in the REG right now, or walk through it step by step. The counts are live.</p>
+    </div></div>
+    <div class="flow" id="flowBox"></div>
+    <div class="walk"><button class="obtn" id="wPrev">‹ Previous</button><span class="pos" id="wPos"></span><button class="obtn pri" id="wNext">Walk me through it ›</button><button class="obtn" id="wAll">Show the whole flow</button></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section id="reviews">
+    <div class="sec-head"><div>
+      <div class="eyebrow">Assurance <span class="sep">•</span> Four design reviews <span class="sep">•</span> REA 2.0 §12.5–12.6</div>
+      <h2>Design reviews keep us building what Customers value</h2>
+      <p class="sec-lede">Each review asks one plain question about value before work moves on. Agents may prepare and recommend; a named person decides. The bars show where each review stands in the REG now.</p>
+    </div></div>
+    <div class="gates" id="gates"></div>
+    <div class="thread">
+      <div class="top"><div><div class="t">The golden thread</div><div class="figcap" style="margin-top:2px">One shall-statement traced back to the Customer it serves and forward to verification. Every shall-statement must have one (LS-02, LX-05). Pick another to follow it.</div></div><select class="inp" id="thSel" aria-label="Shall-statement to trace"></select></div>
+      <div class="chain" id="chain"></div>
+    </div>
+  </section>
 
   <section id="tools">
     <div class="sec-head">
       <div>
         <div class="eyebrow">Workbench map</div>
-        <h2>Tools by job</h2>
-        <p class="sec-lede">Each tool opens in its own tab and keeps its state while you switch. The new tools share one REG sample model, so a fix made in one shows up in all of them. Section chips point to <i>Requirements Engineering Architecture v1.0</i>.</p>
+        <h2>Tools by level</h2>
+        <p class="sec-lede">Each tool opens in its own tab and keeps its state while you switch. All tools share one model, the REG in GraphDB, so a fix made in one shows up in all of them. Groups 01 to 03 are the three levels, in order; group 04 baselines them and turns what the specifications need into roadmap items. Section chips point to <i>Requirements Engineering Architecture v2.0</i>.</p>
       </div>
     </div>
     <div class="groups" id="groups"></div>
   </section>
 
+  <section id="library">
+    <div class="sec-head"><div>
+      <div class="eyebrow">Reference <span class="sep">•</span> Value framework and architecture</div>
+      <h2>Reference library</h2>
+      <p class="sec-lede">The value framework behind the workbench, and the architecture it implements. Click a picture to page through it.</p>
+    </div></div>
+    <div class="lib" id="lib"></div>
+  </section>
+
+
   <section id="coverage">
-    <div class="eyebrow">Architecture coverage <span class="sep">•</span> REA v1.0 §3–14</div>
+    <div class="eyebrow">Architecture coverage <span class="sep">•</span> REA v2.0 §3–17</div>
     <h2>Where each section lives</h2>
     <p class="sec-lede">What the architecture requires, and the tool that carries it in this release.</p>
     <div class="doc" style="margin-top:14px"><div class="tw"><table>
@@ -145,9 +341,9 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
   </section>
 
   <section id="checklist">
-    <div class="eyebrow">Baseline gate <span class="sep">•</span> REA v1.0 §8</div>
-    <h2>The eleven checks</h2>
-    <p class="sec-lede">A baseline is frozen only when no blocking finding is open and every advisory finding is dispositioned. Current results come from the shared sample model.</p>
+    <div class="eyebrow">Baseline gate <span class="sep">•</span> REA v2.0 §9, §12.5</div>
+    <h2>The eleven consistency checks</h2>
+    <p class="sec-lede">A baseline is frozen only when no blocking finding is open, every advisory finding is dispositioned, no blocking lineage rule is violated at any level, and both the Customer 360 and the Business Architecture pins exist. The lineage rules by level are in <a href="#" data-tool="checks-outcome">Outcome</a>, <a href="#" data-tool="checks-requirement">Requirement</a>, <a href="#" data-tool="checks-specification">Specification</a> and <a href="#" data-tool="checks-release">Release Checks</a>. Current results come from the REG.</p>
     <div class="doc" style="margin-top:14px"><div class="tw"><table>
       <thead><tr><th style="width:22%">Check</th><th>Existing RDSG mechanism</th><th style="width:16%">Effect</th><th style="width:14%">Now</th></tr></thead>
       <tbody id="ckRows"></tbody></table></div></div>
@@ -178,7 +374,7 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
         <ul class="tight">
           <li>The release number and notes are kept in <code>assets/re-registry.js</code>; the shell, this page and the tool cards read them from there.</li>
           <li>Every tool states the REA sections it implements in its eyebrow, so a reader can check it against the architecture.</li>
-          <li>The architecture viewer in the Reference group holds every edition: the current one (v1.1) and the one the tools are built against (v1.0).</li>
+          <li>The architecture viewer in the Reference group holds every edition; the current one, v2.0, is the one this release implements.</li>
         </ul>
       </div>
       <div class="pane" id="p-model">
@@ -195,7 +391,8 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
     </div>
   </section>
 
-  <footer><span>RE Workbench <span id="ver2"></span> · built to Requirements Engineering Architecture v1.0 (Draft)</span><span>The Value Enablement Group, LLC</span></footer>
+  <div class="lb" id="lb" role="dialog" aria-label="Picture viewer"><img id="lbImg" alt=""><div class="bar"><button id="lbPrev">‹ Previous</button><span id="lbCap"></span><button id="lbNext">Next ›</button><button id="lbClose">Close</button></div></div>
+  <footer><span>RE Workbench <span id="ver2"></span> · built to Requirements Engineering Architecture v2.0 (Draft)</span><span>The Value Enablement Group, LLC</span></footer>
 </div>
 <script>
 (function(){
@@ -211,19 +408,25 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
       <span class="chips">${t.isNew?'<span class="chip new">New</span>':''}${(t.std||[]).map(s=>`<span class="chip std">§${esc(s)}</span>`).join('')}</span></button>`).join('')}</div></div>`).join('');
 
   const COV = [
-    ['§3–4 Purpose and principles', 'Requirements and engineering intent in one governed graph; generated views, immutable baselines, two-way traceability', ['spec-layer','baseline','trace']],
-    ['§5 Graph topology', 'A separate REG repository in GraphDB, one named graph per asset, that refers to SKL concepts by IRI and pins an SKL snapshot per baseline', ['explorer','baseline']],
-    ['§6.1 What the REG reuses', 'The RDSG Requirements Ontology, extended across the lifecycle: portfolio to feature, persona to outcome, policy and SSOT, agents and services', ['authoring','explorer']],
-    ['§6.2–6.3 Specification layer', 'Design elements, process variables, interfaces; the [A] and [B] matrices checked for coupling', ['spec-layer']],
-    ['§6.4 Structured requirement form', 'Subject, modality, predicate, object, condition and bound, with SKL IRIs', ['spec-layer']],
-    ['§7 Rationalization against the SKL', 'Six binding rules: terms resolve, extension requests, labels stay in the SKL, typed interfaces, impact analysis', ['spec-layer','consistency']],
-    ['§8 Consistency, overlap and conflict', 'Eleven checks; deterministic checks block, model-assisted checks advise', ['consistency']],
-    ['§9 Specification pipeline', 'Generate SysML v2, OSLC, readable specifications and build packets only from a released baseline', ['baseline']],
-    ['§10 Error containment', 'Runtime: Service Facade, TMP and UCA rules, Simplex gateway; design time: build provenance and verified release', ['trace']],
-    ['§11 Services and governance', 'Six semantic services, personas, restricted agents, change control, naming and provenance', ['governance']],
-    ['§12 KE Virtual Team integration', 'Request, receive, build, verify, close the trace; propose, do not edit', ['trace']],
-    ['§13 Pilot and roadmap', 'Five phases and four pass-or-fail gates', ['governance']],
-    ['§14 Decision register', 'RE-D1 to RE-D9; version 1.0 is not Approved while any is open', ['governance']]
+    ['§3–4 Purpose and principles', 'One governed graph; generated views; immutable baselines; traceability both ways across three levels (principle 4); each level checked on its own terms (principle 9)', ['lineage','baseline','trace']],
+    ['§5 Graph topology', 'A separate REG repository in GraphDB, one named graph per asset, IRIs under https://www.insperity.com/, referring to the SKL by IRI and pinning an SKL snapshot per baseline', ['explorer','baseline']],
+    ['§6 REG ontology', 'The RDSG Requirements Ontology extended across the lifecycle; the specification layer; the structured form; section 6.7 terms for levels, mappings, strategy, policy kinds and roadmaps', ['authoring','spec-layer','explorer']],
+    ['§7 Rationalization against the SKL', 'Terms resolve, extension requests, labels stay in the SKL, typed interfaces, impact analysis', ['spec-layer','consistency']],
+    ['§8 Federation with the logic SSOT', 'Point at SSOT items; one SSOT snapshot per baseline; lineage rules are SSOT items (LIN 0.2.0); roadmap items are requests, not edits', ['checks-release','roadmap']],
+    ['§9 Consistency, overlap and conflict', 'Eleven checks; deterministic checks block, model-assisted checks advise', ['consistency']],
+    ['§10 Specification pipeline', 'SysML v2, OSLC, readable specifications and build packets generated only from a released baseline and stored in the REG', ['baseline']],
+    ['§11 Error containment', 'Runtime: Service Facade, TMP and UCA rules, Simplex gateway; design time: build provenance and verified release', ['trace']],
+    ['§12.1 The three levels', 'Desired outcomes, requirements (features and sub-features) and specifications (SysML v2 shall-statements)', ['c360-pin','feature-authoring','authoring']],
+    ['§12.2 Mappings', 'Refines, depends on, conflicts with and contributes to, within each level and between levels, with conflict resolutions', ['map-outcome','map-requirement','map-specification']],
+    ['§12.3 Back to strategy and policy', 'Outcomes and features link to Business Architecture objectives and capabilities and to the policies they serve; policy is carried down', ['strategy-policy']],
+    ['§12.4 Forward to the execution roadmaps', 'SSOT change requests, SKL update requests and registry entry proposals for agents and services, by wave', ['roadmap']],
+    ['§12.5 Checks at each level', 'LIN 0.2.0: LO, LR, LS, LX and RM rules and measures LM-01 to LM-07', ['checks-outcome','checks-requirement','checks-specification','checks-release']],
+    ['§12.6 Approval at each level', 'Outcome owner; product owner with the architect; specification approval at baseline; agents only recommend', ['outcome-approval','feature-approval','baseline']],
+    ['§12.7–12.8 Agent skills and the workbench', 'Lineage, mapping and decomposition skills in the Semantic Services registry; the lineage views', ['lineage','rdsg-lineage']],
+    ['§13 Services and governance', 'Semantic services, personas, restricted agents, change control, naming and provenance', ['governance']],
+    ['§14 ERA integration', 'Request, receive, build, verify, close the trace; propose, do not edit', ['trace']],
+    ['§15 Pilot and roadmap', 'Phases and pass-or-fail gates', ['governance']],
+    ['§17 Decision register', 'RE-D1 to RE-D18; version 2.0 is not Approved while any is open', ['governance']]
   ];
   $('#covRows').innerHTML = COV.map(([s, r, ids]) => `<tr><td><b>${esc(s)}</b></td><td>${esc(r)}</td><td>${ids.map(id => `<button class="lnk" data-tool="${id}">${esc(T[id].title)}</button>`).join(', ')}</td></tr>`).join('');
 
@@ -238,10 +441,13 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
     const m = REM.load(), F = RECHK.run(m), B = RECHK.blockers(F), open = F.filter(f=>f.sev==='advisory'&&!f.disp), live = REM.live(m);
     const st = REG.status(), g = st.mode === 'graphdb';
     $('#conn').classList.toggle('ok', g && !st.empty);
-    $('#connT').textContent = g ? 'GraphDB · ' + st.repo : st.mode === 'connecting' ? 'Connecting…' : 'Offline · browser copy';
+    $('#connT').textContent = g ? 'GraphDB · ' + st.repo : st.mode === 'connecting' ? 'Connecting…' : 'Not connected · nothing loaded';
     $('#connS').innerHTML = (B.length ? 'Baseline blocked' : open.length ? 'Advisory open' : 'Ready to baseline') + ' · ' + esc(m.skl.snapshot);
     $('#nReq').textContent = live.length; $('#sReq').textContent = (m.reqs.length - live.length) + ' withdrawn';
-    $('#nDe').textContent = m.des.length; $('#sDe').textContent = m.ifs.length + ' interfaces';
+    const fts = (m.features||[]), subs = fts.filter(f=>f.parent).length;
+    $('#nLv').textContent = (m.outcomes||[]).length + ' · ' + fts.length; $('#sLv').textContent = (fts.length - subs) + ' features, ' + subs + ' sub-features';
+    if (window.RLIN) { const V = RLIN.check(m), blk = RLIN.gate(m).B.length; $('#nLin').textContent = V.length; $('#nLin').className = 'v ' + (blk ? 'bad' : V.length ? '' : 'ok'); $('#sLin').textContent = blk + ' blocking · LIN 0.2.0'; }
+    else { $('#nLin').textContent = '—'; }
     $('#nBlk').textContent = B.length; $('#nBlk').className = 'v ' + (B.length ? 'bad' : 'ok'); $('#sBlk').textContent = open.length + ' advisory open';
     $('#nBl').textContent = m.baselines.length ? m.baselines[0].version : '—'; $('#sBl').textContent = m.baselines.length ? m.baselines.length + ' frozen' : 'none frozen yet';
     $('#ckRows').innerHTML = RECHK.CHECKS.map(c => { const f = F.filter(x=>x.check===c.id), b = f.filter(x=>x.sev==='block').length, a = f.filter(x=>x.sev==='advisory'&&!x.disp).length;
@@ -249,6 +455,271 @@ ul.rel{padding-left:18px;margin:0}ul.rel li{margin:3px 0;font-size:12.5px;color:
   }
   status(); REG.onStatus(status); REM.onChange(status);
   window.addEventListener('storage', e => { if (e.key === REM.KEY) status(); });
+  // ── Live figures for the flow and the reviews ─────────────────────────────
+  const WAIT = s => !s || s === 'Proposed' || s === 'Draft' || s === 'In review';
+  const BACK = s => s === 'Revise' || s === 'Rejected' || s === 'Deferred';
+  function live(){
+    const m = REM.load(), L = {};
+    L.m = m; L.pis = m.personaInstances; L.pers = m.personas;
+    L.ext = L.pis.filter(i => (i.kind || 'External') === 'External').length;
+    L.outs = m.outcomes; L.oA = L.outs.filter(o => o.status === 'Approved').length; L.oW = L.outs.filter(o => WAIT(o.status)).length; L.oB = L.outs.filter(o => BACK(o.status)).length;
+    L.gaps = new Set((m.valueGaps || []).map(g => g.outcome)); L.oGap = L.outs.filter(o => L.gaps.has(o.id)).length;
+    L.fts = m.features; L.subs = L.fts.filter(f => f.parent).length; L.fA = L.fts.filter(f => f.status === 'Approved').length; L.fW = L.fts.filter(f => WAIT(f.status)).length; L.fB = L.fts.filter(f => BACK(f.status)).length;
+    L.reqs = REM.live(m); L.rV = L.reqs.filter(r => r.status === 'Validated').length; L.rA = L.reqs.filter(r => r.status === 'Active').length; L.rD = L.reqs.filter(r => r.status === 'Draft').length;
+    L.F = RECHK.run(m); L.blk = RECHK.blockers(L.F).length; L.adv = L.F.filter(f => f.sev === 'advisory' && !f.disp).length;
+    L.V = window.RLIN ? RLIN.check(m) : []; L.gate = window.RLIN ? RLIN.gate(m) : { B: [] }; L.linB = L.gate.B.length;
+    L.rule = id => L.V.filter(v => v.rule === id).length;
+    L.bls = m.baselines; L.road = (m.ssotRequests || []).length + (m.extensionRequests || []).length + (m.registryProposals || []).length;
+    L.des = m.des; L.rel = L.des.filter(d => d.registryStatus === 'Released').length;
+    L.res = m.results || []; L.pass = L.res.filter(r => r.status === 'Passed').length; L.fail = L.res.filter(r => r.status === 'Failed').length;
+    L.g1 = L.rule('LO-05') ? 'bad' : (L.oW || L.oB) ? 'warn' : 'ok';
+    L.g2 = L.rule('LR-03') || L.rule('LR-01') ? 'bad' : (L.fW || L.fB) ? 'warn' : 'ok';
+    L.g3 = L.blk || L.linB ? 'bad' : !L.bls.length ? 'warn' : 'ok';
+    L.g4 = L.fail ? 'bad' : !L.res.length ? 'warn' : 'ok';
+    return L;
+  }
+  const n = (v, one, many) => v + ' ' + (v === 1 ? one : (many || one + 's'));
+  const GS = { ok: 'Clear', warn: 'Waiting', bad: 'Blocked' };
+
+  // What each stage and review is, in plain words
+  const NODES = {
+    s1: { k: 'Stage 1 · Customers', t: 'Who we serve', icon: 'person', cls: 'cust', sub: ['Persona instances,', 'internal and external'],
+      q: 'Who is the Customer, and what job are they trying to get done?',
+      what: 'We start from real people: the interviewees and accounts behind every requirement, each an instance of a persona model, with the jobs and job steps they perform. They live in the Persona Registry; most are pinned from Customer 360.',
+      who: 'Customer 360 stewards; the requirements engineer for instances added in the REG', looks: 'Interviews, account reviews, surveys', rules: 'LO-01, LO-02',
+      count: L => n(L.pis.length, 'instance') + ' · ' + n(L.pers.length, 'model'),
+      rows: L => [['Persona models', L.pers.length], ['Persona instances', L.pis.length], ['External · internal', L.ext + ' · ' + (L.pis.length - L.ext)], ['Jobs', L.m.jobs.length], ['Instances with no model (LO-01)', L.rule('LO-01')]],
+      opens: [['persona-registry', 'Persona Registry', 1], ['ke-inquiry', 'Appreciative Inquiry'], ['c360-pin', 'Customer Evidence Pin']] },
+    s2: { k: 'Stage 2 · Level 1', t: 'What they want', icon: 'target', cls: 'cust', sub: ['Desired outcomes', 'and the value gap'],
+      q: 'What outcome does the Customer want, and how badly is it served today?',
+      what: 'Each job step has desired outcomes, functional (getting the job done) and emotional (how it feels). The Job Study scores importance and satisfaction; the value gap between them ranks where to invest. Outcomes are mapped to each other (refines, depends on, conflicts with) and to the strategy they serve.',
+      who: 'Outcome owner', looks: 'Job Study scores, interview evidence, Business Architecture objectives', rules: 'LO-03, LO-04, LO-06 to LO-09',
+      count: L => n(L.outs.length, 'outcome') + ' · ' + n(L.oGap, 'gap'),
+      rows: L => [['Desired outcomes', L.outs.length], ['With a measured value gap', L.oGap], ['Serving an objective', L.outs.filter(o => (o.objectives || []).length).length], ['Unresolved conflicts (LO-07)', L.rule('LO-07')]],
+      opens: [['ke-job-study', 'PEO Job Study', 1], ['map-outcome', 'Outcome Mappings'], ['checks-outcome', 'Outcome Checks']] },
+    g1: { k: 'Design review 1', t: 'Outcome review', gate: 'g1', short: ['Outcome', 'review'],
+      q: 'Is this really what Customers want, is the gap big enough to act on, and does it serve our strategy?',
+      what: 'The outcome owner approves, sends back or rejects each outcome, with the evidence in front of them. Only approved outcomes can become requirements. An agent may prepare the review packet and recommend; it cannot approve (LO-05).',
+      who: 'Outcome owner (a person)', looks: 'Customer evidence, value gap, the objective it serves, conflicts with other outcomes', rules: 'LO-05, LO-07, LO-08, LO-09',
+      rows: L => [['Approved', L.oA], ['Waiting for review', L.oW], ['Sent back or rejected', L.oB], ['Approved without a person (LO-05)', L.rule('LO-05')]],
+      opens: [['outcome-approval', 'Outcome Approval', 1], ['ke-outcome-review', 'PEO Outcome Review']] },
+    s3: { k: 'Stage 3 · Level 2', t: 'What we will offer', icon: 'stack', sub: ['Features and', 'sub-features'],
+      q: 'Which feature moves an approved outcome, and by how much?',
+      what: 'Features and sub-features are the requirements: what we will offer to move approved outcomes, worked in value-gap order. They come from approved outcomes or from promoted demand requests, realize Business Architecture capabilities and carry the policies of their outcomes.',
+      who: 'Product owner with the architect', looks: 'Approved outcomes ranked by gap, demand requests, capabilities', rules: 'LR-01, LR-02, LR-04 to LR-09',
+      count: L => n(L.fts.length - L.subs, 'feature') + ' · ' + n(L.subs, 'sub-feature'),
+      rows: L => [['Features', L.fts.length - L.subs], ['Sub-features', L.subs], ['Approved outcomes covered', (L.oA - L.rule('LR-09')) + ' of ' + L.oA], ['Not traced to an outcome (LR-01)', L.rule('LR-01')], ['Missing a carried policy (LR-07)', L.rule('LR-07')]],
+      opens: [['feature-authoring', 'Feature Authoring', 1], ['ke-demand-gateway', 'Demand Gateway'], ['map-requirement', 'Requirement Mappings']] },
+    g2: { k: 'Design review 2', t: 'Feature review', gate: 'g2', short: ['Feature', 'review'],
+      q: 'Will this feature close the gap for the Customer, without breaking another outcome or a policy?',
+      what: 'The product owner and the architect approve each feature and sub-feature against the outcomes it addresses. Sub-features an agent proposed are reviewed like any other. Sending an approved feature back flags everything built on it as suspect (LX-02).',
+      who: 'Product owner and architect (people)', looks: 'Outcomes addressed, capability realized, conflicts, carried policies', rules: 'LR-03, LR-06, LR-07, LX-02',
+      rows: L => [['Approved', L.fA], ['Waiting for review', L.fW], ['Sent back or rejected', L.fB], ['Suspect links to re-review (LX-02)', L.rule('LX-02')]],
+      opens: [['feature-approval', 'Feature Approval', 1], ['checks-requirement', 'Requirement Checks']] },
+    s4: { k: 'Stage 4 · Level 3', t: 'How it must work', icon: 'doc', sub: ['Shall-statements in', 'SysML v2'],
+      q: 'What exactly must the solution do, and how will we know it does it?',
+      what: 'Each approved feature is specified as shall-statements, SysML v2 requirement definitions bound to SKL terms, with acceptance criteria, design parameters, design elements (agents and services) and interfaces. Every statement keeps its thread back to the feature, outcome and Customer.',
+      who: 'Requirements engineer and architect', looks: 'The approved feature, SKL terms, policies, STPA constraints', rules: 'LS-01 to LS-05',
+      count: L => n(L.reqs.length, 'shall-statement') ,
+      rows: L => [['Shall-statements', L.reqs.length], ['Validated · active · draft', L.rV + ' · ' + L.rA + ' · ' + L.rD], ['Design elements', L.des.length], ['Broken thread to a Customer (LS-02)', L.rule('LS-02')]],
+      opens: [['authoring', 'RE Authoring', 1], ['spec-layer', 'Specification Layer'], ['map-specification', 'Specification Mappings']] },
+    g3: { k: 'Design review 3', t: 'Design review and baseline', gate: 'g3', short: ['Design', 'review'],
+      q: 'Is the specification complete, consistent and still traced to what Customers want, so we can freeze it?',
+      what: 'Eleven consistency checks and the lineage rules run on the whole model. Blocking findings must be fixed and advisories dispositioned before a baseline is frozen. The baseline pins the Customer 360 and Business Architecture data it was traced to, so the decision can be audited later.',
+      who: 'Architect; baseline approved by the requirements owner', looks: 'Consistency findings, lineage violations by level, both pins', rules: 'LS-06, LX-03, LX-04',
+      rows: L => [['Blocking findings', L.blk], ['Advisories open', L.adv], ['Blocking lineage violations', L.linB], ['Baselines frozen', L.bls.length ? L.bls.length + ' (latest ' + L.bls[0].version + ')' : 'none yet']],
+      opens: [['consistency', 'Consistency & Conflicts', 1], ['baseline', 'Baseline & Generation'], ['checks-specification', 'Specification Checks']] },
+    s5: { k: 'Stage 5 · Execution', t: 'Getting it built', icon: 'gear', sub: ['Roadmaps and', 'build packets'],
+      q: 'What has to change in the SSOT, the SKL and the services registry, and in what order?',
+      what: 'The baseline generates SysML v2, OSLC resources, a readable specification and build packets. What the specifications need becomes roadmap items: SSOT change requests, SKL update requests and registry entries for agents and microservices, in waves, each traced to what it fulfils.',
+      who: 'Governance (SSOT), SKL stewards, Semantic Services owners', looks: 'Released baseline, design elements, change order', rules: 'RM-01 to RM-04',
+      count: L => n(L.road, 'roadmap item'),
+      rows: L => [['Roadmap items', L.road], ['Design elements released on the registry', L.rel + ' of ' + L.des.length], ['Design elements not on the roadmap (RM-01)', L.rule('RM-01')]],
+      opens: [['roadmap', 'Execution Roadmap', 1], ['baseline', 'Baseline & Generation']] },
+    g4: { k: 'Design review 4', t: 'Verification', gate: 'g4', short: ['Verify'],
+      q: 'Does what we built do what the specification says, at the baseline it was built against?',
+      what: 'The KE Virtual Team builds against a named baseline and posts a result for every acceptance criterion. A design element is accepted only when every Must criterion passes; a failure becomes a finding owned by the requirement\'s author.',
+      who: 'Verification owner; findings go to the requirement author', looks: 'Test results per criterion, build provenance', rules: 'LX-05',
+      rows: L => [['Results posted', L.res.length], ['Passed · failed', L.pass + ' · ' + L.fail], ['Lineage not closed by verification (LX-05)', L.rule('LX-05')]],
+      opens: [['trace', 'Trace & Verification', 1], ['checks-release', 'Release Checks']] },
+    s6: { k: 'Stage 6 · Outcome', t: 'What they get', icon: 'check', cls: 'done', sub: ['Delivered outcomes,', 'measured again'],
+      q: 'Did the value gap close for the Customer?',
+      what: 'Delivered products and services are measured with Customers again in the next Job Study. A gap that closes confirms the value; a gap that stays open, or a new one, starts the next cycle at stage 1.',
+      who: 'Outcome owner and Customer 360', looks: 'The next Job Study, experienced gain and pain', rules: 'LO-09',
+      count: L => L.oGap ? L.oGap + ' gaps to re-measure' : 'no gaps measured',
+      rows: L => [['Outcomes with a measured gap', L.oGap], ['Significant gaps', (L.m.valueGaps || []).filter(g => g.significant).length]],
+      opens: [['ke-job-study', 'PEO Job Study', 1], ['trace', 'Trace & Verification']] },
+    sp: { k: 'Across the flow', t: 'Strategy and policy', q: 'Why are we doing this, and what must we comply with?',
+      what: 'Outcomes serve Business Architecture objectives, features realize its capabilities, and policies (regulations, standards, guidelines, internal policies) are carried from outcomes to features to shall-statements. That is how every requirement stays tied to strategy and stays compliant.',
+      who: 'Business Architecture; policy owners', looks: 'Objectives, capabilities, policy kinds', rules: 'LO-08, LR-07, LR-08, LS-05',
+      rows: L => [['Objectives pinned', (L.m.objectives || []).length], ['Capabilities pinned', (L.m.capabilities || []).length], ['Policies', L.m.policies.length]],
+      opens: [['strategy-policy', 'Strategy & Policy', 1]] },
+    lin: { k: 'Across the flow', t: 'Lineage', q: 'Can we show the whole path from a Customer to a verified release, and what a change affects?',
+      what: 'Every link in the flow is a triple in the REG, checked by the 33 lineage rules in the Governance SSOT. A change upstream marks everything downstream as suspect until a person reviews it again.',
+      who: 'Requirements engineer; rules owned by Governance', looks: 'Lineage Lanes, the RDSG Lineage Graph', rules: 'LIN 0.2.0',
+      rows: L => [['Lineage violations', L.V.length], ['Blocking', L.linB]],
+      opens: [['lineage', 'Lineage Lanes', 1], ['rdsg-lineage', 'RDSG Lineage Graph']] }
+  };
+  const ORDER = ['s1', 's2', 'g1', 's3', 'g2', 's4', 'g3', 's5', 'g4', 's6', 'sp', 'lin'];
+  const ICON = {
+    person: '<circle cx="11" cy="7" r="4"/><path d="M3 21c1-5 4-7 8-7s7 2 8 7"/>',
+    target: '<circle cx="11" cy="11" r="9"/><circle cx="11" cy="11" r="5"/><circle cx="11" cy="11" r="1.2"/>',
+    stack: '<rect x="3" y="3" width="11" height="8" rx="1.5"/><rect x="8" y="12" width="11" height="8" rx="1.5"/>',
+    doc: '<path d="M5 2h9l4 4v15H5z"/><path d="M8 10h7M8 14h7M8 18h4"/>',
+    gear: '<circle cx="11" cy="11" r="3.2"/><path d="M11 2v3M11 17v3M2 11h3M17 11h3M4.6 4.6l2.1 2.1M15.3 15.3l2.1 2.1M4.6 17.4l2.1-2.1M15.3 6.7l2.1-2.1"/>',
+    check: '<circle cx="11" cy="11" r="9"/><path d="M6.5 11.5l3 3 6-6.5"/>'
+  };
+  let cur = null, L0 = null;
+  function drawFlow(){
+    const L = L0 = live();
+    const CW = 150, GAP = 58, X0 = 20, Y = 150, H = 104, col = i => X0 + i * (CW + GAP), W = col(5) + CW + 20;
+    const S = ['s1', 's2', 's3', 's4', 's5', 's6'], G = [null, 'g1', 'g2', 'g3', 'g4'];
+    let h = `<svg viewBox="0 0 ${W} 392" role="img" aria-label="End-to-end flow: Customers, desired outcomes, outcome review, features, feature review, specifications, design review, build and roadmaps, verification, delivered outcomes"><defs>
+      <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ke-faint)"/></marker>
+      <marker id="fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ke-accent)"/></marker>
+      <marker id="fg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ke-ok)"/></marker></defs>`;
+    // strategy and policy band
+    h += `<g class="f-st" data-node="sp" tabindex="0" role="button" aria-label="Strategy and policy"><rect class="f-band" x="${X0}" y="12" width="${W - 2 * X0}" height="62" rx="10"/>
+      <text class="f-bt" x="${X0 + 14}" y="36">Strategy and policy · why we do it</text><text class="f-bs" x="${X0 + 14}" y="56">Business Architecture objectives and capabilities; regulations, standards and guidelines</text></g>`;
+    [['s2', 'serves objectives'], ['s3', 'realizes capabilities'], ['s4', 'carries policy']].forEach(([id, lab]) => { const i = S.indexOf(id), x = col(i) + CW / 2;
+      h += `<path class="f-d" d="M${x},76 V${Y - 4}" marker-end="url(#fd)"/><text class="f-dl" x="${x + 6}" y="${(76 + Y) / 2 + 4}">${lab}</text>`; });
+    // arrows and gates
+    for (let i = 0; i < 5; i++) {
+      const x1 = col(i) + CW, x2 = col(i + 1), cx = (x1 + x2) / 2, cy = Y + H / 2, g = G[i];
+      if (!g) { h += `<path class="f-a" d="M${x1},${cy} H${x2 - 2}" marker-end="url(#fa)"/>`; continue; }
+      const st = L[g], N = NODES[g];
+      h += `<path class="f-a" d="M${x1},${cy} H${cx - 14}"/><path class="f-a" d="M${cx + 14},${cy} H${x2 - 2}" marker-end="url(#fa)"/>`;
+      h += `<g class="f-gate ${st}" data-node="${g}" tabindex="0" role="button" aria-label="${esc(N.t)}: ${GS[st]}"><title>${esc(N.t)} · ${GS[st]}</title>
+        ${N.short.map((t, k) => `<text class="gl" x="${cx}" y="${cy - 34 + k * 12 + (N.short.length === 1 ? 12 : 0)}" text-anchor="middle">${esc(t)}</text>`).join('')}
+        <path d="M${cx},${cy - 15} L${cx + 15},${cy} L${cx},${cy + 15} L${cx - 15},${cy} Z"/><text class="g" x="${cx}" y="${cy + 4}" text-anchor="middle">${i}</text></g>`;
+    }
+    // stages
+    S.forEach((id, i) => { const N = NODES[id], x = col(i);
+      h += `<g class="f-st ${N.cls || ''}" data-node="${id}" tabindex="0" role="button" aria-label="${esc(N.t)}"><title>${esc(N.k)} · ${esc(N.t)}</title><rect class="card" x="${x}" y="${Y}" width="${CW}" height="${H}" rx="10"/>
+        <g class="ico" transform="translate(${x + 12},${Y + 10})">${ICON[N.icon]}</g><text class="k" x="${x + 40}" y="${Y + 24}">${esc(N.k.replace(/^Stage /, ''))}</text>
+        <text class="t" x="${x + 12}" y="${Y + 50}">${esc(N.t)}</text>${N.sub.map((s, k) => `<text class="s" x="${x + 12}" y="${Y + 66 + k * 13}">${esc(s)}</text>`).join('')}
+        <text class="c" x="${x + 12}" y="${Y + H - 8}">${esc(N.count(L))}</text></g>`; });
+    // level brackets
+    const br = (i0, i1, lab, lv) => { const xa = col(i0) + 4, xb = col(i1) + CW - 4, y = Y + H + 16; h += `<g class="f-lv ${lv ? 'l' : ''}"><line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}"/><line x1="${xa}" y1="${y - 4}" x2="${xa}" y2="${y + 4}"/><line x1="${xb}" y1="${y - 4}" x2="${xb}" y2="${y + 4}"/><text x="${(xa + xb) / 2}" y="${y + 15}" text-anchor="middle">${lab}</text></g>`; };
+    br(0, 0, 'Problem space'); br(1, 1, 'Level 1 · outcomes', 1); br(2, 2, 'Level 2 · requirements', 1); br(3, 3, 'Level 3 · specifications', 1); br(4, 5, 'Solution space · execution');
+    // feedback loop
+    const xr = col(5) + CW - 18, xl = col(0) + 18, yb = 318;
+    h += `<path class="f-fb" d="M${xr},${Y + H} V${yb - 12} Q${xr},${yb} ${xr - 12},${yb} H${xl + 12} Q${xl},${yb} ${xl},${yb - 12} V${Y + H + 2}" marker-end="url(#fg)"/>
+      <text class="f-fbl" x="${(xl + xr) / 2}" y="${yb - 7}" text-anchor="middle">Customers measure what they got: did the value gap close? That starts the next cycle.</text>`;
+    h += `<g class="f-bar" data-node="lin" tabindex="0" role="button"><rect x="${X0}" y="340" width="${W - 2 * X0}" height="38" rx="8"/><text x="${X0 + 14}" y="364">Lineage · every link above is a triple in the REG, checked by 33 rules; a change upstream flags everything downstream for re-review</text></g></svg>`;
+    $('#flowBox').innerHTML = h;
+    paintSel(); if (cur) detail(cur);
+  }
+  function paintSel(){ document.querySelectorAll('#flowBox [data-node]').forEach(g => g.classList.toggle('on', g.dataset.node === cur)); }
+  function detail(id){
+    const N = NODES[id], L = L0 || live(), i = ORDER.indexOf(id), st = N.gate ? L[N.gate] : null;
+    $('#detail').style.borderLeftColor = st ? `var(--ke-${st === 'ok' ? 'ok' : st === 'warn' ? 'warn' : 'bad'})` : '';
+    $('#detail').innerHTML = `<div><div class="eyebrow">${esc(N.k)}${st ? ` <span class="sep">•</span> ${GS[st]}` : ''}</div><h3>${esc(N.t)}</h3><div class="q">“${esc(N.q)}”</div><p>${esc(N.what)}</p>
+      <dl><dt>Who decides</dt><dd>${esc(N.who)}</dd><dt>Looks at</dt><dd>${esc(N.looks)}</dd><dt>Checked by</dt><dd>${esc(N.rules)}</dd></dl>
+      <div class="opens">${N.opens.map(([t, lab, pri]) => `<button class="obtn ${pri ? 'pri' : ''}" data-tool="${t}">Open ${esc(lab)}</button>`).join('')}</div></div>
+      <div class="live"><div class="k">In the REG now · ${esc(srcLabel())}</div>${N.rows(L).map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+    $('#wPos').textContent = i >= 0 ? (i + 1) + ' of ' + ORDER.length : '';
+    $('#wNext').textContent = i < 0 ? 'Walk me through it ›' : i === ORDER.length - 1 ? 'Start again ›' : 'Next ›';
+  }
+  function srcLabel(){ const s = REG.status(); return s.mode === 'graphdb' && !s.empty ? 'GraphDB ' + s.repo : s.mode === 'graphdb' ? 'GraphDB ' + s.repo + ' (empty)' : 'not connected to GraphDB'; }
+  function pick(id){ cur = id; paintSel(); detail(id); }
+  $('#flowBox').addEventListener('click', e => { const g = e.target.closest('[data-node]'); if (g) pick(g.dataset.node); });
+  $('#flowBox').addEventListener('keydown', e => { const g = e.target.closest('[data-node]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.node); } });
+  $('#wNext').addEventListener('click', () => { const i = ORDER.indexOf(cur); pick(ORDER[(i + 1) % ORDER.length]); });
+  $('#wPrev').addEventListener('click', () => { const i = ORDER.indexOf(cur); pick(ORDER[i <= 0 ? ORDER.length - 1 : i - 1]); });
+  $('#wAll').addEventListener('click', () => { cur = null; paintSel(); intro(); });
+  function intro(){
+    $('#detail').style.borderLeftColor = ''; $('#wPos').textContent = ''; $('#wNext').textContent = 'Walk me through it ›';
+    $('#detail').innerHTML = `<div><div class="eyebrow">The whole flow</div><h3>Customers first, reviewed at every level</h3>
+      <p>Requirements are engineered at three levels: <b>desired outcomes</b> (what Customers want), <b>requirements</b> (the features that move those outcomes) and <b>specifications</b> (exactly how the solution must work). A design review sits between each step, and nothing moves on until a person approves it.</p>
+      <p>Strategy and policy sit above the flow: each level stays tied to a Business Architecture objective or capability and carries the policies that apply. The green loop is the point of it all: Customers tell us whether the value gap closed.</p>
+      <div class="opens"><button class="obtn pri" data-node-go="s1">Start with the Customer</button><button class="obtn" data-tool="lineage">See it as lineage</button></div></div>
+      <div class="live"><div class="k">The four design reviews · ${esc(srcLabel())}</div>${['g1', 'g2', 'g3', 'g4'].map(g => `<div class="row"><span>${esc(NODES[g].t)}</span><b style="color:var(--ke-${L0[g] === 'ok' ? 'ok' : L0[g] === 'warn' ? 'warn' : 'bad'})">${GS[L0[g]]}</b></div>`).join('')}</div>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-node-go]'); if (b) pick(b.dataset.nodeGo); });
+
+  // ── Design reviews ────────────────────────────────────────────────────────
+  function drawGates(){
+    const L = L0 || live();
+    const meter = (a, w, b, total) => { const t = total || (a + w + b) || 1, seg = (v, c) => v ? `<span class="${c}" style="width:${(v / t * 100).toFixed(1)}%"></span>` : '';
+      return `<div class="meter" role="img" aria-label="${a} approved, ${w} waiting, ${b} sent back">${seg(a, 'a')}${seg(w, 'w')}${seg(b, 'b')}${a + w + b ? '' : '<span class="n" style="width:100%"></span>'}</div>`; };
+    const leg = (a, w, b, la, lw, lb) => `<div class="mleg"><span><i style="background:var(--ke-ok)"></i>${a} ${la}</span><span><i style="background:var(--ke-warn)"></i>${w} ${lw}</span><span><i style="background:var(--ke-bad)"></i>${b} ${lb}</span></div>`;
+    const G = [
+      ['g1', 'outcome-approval', meter(L.oA, L.oW, L.oB) + leg(L.oA, L.oW, L.oB, 'approved', 'waiting', 'sent back'), 'Customer evidence for the outcome', 'Its value gap from the Job Study', 'The objective it serves', 'An outcome nobody evidenced, or approved by an agent'],
+      ['g2', 'feature-approval', meter(L.fA, L.fW, L.fB) + leg(L.fA, L.fW, L.fB, 'approved', 'waiting', 'sent back'), 'The approved outcomes it moves', 'The capability it realizes', 'Policies carried from its outcomes', 'A feature that moves no approved outcome'],
+      ['g3', 'baseline', meter(L.bls.length ? 1 : 0, L.adv, L.blk + L.linB, Math.max(1, (L.bls.length ? 1 : 0) + L.adv + L.blk + L.linB)) + leg(L.bls.length, L.adv, L.blk + L.linB, 'baselines', 'advisories', 'blocking'), 'Eleven consistency checks', 'Lineage rules at every level', 'Customer 360 and strategy pins', 'Any blocking finding, or a broken thread to a Customer'],
+      ['g4', 'trace', meter(L.pass, Math.max(0, (L.m.acs || []).length - L.pass - L.fail), L.fail) + leg(L.pass, Math.max(0, (L.m.acs || []).length - L.pass - L.fail), L.fail, 'passed', 'not yet run', 'failed'), 'A result for every acceptance criterion', 'The baseline it was built against', 'Must criteria all passing', 'Any failed Must criterion']
+    ];
+    $('#gates').innerHTML = G.map(([g, tool, bar, a, b, c, stop], i) => { const N = NODES[g], st = L[g];
+      return `<button class="gc ${st}" data-tool="${tool}" title="Open ${esc(T[tool] ? T[tool].title : tool)}"><div class="hd"><div class="dm"><span>${i + 1}</span></div><div><div class="nm">${esc(N.t)}</div><div class="who">${esc(N.who)} · ${GS[st]}</div></div></div>
+        <div class="q">“${esc(N.q)}”</div><ul><li>${esc(a)}</li><li>${esc(b)}</li><li>${esc(c)}</li></ul>${bar}<div class="stop"><b>Stops work when:</b> ${esc(stop)}.</div></button>`; }).join('');
+  }
+
+  // ── The golden thread ─────────────────────────────────────────────────────
+  function threadOf(m, r){
+    const F = id => m.features.find(f => f.id === id), O = id => m.outcomes.find(o => o.id === id);
+    const ft = F(r.feature), parent = ft && ft.parent ? F(ft.parent) : null;
+    const out = O(r.outcome) || (ft && O((ft.outcomes || [])[0])) || (parent && O((parent.outcomes || [])[0]));
+    const pi = out ? m.personaInstances.find(p => (out.evidence || []).includes(p.id)) : null;
+    const obj = out ? (m.objectives || []).find(o => (out.objectives || []).includes(o.id)) : null;
+    const gap = out ? (m.valueGaps || []).find(g => g.outcome === out.id) : null;
+    const de = m.des.find(d => (d.dps || []).some(x => (r.dps || []).includes(x)));
+    const res = (m.results || []).filter(x => (r.criteria || []).includes(x.ac));
+    return { ft, parent, out, pi, obj, gap, de, res };
+  }
+  function drawThread(){
+    const m = (L0 || live()).m, R = REM.live(m), prev = $('#thSel').value;
+    const score = r => { const t = threadOf(m, r); return [t.pi, t.out, t.ft, t.de].filter(Boolean).length; };
+    const sorted = R.slice().sort((a, b) => score(b) - score(a));
+    $('#thSel').innerHTML = sorted.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc((r.statement || '').slice(0, 70))}${(r.statement || '').length > 70 ? '…' : ''}</option>`).join('');
+    if (prev && R.some(r => r.id === prev)) $('#thSel').value = prev;
+    const r = R.find(x => x.id === $('#thSel').value);
+    if (!r) { $('#chain').innerHTML = '<div class="figcap">No shall-statements in the REG yet. Write one in RE Authoring from an approved feature.</div>'; return; }
+    const t = threadOf(m, r), J = '<span class="jn" aria-hidden="true">›</span>';
+    const lk = (k, v, id, tool, cls) => `<button class="lk ${cls || ''}" data-tool="${tool}" title="Open ${esc(T[tool] ? T[tool].title : tool)}"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>${id ? `<span class="id">${esc(id)}</span>` : ''}</button>`;
+    const miss = (k, tool, why) => `<button class="lk gap" data-tool="${tool}" title="${esc(why)}"><span class="k">${esc(k)}</span><span class="v">Missing: ${esc(why)}</span></button>`;
+    const passed = t.res.filter(x => x.status === 'Passed').length, failed = t.res.filter(x => x.status === 'Failed').length;
+    const parts = [
+      t.obj ? lk('Strategy', t.obj.name, t.obj.id, 'strategy-policy') : miss('Strategy', 'strategy-policy', 'no objective served'),
+      t.pi ? lk('Customer', t.pi.name, t.pi.id, 'persona-registry', 'cust') : miss('Customer', 'persona-registry', 'no Customer evidence'),
+      t.out ? lk('Desired outcome', t.out.text + (t.gap ? ' · gap ' + t.gap.gap : ''), t.out.id + ' · ' + (t.out.status || 'Proposed'), 'map-outcome', 'cust') : miss('Desired outcome', 'map-outcome', 'no outcome'),
+      t.parent ? lk('Feature', t.parent.name, t.parent.id, 'feature-authoring') : '',
+      t.ft ? lk(t.parent ? 'Sub-feature' : 'Feature', t.ft.name, t.ft.id + ' · ' + (t.ft.status || 'Proposed'), 'feature-authoring') : miss('Feature', 'feature-authoring', 'no feature'),
+      lk('Shall-statement', r.statement, r.id + ' · ' + r.status + (r.rv ? ' · ' + r.rv : ''), 'authoring'),
+      t.de ? lk('Design element', t.de.name, t.de.id + (t.de.registryStatus ? ' · ' + t.de.registryStatus : ''), 'spec-layer') : miss('Design element', 'spec-layer', 'not yet designed'),
+      t.res.length ? lk('Verification', passed + ' passed, ' + failed + ' failed of ' + (r.criteria || []).length + ' criteria', '', 'trace', failed ? 'gap' : passed === (r.criteria || []).length ? 'ok' : '') : lk('Verification', 'Not yet verified: ' + n((r.criteria || []).length, 'acceptance criterion', 'acceptance criteria') + ' waiting for a build', '', 'trace')
+    ].filter(Boolean);
+    $('#chain').innerHTML = parts.join(J);
+  }
+  $('#thSel').addEventListener('change', drawThread);
+
+  // ── Reference library and picture viewer ──────────────────────────────────
+  const V = '../docs/value/';
+  const MV = [3, 4, 5, 6, 7, 8, 9, 10].map(k => V + 'measuring-value-' + String(k).padStart(2, '0') + '.jpg');
+  const LIB = [
+    { t: 'The Right Value', d: 'The Value Enablement Group. Sustainable value in three anchors, in order: Planet (inputs, operations, outputs), People (who we employ, serve and affect) and Profit (generation, resilience, reinvestment).', img: [V + 'right-value-cycle.png', V + 'right-value-tree.png'], pdf: V + 'The_Right_Value.pdf' },
+    { t: 'Measuring Value', d: 'The Value Enablement Group. What value is, customer experience, jobs to be done, functional and emotional jobs, desired outcomes, and why value gaps are opportunities.', img: MV, pdf: V + 'Measuring_Value.pdf' },
+    { t: 'Measuring the Value Gap', d: 'The Value Enablement Group. The Provider\'s delivered outcomes against the Consumer\'s desired outcomes, across the problem and solution spaces, with the customer journey between them.', img: [V + 'measuring-the-value-gap.jpg'], pdf: V + 'measuring-the-value-gap.jpg', label: 'Open image' },
+    { t: 'Requirements Engineering Architecture 2.0', d: 'The architecture this workbench implements. Section 12 defines the three levels, their mappings and checks, lineage back to strategy and policy and forward to the execution roadmaps.', tool: 'rea-pdf', img: [] }
+  ];
+  $('#lib').innerHTML = LIB.map((c, i) => `<div class="card">${c.img.length ? `<div class="th" data-lib="${i}"><img src="${c.img[0]}" alt="${esc(c.t)}" loading="lazy"></div>` : `<div class="th" data-tool="${c.tool}" style="cursor:pointer;background:var(--ke-accent-soft)"><span style="font:700 34px var(--ke-mono);color:var(--ke-accent)">REA 2.0</span></div>`}
+    <div class="bd"><div class="ti">${esc(c.t)}</div><div class="de">${esc(c.d)}</div><div class="ac">${c.img.length ? `<button data-lib="${i}">View${c.img.length > 1 ? ' ' + c.img.length + ' pages' : ''}</button>` : ''}${c.pdf ? `<a href="${c.pdf}" target="_blank" rel="noopener">${c.label || 'Open PDF'}</a>` : ''}${c.tool ? `<button data-tool="${c.tool}">Open in the viewer</button>` : ''}</div></div></div>`).join('');
+  let LBS = [], LBI = 0, LBC = '';
+  function lbShow(){ $('#lbImg').src = LBS[LBI]; $('#lbCap').textContent = LBC + (LBS.length > 1 ? ' · ' + (LBI + 1) + ' of ' + LBS.length : ''); $('#lbPrev').style.visibility = $('#lbNext').style.visibility = LBS.length > 1 ? 'visible' : 'hidden'; $('#lb').classList.add('on'); }
+  document.addEventListener('click', e => {
+    const l = e.target.closest('[data-lib]'), z = e.target.closest('[data-zoom]');
+    if (l) { const c = LIB[+l.dataset.lib]; LBS = c.img; LBI = 0; LBC = c.t; lbShow(); }
+    else if (z) { LBS = [z.dataset.zoom]; LBI = 0; LBC = z.dataset.cap; lbShow(); }
+  });
+  $('#lbPrev').addEventListener('click', () => { LBI = (LBI + LBS.length - 1) % LBS.length; lbShow(); });
+  $('#lbNext').addEventListener('click', () => { LBI = (LBI + 1) % LBS.length; lbShow(); });
+  $('#lbClose').addEventListener('click', () => $('#lb').classList.remove('on'));
+  $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') $('#lb').classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (!$('#lb').classList.contains('on')) return; if (e.key === 'Escape') $('#lb').classList.remove('on'); if (e.key === 'ArrowRight') $('#lbNext').click(); if (e.key === 'ArrowLeft') $('#lbPrev').click(); });
+
+  function visuals(){ drawFlow(); drawGates(); drawThread(); if (!cur) intro(); }
+  visuals(); REM.onChange(visuals); REG.onStatus(() => { if (!cur) intro(); else detail(cur); });
+
 })();
 </script>
 </body>

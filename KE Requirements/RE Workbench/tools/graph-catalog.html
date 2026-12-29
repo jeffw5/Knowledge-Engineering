@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Catalog</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<script src="../assets/ke-turtle.js"></script><script src="../assets/c360-data.js"></script><script src="../assets/re-persona.js"></script><script src="../assets/re-catalog.js"></script>
+<style>
+.repo{margin-bottom:14px}
+.repo .card-h h2{display:flex;gap:10px;align-items:center}
+.kindtag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--ke-surface-2,#eef1f5);color:var(--ke-muted)}
+.gtab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gtab td.g{font-family:var(--ke-mono,monospace);font-size:11.5px;word-break:break-all}
+.miss{color:var(--ke-bad,#b42318);font-weight:600}
+.okc{color:var(--ke-ok,#067647);font-weight:600}
+.acts2 .btn{margin-right:6px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">06 Govern &amp; operate <span class="sep">•</span> REA v2.1 §12.11 · Semantic Governance 2.5 §3.2</div>
+      <h1>Graph Catalog</h1>
+      <p class="lede">Every GraphDB repository and named graph the RE Workbench reads and writes, what each holds, which page writes it, and how many triples it holds now. Build what is missing here: create the repositories, load the Customer 360 model, and copy data written by earlier releases into the instance graphs. No page reads sample data or files in place of these graphs.</p>
+    </div>
+    <div class="acts"><button class="btn" id="refresh">Count again</button></div>
+  </div>
+  <div id="banner"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="repos"></div>
+  <div class="card" id="legacyCard" hidden>
+    <div class="card-h"><h2>Data written by earlier releases</h2><span class="muted" id="legacyNote"></span></div>
+    <div class="tw"><table class="gtab" id="legacyT"></table></div>
+    <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="rmOld"> Remove each graph from value-kb after it is copied</label>
+    <div class="acts2" style="margin-top:8px"><button class="btn pri" id="moveBtn">Copy into instances-customer-360</button></div>
+  </div>
+</div>
+<script>
+{
+  const {$, esc} = UI; let CNT = {}, IDS = [], MODEL = [];
+  const fmt = n => n == null ? '—' : Number(n).toLocaleString();
+  function sumPrefix(cnt, iri){ let n = 0, k = 0; Object.keys(cnt || {}).forEach(g => { if (g.indexOf(iri) === 0) { n += cnt[g]; k++; } }); return [n, k]; }
+  async function load(){
+    $('#banner').innerHTML = '<div class="banner">Reading GraphDB…</div>';
+    try { IDS = await RECAT.repoList(); } catch (e) {
+      $('#banner').innerHTML = `<div class="banner bad"><b>Not connected to GraphDB.</b>&nbsp;Start GraphDB and <code>start.command</code>, then open the workbench at <a href="${UI.serverUrl()}" target="_top">${esc(UI.serverUrl())}</a>. ${esc(e.message)}</div>`;
+      $('#repos').innerHTML = ''; $('#kpis').innerHTML = ''; draw(false); return; }
+    try { MODEL = await RECAT.modelGraphs(); } catch (e) { MODEL = []; }
+    CNT = {};
+    for (const r of RECAT.catalog()) if (IDS.includes(r.id)) { try { CNT[r.id] = await RECAT.counts(r.id); } catch (e) { CNT[r.id] = {}; } }
+    $('#banner').innerHTML = ''; draw(true);
+  }
+  function draw(online){
+    const cat = RECAT.catalog(); let missing = 0, total = 0;
+    $('#repos').innerHTML = cat.map(r => {
+      const has = IDS.includes(r.id), cnt = CNT[r.id] || {}, graphs = r.graphs || MODEL;
+      if (!has && !r.optional) missing++;
+      if (r.optional && !has) return '';
+      const rows = graphs.map(g => { let n, k = 1; if (g.prefix) [n, k] = sumPrefix(cnt, g.iri); else n = cnt[g.iri] || 0; total += has ? n : 0;
+        return `<tr><td>${esc(g.label)}</td><td class="g">${esc(g.iri)}${g.prefix ? '…' : ''}</td><td class="n">${has ? (n ? '<span class="okc">' + fmt(n) + '</span>' + (g.prefix ? ' <span class="faint">in ' + k + ' graph' + (k === 1 ? '' : 's') + '</span>' : '') : '<span class="faint">empty</span>') : '—'}</td><td style="font-size:12px">${esc(g.writer)}</td></tr>`; }).join('');
+      const act = !online ? '' : !has ? `<button class="btn pri" data-create="${esc(r.key)}">Create repository ${esc(r.id)}</button>`
+        : r.key === 'model' ? `<button class="btn pri" data-loadmodel="1">Load Customer 360 model</button>`
+        : r.key === 'reg' ? `<a class="btn" href="reg-explorer.html">Initialize or inspect in REG Explorer</a>`
+        : r.key === 'legacy' ? `<button class="btn pri" data-migrate="1">Copy persona instances into ${esc(C360.instRepo())}</button>` : '';
+      return `<div class="card repo"><div class="card-h"><h2>${esc(r.id)} <span class="kindtag">${esc(r.kind)}</span></h2><span class="${has ? 'okc' : 'miss'}">${has ? 'In GraphDB' : online ? 'Missing' : 'Not checked'}</span></div>
+        <p class="note" style="margin:0 0 8px"><b>${esc(r.title)}.</b> ${esc(r.about)}</p>
+        <div class="tw"><table class="gtab"><thead><tr><th>Holds</th><th>Graph</th><th style="text-align:right">Triples</th><th>Written by</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="acts2" style="margin-top:8px">${act}</div></div>`; }).join('');
+    $('#kpis').innerHTML = online ? [['Repositories', cat.filter(r => !r.optional).length - missing + ' of ' + cat.filter(r => !r.optional).length, missing ? missing + ' missing' : 'all present'], ['Triples', fmt(total), 'in the catalogued graphs'],
+      ['Customer 360 model', (CNT[C360.repo()] || {})['https://www.insperity.com/graph/outcome-benchmark/client-personas'] ? 'Loaded' : 'Not loaded', C360.repo()], ['Instance data', fmt(Object.values(CNT[C360.instRepo()] || {}).reduce((a, b) => a + b, 0)), C360.instRepo()]]
+      .map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('') : '';
+    const L = online && IDS.includes(C360.repo()) && IDS.includes(C360.instRepo()) ? RECAT.legacyGraphs(CNT[C360.repo()]) : [];
+    $('#legacyCard').hidden = !L.length;
+    if (L.length) { $('#legacyNote').textContent = L.length + ' graphs in ' + C360.repo() + ' hold instance data written before 2.6';
+      $('#legacyT').innerHTML = '<thead><tr><th>In value-kb</th><th>Copy to (instances-customer-360)</th><th style="text-align:right">Triples</th></tr></thead><tbody>' + L.map(x => `<tr><td class="g">${esc(x.from)}</td><td class="g">${esc(x.to)}</td><td class="n">${fmt(x.n)}</td></tr>`).join('') + '</tbody>'; }
+  }
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const run = async (label, fn) => { t.disabled = true; const was = t.textContent; t.textContent = label; try { await fn(); } catch (err) { UI.toast(err.message); } finally { t.disabled = false; t.textContent = was; await load(); } };
+    if (t.id === 'refresh') return load();
+    if (t.dataset.create) { const r = RECAT.catalog().find(x => x.key === t.dataset.create); return run('Creating…', async () => { await REG.createRepo(r.id, r.title, 'https://www.insperity.com/'); UI.toast('Created ' + r.id); }); }
+    if (t.dataset.loadmodel) return run('Loading…', async () => { const n = await C360.loadBundledIntoGraphDB(null, (i, k) => { t.textContent = 'Loading ' + i + ' of ' + k + '…'; }); UI.toast('Loaded ' + n + ' graphs into ' + C360.repo()); });
+    if (t.dataset.migrate) return run('Copying…', async () => { if (!IDS.includes(C360.instRepo())) throw new Error('Create ' + C360.instRepo() + ' first'); const n = await PIR.migrateLegacy('Graph Catalog'); UI.toast('Copied ' + n + ' persona instances'); });
+    if (t.id === 'moveBtn') return run('Copying…', async () => { const n = await RECAT.moveLegacy(RECAT.legacyGraphs(CNT[C360.repo()]), $('#rmOld').checked); UI.toast('Copied ' + n + ' graphs into ' + C360.instRepo()); });
+  });
+  load();
+}
+</script>
+</body></html>

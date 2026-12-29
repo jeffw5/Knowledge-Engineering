@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineage Lanes</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script>
+<style>
+.wrap{max-width:1640px}
+:root{--st-policy:#8A5A00;--st-roadmap:#0F6E56;--st-strategy:#5F6B76;--st-persona:#5B3FB0;--st-job:#1F6E8C;--st-outcome:#2E7D4F;--st-oreview:#8B949D;--st-feature:#2F6DB5;--st-subfeature:#4C8BD0;--st-freview:#8B949D;--st-requirement:#1F3A5F;--st-spec:#7A4FB8;--st-finding:#B03A2E;--st-baseline:#9A6A00;--st-verify:#2E7D4F;--anchor:#B8860B}
+:root[data-theme="dark"]{--st-policy:#E2B04A;--st-roadmap:#5DCAA5;--st-strategy:#95A2AE;--st-persona:#A68CF0;--st-job:#5FB3D2;--st-outcome:#4FC283;--st-oreview:#6C7884;--st-feature:#6FA3E0;--st-subfeature:#8DB8EA;--st-freview:#6C7884;--st-requirement:#9DB7DA;--st-spec:#B79BEA;--st-finding:#EE7B70;--st-baseline:#E2B04A;--st-verify:#4FC283;--anchor:#E2B04A}
+.lg{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media(max-width:1180px){.lg{grid-template-columns:minmax(0,1fr)}.lg .side{order:2}.lg .insp{order:3}}
+.side .card,.insp .card{padding:12px 14px}
+.side h3:first-child,.insp h3:first-child{margin-top:0}
+.seg{display:flex;border:1px solid var(--ke-line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;padding:5px 6px;font-size:11.5px;font-weight:600;color:var(--ke-muted)}
+.seg button.on{background:var(--ke-accent);color:var(--ke-accent-ink)}
+.stg{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:2px 0;cursor:pointer}
+.stg i{width:10px;height:10px;border-radius:3px;flex:none}
+.stg input{margin:0}
+.side select,.side input[type=text]{width:100%}
+.canvas{position:relative;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:var(--ke-radius-lg);height:72vh;min-height:520px;overflow:hidden}
+.canvas svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.canvas svg.drag{cursor:grabbing}
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.ctl button{width:28px;height:28px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-surface);font-weight:700}
+.hint{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--ke-faint);pointer-events:none}
+.lane-h{font:700 10px var(--ke-sans);letter-spacing:.08em;text-transform:uppercase;fill:var(--ke-muted)}
+.lane-b{fill:var(--ke-sunk)}
+.nd rect.box{fill:var(--ke-surface);stroke:var(--ke-line);stroke-width:1.2}
+.nd rect.bar{stroke:none}
+.nd text{font-family:var(--ke-sans);fill:var(--ke-ink)}
+.nd .nid{font:700 10.5px var(--ke-mono);fill:var(--ke-accent)}
+.nd .nty{font-size:9px;fill:var(--ke-muted)}
+.nd .nlb{font-size:10.5px}
+.nd{cursor:pointer}
+.nd.st-ok rect.box{stroke:var(--ke-ok);stroke-width:1.6}
+.nd.st-warn rect.box{stroke:var(--ke-warn);stroke-width:1.6}
+.nd.st-bad rect.box{stroke:var(--ke-bad);stroke-width:1.6}
+.nd.agent rect.box{stroke-dasharray:4 3}
+.nd.sel rect.box{stroke:var(--ke-accent);stroke-width:2.6}
+.nd.anchor rect.box{fill:var(--ke-warn-soft);stroke:var(--anchor);stroke-width:1.6}
+.nd .vdot{stroke:var(--ke-surface);stroke-width:1.5}
+.nd .vtx{font:700 9px var(--ke-sans);fill:#fff}
+.dim .nd:not(.hl){opacity:.14}
+.dim .ed:not(.hl){opacity:.06}
+.ed{fill:none;stroke:var(--ke-faint);stroke-width:1.1;opacity:.75}
+.ed.faint{stroke-dasharray:3 3;opacity:.35}
+.ed.attach{opacity:.5}
+.ed.anchor{stroke:var(--anchor);stroke-dasharray:5 4;opacity:.45}
+.ed.suspect{stroke:var(--ke-bad);stroke-width:2.2;stroke-dasharray:6 4;opacity:.95}
+.ed.hl{stroke:var(--ke-accent);opacity:.95;stroke-width:1.8}
+.ed.hl.dn{stroke:var(--ke-ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--ke-muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--ke-faint)}
+.legend i.f{border-top-style:dashed;opacity:.6}.legend i.a{border-top:2px dashed var(--anchor)}.legend i.s{border-top:2px dashed var(--ke-bad)}.legend i.u{border-top-color:var(--ke-accent)}.legend i.d{border-top-color:var(--ke-ok)}
+.legend b{display:inline-block;width:14px;height:10px;border-radius:3px;border:1.6px solid var(--ke-line)}
+.insp .kv{display:grid;grid-template-columns:96px 1fr;gap:3px 10px;font-size:12px;margin:8px 0}
+.insp .kv dt{color:var(--ke-muted)}
+.insp .vi{border:1px solid var(--ke-line);border-radius:6px;padding:7px 9px;margin:6px 0;font-size:12px;background:var(--ke-sunk)}
+.insp .vi .h{display:flex;gap:6px;align-items:center;margin-bottom:3px;flex-wrap:wrap}
+.insp .fx{color:var(--ke-ink2);font-size:11.5px;margin-top:3px}
+.insp form .fld{margin-top:7px}
+.insp form input,.insp form select,.insp form textarea{width:100%}
+.insp .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+details.tr summary{cursor:pointer;font-weight:600;font-size:12px;margin-top:10px}
+details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-wrap;word-break:break-all}
+.rtab td.r,.rtab td.id,#measT td.id{white-space:nowrap}
+.guide{max-width:900px}
+.guide h3{font-size:14px;margin:18px 0 6px;color:var(--ke-ink)}
+.guide p,.guide li{font-size:13px;color:var(--ke-ink2)}
+.guide ol,.guide ul{padding-left:20px;margin:6px 0}
+.guide li{margin:3px 0}
+.guide table{margin:8px 0}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.sk .card{margin:0}
+.sk ul{padding-left:18px;font-size:12px;color:var(--ke-ink2)}
+.sk .meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.conn{font-size:11.5px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Lineage <span class="sep">•</span> REA 2.0 §12 <span class="sep">•</span> SSOT rule set <span id="rs"></span> <span class="chip warn" style="margin-left:4px">Proposed</span></div>
+      <h1>Lineage Lanes</h1>
+      <p class="lede">Three levels in one picture: desired outcomes, requirements (features and sub-features) and specifications (SysML v2), with the strategy and policy they trace back to on the left and the execution roadmaps they lead to on the right. Each element sits in its lane; trace any one upstream or downstream, see the rule violations by level, and record approvals and suspect-link decisions.</p>
+    </div>
+    <div class="acts"><span class="chip conn" id="conn">Browser copy</span><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" data-goto="baseline">Baseline &amp; Generation →</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabsx" id="tabs">
+    <button class="on" data-pane="p-graph">Graph</button>
+    <button data-pane="p-rules">Rules &amp; measures</button>
+    <button data-pane="p-skills">Agent skills</button>
+    <button data-pane="p-guide">How to use</button>
+  </div>
+
+  <div class="pane on" id="p-graph">
+    <div class="lg">
+      <div class="side">
+        <div class="card">
+          <h3>Layout</h3>
+          <div class="seg" id="layout"><button class="on" data-l="lanes">Lanes</button><button data-l="force">Force</button></div>
+          <h3>Find</h3>
+          <input type="text" class="inp" id="q" placeholder="ID or words, then Enter" aria-label="Find an element">
+          <h3>Right Value anchor</h3>
+          <select class="inp" id="anchor"><option value="">All</option><option>Planet</option><option>People</option><option>Profit</option></select>
+          <h3>Show</h3>
+          <select class="inp" id="show">
+            <option value="">Everything</option>
+            <option value="viol">Elements with a rule violation</option>
+            <option value="notapp">Outcomes and features not approved</option>
+            <option value="suspect">Suspect links</option>
+          </select>
+          <label class="stg" style="margin-top:8px"><input type="checkbox" id="faint" checked> Context links (dashed)</label>
+          <h3>Stages</h3>
+          <div id="stages"></div>
+          <div style="display:flex;gap:6px;margin-top:10px"><button class="btn sm" id="fit">Fit to screen</button><button class="btn sm" id="clr">Reset filters</button></div>
+        </div>
+      </div>
+      <div>
+        <div class="canvas" id="canvas">
+          <div class="ctl"><button id="zi" title="Zoom in" aria-label="Zoom in">+</button><button id="zo" title="Zoom out" aria-label="Zoom out">−</button><button id="zf" title="Fit" aria-label="Fit to screen">⤢</button></div>
+          <svg id="svg" aria-label="Lineage graph"><g id="vp"></g></svg>
+          <div class="hint">Click an element to inspect it · drag to pan · scroll or pinch to zoom · drag an element to move it</div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="insp"><div class="card" id="insp"></div></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-rules">
+    <div class="card">
+      <div class="card-h"><h2>Lineage rules</h2><span class="muted" id="rsNote"></span></div>
+      <p class="muted" style="margin-bottom:10px">The rules are SSOT items, not workbench code: the REG pins the released rule set and the <code>check-lineage</code> microservice runs its SHACL shapes. This page runs the same rules in the browser so you can check lineage offline. A rule marked <b>Blocks</b> stops the write or the next baseline; <b>Blocks the baseline</b> stops only a freeze; <b>Advisory</b> must be accepted or acted on before a baseline.</p>
+      <div class="tw"><table class="rtab" id="rulesT"></table></div>
+    </div>
+    <div class="card">
+      <h2>Lineage measures</h2>
+      <div class="tw" style="margin-top:8px"><table id="measT"></table></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-skills">
+    <div class="banner" style="background:var(--ke-warn-soft);border-color:var(--ke-warn);color:var(--ke-warn)"><b>Proposed.</b>&nbsp;These entries are proposed for the Semantic Services registry under change package CHG-002. They are not in the registry yet: the Governance Architecture and the REA are versioned first, as change control requires.</div>
+    <p class="muted" style="margin:0 0 12px">Seven registry entries in a new group, <code>ss-reg</code>, support the REG's lineage. Four are deterministic microservices; three are agents, each loading a skill: the instructions it follows. Every agent acts only through its closed list of allowed actions and never approves: people decide.</p>
+    <div class="sk" id="comps"></div>
+    <h2 style="margin:20px 0 8px">Skills</h2>
+    <div class="sk" id="skills"></div>
+  </div>
+
+  <div class="pane" id="p-guide"><div class="card guide" id="guide"></div></div>
+</div>
+<script>
+(function(){
+  const {$, $$, esc} = UI, L = RLIN, D = RLIN.data;
+  let m = REM.load(), G = null, V = [], VBY = {}, sel = null, tr = null, trDir = null, layout = 'lanes', pos = {}, moved = {}, view = { x: 0, y: 0, k: 1 };
+  const off = new Set(['oreview', 'freview']);   // review lanes start hidden to keep the first view readable
+  // Review views (opened from the Outcome review and Feature review groups): only the stages that decision needs.
+  const VIEW = new URLSearchParams(location.search).get('view');
+  const VIEWS = {
+    oreview: { stages: ['strategy', 'policy', 'persona', 'job', 'outcome', 'oreview'], focus: ['outcome'], title: 'Outcome Approval', eyebrow: 'Outcomes <span class="sep">•</span> REA 2.0 §12.6',
+      lede: 'The outcome owner approves each outcome before any feature is built on it. Select an outcome to see its job step, the persona instances that evidence it, its reviews and its rule results, then record your decision. Only a person with decision rights approves; an agent\'s review is a recommendation (LO-05). SME verdicts are gathered in PEO Outcome Review.' },
+    freview: { stages: ['outcome', 'feature', 'subfeature', 'freview'], focus: ['feature', 'subfeature'], title: 'Feature Approval', eyebrow: 'Requirements <span class="sep">•</span> REA 2.0 §12.6',
+      lede: 'The product owner, with the architect, approves each feature and sub-feature before requirements are validated on it. Select one to see the outcomes it addresses, who proposed it, its reviews and its rule results, then record your decision. Sending an approved item back flags its downstream links suspect (LX-02).' }
+  }[VIEW];
+  if (VIEWS) { off.clear(); D.stages.forEach(s => { if (VIEWS.stages.indexOf(s.key) < 0) off.add(s.key); });
+    document.title = VIEWS.title; $('.head h1').textContent = VIEWS.title; $('.head .lede').innerHTML = VIEWS.lede;
+    $('.head .eyebrow').innerHTML = VIEWS.eyebrow + ' <span class="sep">•</span> SSOT rule set <span id="rs"></span>'; }
+  const STAGE = {}; D.stages.forEach((s, i) => STAGE[s.key] = Object.assign({ i }, s));
+  const W = 164, H = 46, LW = 196, GAP = 12, TOP = 52;
+  const TOOL = { explorer: 'REG Explorer', authoring: 'RE Authoring', 'spec-layer': 'Specification Layer', consistency: 'Consistency & Conflict Analyzer', baseline: 'Baseline & Generation', trace: 'Trace & Verification', lineage: 'Lineage Lanes',
+    'strategy-policy': 'Strategy & Policy', 'c360-pin': 'Customer Evidence Pin', 'map-outcome': 'Outcome Mappings', 'outcome-approval': 'Outcome Approval', 'feature-authoring': 'Feature Authoring', 'feature-approval': 'Feature Approval', roadmap: 'Execution Roadmap', 'persona-registry': 'Persona Registry' };
+  const STATUS_CLS = { Approved: 'ok', Active: 'ok', Passed: 'ok', Released: 'ok', Validated: 'warn', Draft: 'warn', Proposed: 'warn', Revise: 'warn', Deferred: 'warn', Rejected: 'bad', Failed: 'bad' };
+  
+
+  // ── Data ─────────────────────────────────────────────────────────────────
+  function compute(){
+    REF.recordAll(m, { by: 'Lineage Lanes' });
+    const F = RECHK.run(m).filter(f => (f.sev === 'block' && !f.disp) || (f.sev === 'advisory' && !f.disp));
+    F.forEach(f => { const c = (RECHK.CHECKS || []).find(x => x.id === f.check); f.checkName = c ? c.name : f.check; });
+    G = L.build(m, { findings: F });
+    V = L.check(m); VBY = {}; V.forEach(v => { (VBY[v.node] = VBY[v.node] || []).push(v); });
+  }
+
+  // ── Layout ───────────────────────────────────────────────────────────────
+  function lanesLayout(){
+    const P = {}, lanes = {};
+    G.nodes.forEach(n => (lanes[n.stage] = lanes[n.stage] || []).push(n));
+    const order = D.stages.filter(s => !off.has(s.key) && lanes[s.key]).map(s => s.key);
+    const xOf = {}; order.forEach((k, i) => xOf[k] = 20 + i * LW);
+    const pred = {}; G.edges.forEach(e => { if (e.cls === 'suspect') return; (pred[e.to] = pred[e.to] || []).push(e.from); });
+    order.forEach(k => { lanes[k].forEach((n, i) => P[n.id] = { x: xOf[k], y: TOP + i * (H + GAP) }); });
+    for (let pass = 0; pass < 3; pass++) {
+      order.forEach(k => {
+        const arr = lanes[k], bc = n => { const ys = (pred[n.id] || []).filter(p => P[p] && P[p].x < P[n.id].x).map(p => P[p].y); return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : null; };
+        const keyed = arr.map((n, i) => ({ n, b: bc(n), i }));
+        keyed.sort((a, b) => (a.b == null && b.b == null) ? a.i - b.i : a.b == null ? 1 : b.b == null ? -1 : a.b - b.b || a.i - b.i);
+        lanes[k] = keyed.map(x => x.n); lanes[k].forEach((n, i) => P[n.id].y = TOP + i * (H + GAP));
+      });
+    }
+    return { P, order, xOf };
+  }
+  function forceLayout(){
+    const base = lanesLayout().P, ids = Object.keys(base), P = {};
+    ids.forEach(id => P[id] = { x: base[id].x * 0.9, y: base[id].y, vx: 0, vy: 0 });
+    const E = G.edges.filter(e => P[e.from] && P[e.to] && e.cls !== 'faint' && e.cls !== 'anchor');
+    for (let it = 0; it < 260; it++) {
+      const t = 1 - it / 260;
+      for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+        const A = P[ids[a]], B = P[ids[b]]; let dx = A.x - B.x, dy = A.y - B.y, d2 = dx * dx + dy * dy || 1; if (d2 > 160000) continue;
+        const f = 2600 / d2; A.vx += dx * f; A.vy += dy * f; B.vx -= dx * f; B.vy -= dy * f;
+      }
+      E.forEach(e => { const A = P[e.from], B = P[e.to], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1, f = (d - 150) * 0.02; A.vx += dx / d * f; A.vy += dy / d * f; B.vx -= dx / d * f; B.vy -= dy / d * f; });
+      ids.forEach(id => { const p = P[id]; p.x += Math.max(-30, Math.min(30, p.vx)) * t; p.y += Math.max(-30, Math.min(30, p.vy)) * t; p.vx *= 0.5; p.vy *= 0.5; });
+    }
+    return { P, order: [], xOf: {} };
+  }
+
+  // ── Visibility ───────────────────────────────────────────────────────────
+  function visibleSet(){
+    let vis = new Set(G.nodes.filter(n => !off.has(n.stage)).map(n => n.id));
+    const a = $('#anchor').value, show = $('#show').value;
+    if (a) { const t = L.trace(G, 'RV:' + a, 'down'); const keep = new Set(); t.down.forEach(id => { L.trace(G, id, 'up').up.forEach(x => keep.add(x)); keep.add(id); }); vis = new Set([...vis].filter(x => keep.has(x))); }
+    if (show === 'viol') vis = new Set([...vis].filter(x => VBY[x] && VBY[x].some(v => !v.disp)));
+    if (show === 'notapp') vis = new Set([...vis].filter(x => { const n = G.byId[x]; return (n.stage === 'outcome' || n.stage === 'feature' || n.stage === 'subfeature') && n.status !== 'Approved'; }));
+    if (show === 'suspect') { const s = new Set(); (m.suspects || []).filter(x => x.status === 'Suspect').forEach(x => { s.add(x.up); s.add(x.down); }); vis = new Set([...vis].filter(x => s.has(x))); }
+    if (show && show.indexOf('rule:') === 0) { const r = show.slice(5); vis = new Set([...vis].filter(x => (VBY[x] || []).some(v => v.rule === r))); }
+    return vis;
+  }
+
+  // ── Render graph ─────────────────────────────────────────────────────────
+  function trunc(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function statusCls(n){ return n.agent ? 'warn' : STATUS_CLS[n.status] || ''; }
+  function draw(){
+    const lay = layout === 'force' ? forceLayout() : lanesLayout();
+    pos = lay.P; Object.keys(moved).forEach(id => { if (pos[id]) pos[id] = Object.assign({}, pos[id], moved[id]); });
+    const vis = visibleSet(), showFaint = $('#faint').checked;
+    let h = '';
+    if (layout === 'lanes') {
+      const maxY = Math.max(TOP + 40, ...Object.values(pos).map(p => p.y + H));
+      lay.order.forEach((k, i) => { const x = lay.xOf[k] - 10; h += `<rect class="lane-b" x="${x}" y="0" width="${LW - 12}" height="${maxY + 24}" rx="8" opacity="${i % 2 ? .55 : 1}"/><text class="lane-h" x="${x + 10}" y="24">${esc(STAGE[k].label)}</text><rect x="${x + 10}" y="32" width="26" height="3" rx="1.5" fill="var(--st-${k})"/>`; });
+    }
+    const hl = tr ? tr.all : null;
+    G.edges.forEach(e => {
+      if (!vis.has(e.from) || !vis.has(e.to)) return; if (!showFaint && (e.cls === 'faint' || e.cls === 'anchor')) return;
+      const a = pos[e.from], b = pos[e.to]; if (!a || !b) return;
+      let d;
+      if (layout === 'lanes') { const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2; if (x2 > x1 - 2) { const c = Math.max(30, (x2 - x1) / 2); d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`; } else { const xs = a.x + W / 2, xe = b.x + W / 2; d = `M${xs},${a.y + H} C${xs},${a.y + H + 40} ${xe},${b.y + H + 40} ${xe},${b.y + H}`; } }
+      else d = `M${a.x + W / 2},${a.y + H / 2} L${b.x + W / 2},${b.y + H / 2}`;
+      const on = hl && hl.has(e.from) && hl.has(e.to) && e.cls !== 'faint';
+      const dn = on && tr.down.has(e.to) && tr.down.has(e.from) && !(tr.up.has(e.to));
+      h += `<path class="ed ${e.cls} ${on ? 'hl' : ''} ${dn ? 'dn' : ''}" d="${d}"><title>${esc(e.from)} → ${esc(e.to)} · ${esc(e.rel)}</title></path>`;
+    });
+    G.nodes.forEach(n => {
+      if (!vis.has(n.id)) return; const p = pos[n.id]; if (!p) return;
+      const vs = (VBY[n.id] || []).filter(v => !v.disp), nb = vs.filter(v => v.effect !== 'advisory').length, na = vs.length - nb;
+      const cls = ['nd', 'st-' + statusCls(n), n.agent ? 'agent' : '', n.anchor ? 'anchor' : '', sel === n.id ? 'sel' : '', hl && hl.has(n.id) ? 'hl' : ''].join(' ');
+      h += `<g class="${cls}" data-id="${esc(n.id)}" transform="translate(${p.x},${p.y})"><title>${esc(n.id)} · ${esc(n.type)}${n.status ? ' · ' + esc(n.status) : ''}\n${esc(n.label)}</title>
+        <rect class="box" width="${W}" height="${H}" rx="7"/><rect class="bar" width="4" height="${H - 10}" x="0" y="5" rx="2" fill="${n.anchor ? 'var(--anchor)' : 'var(--st-' + n.stage + ')'}"/>
+        <text class="nid" x="11" y="16">${esc(trunc(n.anchor ? 'Right Value' : n.id, 14))}</text>${n.anchor ? '' : `<text class="nty" x="${W - 8}" y="16" text-anchor="end">${esc(trunc(n.type.replace(/ · .*/, ''), 18))}</text>`}
+        <text class="nlb" x="11" y="34">${esc(trunc(n.label, 27))}</text>
+        ${nb || na ? `<circle class="vdot" cx="${W - 2}" cy="2" r="8" fill="${nb ? 'var(--ke-bad)' : 'var(--ke-warn)'}"/><text class="vtx" x="${W - 2}" y="5" text-anchor="middle">${nb + na}</text>` : ''}</g>`;
+    });
+    $('#vp').innerHTML = h;
+    $('#svg').classList.toggle('dim', !!hl);
+    $('#vp').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
+  }
+  // all: the whole graph on screen. Otherwise a readable zoom (at least 0.62), from the top left.
+  function fit(all){
+    const vis = visibleSet(), ps = [...vis].map(id => pos[id]).filter(Boolean); if (!ps.length) return;
+    const minX = Math.min(...ps.map(p => p.x)) - 20, maxX = Math.max(...ps.map(p => p.x + W)) + 20, minY = Math.min(0, ...ps.map(p => p.y)) - 6, maxY = Math.max(...ps.map(p => p.y + H)) + 30;
+    const r = $('#svg').getBoundingClientRect(); const k = Math.min(r.width / (maxX - minX), r.height / (maxY - minY), 1.4);
+    if (all === true || k >= 0.62) view = { k, x: (r.width - (maxX - minX) * k) / 2 - minX * k, y: 8 - minY * k };
+    else view = { k: 0.62, x: 10 - minX * 0.62, y: 8 - minY * 0.62 };
+    draw();
+  }
+  function focus(id){ const p = pos[id]; if (!p) return; const r = $('#svg').getBoundingClientRect(); view.k = Math.max(view.k, .8); view.x = r.width / 2 - (p.x + W / 2) * view.k; view.y = r.height / 2 - (p.y + H / 2) * view.k; draw(); }
+
+  // ── Inspector ────────────────────────────────────────────────────────────
+  function subjectIri(id){ for (const c of REG.schema) if ((m[c.key] || []).some(x => x.id === id)) return REG.node(c.path, id); return null; }
+  function triples(id){
+    const iri = subjectIri(id); if (!iri) return '';
+    const s = '<' + iri + '>', comp = t => t.replace(/^<([^>]+)>$/, (_, i) => REG.compact(i)).replace(/\^\^<[^>]+>$/, '');
+    return REG.quads(m).filter(q => q[0] === s).map(q => `${comp(q[1])}  ${comp(q[2])}   # ${comp(q[3]).replace(/.*reg\//, 'reg/')}`).join('\n');
+  }
+  function gotoBtn(stageKey){
+    const st = STAGE[stageKey]; if (!st) return '';
+    // stages once owned by the KE Workbench (ke:<id>) now open their page here
+    const t2 = st.tool.replace(/^ke:/, '');
+    if (t2 !== st.tool) return `<button class="btn sm" data-goto="${t2}">Open ${esc(TOOL[t2] || t2)}</button>`;
+    if (st.tool === 'lineage') return '';
+    return `<button class="btn sm" data-goto="${st.tool}">Open ${esc(TOOL[st.tool] || st.tool)}</button>`;
+  }
+  function inspector(){
+    const el = $('#insp');
+    if ((!sel || !G.byId[sel]) && VIEWS) {
+      const items = G.nodes.filter(n => VIEWS.focus.indexOf(n.stage) >= 0);
+      const bad = id => (VBY[id] || []).some(v => ['LO-05', 'LR-03', 'LR-01', 'LR-02', 'LX-02'].indexOf(v.rule) >= 0);   // not validly approved, or built on something that changed
+      const wait = items.filter(n => n.status !== 'Approved' || bad(n.id)), done = items.filter(n => n.status === 'Approved' && !bad(n.id));
+      const li = n => `<div class="vi"><div class="h"><button class="btn sm" data-pick="${esc(n.id)}">${esc(n.id)}</button><span class="chip ${STATUS_CLS[n.status] || ''}">${esc(n.status || 'Proposed')}</span>${bad(n.id) ? '<span class="chip bad">Needs re-review</span>' : ''}</div>${esc(n.label)}</div>`;
+      el.innerHTML = `<h3>Awaiting a decision (${wait.length})</h3>${wait.length ? wait.map(li).join('') : '<p class="muted">Nothing is waiting.</p>'}
+        <h3>Approved (${done.length})</h3>${done.map(li).join('')}<p class="note">Select one to review it. The decision is written to the REG's governance graph with a change record.</p>`; return; }
+    if (!sel || !G.byId[sel]) { el.innerHTML = `<h3>Select an element</h3><p class="muted">Click any element in the graph to see its properties, the lineage rules that concern it, and its triples in the REG. Then trace its lineage upstream to the persona instance and downstream to verification.</p>
+      <h3>Open violations</h3>${V.filter(v => !v.disp).length ? V.filter(v => !v.disp).map(v => `<div class="vi"><div class="h"><span class="id">${v.rule}</span>${chip(v.effect)}<button class="btn sm" data-pick="${esc(v.node)}">${esc(v.node)}</button></div>${esc(v.msg)}</div>`).join('') : '<p class="muted">None. The lineage is complete.</p>'}`; return; }
+    const n = G.byId[sel], x = REM.find(m, sel) || {}, vs = VBY[sel] || [];
+    const kv = []; const add = (k, v) => { if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) kv.push(`<dt>${k}</dt><dd>${Array.isArray(v) ? v.map(i => `<button class="lnk id" data-pick="${esc(i)}">${esc(i)}</button>`).join(', ') : esc(v)}</dd>`); };
+    if (n.stage === 'outcome') { add('Kind', x.kind); add('Direction', x.direction); add('Metric', x.metric); add('Job step', [x.step].filter(Boolean)); add('Evidence', x.evidence); add('Status', x.status || 'Proposed'); }
+    else if (n.stage === 'feature' || n.stage === 'subfeature') { add(n.stage === 'feature' ? 'Project' : 'Parent', [x.project || x.parent].filter(Boolean)); add('Outcomes', x.outcomes); add('Status', x.status || 'Proposed'); add('Generated by', x.generatedBy); }
+    else if (n.type === 'Requirement') { add('Status', x.status + ' · v' + x.version); add('Priority', x.priority); add('Need', [x.need].filter(Boolean)); add('Feature', [x.feature].filter(Boolean)); add('Outcome', [x.outcome].filter(Boolean)); add('Right Value', x.rv); add('Design params', x.dps); add('Criteria', x.criteria); }
+    else if (n.type === 'Persona instance') { add('Persona model', [x.persona].filter(Boolean)); add('Customer', x.kind); add('Organization', [x.organization, x.role].filter(Boolean).join(' · ')); add('Segment', x.segment); add('Evidence', x.source); }
+    else if (n.stage === 'oreview' || n.stage === 'freview') { add('Review of', [x.of]); add('Decision', x.decision); add('Reviewer', x.reviewer + ' (' + x.kind + ')'); add('Decision rights', x.rights); add('Date', (x.at || '').slice(0, 10)); add('Note', x.note); }
+    else if (n.stage === 'finding') { add('About', n.elems); add('Severity', n.sev === 'block' ? 'Blocks' : 'Advisory'); }
+    else if (n.type === 'Stakeholder need') { add('Persona instance', [x.instance].filter(Boolean)); add('Job step', [x.step].filter(Boolean)); }
+    else if (n.anchor) { add('Requirements', m.reqs.filter(r => r.rv === n.anchor).map(r => r.id)); }
+    const sus = (m.suspects || []).filter(s => s.status === 'Suspect' && (s.up === sel || s.down === sel));
+    const canReview = n.stage === 'outcome' || n.stage === 'feature' || n.stage === 'subfeature';
+    const revs = canReview ? L.reviewsOf(m, sel) : [];
+    el.innerHTML = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="id">${esc(n.anchor ? 'Right Value: ' + n.anchor : n.id)}</span><span class="chip">${esc(n.type)}</span>${n.status ? `<span class="chip ${STATUS_CLS[n.status] || ''}">${esc(n.status)}</span>` : ''}</div>
+      <p style="margin-top:6px;font-size:12.5px">${esc(n.label)}</p><dl class="kv">${kv.join('')}</dl>
+      <div class="acts"><button class="btn sm ${trDir === 'all' ? 'pri' : ''}" data-tr="all">Trace full lineage</button><button class="btn sm ${trDir === 'up' ? 'pri' : ''}" data-tr="up">Upstream</button><button class="btn sm ${trDir === 'down' ? 'pri' : ''}" data-tr="down">Downstream</button>${tr ? '<button class="btn sm" data-tr="none">Clear trace</button>' : ''}</div>
+      ${tr ? `<p class="note">Trace: ${tr.up.size - 1} upstream, ${tr.down.size - 1} downstream${tr.all.size > tr.up.size + tr.down.size - 1 ? ', with their reviews and findings' : ''}.</p>` : ''}
+      <h3>Lineage rules</h3>${vs.length ? vs.map(v => `<div class="vi"><div class="h"><span class="id">${v.rule}</span>${chip(v.effect)}${v.disp ? '<span class="chip ok">Accepted</span>' : ''}</div><b>${esc(L.rule[v.rule].name)}.</b> ${esc(v.msg)}<div class="fx">Fix: ${esc(v.fix)}</div>
+        <div class="acts">${gotoBtn(L.rule[v.rule].stage)}</div>
+        ${v.effect === 'advisory' && !v.disp ? `<form data-acc="${esc(v.key)}"><div class="fld"><label>Accept as it stands: your name and role</label><input name="who" required></div><div class="fld"><label>Why it can stand</label><input name="why" required></div><div class="acts"><button class="btn sm">Accept advisory</button></div></form>` : v.disp ? `<div class="fx">${esc(v.disp)}</div>` : ''}</div>`).join('') : '<p class="muted">No rule is broken here.</p>'}
+      ${sus.map(s => `<div class="vi" style="border-color:var(--ke-bad)"><div class="h"><span class="id">${s.id}</span><span class="chip bad">Suspect link</span></div>${esc(s.up)} → ${esc(s.down)}. ${esc(s.note)}
+        <form data-clear="${s.id}"><div class="fld"><label>Cleared by (a person)</label><input name="who" required placeholder="Name and role"></div><div class="fld"><label>Why the link still holds</label><input name="note"></div><div class="acts"><button class="btn sm pri">Clear suspect link</button></div></form></div>`).join('')}
+      ${canReview ? `<h3>Reviews</h3>${revs.length ? revs.map(r => `<div class="vi"><div class="h"><span class="id">${r.id}</span><span class="chip ${STATUS_CLS[r.decision] || ''}">${esc(r.decision)}</span>${r.kind === 'Agent' ? '<span class="chip warn">Agent: recommends only</span>' : ''}<span class="faint">${esc((r.at || '').slice(0, 10))}</span></div>${esc(r.reviewer)}${r.rights ? ' · ' + esc(r.rights) : ''}${r.note ? `<div class="fx">${esc(r.note)}</div>` : ''}</div>`).join('') : '<p class="muted">No review yet.</p>'}
+        <form id="revF"><div class="fld"><label>Decision</label><select name="d"><option>Approved</option><option>Revise</option><option>Rejected</option><option>Deferred</option></select></div>
+        <div class="fld"><label>Reviewer (a person)</label><input name="who" required placeholder="Name and role"></div>
+        <div class="fld"><label>Decision rights</label><select name="r"><option>${n.stage === 'outcome' ? 'Outcome owner' : 'Product owner'}</option><option>${n.stage === 'outcome' ? 'Product owner' : 'Product owner with the architect'}</option><option>Governance council</option></select></div>
+        <div class="fld"><label>Note</label><input name="note"></div><div class="acts"><button class="btn sm pri">Record review</button></div>
+        <p class="note">Recorded as <code>gov:Review</code> in <code>graph/reg/governance</code> with a change record. Setting an approved item to anything else flags its downstream links as suspect (LX-02).</p></form>` : ''}
+      <details class="tr"><summary>Triples in the REG</summary><pre class="code">${esc(triples(sel) || 'Computed element: not stored as triples.')}</pre></details>`;
+    const f = $('#revF'); if (f) f.addEventListener('submit', ev => { ev.preventDefault(); const d = new FormData(f); const r = L.recordReview(m, sel, d.get('d'), d.get('who').trim(), d.get('r'), d.get('note').trim(), 'Human'); REM.save(m); UI.toast(r.review.id + ' recorded' + (r.flagged.length ? '; ' + r.flagged.length + ' link' + (r.flagged.length > 1 ? 's' : '') + ' flagged suspect' : '')); refresh(); });
+    $$('form[data-acc]', el).forEach(fm => fm.addEventListener('submit', ev => { ev.preventDefault(); const d = new FormData(fm); L.accept(m, fm.dataset.acc, d.get('who').trim(), d.get('why').trim()); REM.save(m); UI.toast('Advisory accepted'); refresh(true); }));
+    $$('form[data-clear]', el).forEach(fm => fm.addEventListener('submit', ev => { ev.preventDefault(); const d = new FormData(fm); L.clearSuspect(m, fm.dataset.clear, d.get('who').trim(), d.get('note').trim()); REM.save(m); UI.toast('Suspect link cleared'); refresh(); }));
+  }
+  function chip(e){ return e === 'advisory' ? '<span class="chip warn">Advisory</span>' : e === 'baseline' ? '<span class="chip bad">Blocks the baseline</span>' : '<span class="chip bad">Blocks</span>'; }
+
+  // ── KPIs, rules, skills, guide ───────────────────────────────────────────
+  function pct(x){ return !x ? '—' : x.d ? Math.round(100 * x.n / x.d) + '%' : '—'; }
+  function kpis(){
+    const M = L.measures(m, V), open = V.filter(v => v.effect === 'advisory' && !v.disp).length, blk = M['LM-07'];
+    const k = [['Outcome readiness', pct(M['LM-01']), M['LM-01'].n + ' of ' + M['LM-01'].d + ' approved outcomes with evidence, strategy and value gap', M['LM-01'].n === M['LM-01'].d ? 'ok' : 'warn'],
+      ['Outcome coverage', pct(M['LM-02']), M['LM-02'].n + ' of ' + M['LM-02'].d + ' approved outcomes have an approved feature', M['LM-02'].n === M['LM-02'].d ? 'ok' : 'warn'],
+      ['Specification completeness', pct(M['LM-04']), M['LM-04'].n + ' of ' + M['LM-04'].d + ' shall-statements trace end to end', M['LM-04'].n === M['LM-04'].d ? 'ok' : 'warn'],
+      ['Verification closure', M['LM-05'] ? pct(M['LM-05']) : '—', M['LM-05'] ? M['LM-05'].n + ' of ' + M['LM-05'].d + ' Must criteria passed at ' + M['LM-05'].baseline : 'No baseline yet', M['LM-05'] && M['LM-05'].n === M['LM-05'].d ? 'ok' : ''],
+      ['Blocking violations', blk.n, 'outcome ' + blk.per.outcome + ' · requirement ' + blk.per.requirement + ' · specification ' + blk.per.specification + ' · release ' + (blk.per.cross + blk.per.roadmap), blk.n ? 'bad' : 'ok'], ['Advisory open', open, 'accept or act before a baseline', open ? 'warn' : 'ok']];
+    $('#kpis').innerHTML = k.map(([a, b, c, d]) => `<div class="kpi"><div class="k">${a}</div><div class="v ${d}">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+  }
+  function rules(){
+    $('#rsNote').textContent = D.ruleSet + ' · ' + D.status;
+    $('#rulesT').innerHTML = `<thead><tr><th>ID</th><th>Rule</th><th>Level</th><th>Effect</th><th>Result</th><th></th></tr></thead><tbody>${D.rules.map(r => { const n = V.filter(v => v.rule === r.id && !v.disp).length;
+      return `<tr><td class="id">${r.id}</td><td><b>${esc(r.name)}.</b> ${esc(r.text)}</td><td>${esc(D.levelLabel[r.level])}</td><td class="r">${chip(r.effect)}</td><td class="r">${n ? `<span class="chip ${r.effect === 'advisory' ? 'warn' : 'bad'}">${n} open</span>` : '<span class="chip ok">Pass</span>'}</td><td>${n ? `<button class="btn sm" data-rule="${r.id}">Show</button>` : ''}</td></tr>`; }).join('')}</tbody>`;
+    const M = L.measures(m, V);
+    $('#measT').innerHTML = `<thead><tr><th>ID</th><th>Measure</th><th>Formula</th><th>Target</th><th>Now</th></tr></thead><tbody>${D.measures.map(x => { const v = M[x.id]; const now = x.id === 'LM-07' ? v.n : v ? pct(v) + ' (' + v.n + '/' + v.d + ')' : 'No baseline'; return `<tr><td class="id">${x.id}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.formula)}</td><td>${esc(x.target)}</td><td class="r">${esc(now)}</td></tr>`; }).join('')}</tbody>`;
+  }
+  function skills(){
+    $('#comps').innerHTML = D.components.map(c => `<div class="card"><div style="display:flex;gap:8px;align-items:center"><span class="id">${c.code}</span><b>${esc(c.id)}</b></div>
+      <div class="meta"><span class="chip ${c.type === 'agent' ? 'acc' : ''}">${c.type}</span><span class="chip">runtime: ${c.runtime}</span><span class="chip">${esc(c.service)} service</span>${c.skill ? `<span class="chip ok">skill: ${esc(c.skill)}</span>` : ''}</div>
+      <p style="font-size:12.5px">${esc(c.description)}</p>
+      ${c.allowed ? `<p class="note"><b>Allowed actions:</b> ${c.allowed.map(a => `<code>${esc(a)}</code>`).join(', ')}. Escalates to ${esc(c.escalate)}.</p>` : ''}
+      <ul style="margin-top:6px">${c.guardrails.map(g => `<li>${esc(g)}</li>`).join('')}</ul><p class="note">Rules: ${c.rules.join(', ')}</p></div>`).join('');
+    $('#skills').innerHTML = D.skills.map(s => `<div class="card"><div style="display:flex;gap:8px;align-items:center"><b>${esc(s.id)}</b><span class="chip">v${esc(s.version)}</span><span class="chip acc">used by ${esc(s.used_by.join(', '))}</span></div>
+      <p style="font-size:12.5px;margin:6px 0">${esc(s.purpose)}</p><ol style="padding-left:18px;font-size:12px;color:var(--ke-ink2)">${s.steps.map(x => `<li style="margin:3px 0">${esc(x)}</li>`).join('')}</ol></div>`).join('');
+  }
+  function guide(){
+    const stRows = D.stages.map(s => `<tr><td><b>${esc(s.label)}</b> <span class="faint">${esc(D.levelLabel[s.level] || 'Context')}</span></td><td><code>${esc(s.classes)}</code></td><td>${esc(s.upstream)}</td><td>${esc(s.approver)}</td><td>${esc(TOOL[s.tool.replace(/^ke:/, '')] || s.tool.replace(/^ke:/, ''))}</td></tr>`).join('');
+    $('#guide').innerHTML = `
+<h2>How to use Lineage Lanes</h2>
+<p>RE Workbench 2.0 engineers requirements at three levels (REA 2.0 section 12): <b>desired outcomes</b>, <b>requirements</b> (features and sub-features) and <b>specifications</b> (SysML v2: shall-statements, design parameters, design elements and interfaces). This page draws all three from the REG with the <b>strategy</b> and <b>policy</b> they trace back to and the <b>execution roadmaps</b> they lead to. The Lineage group also keeps the <b>RDSG Lineage Graph</b>, unchanged from the page built for RDSG.</p>
+
+<h3>1. Read the graph</h3>
+<ol>
+<li><b>Lanes run left to right:</b> strategy (objectives, capabilities, portfolio) and policy; the outcome level with its persona and job context; the requirement level (features, sub-features, reviews); the specification level (needs and shall-statements, then design); checks, baselines and verification; and the execution roadmaps. Review lanes start hidden; tick them under <b>Stages</b>.</li>
+<li><b>Each box is one element.</b> The coloured bar shows its lane; the border its status: green for Approved, Active, Released or Passed; amber for Proposed, Draft, Validated, Revise or Deferred; red for Rejected or Failed. A dashed border is an agent's recommendation.</li>
+<li><b>A red dot</b> counts blocking rule violations on the element; an <b>amber dot</b> counts advisory ones.</li>
+<li><b>Links:</b> solid lines are lineage links; dashed grey lines are context; gold dashes tie a shall-statement to its Right Value anchor; mapping links inside a level (refines, depends on, contributes to) and conflicts are drawn within their lane; a thick red dashed line is a suspect link.</li>
+</ol>
+
+<h3>2. Trace a lineage</h3>
+<ol>
+<li>Click an element, or type its ID in <b>Find</b> and press Enter, then <b>Trace full lineage</b>: upstream to the strategy, policy, outcome and persona instance in blue; downstream through the specification to baseline, verification and roadmap items in green.</li>
+<li>Use <b>Upstream</b> or <b>Downstream</b> for one direction, a <b>Right Value anchor</b> to follow one value, and <b>Triples in the REG</b> to see what an element holds in GraphDB.</li>
+</ol>
+
+<h3>3. Check each level and fix what fails</h3>
+<ol>
+<li>The figures above the tabs are the lineage measures LM-01 to LM-07. <b>Blocking violations</b>, counted by level, must be 0 before Baseline &amp; Generation will freeze a baseline; every advisory must be accepted or acted on.</li>
+<li>Rule IDs name the level: <b>LO</b> outcome, <b>LR</b> requirement, <b>LS</b> specification, <b>LX</b> across levels and at release, <b>RM</b> execution roadmap. Each sidebar group has its own <b>Checks</b> page with just its rules.</li>
+<li>Select an element: the inspector names each rule it breaks, why, and how to fix it, with a button that opens the tool where the fix is made.</li>
+</ol>
+<table><thead><tr><th>Lane</th><th>REG classes</th><th>Links</th><th>Owner</th><th>Fix it in</th></tr></thead><tbody>${stRows}</tbody></table>
+
+<h3>4. Approve outcomes and requirements</h3>
+<ol>
+<li>Select the outcome, feature or sub-feature and fill in <b>Record review</b>. The review is a <code>gov:Review</code> with a change record.</li>
+<li><b>People approve; machines propose</b> (LO-05, LR-03). Requirements are authored only from approved outcomes (LR-01), and shall-statements reach Validated only on approved requirements (LS-01).</li>
+<li>Setting something approved to Revise, Rejected or Deferred flags every downstream link approved before it as <b>suspect</b> (LX-02); so does a changed objective, capability or policy after a pin. A suspect link blocks the next baseline until a person clears it or re-reviews.</li>
+</ol>
+
+<h3>5. Work through the sample</h3>
+<p>Every page shows the REG from GraphDB; the workbench loads no sample data.</p>
+<ol>
+<li><b>PI-04</b> has no persona model (LO-01). <b>OUT-09</b> has no evidence (LO-04, advisory). <b>OUT-08</b> has no value gap (LO-09) and no feature (LR-09).</li>
+<li><b>OUT-04</b> and <b>OUT-05</b> are approved and conflict with no resolution (LO-07). Record the trade-off in <b>Outcome Mappings</b>, or defer one.</li>
+<li><b>FT-03.1</b> is marked Approved on an agent's recommendation (LR-03). <b>FT-05</b> addresses OUT-06, sent back for revision, and its link is suspect (LR-01, LX-02).</li>
+<li><b>FT-04</b> addresses OUT-01, which POL-03 governs, but does not carry POL-03 (LR-07). Carry it in <b>Strategy &amp; Policy</b>.</li>
+<li><b>DE-03</b>, the Report Composer Agent, has no registry entry and no proposal (RM-01). Propose one in the <b>Execution Roadmap</b>.</li>
+<li>The specification level also shows the section 9 consistency findings (LS-06), such as the conflict between FR-RISK-004 and FR-RISK-007.</li>
+</ol>
+
+<h3>6. Where the rules and agent skills live</h3>
+<ul>
+<li><b>The rules are SSOT items</b>, rule set LIN 0.2.0 with measures LM-01 to LM-07, each with the SHACL shape that enforces it, proposed in change package CHG-003 (Semantic Governance/Change Packages/CHG-003_REG_Levels), which supersedes CHG-002. This page runs the same rules in the browser.</li>
+<li><b>The agent skills are registry entries</b> in group <code>ss-reg</code>: microservices and agents, including the new mapping agent, roadmap builder and source pin. See <b>Agent skills</b>.</li>
+</ul>
+
+<h3>7. Work against GraphDB</h3>
+<p>Connect in <b>REG Explorer</b> (Govern &amp; operate). Once connected, every review, suspect-link decision and acceptance recorded here is written to <code>graph/reg/governance</code> with a change record in <code>graph/reg/changes</code>. A REG initialized before 2.0 has no strategy, policy kinds, mappings or roadmaps: initialize it again from REG Explorer.</p>`;
+  }
+
+  // ── Wiring ───────────────────────────────────────────────────────────────
+  function stagesUI(){
+    $('#stages').innerHTML = D.stages.map(s => `<label class="stg"><input type="checkbox" data-st="${s.key}" ${off.has(s.key) ? '' : 'checked'}><i style="background:var(--st-${s.key})"></i>${esc(s.label)}</label>`).join('');
+    $('#legend').innerHTML = `<span><i class="u"></i>Upstream</span><span><i class="d"></i>Downstream</span><span><i></i>Lineage link</span><span><i class="f"></i>Context link</span><span><i class="a"></i>Right Value</span><span><i class="s"></i>Suspect link</span>
+      <span><b style="border-color:var(--ke-ok)"></b>Approved, Active, Passed</span><span><b style="border-color:var(--ke-warn)"></b>Proposed, Draft, Revise</span><span><b style="border-style:dashed;border-color:var(--ke-warn)"></b>Agent recommendation</span>`;
+  }
+  function refresh(keepView){
+    m = REM.load(); compute();
+    if (sel && !G.byId[sel]) { sel = null; tr = null; trDir = null; }
+    if (tr && sel) tr = L.trace(G, sel, trDir);
+    kpis(); rules(); draw(); inspector();
+    if (!keepView) fit();
+  }
+  function connUI(){ const s = REG.status() || {}; $('#conn').textContent = s.mode === 'graphdb' ? 'GraphDB: ' + REG.repo() : 'Browser copy'; $('#conn').className = 'chip conn ' + (s.mode === 'graphdb' ? 'ok' : ''); }
+  $('#rs').textContent = D.ruleSet;
+  REG.onStatus(connUI); connUI();
+  UI.tabs(document);
+  stagesUI(); skills(); guide();
+  $('#layout').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; layout = b.dataset.l; moved = {}; $$('#layout button').forEach(x => x.classList.toggle('on', x === b)); draw(); fit(); });
+  $('#stages').addEventListener('change', e => { const c = e.target.closest('[data-st]'); if (!c) return; c.checked ? off.delete(c.dataset.st) : off.add(c.dataset.st); draw(); fit(); });
+  ['#anchor', '#show', '#faint'].forEach(s => $(s).addEventListener('change', () => { draw(); fit(); }));
+  $('#q').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const q = e.target.value.trim().toLowerCase(); if (!q) return;
+    const n = G.nodes.find(n => n.id.toLowerCase() === q) || G.nodes.find(n => n.id.toLowerCase().includes(q) || String(n.label).toLowerCase().includes(q));
+    if (!n) { UI.toast('Nothing matches “' + e.target.value + '”'); return; } if (off.has(n.stage)) { off.delete(n.stage); stagesUI(); }
+    if (!visibleSet().has(n.id)) { $('#anchor').value = ''; $('#show').value = ''; } sel = n.id; draw(); focus(n.id); inspector(); });
+  $('#fit').addEventListener('click', () => fit(true)); $('#zf').addEventListener('click', () => fit(true));
+  $('#clr').addEventListener('click', () => { $('#anchor').value = ''; $('#show').value = ''; $('#faint').checked = true; off.clear(); if (VIEWS) D.stages.forEach(x => { if (VIEWS.stages.indexOf(x.key) < 0) off.add(x.key); }); else { off.add('oreview'); off.add('freview'); } stagesUI(); sel = null; tr = null; trDir = null; moved = {}; draw(); inspector(); fit(); });
+  function zoom(f, cx, cy){ const r = $('#svg').getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx; cy = cy == null ? r.height / 2 : cy; const k = Math.max(.15, Math.min(3, view.k * f)); view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; $('#vp').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); }
+  $('#zi').addEventListener('click', () => zoom(1.25)); $('#zo').addEventListener('click', () => zoom(.8));
+  const svg = $('#svg');
+  svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { const g = e.target.closest('.nd'); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, id: g ? g.dataset.id : null, moved: false, p: g ? Object.assign({}, pos[g.dataset.id]) : null }; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); });
+  svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (!drag.moved) return;
+    if (drag.id) { moved[drag.id] = { x: drag.p.x + dx / view.k, y: drag.p.y + dy / view.k }; pos[drag.id] = Object.assign({}, pos[drag.id], moved[drag.id]); draw(); }
+    else { view.x = drag.vx + dx; view.y = drag.vy + dy; $('#vp').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); } });
+  svg.addEventListener('pointerup', e => { svg.classList.remove('drag'); if (drag && !drag.moved) { const g = e.target.closest('.nd'); if (g) { sel = g.dataset.id; if (tr) { trDir = trDir || 'all'; tr = L.trace(G, sel, trDir); } } else { sel = null; tr = null; trDir = null; } draw(); inspector(); } drag = null; });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-tr]'), p = e.target.closest('[data-pick]'), r = e.target.closest('[data-rule]'), g = e.target.closest('[data-goto]');
+    if (t) { trDir = t.dataset.tr === 'none' ? null : t.dataset.tr; tr = trDir ? L.trace(G, sel, trDir) : null; draw(); inspector(); }
+    if (p) { const id = p.dataset.pick; if (G.byId[id]) { if (off.has(G.byId[id].stage)) { off.delete(G.byId[id].stage); stagesUI(); } $('#show').value = ''; $('#anchor').value = ''; sel = id; draw(); focus(id); inspector(); } }
+    if (r) { $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === 'p-graph')); $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-graph'));
+      let o = $('#show').querySelector('option[value="rule:' + r.dataset.rule + '"]'); if (!o) { o = document.createElement('option'); o.value = 'rule:' + r.dataset.rule; o.textContent = 'Breaks ' + r.dataset.rule; $('#show').appendChild(o); }
+      $('#show').value = o.value; const st = L.rule[r.dataset.rule].stage; off.delete(st); stagesUI(); draw(); fit(); }
+    if (g) { e.preventDefault(); if (window.top !== window) window.top.postMessage({ type: 'ke-open', tool: g.dataset.goto }, '*'); else location.href = (g.dataset.goto === 'authoring' ? 're-authoring' : g.dataset.goto === 'explorer' ? 'reg-explorer' : g.dataset.goto) + '.html'; }
+  });
+  UI.resetButton(() => { sel = null; tr = null; trDir = null; moved = {}; refresh(); });
+  REM.onChange(() => refresh(true));
+  window.addEventListener('resize', () => draw());
+  refresh();
+})();
+</script>
+</body></html>

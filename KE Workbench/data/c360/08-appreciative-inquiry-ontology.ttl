@@ -1,10 +1,11 @@
 # ==========================================================================
 #  Appreciative Inquiry ontology
 #  Target named graph: <https://www.insperity.com/graph/customer-360/appreciative-inquiry-ontology>
-#  Persona interviews run through the 4-D cycle, the notes they produce, and the excerpts coded to jobs, steps and outcomes.
+#  A voice-of-the-customer (VOC) interview is a document; its record, the persona interview, links it to the
+#  persona instance, the person and the organization it captured. Persona interviews run through the 4-D cycle, the notes they produce, and the excerpts coded to jobs, steps and outcomes.
 #  Part of the KE Workbench Customer 360 loop: persona interviews -> jobs and outcomes ->
 #  job study -> SME review -> playbook -> requirements gateway -> demand planning.
-#  Status: Draft 0.3.0, generated 2026-10-22
+#  Status: Draft 0.4.0, written 2026-12-29 for change package CHG-004 (voice of the customer, persona and party)
 # ==========================================================================
 
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -37,7 +38,7 @@
     rdfs:label "Appreciative inquiry ontology"@en ;
     skos:prefLabel "Appreciative inquiry ontology"@en ;
     dcterms:description "Qualitative persona research: interviews held through the discover, dream, design and destiny phases, and the excerpts that evidence jobs to be done, job map steps and desired outcomes."@en ;
-    owl:imports <https://www.insperity.com/ontology/jobs-to-be-done/> ;
+    owl:imports <https://www.insperity.com/ontology/jobs-to-be-done/> , <https://www.insperity.com/ontology/core/> ;
     dcterms:title "Appreciative inquiry ontology"@en ;
     dcterms:subject domaintax:EnterpriseArchitecture ;
     vaem:namespace "https://www.insperity.com/ontology/appreciative-inquiry/"^^xsd:anyURI ;
@@ -45,13 +46,14 @@
     dcterms:language "en" ;
     dcterms:creator "Jeffrey Wallk" ;
     dcterms:publisher <https://www.insperity.com/resource/core/Organization/insperity> ;
-    dcterms:conformsTo <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl> , <https://www.insperity.com/standard/semantic-governance/1.9/> ;
-    skos:changeNote "0.3.0 (2026-10-22): classes and taxonomy concepts renamed to lower-case hyphenated identifiers (Semantic Governance v1.9 §3.2 as amended for Baseline Core v1.0); classes aligned to Baseline Core v1.0; header fields added (§3.11)."@en ;
-    owl:versionInfo "0.3.0" ;
-    owl:versionIRI <https://www.insperity.com/ontology/appreciative-inquiry/0.3.0/> ;
+    dcterms:conformsTo <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl> , <https://www.insperity.com/standard/semantic-governance/2.5/> ;
+    skos:changeNote "0.4.0 (2026-12-29): change package CHG-004. Adds the VOC interview, the document that records a voice-of-the-customer interview and is loaded into the VOC interview instance graph, and the links from its record, the persona interview, to that document, to the persona instance assembled from it, and to the person and organization interviewed; widens the evidence links to the core jobs model. Every VOC interview is mapped to the appreciative inquiry template: its notes and excerpts are placed in the discover, dream, design and destiny phases."@en ,
+        "0.3.0 (2026-10-22): classes and taxonomy concepts renamed to lower-case hyphenated identifiers (Semantic Governance v1.9 §3.2 as amended for Baseline Core v1.0); classes aligned to Baseline Core v1.0; header fields added (§3.11)."@en ;
+    owl:versionInfo "0.4.0" ;
+    owl:versionIRI <https://www.insperity.com/ontology/appreciative-inquiry/0.4.0/> ;
     core:hasLifecycleStatus core:Draft ;
     dcterms:created "2026-10-22"^^xsd:date ;
-    dcterms:modified "2026-10-22T22:00:23Z"^^xsd:dateTime .
+    dcterms:modified "2026-12-29T15:00:00Z"^^xsd:dateTime .
 
 ai:persona-interview a owl:Class ;
     rdfs:label "Persona interview"@en ;
@@ -81,6 +83,7 @@ ai:interviewsPersona a owl:ObjectProperty ;
     rdfs:label "interviews persona"@en ;
     skos:prefLabel "interviews persona"@en ;
     skos:definition "An object property that relates a persona interview to the client persona the participant represents."@en ;
+    skos:scopeNote "Points at a persona type, such as a PEO Outcome Benchmark client persona. From 0.4.0 the persona instance captured in the interview is given by ai:interviewsPersonaInstance; this property stays for the type the instance belongs to."@en ;
     rdfs:domain ai:persona-interview ;
     rdfs:range jtbd:client-persona ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
@@ -114,7 +117,7 @@ ai:isEvidenceFor a owl:ObjectProperty ;
     skos:prefLabel "is evidence for"@en ;
     skos:definition "An object property that relates an interview excerpt to the jobs-to-be-done element it supports."@en ;
     rdfs:domain ai:interview-excerpt ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( jtbd:client-persona jtbd:job-to-be-done jtbd:job-map-step jtbd:job-map-stage jtbd:desired-outcome ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( jtbd:client-persona jtbd:job-to-be-done jtbd:job-map-step jtbd:job-map-stage jtbd:desired-outcome core:persona core:job core:job-step core:desired-outcome ) ] ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
 
 ai:hasInterviewDate a owl:DatatypeProperty ;
@@ -195,4 +198,100 @@ ai:hasInterviewIdentifier a owl:DatatypeProperty ;
     skos:definition "A data property that gives the stable identifier of a persona interview, such as AI-0007."@en ;
     rdfs:domain ai:persona-interview ;
     rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+# ---------------- 0.4.0 (CHG-004): the VOC interview document and its links ----------------
+
+ai:voice-of-the-customer-interview a owl:Class ;
+    rdfs:label "Voice of the customer interview"@en ;
+    skos:prefLabel "Voice of the customer interview"@en ;
+    skos:definition "An information asset that records one voice-of-the-customer interview, such as a transcript, a recording or a notes document, kept in the document repository and described in the VOC interview instance graph."@en ;
+    rdfs:subClassOf core:information-asset , prov:Entity ;
+    skos:altLabel "VOC interview"@en , "VOC interview document"@en ;
+    skos:scopeNote "The document stays in its repository; the instance graph holds its description, location and checksum, like any other document or content. Its IRI is the key that the persona interview, persona, party and jobs instance graphs link to."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( ai:voice-of-the-customer-interview ai:interview-note ai:interview-excerpt ) .
+
+ai:isRecordedIn a owl:ObjectProperty ;
+    rdfs:label "is recorded in"@en ;
+    skos:prefLabel "is recorded in"@en ;
+    skos:definition "An object property that relates a persona interview to the VOC interview document that records it."@en ;
+    rdfs:domain ai:persona-interview ;
+    rdfs:range ai:voice-of-the-customer-interview ;
+    owl:inverseOf ai:isRecordOf ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:isRecordOf a owl:ObjectProperty ;
+    rdfs:label "is record of"@en ;
+    skos:prefLabel "is record of"@en ;
+    skos:definition "An object property that relates a VOC interview document to the persona interview it records."@en ;
+    rdfs:domain ai:voice-of-the-customer-interview ;
+    rdfs:range ai:persona-interview ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:interviewsPersonaInstance a owl:ObjectProperty ;
+    rdfs:label "interviews persona instance"@en ;
+    skos:prefLabel "interviews persona instance"@en ;
+    skos:definition "An object property that relates a persona interview to the persona instance assembled from it in the Persona Registry."@en ;
+    rdfs:domain ai:persona-interview ;
+    rdfs:range core:persona ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:hasInterviewee a owl:ObjectProperty ;
+    rdfs:label "has interviewee"@en ;
+    skos:prefLabel "has interviewee"@en ;
+    skos:definition "An object property that relates a persona interview to the person who was interviewed."@en ;
+    rdfs:domain ai:persona-interview ;
+    rdfs:range core:person ;
+    skos:scopeNote "The person instance IRI is opaque; the person's name and contact details are personal data and are held only where Semantic Governance 3.13 allows."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:speaksFor a owl:ObjectProperty ;
+    rdfs:label "speaks for"@en ;
+    skos:prefLabel "speaks for"@en ;
+    skos:definition "An object property that relates a persona interview to the organization the interviewee spoke for, such as their employer or client company."@en ;
+    rdfs:domain ai:persona-interview ;
+    rdfs:range core:organization ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:hasDocumentLocation a owl:DatatypeProperty ;
+    rdfs:label "has document location"@en ;
+    skos:prefLabel "has document location"@en ;
+    skos:definition "A data property that gives the address of a VOC interview document in its repository."@en ;
+    rdfs:domain ai:voice-of-the-customer-interview ;
+    rdfs:range xsd:anyURI ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:hasMediaType a owl:DatatypeProperty ;
+    rdfs:label "has media type"@en ;
+    skos:prefLabel "has media type"@en ;
+    skos:definition "A data property that gives the media type of a VOC interview document, such as text/plain or audio/mpeg."@en ;
+    rdfs:domain ai:voice-of-the-customer-interview ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:hasDocumentChecksum a owl:DatatypeProperty ;
+    rdfs:label "has document checksum"@en ;
+    skos:prefLabel "has document checksum"@en ;
+    skos:definition "A data property that gives the SHA-256 checksum of a VOC interview document as loaded, so a changed document is detected."@en ;
+    rdfs:domain ai:voice-of-the-customer-interview ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:hasDocumentIdentifier a owl:DatatypeProperty ;
+    rdfs:label "has document identifier"@en ;
+    skos:prefLabel "has document identifier"@en ;
+    skos:definition "A data property that gives the stable identifier of a VOC interview document, such as VOC-0001, from which every instance IRI derived from it is built."@en ;
+    rdfs:domain ai:voice-of-the-customer-interview ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .
+
+ai:isPersonalDataScreened a owl:DatatypeProperty ;
+    rdfs:label "is personal data screened"@en ;
+    skos:prefLabel "is personal data screened"@en ;
+    skos:definition "A data property that states whether a VOC interview document was screened for personal data before its content was mapped to the instance graphs."@en ;
+    rdfs:domain ai:voice-of-the-customer-interview ;
+    rdfs:range xsd:boolean ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/appreciative-inquiry/> .

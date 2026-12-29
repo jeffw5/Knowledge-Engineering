@@ -230,6 +230,10 @@ Rolled-up status on areas and domains counts each finding once, even when a shar
 - **Filters:** Area, then L1, L2 and L3 (each shows the children of the level above), and *Only domains with services*. The filter also applies to the Services view and is remembered; `?domain=<domain slug>` sets it from a link.
 - **All service assemblies** appears at the top of the assembly list once more than one is loaded, and reads them all into one topology.
 
+## Customer 360 moved to the RE Workbench (4.21.0)
+
+The Customer 360 pages (Appreciative Inquiry, Persona Models, PEO Job Study, PEO Outcome Review, PEO Outcome Playbook, Demand Gateway) are now in the RE Workbench (`../KE Requirements/RE Workbench`, release 2.6.0). They write instance data to the GraphDB repository `instances-customer-360` and read the model from `value-kb` (Requirements Engineering Architecture 2.1, section 12.11). The retired copies here are in `_to_delete/customer-360/`. `assets/c360-*.js` and `data/c360/` stay, for the PEO Service Map, the operations snapshot and ingestion. The sections below describe the pages as they were in this workbench.
+
 ## Customer 360 in the workbench (4.1.0)
 
 - **PEO Outcome Review** and **PEO Outcome Playbook** are local pages in `tools/`; nothing in Customer 360 links to claude.ai.

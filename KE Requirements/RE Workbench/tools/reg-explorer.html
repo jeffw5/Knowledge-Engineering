@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>REG Explorer</title>
 <link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
-<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-import.js"></script>
 <style>
 .conn{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 @media(max-width:900px){.conn{grid-template-columns:1fr}}
@@ -34,11 +34,19 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
 <div class="wrap">
   <div class="head">
     <div>
-      <div class="eyebrow">REG &amp; lifecycle <span class="sep">•</span> REA v1.0 §5, §6, §7</div>
+      <div class="eyebrow">06 Govern &amp; operate <span class="sep">•</span> REA v2.1 §5, §6, §7, §12.10</div>
       <h1>REG Explorer</h1>
       <p class="lede">The Requirements Engineering Graph in GraphDB, end to end: portfolio, initiative and project; features and sub-features; personas, jobs, job steps and outcomes; policies, vocabularies and SSOT pinned from the SKL; requirements, design and the agents and services that realize them. Every tool in this workbench reads and writes these named graphs.</p>
     </div>
-    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button></div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button></div>
+  </div>
+
+  <div class="card" id="impCard" hidden style="margin-bottom:14px">
+    <div class="card-h"><h2>Import requirements package</h2><span id="impChip"></span></div>
+    <p class="note" id="impHead"></p>
+    <div id="impBody"></div>
+    <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="impReplace"> Replace records whose id is already in the REG with the package version</label>
+    <div class="acts2"><button class="btn pri" id="impGo">Import into the REG</button><button class="btn" id="impCancel">Cancel</button></div>
   </div>
 
   <div class="conn">
@@ -49,7 +57,9 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
       <div class="acts2">
         <button class="btn" id="pullBtn">Pull from GraphDB</button>
         <button class="btn" id="pushBtn">Push browser copy</button>
-        <button class="btn" id="initBtn">Initialize REG</button>
+        <button class="btn pri" id="initEmpty" title="Create the REG graphs and load the ontology, with no sample data: then pin Customer 360 and the Business Architecture into it">Initialize empty REG</button>
+        <button class="btn" id="mkRepo" title="Create the REG repository in GraphDB">Create repository</button>
+        <button class="btn" id="impBtn" title="Load a requirements package (JSON) into the REG: records land as Draft or Proposed (REA 2.1 §12.10)">Import requirements package</button><input type="file" id="impFile" accept=".json,application/json" hidden>
         <button class="btn" id="dlTrig">Download TriG</button>
         <button class="btn" id="dlNq">Download N-Quads</button>
         <button class="btn" id="dlOnt">Download ontology</button>
@@ -65,7 +75,7 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
         <div class="fld" style="grid-column:span 2"><label>SKL namespace (skl:, core: = skl + core#)</label><input id="sSkl"></div>
       </div>
       <div class="acts2"><button class="btn pri" id="saveSet">Save and reconnect</button></div>
-      <p class="note">Graph IRIs follow Semantic Architecture v7.1 §6.4: <code>&lt;base&gt;reg/requirements</code> is the current graph, <code>…/requirements/1.0.0</code> a frozen baseline. The default base IRI is a placeholder; set yours before initializing.</p>
+      <p class="note">The REG base IRI is <code>https://www.insperity.com/</code> (RE Workbench 1.10.0). Graphs are <code>&lt;base&gt;graph/reg/requirements</code> (current) and <code>…/requirements/1.0.0</code> (a frozen baseline); resources are <code>&lt;base&gt;resource/reg/&lt;kind&gt;/&lt;id&gt;</code>; terms are <code>&lt;base&gt;ontology/reg/req#</code> and its siblings. A REG written before 1.10.0 under the placeholder <code>http://example.org/reg/</code> is not read: choose <b>Initialize empty REG</b> to start under the new base, then drop the old graphs in GraphDB.</p>
     </div>
   </div>
 
@@ -107,9 +117,9 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
   const S = {}; REG.schema.forEach(c => S[c.key] = c);
   const TYPE = { portfolios:'Portfolio', initiatives:'Initiative', projects:'Project', features:'Feature', personas:'Persona', jobs:'Job', jobSteps:'Job step', outcomes:'Outcome',
     skl:'SKL concept', vocabularies:'Vocabulary', domains:'Domain', policies:'Policy', ssot:'SSOT', needs:'Need', reqs:'Requirement', ucas:'UCA', dps:'Design parameter', pvs:'Process variable',
-    des:'Agent / service', ifs:'Interface', acs:'Criterion', extensionRequests:'SKL update' };
-  const COLS = [['Strategy',['portfolios','initiatives','projects']],['Product',['features']],['Jobs to be done',['personas','jobs','jobSteps','outcomes']],
-    ['Semantics & policy',['domains','vocabularies','ssot','policies','skl']],['Requirements',['needs','reqs','ucas']],['Design',['dps','pvs']],['Build',['des','ifs']],['Verification',['acs']]];
+    des:'Agent / service', ifs:'Interface', acs:'Criterion', extensionRequests:'SKL update', roadmaps:'Roadmap', registryProposals:'Registry proposal', ssotRequests:'SSOT change request', objectives:'Objective', capabilities:'Capability', personaInstances:'Persona instance' };
+  const COLS = [['Strategy',['objectives','capabilities','portfolios','initiatives','projects']],['Product',['features']],['Jobs to be done',['personas','jobs','jobSteps','outcomes']],
+    ['Semantics & policy',['domains','vocabularies','ssot','policies','skl']],['Requirements',['needs','reqs','ucas']],['Design',['dps','pvs']],['Build',['des','ifs']],['Verification',['acs']],['Execution roadmap',['ssotRequests','registryProposals']]];
   const label = (k,o) => o.name || o.text || o.subject || o.statement || o.term || '';
 
   // ── Graph model for the lineage view ──────────────────────────────────────
@@ -180,21 +190,24 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
   }
 
   // ── Lifecycle catalog ─────────────────────────────────────────────────────
-  const FAMS = [['strategy','Strategy',['portfolios','initiatives','projects']],['product','Product',['features']],['jobs','Jobs to be done',['personas','jobs','jobSteps','outcomes']],
-    ['semantics','Semantics & SSOT',['domains','vocabularies','ssot']],['policy','Policy',['policies']],['build','Agents & services',['des']],['skl','SKL updates',['extensionRequests']]];
+  const FAMS = [['strategy','Strategy',['objectives','capabilities','portfolios','initiatives','projects']],['product','Product',['features']],['jobs','Jobs to be done',['personas','jobs','jobSteps','outcomes']],
+    ['semantics','Semantics & SSOT',['domains','vocabularies','ssot']],['policy','Policy',['policies']],['build','Agents & services',['des']],['skl','SKL updates',['extensionRequests']],['roadmap','Execution roadmaps',['roadmaps','ssotRequests','registryProposals']]];
   const PREFIX = { portfolios:['PF-',2], initiatives:['IN-',2], projects:['PRJ-',2], features:['FT-',2], personas:['P-',2], jobs:['JOB-',2], jobSteps:['JS-',2], outcomes:['OUT-',2],
-    domains:['DOM-',2], vocabularies:['VOC-',2], ssot:['SSOT-',2], policies:['POL-',2], des:['DE-',2], extensionRequests:['ER-',3] };
+    domains:['DOM-',2], vocabularies:['VOC-',2], ssot:['SSOT-',2], policies:['POL-',2], des:['DE-',2], extensionRequests:['ER-',3], objectives:['OBJ-',2], capabilities:['CAP-',2], roadmaps:['RM-',2], ssotRequests:['SCR-',2], registryProposals:['RP-',2] };
   const LABEL = { name:'Name', text:'Text', subject:'Subject', owner:'Owner', status:'Status', portfolio:'Portfolio', initiative:'Initiative', project:'Project', parent:'Parent feature', outcomes:'Target outcomes',
     description:'Description', sklRef:'SKL IRI', persona:'Persona', job:'Job', order:'Order', step:'Job step', direction:'Direction', metric:'Metric', domain:'Domain', version:'Version', repository:'Repository',
-    source:'Source', authority:'Authoritative IRI', steward:'Steward', kind:'Kind', dps:'Realizes', feature:'Feature', term:'Term', proposed:'Proposal', req:'Raised by' };
+    source:'Source', authority:'Authoritative IRI', steward:'Steward', kind:'Kind', dps:'Realizes', feature:'Feature', term:'Term', proposed:'Proposal', req:'Raised by',
+    goal:'Goals', objectives:'Objectives', capabilities:'Capabilities', policies:'Policies', roadmap:'Roadmap', wave:'Wave', fulfils:'Fulfils', dependsOn:'Depends on', conflictsWith:'Conflicts with', contributesTo:'Contributes to', refines:'Refines', conflictResolution:'Conflict resolution', src:'Source IRI', entry:'Registry entry', entryType:'Entry type', contract:'Decision contract', registryEntry:'Registry entry', registryStatus:'Registry status' };
   const PLURAL = { portfolios:'Portfolios', initiatives:'Initiatives', projects:'Projects', features:'Features and sub-features', personas:'Personas', jobs:'Jobs', jobSteps:'Job steps', outcomes:'Desired outcomes',
-    domains:'Domains', vocabularies:'Vocabularies', ssot:'SSOT designations', policies:'Policies', des:'Agents and services', extensionRequests:'SKL update requests' };
+    domains:'Domains', vocabularies:'Vocabularies', ssot:'SSOT designations', policies:'Policies', des:'Agents and services', extensionRequests:'SKL update requests', objectives:'Strategic objectives', capabilities:'Capabilities', roadmaps:'Execution roadmaps', ssotRequests:'SSOT change requests', registryProposals:'Registry entry proposals' };
   function nextId(k){ const [p,w] = PREFIX[k]; const n = (m[k]||[]).reduce((a,x)=>{ const v = parseInt(String(x.id).replace(p,''),10); return String(x.id).startsWith(p) && !String(x.id).slice(p.length).includes('.') && !isNaN(v) ? Math.max(a,v) : a; },0); return p + String(n+1).padStart(w,'0'); }
   function refsTo(k, id){ const by = []; REG.schema.forEach(c=>(m[c.key]||[]).forEach(o=>c.f.forEach(f=>{ if (f[3]!==k) return; const v = o[f[0]]; if (v===id || (Array.isArray(v) && v.includes(id))) by.push(o.id); }))); return by; }
   function cell(k, o, f){
     const kind = f[2]||'s', v = o[f[0]], at = `data-k="${k}" data-id="${esc(o.id)}" data-f="${f[0]}" data-kind="${kind}"`;
     if (kind==='ref') return `<select ${at}><option value="">—</option>${(m[f[3]]||[]).filter(x=>!(f[3]===k && x.id===o.id)).map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.id+' · '+label(f[3],x))}</option>`).join('')}</select>`;
     if (kind==='refs') return `<select multiple ${at}>${(m[f[3]]||[]).map(x=>`<option value="${esc(x.id)}" ${(v||[]).includes(x.id)?'selected':''}>${esc(x.id+' · '+label(f[3],x))}</option>`).join('')}</select>`;
+    if (kind==='xrefs') return `<span class="mono" style="font-size:11.5px">${esc((v||[]).join(', ')) || '—'}</span>`;
+    if (kind==='b') return `<span>${v ? 'true' : 'false'}</span>`;
     if (kind==='enumtype') return `<select ${at}>${Object.keys(f[3]).map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
     return `<input ${at} ${kind==='n'?'type="number"':''} value="${esc(v==null?'':v)}">`;
   }
@@ -209,7 +222,7 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
   }
 
   // ── SPARQL ───────────────────────────────────────────────────────────────
-  function prefixes(){ const n = REG.NS(); return Object.keys(n).filter(p=>!['shp'].includes(p)).map(p=>`PREFIX ${p}: <${n[p]}>`).concat([`PREFIX regg: <${REG.base()}reg/>`]).join('\n'); }
+  function prefixes(){ const n = REG.NS(); return Object.keys(n).filter(p=>!['shp'].includes(p)).map(p=>`PREFIX ${p}: <${n[p]}>`).concat([`PREFIX regg: <${REG.graphBase()}>`, `PREFIX regi: <${REG.resourceBase()}>`]).join('\n'); }
   const PRESETS = [
     ['Portfolio to service', `SELECT ?portfolio ?initiative ?project ?feature ?requirement ?dp ?element WHERE {
   GRAPH regg:requirements { ?r a req:Requirement ; dcterms:identifier ?requirement ; req:allocatedTo ?f . OPTIONAL { ?r req:satisfiedBy ?d } }
@@ -221,6 +234,18 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
   GRAPH regg:lifecycle { ?o a job:Outcome ; rdfs:label ?outcome ; job:outcomeOf ?s . ?s rdfs:label ?step ; job:stepOf ?j . ?j rdfs:label ?job ; job:performedBy ?pp . ?pp rdfs:label ?persona }
   OPTIONAL { GRAPH regg:requirements { ?r req:addressesOutcome ?o ; dcterms:identifier ?requirement } }
 } ORDER BY ?persona ?job ?step`],
+    ['Value gaps by outcome', `SELECT ?outcome ?text ?action ?gap ?significant ?peoOpportunity ?customer360 WHERE {
+  GRAPH regg:lifecycle { ?o a job:Outcome ; dcterms:identifier ?outcome ; rdfs:label ?text . OPTIONAL { ?o skos:exactMatch ?customer360 FILTER(STRSTARTS(STR(?customer360), "https://www.insperity.com/resource/outcome-benchmark/")) }
+    ?v job:gapOf ?o ; job:playbookAction ?action ; job:opportunityGap ?gap ; job:significant ?significant .
+    OPTIONAL { ?s job:scoreOf ?o ; job:segment "PEO clients" ; job:opportunity ?peoOpportunity } }
+} ORDER BY DESC(?peoOpportunity)`],
+    ['Latest check findings', `SELECT ?source ?run ?rule ?severity ?subject ?finding WHERE {
+  GRAPH regg:verification { ?f a req:RequirementsFinding ; gov:checkSource ?source ; gov:violatesRule ?rule ; gov:severity ?severity ; gov:subjectIdentifier ?subject ; rdfs:comment ?finding ; gov:foundIn ?r . ?r dcterms:identifier ?run }
+} ORDER BY ?source ?severity ?rule ?subject`],
+    ['Generated with baseline', `SELECT ?baseline ?format ?file ?hash ?pin WHERE {
+  GRAPH regg:generated { ?g a spec:GeneratedArtifact ; spec:format ?format ; spec:fileName ?file ; spec:hash ?hash ; spec:generatedFrom ?b }
+  GRAPH regg:governance { ?b owl:versionInfo ?baseline . OPTIONAL { ?b spec:sourcePin ?pin } }
+} ORDER BY DESC(?baseline) ?format`],
     ['Missing lineage', `SELECT ?requirement ?status ?noFeature ?noOutcome WHERE {
   GRAPH regg:requirements { ?r a req:Requirement ; dcterms:identifier ?requirement ; req:status ?status .
     BIND(NOT EXISTS { ?r req:allocatedTo ?f } AS ?noFeature) BIND(NOT EXISTS { ?r req:addressesOutcome ?o } AS ?noOutcome)
@@ -254,13 +279,13 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
   }
 
   // ── Named graphs ─────────────────────────────────────────────────────────
-  const OWN = { lifecycle:'REG (portfolio to feature); pinned from Personas & Jobs and the SKL', requirements:'REG', specification:'REG', governance:'REG', verification:'REG', changes:'REG, append-only', ontology:'REG ontology', 'skl-snapshot':'SKL, pinned read-only copy' };
+  const OWN = { lifecycle:'REG (portfolio to feature); pinned from Customer 360 (personas, jobs, steps, outcomes, interviews, scores, demand) and the SKL', requirements:'REG', specification:'REG', governance:'REG (reviews, suspect links, baseline records)', verification:'REG (results, check runs and findings)', changes:'REG, append-only', generated:'REG: outputs stored with their baseline', ontology:'REG ontology', 'skl-snapshot':'SKL, pinned read-only copy', lineage:'REG' };
   async function drawGraphs(){
     const counts = {}; REG.quads(m).forEach(q=>{ counts[q[3]] = (counts[q[3]]||0)+1; });
     let live = null;
-    if (REG.status().mode === 'graphdb') { try { const j = await REG.select(`SELECT ?g (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "${REG.base()}reg/")) } GROUP BY ?g`); live = {}; j.results.bindings.forEach(b=>live['<'+b.g.value+'>'] = +b.n.value); } catch(e){} }
+    if (REG.status().mode === 'graphdb') { try { const j = await REG.select(`SELECT ?g (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "${REG.graphBase()}")) } GROUP BY ?g`); live = {}; j.results.bindings.forEach(b=>live['<'+b.g.value+'>'] = +b.n.value); } catch(e){} }
     const keys = [...new Set(Object.keys(counts).concat(live ? Object.keys(live) : []))].sort();
-    const own = g => { const n = g.slice(REG.base().length+5, -1); return OWN[n] || OWN[n.split('/')[0]] && (/\/\d/.test(n) ? 'Baseline version graph: permanent, never edited' : OWN[n.split('/')[0]]) || ''; };
+    const own = g => { const n = g.slice(REG.graphBase().length+1, -1); return OWN[n] || OWN[n.split('/')[0]] && (/\/\d/.test(n) ? 'Baseline version graph: permanent, never edited' : OWN[n.split('/')[0]]) || ''; };
     $('#ngT').innerHTML = `<thead><tr><th>Named graph</th><th>Owner and role</th><th>Triples in workbench</th><th>Triples in GraphDB</th></tr></thead><tbody>${keys.map(g=>`<tr><td class="mono" style="font-size:11.5px">${esc(g)}</td><td>${esc(own(g))}</td><td>${counts[g]||0}</td><td>${live ? (live[g]||0) : '<span class="faint">offline</span>'}</td></tr>`).join('')}</tbody>`;
   }
 
@@ -272,8 +297,8 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
     $('#modeChip').innerHTML = mode==='graphdb' ? '<span class="chip ok">GraphDB is the store</span>' : mode==='error' ? '<span class="chip bad">Error</span>' : '<span class="chip warn">Offline: browser copy</span>';
     $('#kv').innerHTML = [['Repository', st.repo],['Base IRI', st.base],['Triples', mode==='graphdb' ? st.triples : REG.quads(m).length + ' (browser copy)'],['Last pull', st.lastPull ? st.lastPull.replace('T',' ').slice(0,19) : '—'],['Last save', st.lastPush ? st.lastPush.replace('T',' ').slice(0,19) : '—']]
       .map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-    const g = mode==='graphdb'; $('#pullBtn').disabled = !g; $('#pushBtn').disabled = !g; $('#initBtn').disabled = !g;
-    $('#connNote').innerHTML = g ? 'Edits in any tool are written to GraphDB as they happen (only the triples that change). Initialize replaces the workbench graphs in this repository with the browser copy and loads the ontology.'
+    const g = mode==='graphdb'; $('#pullBtn').disabled = !g; $('#pushBtn').disabled = !g; $('#initEmpty').disabled = !g; $('#mkRepo').hidden = REG.status().reason !== 'norepo';
+    $('#connNote').innerHTML = g ? 'Edits in any tool are written to GraphDB as they happen (only the triples that change). Initialize empty REG creates the workbench graphs and loads the ontology with no sample data, ready for Customer 360 and the Business Architecture to be pinned in.'
       : 'This page is not connected to GraphDB, so edits stay in this browser. To work on the REG, start the repository server (<code>start.command</code> in the Knowledge-Engineering folder) with GraphDB running, open the RE Workbench through it, and initialize the repository once. Download TriG to load the current model into GraphDB by hand.';
     $('#sqNote').textContent = g ? 'Runs against ' + st.repo : 'Offline: queries can be copied, not run';
   }
@@ -287,6 +312,19 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
   }
   function settings(){ $('#sRepo').value = REG.repo(); $('#sBase').value = REG.base(); $('#sSkl').value = REG.NS().skl; try { $('#sMode').value = localStorage.getItem('re-graph-mode') || 'auto'; } catch(e){} }
   function change(op, target, note){ REM.log(m, op, target, note); REM.save(m); }
+  // ── Requirements package import (2.5.0) ──────────────────────────────────
+  let PKG = null;
+  function showImport(pkg, name){
+    PKG = pkg; const r = REIMP.inspect(pkg, m), card = $('#impCard'); card.hidden = false;
+    $('#impChip').innerHTML = r.errors.length ? '<span class="chip bad">Cannot import</span>' : r.conflicts ? `<span class="chip warn">${r.conflicts} conflicts</span>` : !r.total ? '<span class="chip">Already in the REG</span>' : '<span class="chip ok">Ready</span>';
+    $('#impHead').innerHTML = `<b>${esc(pkg.id||name)}</b> ${esc(pkg.version||'')} · ${esc(pkg.title||'')}<br>From <code>${esc(name)}</code>. Every record lands as Draft or Proposed${r.demoted?` (${r.demoted} approved records will be demoted)`:''}; nothing is approved by an import.`;
+    const rows = Object.keys(r.counts).map(k=>{ const c=r.counts[k]; return `<tr><td>${esc(TYPE[k]||k)}</td><td class="num">${c.add}</td><td class="num">${c.conflict?'<b>'+c.conflict+'</b>':0}</td><td class="num">${c.same}</td></tr>`; }).join('');
+    $('#impBody').innerHTML = `<table class="tbl"><thead><tr><th>Collection</th><th>New</th><th>Conflicts</th><th>Already present</th></tr></thead><tbody>${rows}</tbody></table>`
+      + (r.errors.length ? `<p class="note bad">${r.errors.map(esc).join('<br>')}</p>` : '')
+      + (r.warnings.length ? `<details class="note"><summary>${r.warnings.length} references not found in the package or the REG</summary>${r.warnings.slice(0,40).map(esc).join('<br>')}</details>` : '');
+    $('#impGo').disabled = !!r.errors.length || (!r.total);
+    card.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
 
   document.addEventListener('click', async e => {
     const t = e.target, n = t.closest('[data-node]'), pk = t.closest('[data-pick]'), fb = t.closest('[data-fam]'), ad = t.closest('[data-add]'), dl = t.closest('[data-del]'), ps = t.closest('[data-preset]');
@@ -302,14 +340,22 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
     if (ps) { $('#q').value = prefixes() + '\n\n' + PRESETS[+ps.dataset.preset][1]; return runQuery(); }
     if (t.id==='run') return runQuery();
     if (t.id==='copyQ') return UI.copy($('#q').value);
+    if (t.id==='impBtn') return $('#impFile').click();
+    if (t.id==='impCancel') { PKG = null; $('#impCard').hidden = true; return; }
+    if (t.id==='impGo' && PKG) { const res = REIMP.merge(m, PKG, $('#impReplace').checked); REM.save(m); $('#impCard').hidden = true; PKG = null; render();
+      return UI.toast(`Imported: ${res.added} added, ${res.replaced} replaced, ${res.skipped} conflicts skipped, ${res.unchanged} already present`); }
     if (t.id==='dlTrig') return UI.download('REG.trig', REG.trig(m), 'application/trig');
     if (t.id==='dlNq') return UI.download('REG.nq', REG.nquads(m), 'application/n-quads');
-    if (t.id==='dlOnt') { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); return UI.download('reg-ontology.ttl', ttl.split(REG.DEFAULT_BASE).join(REG.base()), 'text/turtle'); }
+    if (t.id==='dlOnt') { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); return UI.download('reg-ontology.ttl', REG.rebase(ttl), 'text/turtle'); }
     if (t.id==='pullBtn') { try { const r = await REM.pull(); UI.toast(r ? 'Pulled from ' + REG.repo() : 'The REG is empty'); } catch(err){ UI.toast(err.message); } return; }
     if (t.id==='pushBtn') { try { const r = await REG.push(m); UI.toast(`Pushed: +${r.ins} / −${r.del} triples`); } catch(err){ UI.toast(err.message); } return; }
-    if (t.id==='initBtn') { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = 'Click again: replaces the REG graphs'; setTimeout(()=>{ delete t.dataset.armed; t.textContent = 'Initialize REG'; }, 4000); return; }
-      delete t.dataset.armed; t.textContent = 'Initialize REG';
+    if (t.id==='mkRepo') { await UI.createRepo(t); m = REM.load(); render(); return; }
+    if (t.id==='initBtn') { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = 'Click again: replaces the REG graphs'; setTimeout(()=>{ delete t.dataset.armed; t.textContent = 'Write browser copy to the REG'; }, 4000); return; }
+      delete t.dataset.armed; t.textContent = 'Write browser copy to the REG';
       try { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); const r = await REG.initialize(m, ttl); UI.toast(`REG initialized: ${r.ins} triples`); await REM.pull(); } catch(err){ UI.toast(err.message); } return; }
+    if (t.id==='initEmpty') { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = REG.status().empty ? 'Click again: create the empty REG' : 'Click again: replaces the whole REG'; setTimeout(()=>{ delete t.dataset.armed; t.textContent = 'Initialize empty REG'; }, 4000); return; }
+      delete t.dataset.armed; t.textContent = 'Initialize empty REG';
+      try { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); const b = REM.blank(); REM.log(b, 'initialize-empty', 'REG', 'Initialized an empty REG in ' + REG.repo() + ' (no sample data).'); const r = await REG.initialize(b, ttl); await REM.pull(); UI.toast(`Empty REG initialized (${r.ins} triples): pin Customer 360 and the Business Architecture next`); } catch(err){ UI.toast(err.message); } return; }
     if (t.id==='saveSet') { REG.setRepo($('#sRepo').value.trim() || 'reg'); REG.setBase($('#sBase').value.trim() || REG.DEFAULT_BASE); try { localStorage.setItem('re-skl-ns', $('#sSkl').value.trim()); } catch(err){}
       REG.setOffline($('#sMode').value==='offline'); const ok = await REG.probe(); if (ok) await REM.pull(); render(); UI.toast('Settings saved'); return; }
   });
@@ -320,6 +366,8 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
     if (v===undefined) delete o[t.dataset.f]; else o[t.dataset.f] = v;
     change('edit', o.id, `${o.id} ${LABEL[t.dataset.f]||t.dataset.f} set in REG Explorer.`); drawGraph(); drawStatus();
   });
+  $('#impFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { showImport(JSON.parse(await f.text()), f.name); } catch(err){ UI.toast('Not a requirements package: ' + err.message); } });
   $('#find').addEventListener('change', () => { const v = $('#find').value.trim(); const G = graph(); const hit = [...G.N.values()].find(n=>n.o.id===v || label(n.k,n.o).toLowerCase()===v.toLowerCase()); if (hit) { sel = hit.key; drawGraph(); } else UI.toast('No node ' + v); });
   UI.tabs(document); UI.resetButton(mm=>{ m = mm; render(); });
   REM.onChange(()=>{ m = REM.load(); render(); });

@@ -34,11 +34,11 @@ h3{font-size:13px;margin:14px 0 6px}
 <div class="wrap">
   <div class="head">
     <div>
-      <div class="eyebrow">Elicit &amp; author <span class="sep">•</span> REA v1.0 §6.1, §6.4, §7, §8, §11</div>
+      <div class="eyebrow">03 Specifications <span class="sep">•</span> REA v2.0 §6.1, §6.4, §7, §8, §12.1</div>
       <h1>RE Authoring</h1>
       <p class="lede">The Authoring service: the nine RDSG steps, from stakeholder need to submitted requirement, written straight into the REG. Every requirement gets a structured form bound to the pinned SKL snapshot, and the same checks the baseline gate runs are run on it before it is saved.</p>
     </div>
-    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" data-goto="spec-layer">Specification Layer →</button></div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" data-goto="spec-layer">Specification Layer →</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="au">
@@ -103,6 +103,14 @@ h3{font-size:13px;margin:14px 0 6px}
     if (!d.outcome) F.push({ sev:'advisory', msg: rid + ' does not name the desired outcome it serves (regsh:RequirementLineage).' });
     return F; }
 
+  function inherited(f){ const p = f && f.parent ? m.features.find(x=>x.id===f.parent) : null; return Array.from(new Set(((f&&f.policies)||[]).concat((p&&p.policies)||[]))); }
+  function startFrom(fid){
+    const f = m.features.find(x=>x.id===fid); if (!f) return;
+    d.feature = f.id; d.outcome = (f.outcomes||[]).indexOf(d.outcome) >= 0 ? d.outcome : ((f.outcomes||[])[0] || '');
+    d.policies = Array.from(new Set((d.policies||[]).concat(inherited(f))));
+    const o = m.outcomes.find(x=>x.id===d.outcome), n = o && m.needs.find(x=>x.step===o.step);
+    if (n) d.need = n.id;
+  }
   function load(id){
     editing = id || null; step = 0;
     d = id ? JSON.parse(JSON.stringify(m.reqs.find(r=>r.id===id))) : blank();
@@ -138,8 +146,12 @@ h3{font-size:13px;margin:14px 0 6px}
 
   const BODY = [
     () => { const nm = (k,id) => { const x = (m[k]||[]).find(y=>y.id===id); return x ? (x.name||x.text) : '—'; };
+      const ok = m.features.filter(f=>f.status==='Approved'), fx = m.features.find(f=>f.id===d.feature);
+      const start = `<div class="callout" style="margin-bottom:12px"><b>Start from an approved requirement.</b> From RE Workbench 2.0 a shall-statement is part of the specification level: it refines an approved feature or sub-feature and inherits its outcomes and policies (REA 2.0 §12.1, LS-01, LS-05).
+        <div class="form" style="margin-top:8px"><div class="fld w6"><label>Approved feature or sub-feature</label><select data-startfeature>${opt('',d.feature && fx && fx.status==='Approved' ? d.feature : '','Choose the requirement this statement specifies')}${ok.map(f=>opt(f.id,d.feature,(f.parent?'  ↳ ':'')+f.id+' · '+f.name)).join('')}</select></div></div>
+        ${fx ? `<p class="note" style="margin:6px 0 0">Outcomes: ${(fx.outcomes||[]).join(', ')||'none'} · policies carried: ${inherited(fx).join(', ')||'none'}${fx.status!=='Approved'?' · <b>'+esc(fx.id)+' is '+esc(fx.status||'Proposed')+', not Approved</b>':''}</p>` : ''}</div>`;
       const n = m.needs.find(x=>x.id===d.need), stepOuts = n ? m.outcomes.filter(o=>o.step===n.step) : [], others = m.outcomes.filter(o=>!stepOuts.includes(o));
-      return `<p class="muted">Every requirement derives from a stakeholder need (<code>req:derivesFrom</code>). The need carries the persona, job and job step from the Personas &amp; Jobs catalog; the requirement then names the desired outcome it serves (<code>req:addressesOutcome</code>).</p>
+      return start + `<p class="muted">Every requirement derives from a stakeholder need (<code>req:derivesFrom</code>). The need carries the persona, job and job step from the Personas &amp; Jobs catalog; the requirement then names the desired outcome it serves (<code>req:addressesOutcome</code>).</p>
       <div class="pick">${m.needs.map(x=>`<label class="${x.id===d.need?'on':''}"><input type="radio" name="need" data-set="need" value="${x.id}" ${x.id===d.need?'checked':''}><span><b class="id">${x.id}</b> ${esc(nm('personas',x.persona))} · ${esc(nm('jobs',x.job))} · step: ${esc(nm('jobSteps',x.step))}<br>${esc(x.text)}</span></label>`).join('')}</div>
       <div class="form" style="margin-top:12px"><div class="fld w6"><label>Desired outcome</label><select data-set="outcome">${opt('',d.outcome,'Choose the outcome this requirement serves')}
         ${stepOuts.length?`<optgroup label="At this need's job step">${stepOuts.map(o=>opt(o.id,d.outcome,o.id+' · '+o.text)).join('')}</optgroup>`:''}<optgroup label="Other outcomes">${others.map(o=>opt(o.id,d.outcome,o.id+' · '+o.text)).join('')}</optgroup></select></div></div>
@@ -234,6 +246,7 @@ h3{font-size:13px;margin:14px 0 6px}
   });
   document.addEventListener('change', e=>{
     const t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-startfeature')) { if (t.value) startFrom(t.value); return render(); }
     if (t.dataset.set && t.tagName!=='TEXTAREA') { d[t.dataset.set] = t.value; if (t.dataset.set==='parent' && t.value) { const p = m.reqs.find(r=>r.id===t.value); d.need = p.need; d.dps = d.dps.length?d.dps:p.dps.slice(); d.feature = d.feature || p.feature || ''; d.outcome = d.outcome || p.outcome || ''; } render(); }
     if (t.dataset.multi) { setMulti(t.dataset.multi, t.value, t.checked); render(); }
     if (t.id==='custom') { d.custom = t.checked; if (d.custom) d.statement = compose(d.form,false); render(); }
@@ -270,7 +283,9 @@ h3{font-size:13px;margin:14px 0 6px}
   UI.resetButton(mm=>{ m = mm; load(null); });
   REM.onChange(()=>{ m = REM.load(); render(); });
   let saved = null; try { saved = JSON.parse(localStorage.getItem('re-author-draft')||'null'); } catch(e){}
-  if (saved && saved.d && (!saved.editing || m.reqs.some(r=>r.id===saved.editing))) { d = saved.d; editing = saved.editing; step = saved.step||0; render(); } else load(null);
+  const fromFeature = new URLSearchParams(location.search).get('feature');
+  if (fromFeature) { load(null); startFrom(fromFeature); render(); }
+  else if (saved && saved.d && (!saved.editing || m.reqs.some(r=>r.id===saved.editing))) { d = saved.d; editing = saved.editing; step = saved.step||0; render(); } else load(null);
 }
 </script>
 </body></html>

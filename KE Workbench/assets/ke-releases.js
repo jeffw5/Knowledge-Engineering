@@ -2,6 +2,16 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.21.0', date: '2026-12-29', title: 'Customer 360 moves to the RE Workbench',
+    groups: [
+      { kind: 'changed', items: [
+        'The Customer 360 group leaves the workbench: Appreciative Inquiry, Persona Models, PEO Job Study (with the PEO Outcome Benchmark pages), PEO Outcome Review, PEO Outcome Playbook, Demand Gateway and the legacy Sales Advisor Personas. They are now pages of the RE Workbench (KE Requirements/RE Workbench, release 2.6.0), where they read and write the GraphDB repositories and graphs set out in the Requirements Engineering Architecture 2.1, section 12.11: the model in value-kb, instance data in instances-customer-360.',
+        'The retired pages are in _to_delete/customer-360/ until they are deleted. The Customer 360 data layer (assets/c360-data.js, c360-review-store.js, c360.css) and data/c360/ stay here, because the PEO Service Map, the operations snapshot and the ingestion configuration read them.',
+        'The overview no longer links Persona Models from the alternate and persona labels check.'
+      ]}
+    ]
+  },
+  {
     version: '4.20.0', date: '2026-12-15', title: 'One repository server',
     groups: [
       { kind: 'changed', items: [

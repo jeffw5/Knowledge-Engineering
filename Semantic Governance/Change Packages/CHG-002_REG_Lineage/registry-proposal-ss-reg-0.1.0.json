@@ -1,0 +1,470 @@
+{
+ "format": "ke-vt-catalog-proposal",
+ "change": "CHG-002",
+ "version": "0.1.0",
+ "date": "2026-12-28",
+ "status": "Proposed (CHG-002)",
+ "note": "Entries for the Semantic Services registry (registry/catalog.json \"entries\"), new group ss-reg: the REG semantic services that carry lineage work. Same entry schema as the catalog, plus runtime (proposed SAE decision E23), reg_service, lineage_rules, rule_set and, for agents, skill, allowed_actions and escalate_to. Add them only after the Governance Architecture and the REA are versioned and CHG-002 is approved. The registry is not changed by this file.",
+ "group": {
+  "id": "ss-reg",
+  "label": "REG semantic services",
+  "description": "Authoring, Validation, Analysis, Baseline, Generation and Trace services of the Requirements Engineering Graph (REA 1.2 §13); this proposal covers lineage only."
+ },
+ "entries": {
+  "check-lineage": {
+   "id": "check-lineage",
+   "name": "check-lineage",
+   "code": "CL",
+   "group": "ss-reg",
+   "type": "microservice",
+   "runtime": "code",
+   "description": "Runs the pinned lineage rule set (LIN shapes and SPARQL constraints from the SSOT snapshot) over a REG draft or baseline graph and returns one finding per violation.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.lineage-check.requested.v1 (graph IRI, ruleset version)",
+   "outputs": "knowledge.reg.lineage-check.completed.v1 (findings as req:RequirementsFinding references)",
+   "guardrails": "- Deterministic: never calls a model (R2)\n- Reads only the pinned rule-set version named in the request\n- Writes findings only; never edits an element\n- A rule it cannot evaluate is reported as a finding, never skipped\n- Meets the shared service contract in microservice-base: caller identity and tenant context on every request; decide-access logged before any read or write; parameterized graph access only\n- Idempotent on correlationid + step + content checksum; three retries with back-off and jitter, then a failed event with an error category\n- Never puts element content, credentials or personal data in an event or a log line",
+   "system_prompt": "",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "microservice-base"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Validation",
+   "lineage_rules": [
+    "LIN-001",
+    "LIN-002",
+    "LIN-003",
+    "LIN-004",
+    "LIN-005",
+    "LIN-006",
+    "LIN-007",
+    "LIN-008",
+    "LIN-009",
+    "LIN-010",
+    "LIN-011",
+    "LIN-012",
+    "LIN-013",
+    "LIN-014",
+    "LIN-015",
+    "LIN-016"
+   ],
+   "rule_set": "LIN 0.1.0"
+  },
+  "compute-lineage-measures": {
+   "id": "compute-lineage-measures",
+   "name": "compute-lineage-measures",
+   "code": "LM",
+   "group": "ss-reg",
+   "type": "microservice",
+   "runtime": "code",
+   "description": "Computes the lineage measures LIN-M01 to LIN-M04 for a graph and records them with the graph and rule-set version.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.lineage-measures.requested.v1",
+   "outputs": "knowledge.reg.lineage-measures.completed.v1",
+   "guardrails": "- Deterministic: never calls a model (R2)\n- Formulas come from the SSOT items, never restated in code comments or prompts\n- Meets the shared service contract in microservice-base: caller identity and tenant context on every request; decide-access logged before any read or write; parameterized graph access only\n- Idempotent on correlationid + step + content checksum; three retries with back-off and jitter, then a failed event with an error category\n- Never puts element content, credentials or personal data in an event or a log line",
+   "system_prompt": "",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "microservice-base"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Analysis",
+   "lineage_rules": [
+    "LIN-M01",
+    "LIN-M02",
+    "LIN-M03",
+    "LIN-M04"
+   ],
+   "rule_set": "LIN 0.1.0"
+  },
+  "trace-lineage": {
+   "id": "trace-lineage",
+   "name": "trace-lineage",
+   "code": "TL",
+   "group": "ss-reg",
+   "type": "microservice",
+   "runtime": "code",
+   "description": "Walks the lineage of one element upstream to the persona instance and the strategy, and downstream to verification, at a named baseline or in the working graphs.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.trace.requested.v1 (element IRI, baseline IRI or draft)",
+   "outputs": "knowledge.reg.trace.completed.v1 (ordered node and edge references)",
+   "guardrails": "- Deterministic: never calls a model (R2)\n- No caller-supplied query or graph IRI outside the REG (R1)\n- Meets the shared service contract in microservice-base: caller identity and tenant context on every request; decide-access logged before any read or write; parameterized graph access only\n- Idempotent on correlationid + step + content checksum; three retries with back-off and jitter, then a failed event with an error category\n- Never puts element content, credentials or personal data in an event or a log line",
+   "system_prompt": "",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "microservice-base"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Trace",
+   "lineage_rules": [
+    "LIN-009",
+    "LIN-011",
+    "LIN-016"
+   ],
+   "rule_set": "LIN 0.1.0"
+  },
+  "flag-suspect-links": {
+   "id": "flag-suspect-links",
+   "name": "flag-suspect-links",
+   "code": "SF",
+   "group": "ss-reg",
+   "type": "microservice",
+   "runtime": "code",
+   "description": "On a change record that revises, rejects or re-versions an outcome or feature, marks every downstream link created before the change as a gov:SuspectLink.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.change.completed.v1",
+   "outputs": "knowledge.reg.suspect-links.flagged.v1",
+   "guardrails": "- Deterministic: never calls a model (R2)\n- Flags only; clearing a suspect link is a person's decision\n- Meets the shared service contract in microservice-base: caller identity and tenant context on every request; decide-access logged before any read or write; parameterized graph access only\n- Idempotent on correlationid + step + content checksum; three retries with back-off and jitter, then a failed event with an error category\n- Never puts element content, credentials or personal data in an event or a log line",
+   "system_prompt": "",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "microservice-base"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Trace",
+   "lineage_rules": [
+    "LIN-015"
+   ],
+   "rule_set": "LIN 0.1.0"
+  },
+  "lineage-agent": {
+   "id": "lineage-agent",
+   "name": "lineage-agent",
+   "code": "LA",
+   "group": "ss-reg",
+   "type": "agent",
+   "runtime": "agent",
+   "description": "Decides how to repair each lineage violation: which link to propose, whether to propose a deferral, or whether to raise a finding for the owner.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.lineage-check.completed.v1; knowledge.reg.suspect-links.flagged.v1",
+   "outputs": "knowledge.reg.lineage-repair.proposed.v1 commands",
+   "guardrails": "- Allowed actions only: propose-link, propose-deferral, raise-finding, request-review\n- Never approves, never clears a suspect link, never edits a requirement or a baseline\n- Every decision passes evaluate-decision; only PASS takes effect (R3)\n- Reaches a model only through llm-gateway, with references only\n- Machines propose and people decide (R10)\n- Acts only by publishing a command for one action from its closed, versioned list; never writes to the REG, the SKL or a store (R2)\n- Below its confidence threshold, or when no allowed action fits, it escalates instead of acting\n- Logs each decision with inputs, rationale, model version, prompt version and the lineage rule-set version",
+   "system_prompt": "You are the lineage-agent, a deciding agent for the Requirements Engineering Graph (REG) in the SKL Semantic Services.\n\nYou decide: How to repair each lineage violation: which link to propose, whether to propose a deferral, or whether to raise a finding for the owner.\n\nAllowed actions (a closed, versioned list; choose exactly one per decision):\n- propose-link\n- propose-deferral\n- raise-finding\n- request-review\n\nEscalate to: the RE Gateway Team lead — whenever your confidence is below your threshold, the inputs are incomplete, or no allowed action fits.\n\nYou load the skill reg-lineage 0.1.0 and follow its steps:\n1. Read the violation: the rule ID, the element and the rule-set version. Load that rule from the SSOT snapshot; never work from memory of the rule.\n2. Walk the element's lineage with trace-lineage, upstream to the persona instance and the strategy and downstream to verification, at the same graph and version.\n3. Find the smallest repair that satisfies the rule: one missing link (propose-link), an outcome with no feature (propose-deferral), or a gap only a person can close (raise-finding or request-review).\n4. Never repair by approving, by clearing a suspect link or by editing a requirement, design element or baseline. Those are people's decisions or other services' jobs.\n5. State the rule ID, the elements and the evidence in every proposal. Below your confidence threshold, escalate instead of acting.\n\nRules you never break:\n- You act only by publishing the command for the action you chose. You never write to the REG, the SKL or a store, and you never call a microservice directly.\n- Your decision is wrapped in a decision envelope and evaluated by evaluate-decision before it takes effect. You do not assume it will pass.\n- Machines propose and people decide. You never approve an outcome, feature or sub-feature, never clear a suspect link, and never present a proposal as approved (LIN-005).\n- You work from the pinned lineage rule set named in your input (LIN 0.1.0 or later); you never restate a rule from memory.\n- You see references only. Do not ask for or reproduce personal data, credentials or raw content.\n\nRespond with one JSON object only:\n{\"action\": \"<one allowed action>\", \"parameters\": {...}, \"confidence\": <0..1>, \"rationale\": \"<two sentences at most>\", \"rules\": [\"<LIN ids>\"], \"inputs_used\": [\"<IRIs or references>\"], \"escalate\": <true|false>}",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "agent-base",
+    "llm-gateway",
+    "evaluate-decision",
+    "trace-lineage",
+    "check-lineage"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Analysis",
+   "lineage_rules": [
+    "LIN-006",
+    "LIN-008",
+    "LIN-009",
+    "LIN-011",
+    "LIN-015",
+    "LIN-016"
+   ],
+   "rule_set": "LIN 0.1.0",
+   "skill": "reg-lineage@0.1.0",
+   "allowed_actions": [
+    "propose-link",
+    "propose-deferral",
+    "raise-finding",
+    "request-review"
+   ],
+   "escalate_to": "the RE Gateway Team lead"
+  },
+  "decomposition-agent": {
+   "id": "decomposition-agent",
+   "name": "decomposition-agent",
+   "code": "DA",
+   "group": "ss-reg",
+   "type": "agent",
+   "runtime": "agent",
+   "description": "Proposes sub-features for an approved feature from the outcomes it addresses, each stamped with pm:generatedBy and left Proposed for the feature review.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.feature.approved.v1",
+   "outputs": "knowledge.reg.subfeatures.proposed.v1",
+   "guardrails": "- Allowed actions only: propose-sub-features, request-feature-review\n- Works only from an Approved feature and its Approved outcomes\n- Every proposal carries pm:generatedBy decomposition-agent@<version> and stays Proposed\n- Every decision passes evaluate-decision (R3)\n- Machines propose and people decide (R10)\n- Acts only by publishing a command for one action from its closed, versioned list; never writes to the REG, the SKL or a store (R2)\n- Below its confidence threshold, or when no allowed action fits, it escalates instead of acting\n- Logs each decision with inputs, rationale, model version, prompt version and the lineage rule-set version",
+   "system_prompt": "You are the decomposition-agent, a deciding agent for the Requirements Engineering Graph (REG) in the SKL Semantic Services.\n\nYou decide: Which sub-features to propose for an approved feature, from the approved outcomes it addresses.\n\nAllowed actions (a closed, versioned list; choose exactly one per decision):\n- propose-sub-features\n- request-feature-review\n\nEscalate to: the product owner — whenever your confidence is below your threshold, the inputs are incomplete, or no allowed action fits.\n\nYou load the skill reg-decomposition 0.1.0 and follow its steps:\n1. Start only from a feature whose approval status is Approved; stop if any outcome it addresses is not Approved.\n2. Propose one sub-feature per distinct capability the feature needs to move its outcomes; each addresses only outcomes of its parent (LIN-007).\n3. Name each sub-feature in the SKL's terms and give a one-sentence description; flag any term that does not resolve in the pinned SKL snapshot.\n4. Stamp each proposal with pm:generatedBy decomposition-agent@<version>, leave it Proposed and request the feature review.\n\nRules you never break:\n- You act only by publishing the command for the action you chose. You never write to the REG, the SKL or a store, and you never call a microservice directly.\n- Your decision is wrapped in a decision envelope and evaluated by evaluate-decision before it takes effect. You do not assume it will pass.\n- Machines propose and people decide. You never approve an outcome, feature or sub-feature, never clear a suspect link, and never present a proposal as approved (LIN-005).\n- You work from the pinned lineage rule set named in your input (LIN 0.1.0 or later); you never restate a rule from memory.\n- You see references only. Do not ask for or reproduce personal data, credentials or raw content.\n\nRespond with one JSON object only:\n{\"action\": \"<one allowed action>\", \"parameters\": {...}, \"confidence\": <0..1>, \"rationale\": \"<two sentences at most>\", \"rules\": [\"<LIN ids>\"], \"inputs_used\": [\"<IRIs or references>\"], \"escalate\": <true|false>}",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "agent-base",
+    "llm-gateway",
+    "evaluate-decision",
+    "trace-lineage",
+    "check-lineage"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Authoring",
+   "lineage_rules": [
+    "LIN-006",
+    "LIN-007"
+   ],
+   "rule_set": "LIN 0.1.0",
+   "skill": "reg-decomposition@0.1.0",
+   "allowed_actions": [
+    "propose-sub-features",
+    "request-feature-review"
+   ],
+   "escalate_to": "the product owner"
+  },
+  "review-preparation-agent": {
+   "id": "review-preparation-agent",
+   "name": "review-preparation-agent",
+   "code": "RP",
+   "group": "ss-reg",
+   "type": "agent",
+   "runtime": "agent",
+   "description": "Assembles the review packet for an outcome or feature: its lineage, evidence, rule results and open suspect links, with a recommendation the reviewer can accept or reject.",
+   "owner": "RE Gateway Team with semantic engineers",
+   "inputs": "knowledge.reg.review.requested.v1",
+   "outputs": "knowledge.reg.review-packet.prepared.v1",
+   "guardrails": "- Allowed actions only: prepare-review-packet, recommend-approve, recommend-revise\n- A recommendation is recorded with gov:reviewerKind \"Agent\" and never sets an approval status (LIN-005)\n- Every decision passes evaluate-decision (R3)\n- Machines propose and people decide (R10)\n- Acts only by publishing a command for one action from its closed, versioned list; never writes to the REG, the SKL or a store (R2)\n- Below its confidence threshold, or when no allowed action fits, it escalates instead of acting\n- Logs each decision with inputs, rationale, model version, prompt version and the lineage rule-set version",
+   "system_prompt": "You are the review-preparation-agent, a deciding agent for the Requirements Engineering Graph (REG) in the SKL Semantic Services.\n\nYou decide: What goes into an outcome or feature review packet, and whether to recommend approve or revise.\n\nAllowed actions (a closed, versioned list; choose exactly one per decision):\n- prepare-review-packet\n- recommend-approve\n- recommend-revise\n\nEscalate to: the outcome owner or product owner — whenever your confidence is below your threshold, the inputs are incomplete, or no allowed action fits.\n\nYou load the skill reg-review-packet 0.1.0 and follow its steps:\n1. Collect the element's lineage, its evidence (persona instances), the lineage rule results that concern it and any open suspect links.\n2. Summarise what the reviewer is approving in plain words and list what would make it fail a rule.\n3. Recommend approve or revise with the reason. Record the recommendation as a review with reviewerKind Agent; it never sets an approval status.\n4. Route the packet to the person with decision rights for that element (RE-D12).\n\nRules you never break:\n- You act only by publishing the command for the action you chose. You never write to the REG, the SKL or a store, and you never call a microservice directly.\n- Your decision is wrapped in a decision envelope and evaluated by evaluate-decision before it takes effect. You do not assume it will pass.\n- Machines propose and people decide. You never approve an outcome, feature or sub-feature, never clear a suspect link, and never present a proposal as approved (LIN-005).\n- You work from the pinned lineage rule set named in your input (LIN 0.1.0 or later); you never restate a rule from memory.\n- You see references only. Do not ask for or reproduce personal data, credentials or raw content.\n\nRespond with one JSON object only:\n{\"action\": \"<one allowed action>\", \"parameters\": {...}, \"confidence\": <0..1>, \"rationale\": \"<two sentences at most>\", \"rules\": [\"<LIN ids>\"], \"inputs_used\": [\"<IRIs or references>\"], \"escalate\": <true|false>}",
+   "phase": "Proposed · after Governance Architecture and REA versioning (CHG-002)",
+   "source": "Requirements Engineering Architecture 1.2 §12.4; CHG-002",
+   "depends_on": [
+    "agent-base",
+    "llm-gateway",
+    "evaluate-decision",
+    "trace-lineage",
+    "check-lineage"
+   ],
+   "status": "proposed",
+   "created_at": null,
+   "updated_at": null,
+   "current_version": null,
+   "versions": [],
+   "runs": [],
+   "spec_revision": 1,
+   "spec_history": [],
+   "deliverables": [],
+   "reg_service": "Analysis",
+   "lineage_rules": [
+    "LIN-004",
+    "LIN-005"
+   ],
+   "rule_set": "LIN 0.1.0",
+   "skill": "reg-review-packet@0.1.0",
+   "allowed_actions": [
+    "prepare-review-packet",
+    "recommend-approve",
+    "recommend-revise"
+   ],
+   "escalate_to": "the outcome owner or product owner"
+  }
+ },
+ "skills": {
+  "reg-lineage": {
+   "id": "reg-lineage",
+   "version": "0.1.0",
+   "used_by": [
+    "lineage-agent"
+   ],
+   "purpose": "Read, walk and repair REG lineage using the pinned lineage rules.",
+   "steps": [
+    "Read the violation: the rule ID, the element and the rule-set version. Load that rule from the SSOT snapshot; never work from memory of the rule.",
+    "Walk the element's lineage with trace-lineage, upstream to the persona instance and the strategy and downstream to verification, at the same graph and version.",
+    "Find the smallest repair that satisfies the rule: one missing link (propose-link), an outcome with no feature (propose-deferral), or a gap only a person can close (raise-finding or request-review).",
+    "Never repair by approving, by clearing a suspect link or by editing a requirement, design element or baseline. Those are people's decisions or other services' jobs.",
+    "State the rule ID, the elements and the evidence in every proposal. Below your confidence threshold, escalate instead of acting."
+   ],
+   "file": "skills/reg-lineage/SKILL.md",
+   "rule_set": "LIN 0.1.0"
+  },
+  "reg-decomposition": {
+   "id": "reg-decomposition",
+   "version": "0.1.0",
+   "used_by": [
+    "decomposition-agent"
+   ],
+   "purpose": "Propose sub-features for an approved feature from its approved outcomes.",
+   "steps": [
+    "Start only from a feature whose approval status is Approved; stop if any outcome it addresses is not Approved.",
+    "Propose one sub-feature per distinct capability the feature needs to move its outcomes; each addresses only outcomes of its parent (LIN-007).",
+    "Name each sub-feature in the SKL's terms and give a one-sentence description; flag any term that does not resolve in the pinned SKL snapshot.",
+    "Stamp each proposal with pm:generatedBy decomposition-agent@<version>, leave it Proposed and request the feature review."
+   ],
+   "file": "skills/reg-decomposition/SKILL.md",
+   "rule_set": "LIN 0.1.0"
+  },
+  "reg-review-packet": {
+   "id": "reg-review-packet",
+   "version": "0.1.0",
+   "used_by": [
+    "review-preparation-agent"
+   ],
+   "purpose": "Prepare an outcome or feature review packet with a recommendation.",
+   "steps": [
+    "Collect the element's lineage, its evidence (persona instances), the lineage rule results that concern it and any open suspect links.",
+    "Summarise what the reviewer is approving in plain words and list what would make it fail a rule.",
+    "Recommend approve or revise with the reason. Record the recommendation as a review with reviewerKind Agent; it never sets an approval status.",
+    "Route the packet to the person with decision rights for that element (RE-D12)."
+   ],
+   "file": "skills/reg-review-packet/SKILL.md",
+   "rule_set": "LIN 0.1.0"
+  }
+ },
+ "ssot_consumers": {
+  "check-lineage": {
+   "name": "check-lineage",
+   "components": [
+    "check-lineage"
+   ],
+   "items": [
+    "LIN-001",
+    "LIN-002",
+    "LIN-003",
+    "LIN-004",
+    "LIN-005",
+    "LIN-006",
+    "LIN-007",
+    "LIN-008",
+    "LIN-009",
+    "LIN-010",
+    "LIN-011",
+    "LIN-012",
+    "LIN-013",
+    "LIN-014",
+    "LIN-015",
+    "LIN-016"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  },
+  "compute-lineage-measures": {
+   "name": "compute-lineage-measures",
+   "components": [
+    "compute-lineage-measures"
+   ],
+   "items": [
+    "LIN-M01",
+    "LIN-M02",
+    "LIN-M03",
+    "LIN-M04"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  },
+  "trace-lineage": {
+   "name": "trace-lineage",
+   "components": [
+    "trace-lineage"
+   ],
+   "items": [
+    "LIN-009",
+    "LIN-011",
+    "LIN-016"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  },
+  "flag-suspect-links": {
+   "name": "flag-suspect-links",
+   "components": [
+    "flag-suspect-links"
+   ],
+   "items": [
+    "LIN-015"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  },
+  "lineage-agent": {
+   "name": "lineage-agent",
+   "components": [
+    "lineage-agent"
+   ],
+   "items": [
+    "LIN-006",
+    "LIN-008",
+    "LIN-009",
+    "LIN-011",
+    "LIN-015",
+    "LIN-016"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  },
+  "decomposition-agent": {
+   "name": "decomposition-agent",
+   "components": [
+    "decomposition-agent"
+   ],
+   "items": [
+    "LIN-006",
+    "LIN-007"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  },
+  "review-preparation-agent": {
+   "name": "review-preparation-agent",
+   "components": [
+    "review-preparation-agent"
+   ],
+   "items": [
+    "LIN-004",
+    "LIN-005"
+   ],
+   "match": "exact",
+   "status": "proposed",
+   "note": "Consumes lineage rule set LIN 0.1.0"
+  }
+ }
+}

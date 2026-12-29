@@ -1,0 +1,465 @@
+###############################################################################
+#  SSOT lineage rules for the Requirements Engineering Graph (REG)
+#  Rule set LIN 0.1.0 · Proposed (CHG-002) · 2026-12-28
+#
+#  The rules that check REG lineage, from persona instance to verified release,
+#  are SSOT items: the SSOT owns logic, the REG owns engineering intent
+#  (REA 1.2 section 12.2; federation rules 5 and 8). The REG pins this rule set
+#  in <B>reg/ssot-snapshot/<version>; the check-lineage microservice and the
+#  RE Workbench Lineage Lanes run it. Nothing here is loaded yet.
+#
+#  Each item carries the Rules Map fields (ssotv:) so it can be added to the
+#  SSOT Rules, Logic & Calcs registry unchanged, and lin:checkedBy names the
+#  SHACL shape that enforces it. Shapes target the REG ontology terms of
+#  RE Workbench 1.10.0 (reg-ontology.ttl 1.7.0).
+#
+#  REG namespaces use the REG base IRI https://www.insperity.com/ (terms under
+#  ontology/reg/), as in RE Workbench 1.10.0 and REG ontology 1.7.0. With
+#  another base, rewrite https://www.insperity.com/ontology/reg/ before loading.
+#
+#  Generated from lineage_spec.py (CHG-002). Edit that file, not this one.
+###############################################################################
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix ssotv:   <https://www.insperity.com/ssot/vocab#> .
+@prefix lin:     <https://www.insperity.com/ssot/lineage/> .
+@prefix linsh:   <https://www.insperity.com/ssot/lineage/shapes#> .
+@prefix req:     <https://www.insperity.com/ontology/reg/req#> .
+@prefix job:     <https://www.insperity.com/ontology/reg/job#> .
+@prefix dp:      <https://www.insperity.com/ontology/reg/dp#> .
+@prefix spec:    <https://www.insperity.com/ontology/reg/spec#> .
+@prefix pm:      <https://www.insperity.com/ontology/reg/pm#> .
+@prefix gov:     <https://www.insperity.com/ontology/reg/gov#> .
+
+<https://www.insperity.com/ssot/lineage/> a owl:Ontology ;
+  rdfs:label "SSOT lineage rules for the REG" ;
+  owl:versionInfo "0.1.0" ; dcterms:created "2026-12-28"^^xsd:date ;
+  dcterms:description "Rules, constraints and measures that check REG lineage from persona instance to verified release. Proposed (CHG-002)." .
+
+lin:LineageRule a owl:Class ; rdfs:label "Lineage rule"@en ;
+  skos:definition "An SSOT item that states a link the REG lineage must have, and the shape that checks it."@en .
+lin:LineageMeasure a owl:Class ; rdfs:label "Lineage measure"@en ;
+  skos:definition "An SSOT calculation over REG lineage, recorded with the graph and rule-set version it was computed on."@en .
+lin:effect a owl:DatatypeProperty ; rdfs:label "effect"@en ;
+  skos:definition "Blocks (the write or the next baseline), Blocks the baseline (at freeze only) or Advisory."@en .
+lin:stage a owl:DatatypeProperty ; rdfs:label "lineage stage"@en .
+lin:checkedBy a owl:ObjectProperty ; rdfs:label "checked by"@en ; rdfs:range sh:NodeShape .
+lin:fix a owl:DatatypeProperty ; rdfs:label "how to fix"@en .
+lin:ruleSet a owl:DatatypeProperty ; rdfs:label "rule set"@en .
+
+lin:LIN-001 a lin:LineageRule ;
+  dcterms:identifier "LIN-001" ; rdfs:label "Persona instance conforms to a persona model"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-001" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Persona instance" ; ssotv:name "Persona instance conforms to a persona model" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "job:PersonaInstance has exactly one job:instanceOf whose value is a job:Persona." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every persona instance instantiates exactly one pinned persona model." ;
+  ssotv:comps "check-lineage" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Persona instance" ; lin:fix "Link the instance to its persona model in Persona Models (Customer 360), then re-pin." ;
+  lin:checkedBy linsh:LIN-001 .
+
+lin:LIN-002 a lin:LineageRule ;
+  dcterms:identifier "LIN-002" ; rdfs:label "Job chain"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-002" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Job and job step" ; ssotv:name "Job chain" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "job:Job has at least one job:performedBy; job:JobStep has exactly one job:stepOf." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every job is performed by a persona model, and every job step belongs to exactly one job." ;
+  ssotv:comps "check-lineage" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Job and job step" ; lin:fix "Add the missing job or persona link in Personas and Jobs." ;
+  lin:checkedBy linsh:LIN-002-job , linsh:LIN-002 .
+
+lin:LIN-003 a lin:LineageRule ;
+  dcterms:identifier "LIN-003" ; rdfs:label "Outcome is typed and anchored"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-003" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Outcome" ; ssotv:name "Outcome is typed and anchored" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "job:Outcome has exactly one job:outcomeOf and exactly one of job:FunctionalOutcome or job:EmotionalOutcome; functional outcomes have job:direction and job:metric; emotional outcomes have job:direction." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every outcome belongs to exactly one job step and is either functional or emotional. A functional outcome states a direction and a metric; an emotional outcome states a direction." ;
+  ssotv:comps "check-lineage" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Outcome" ; lin:fix "Complete the outcome statement in Outcome Review." ;
+  lin:checkedBy linsh:LIN-003 , linsh:LIN-003-functional , linsh:LIN-003-emotional .
+
+lin:LIN-004 a lin:LineageRule ;
+  dcterms:identifier "LIN-004" ; rdfs:label "Outcome evidence"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-004" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Outcome" ; ssotv:name "Outcome evidence" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "job:Outcome has at least one job:evidencedBy whose value is a job:PersonaInstance (warning)." ; ssotv:prec "Advisory" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every outcome is evidenced by at least one persona instance." ;
+  ssotv:comps "check-lineage;review-preparation-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Advisory" ; lin:stage "Outcome" ; lin:fix "Link the interviews or data that support the outcome, or record why none exists." ;
+  lin:checkedBy linsh:LIN-004 .
+
+lin:LIN-005 a lin:LineageRule ;
+  dcterms:identifier "LIN-005" ; rdfs:label "People approve, machines propose"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-005" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Outcome review" ; ssotv:name "People approve, machines propose" ;
+  ssotv:type "Policy constraint" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "Every node with gov:approvalStatus \"Approved\" has a latest gov:Review with gov:reviewDecision \"Approved\", gov:reviewerKind \"Human\", a gov:reviewer, gov:decisionRights and dcterms:created." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "An outcome, feature or sub-feature is Approved only when its latest review is an Approved decision by a named person with decision rights, on a recorded date. An agent may recommend; it never approves." ;
+  ssotv:comps "check-lineage;review-preparation-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Outcome review" ; lin:fix "Have the outcome owner or product owner record the review in the Lineage Lanes." ;
+  lin:checkedBy linsh:LIN-005 .
+
+lin:LIN-006 a lin:LineageRule ;
+  dcterms:identifier "LIN-006" ; rdfs:label "Features come from approved outcomes"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-006" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Feature" ; ssotv:name "Features come from approved outcomes" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "pm:Feature that is not a pm:SubFeature has at least one pm:addressesOutcome; each addressed outcome has gov:approvalStatus \"Approved\"." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every top-level feature addresses at least one outcome, and every outcome it addresses is Approved." ;
+  ssotv:comps "check-lineage;lineage-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Feature" ; lin:fix "Approve the outcome, or remove it from the feature and re-review the feature." ;
+  lin:checkedBy linsh:LIN-006 .
+
+lin:LIN-007 a lin:LineageRule ;
+  dcterms:identifier "LIN-007" ; rdfs:label "Sub-feature parentage and provenance"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-007" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Sub-feature" ; ssotv:name "Sub-feature parentage and provenance" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "pm:SubFeature has exactly one pm:subFeatureOf; its pm:addressesOutcome values are a subset of its parent's; pm:generatedBy matches <entry>@<semver> when present." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every sub-feature has exactly one parent feature and addresses only outcomes of its parent. A sub-feature an agent proposed records the registry entry and version that proposed it." ;
+  ssotv:comps "check-lineage;decomposition-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Sub-feature" ; lin:fix "Fix the parent link or the outcomes in REG Explorer; regenerate with the decomposition agent if needed." ;
+  lin:checkedBy linsh:LIN-007 .
+
+lin:LIN-008 a lin:LineageRule ;
+  dcterms:identifier "LIN-008" ; rdfs:label "Requirements sit on approved features"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-008" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Need and requirement" ; ssotv:name "Requirements sit on approved features" ;
+  ssotv:type "Business Logic" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "req:Requirement with req:status in (Validated, Active) has req:allocatedTo a pm:Feature with gov:approvalStatus \"Approved\"." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "A requirement is Validated or later only when the feature or sub-feature it is allocated to is Approved." ;
+  ssotv:comps "check-lineage;lineage-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Need and requirement" ; lin:fix "Approve the feature, or return the requirement to Draft." ;
+  lin:checkedBy linsh:LIN-008 .
+
+lin:LIN-009 a lin:LineageRule ;
+  dcterms:identifier "LIN-009" ; rdfs:label "Requirement upstream chain"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-009" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Need and requirement" ; ssotv:name "Requirement upstream chain" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "req:Requirement has req:derivesFrom, req:addressesOutcome, req:allocatedTo and req:rightValueAlignment in (Planet, People, Profit); the outcome is among the feature's pm:addressesOutcome; req:StakeholderNeed has req:forPersonaInstance." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every requirement derives from a stakeholder need, addresses an outcome that its feature also addresses, and carries a Right Value anchor (Planet, People or Profit). Every need names a persona instance." ;
+  ssotv:comps "check-lineage;lineage-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Need and requirement" ; lin:fix "Complete the requirement in RE Authoring." ;
+  lin:checkedBy linsh:LIN-009 , linsh:LIN-009-need .
+
+lin:LIN-010 a lin:LineageRule ;
+  dcterms:identifier "LIN-010" ; rdfs:label "Strategy chain"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-010" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Strategy context" ; ssotv:name "Strategy chain" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "pm:Feature (not pm:SubFeature) has pm:inProject; the project has pm:inInitiative; the initiative has pm:inPortfolio." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every top-level feature reaches a portfolio through its project and initiative." ;
+  ssotv:comps "check-lineage" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Strategy context" ; lin:fix "Place the feature in a project in REG Explorer." ;
+  lin:checkedBy linsh:LIN-010 .
+
+lin:LIN-011 a lin:LineageRule ;
+  dcterms:identifier "LIN-011" ; rdfs:label "Specification chain"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-011" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Specification (SysML v2)" ; ssotv:name "Specification chain" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "At baseline freeze" ;
+  ssotv:logic "req:Requirement (Validated, Active) has req:satisfiedBy; each dp:DesignParameter it names is the object of some spec:realizes." ; ssotv:prec "Blocks the baseline" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every Validated or Active requirement is satisfied by at least one design parameter, and every such design parameter is realized by at least one design element." ;
+  ssotv:comps "check-lineage;lineage-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks the baseline" ; lin:stage "Specification (SysML v2)" ; lin:fix "Add the design parameter or design element in the Specification Layer." ;
+  lin:checkedBy linsh:LIN-011 .
+
+lin:LIN-012 a lin:LineageRule ;
+  dcterms:identifier "LIN-012" ; rdfs:label "No open blocking finding in the lineage"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-012" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Consistency and conflicts" ; ssotv:name "No open blocking finding in the lineage" ;
+  ssotv:type "Business Logic" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "At baseline freeze" ;
+  ssotv:logic "No req:RequirementsFinding with severity Blocking and status Open is about an element in the baseline." ; ssotv:prec "Blocks the baseline" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "A baseline is frozen only when no blocking finding is open on any element in its lineage." ;
+  ssotv:comps "check-lineage" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks the baseline" ; lin:stage "Consistency and conflicts" ; lin:fix "Resolve the finding in the Consistency & Conflict Analyzer." ;
+  lin:checkedBy linsh:LIN-012 .
+
+lin:LIN-013 a lin:LineageRule ;
+  dcterms:identifier "LIN-013" ; rdfs:label "Baselines pin what they were checked against"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-013" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Baseline and generation" ; ssotv:name "Baselines pin what they were checked against" ;
+  ssotv:type "Structural constraint (SHACL)" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "spec:Baseline has spec:sklSnapshot, spec:ssotSnapshot and spec:lineageRuleSet." ; ssotv:prec "Blocks" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every baseline records the SKL snapshot, the SSOT snapshot and the lineage rule-set version it was validated against." ;
+  ssotv:comps "check-lineage" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks" ; lin:stage "Baseline and generation" ; lin:fix "Re-freeze the baseline from Baseline & Generation in workbench 1.6.0 or later." ;
+  lin:checkedBy linsh:LIN-013 .
+
+lin:LIN-014 a lin:LineageRule ;
+  dcterms:identifier "LIN-014" ; rdfs:label "Verification closes the lineage"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-014" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Trace and validation" ; ssotv:name "Verification closes the lineage" ;
+  ssotv:type "Business Logic" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "At baseline freeze" ;
+  ssotv:logic "For each req:AcceptanceCriterion of a Must requirement in the baseline there is a spec:VerificationResult with spec:outcome \"Passed\" and spec:builtAgainst the baseline." ; ssotv:prec "Blocks the baseline" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "A baseline is released as verified only when every Must acceptance criterion in it has a Passed verification result built against it." ;
+  ssotv:comps "check-lineage;compute-lineage-measures" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks the baseline" ; lin:stage "Trace and validation" ; lin:fix "Run the build-packet cycle in Trace & Verification." ;
+  lin:checkedBy linsh:LIN-014 .
+
+lin:LIN-015 a lin:LineageRule ;
+  dcterms:identifier "LIN-015" ; rdfs:label "Suspect links after upstream change"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-015" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Feature review" ; ssotv:name "Suspect links after upstream change" ;
+  ssotv:type "Business Logic" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "At baseline freeze" ;
+  ssotv:logic "A change record on an upstream node creates gov:SuspectLink records (gov:upstream, gov:downstream, gov:causedBy); none with gov:linkStatus \"Suspect\" may remain at freeze." ; ssotv:prec "Blocks the baseline" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "When an outcome or feature is revised, rejected or re-versioned after something downstream was approved, each downstream link becomes suspect. A suspect link blocks the next baseline until a person clears it or the downstream element is re-reviewed." ;
+  ssotv:comps "flag-suspect-links;check-lineage;lineage-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Blocks the baseline" ; lin:stage "Feature review" ; lin:fix "Clear the suspect link or re-review the downstream element in the Lineage Lanes." ;
+  lin:checkedBy linsh:LIN-015 .
+
+lin:LIN-016 a lin:LineageRule ;
+  dcterms:identifier "LIN-016" ; rdfs:label "No orphans downstream"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-016" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Outcome" ; ssotv:name "No orphans downstream" ;
+  ssotv:type "Business Logic" ; ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:jur "Enterprise" ;
+  ssotv:trig "On every write to a REG working graph, and at baseline freeze" ;
+  ssotv:logic "Each job:Outcome with gov:approvalStatus \"Approved\" is the object of pm:addressesOutcome from an approved pm:Feature, or has a gov:Review with decision \"Deferred\"; each spec:DesignElement realizes a dp:DesignParameter named by some req:satisfiedBy." ; ssotv:prec "Advisory" ; ssotv:life "Design-Time" ;
+  ssotv:holon "L3 Gateway Holon (RDSG)" ; ssotv:doc "REA 1.2" ; ssotv:notes "Every approved outcome is addressed by an approved feature or carries a Deferred review, and every design element traces back to a requirement." ;
+  ssotv:comps "check-lineage;lineage-agent" ; ssotv:use "Pinned in reg/ssot-snapshot; run by check-lineage; shown in the RE Workbench Lineage Lanes" ;
+  ssotv:st "Proposed (CHG-002)" ;
+  lin:effect "Advisory" ; lin:stage "Outcome" ; lin:fix "Author a feature for the outcome, or record a deferral with a reason." ;
+  lin:checkedBy linsh:LIN-016 , linsh:LIN-016-element .
+
+lin:LIN-M01 a lin:LineageMeasure ;
+  dcterms:identifier "LIN-M01" ; rdfs:label "Lineage completeness"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-M01" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Measures" ; ssotv:name "Lineage completeness" ; ssotv:type "Ratio" ;
+  ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:logic "live requirements whose chain resolves from persona instance to design element, divided by live requirements" ;
+  ssotv:notes "target 100% at each baseline" ; ssotv:life "Design-Time" ; ssotv:holon "L3 Gateway Holon (RDSG)" ;
+  ssotv:comps "compute-lineage-measures" ; ssotv:st "Proposed (CHG-002)" .
+
+lin:LIN-M02 a lin:LineageMeasure ;
+  dcterms:identifier "LIN-M02" ; rdfs:label "Approved-outcome coverage"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-M02" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Measures" ; ssotv:name "Approved-outcome coverage" ; ssotv:type "Ratio" ;
+  ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:logic "approved outcomes addressed by an approved feature, divided by approved outcomes (a deferred outcome is no longer counted)" ;
+  ssotv:notes "target 100% before a release" ; ssotv:life "Design-Time" ; ssotv:holon "L3 Gateway Holon (RDSG)" ;
+  ssotv:comps "compute-lineage-measures" ; ssotv:st "Proposed (CHG-002)" .
+
+lin:LIN-M03 a lin:LineageMeasure ;
+  dcterms:identifier "LIN-M03" ; rdfs:label "Verification closure"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-M03" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Measures" ; ssotv:name "Verification closure" ; ssotv:type "Ratio" ;
+  ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:logic "Must criteria in the latest baseline with a Passed result built against it, divided by Must criteria in that baseline" ;
+  ssotv:notes "target 100% for a verified release" ; ssotv:life "Design-Time" ; ssotv:holon "L3 Gateway Holon (RDSG)" ;
+  ssotv:comps "compute-lineage-measures" ; ssotv:st "Proposed (CHG-002)" .
+
+lin:LIN-M04 a lin:LineageMeasure ;
+  dcterms:identifier "LIN-M04" ; rdfs:label "Open lineage violations"@en ; owl:versionInfo "0.1.0" ; lin:ruleSet "LIN 0.1.0" ;
+  ssotv:id "LIN-M04" ; ssotv:dom "Requirements Lineage" ; ssotv:sub "Measures" ; ssotv:name "Open lineage violations" ; ssotv:type "Count" ;
+  ssotv:src "Requirements Engineering Architecture 1.2, section 12; CHG-002" ; ssotv:logic "blocking lineage rule violations open in the working graphs" ;
+  ssotv:notes "target 0 at freeze" ; ssotv:life "Design-Time" ; ssotv:holon "L3 Gateway Holon (RDSG)" ;
+  ssotv:comps "compute-lineage-measures" ; ssotv:st "Proposed (CHG-002)" .
+
+########## Shapes ##########
+linsh:prefixes a owl:Ontology ;
+  sh:declare [ sh:prefix "req" ; sh:namespace "https://www.insperity.com/ontology/reg/req#"^^xsd:anyURI ] ,
+             [ sh:prefix "job" ; sh:namespace "https://www.insperity.com/ontology/reg/job#"^^xsd:anyURI ] ,
+             [ sh:prefix "pm" ; sh:namespace "https://www.insperity.com/ontology/reg/pm#"^^xsd:anyURI ] ,
+             [ sh:prefix "gov" ; sh:namespace "https://www.insperity.com/ontology/reg/gov#"^^xsd:anyURI ] ,
+             [ sh:prefix "spec" ; sh:namespace "https://www.insperity.com/ontology/reg/spec#"^^xsd:anyURI ] ,
+             [ sh:prefix "dp" ; sh:namespace "https://www.insperity.com/ontology/reg/dp#"^^xsd:anyURI ] ,
+             [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] .
+
+linsh:LIN-001 a sh:NodeShape ; sh:targetClass job:PersonaInstance ;
+  sh:property [ sh:path job:instanceOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class job:Persona ;
+    sh:message "LIN-001: a persona instance instantiates exactly one pinned persona model." ] .
+
+linsh:LIN-002-job a sh:NodeShape ; sh:targetClass job:Job ;
+  sh:property [ sh:path job:performedBy ; sh:minCount 1 ; sh:class job:Persona ;
+    sh:message "LIN-002: every job is performed by a persona model." ] .
+linsh:LIN-002 a sh:NodeShape ; sh:targetClass job:JobStep ;
+  sh:property [ sh:path job:stepOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class job:Job ;
+    sh:message "LIN-002: every job step belongs to exactly one job." ] .
+
+linsh:LIN-003 a sh:NodeShape ; sh:targetClass job:Outcome ;
+  sh:property [ sh:path job:outcomeOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class job:JobStep ;
+    sh:message "LIN-003: every outcome belongs to exactly one job step." ] ;
+  sh:xone ( [ sh:class job:FunctionalOutcome ] [ sh:class job:EmotionalOutcome ] ) ;
+  sh:message "LIN-003: an outcome is either functional or emotional." .
+linsh:LIN-003-functional a sh:NodeShape ; sh:targetClass job:FunctionalOutcome ;
+  sh:property [ sh:path job:direction ; sh:minCount 1 ; sh:message "LIN-003: a functional outcome states a direction." ] ;
+  sh:property [ sh:path job:metric ; sh:minCount 1 ; sh:message "LIN-003: a functional outcome states a metric." ] .
+linsh:LIN-003-emotional a sh:NodeShape ; sh:targetClass job:EmotionalOutcome ;
+  sh:property [ sh:path job:direction ; sh:minCount 1 ; sh:message "LIN-003: an emotional outcome states a direction." ] .
+
+linsh:LIN-004 a sh:NodeShape ; sh:targetClass job:Outcome ;
+  sh:property [ sh:path job:evidencedBy ; sh:minCount 1 ; sh:class job:PersonaInstance ; sh:severity sh:Warning ;
+    sh:message "LIN-004: link the persona instances that evidence this outcome." ] .
+
+linsh:LIN-005 a sh:NodeShape ; sh:targetSubjectsOf gov:approvalStatus ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-005: Approved without a latest Approved review by a named person with decision rights." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this 
+WHERE {
+  $this gov:approvalStatus "Approved" .
+  FILTER NOT EXISTS {
+    ?r gov:reviewOf $this ; gov:reviewDecision "Approved" ; gov:reviewerKind "Human" ;
+       gov:reviewer ?who ; gov:decisionRights ?rights ; dcterms:created ?t .
+    FILTER NOT EXISTS { ?r2 gov:reviewOf $this ; gov:reviewerKind "Human" ; dcterms:created ?t2 . FILTER (?t2 > ?t) }
+  }
+}""" ] .
+
+linsh:LIN-006 a sh:NodeShape ; sh:targetClass pm:Feature ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-006: a feature addresses at least one outcome, and only Approved outcomes." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this ?value
+WHERE {
+  FILTER NOT EXISTS { $this a pm:SubFeature }
+  { FILTER NOT EXISTS { $this pm:addressesOutcome ?any } BIND ($this AS ?value) }
+  UNION
+  { $this pm:addressesOutcome ?value . FILTER NOT EXISTS { ?value gov:approvalStatus "Approved" } }
+}""" ] .
+
+linsh:LIN-007 a sh:NodeShape ; sh:targetClass pm:SubFeature ;
+  sh:property [ sh:path pm:subFeatureOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pm:Feature ;
+    sh:message "LIN-007: a sub-feature has exactly one parent feature." ] ;
+  sh:property [ sh:path pm:generatedBy ; sh:maxCount 1 ; sh:pattern "^[a-z0-9-]+@[0-9]+\\.[0-9]+\\.[0-9]+$" ;
+    sh:message "LIN-007: pm:generatedBy names the registry entry and version, as entry@major.minor.patch." ] ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-007: a sub-feature addresses only outcomes of its parent." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this ?value
+WHERE {
+  $this pm:subFeatureOf ?parent ; pm:addressesOutcome ?value .
+  FILTER NOT EXISTS { ?parent pm:addressesOutcome ?value }
+}""" ] .
+
+linsh:LIN-008 a sh:NodeShape ; sh:targetClass req:Requirement ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-008: a Validated or Active requirement sits on an Approved feature or sub-feature." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this ?value
+WHERE {
+  $this req:status ?s . FILTER (?s IN ("Validated", "Active"))
+  { FILTER NOT EXISTS { $this req:allocatedTo ?any } BIND ($this AS ?value) }
+  UNION
+  { $this req:allocatedTo ?value . FILTER NOT EXISTS { ?value gov:approvalStatus "Approved" } }
+}""" ] .
+
+linsh:LIN-009 a sh:NodeShape ; sh:targetClass req:Requirement ;
+  sh:property [ sh:path req:derivesFrom ; sh:minCount 1 ; sh:message "LIN-009: a requirement derives from a stakeholder need." ] ;
+  sh:property [ sh:path req:addressesOutcome ; sh:minCount 1 ; sh:message "LIN-009: a requirement addresses an outcome." ] ;
+  sh:property [ sh:path req:allocatedTo ; sh:minCount 1 ; sh:message "LIN-009: a requirement is allocated to a feature." ] ;
+  sh:property [ sh:path req:rightValueAlignment ; sh:minCount 1 ; sh:in ( "Planet" "People" "Profit" ) ;
+    sh:message "LIN-009: a requirement carries a Right Value anchor: Planet, People or Profit." ] ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-009: the outcome a requirement addresses is one its feature addresses." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this ?value
+WHERE {
+  $this req:allocatedTo ?f ; req:addressesOutcome ?value .
+  FILTER NOT EXISTS { ?f pm:addressesOutcome ?value }
+}""" ] .
+linsh:LIN-009-need a sh:NodeShape ; sh:targetClass req:StakeholderNeed ;
+  sh:property [ sh:path req:forPersonaInstance ; sh:minCount 1 ; sh:class job:PersonaInstance ;
+    sh:message "LIN-009: every stakeholder need names the persona instance it came from." ] .
+
+linsh:LIN-010 a sh:NodeShape ; sh:targetClass pm:Feature ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-010: a feature reaches a portfolio through its project and initiative." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this 
+WHERE {
+  FILTER NOT EXISTS { $this a pm:SubFeature }
+  FILTER NOT EXISTS { $this pm:inProject/pm:inInitiative/pm:inPortfolio ?pf }
+}""" ] .
+
+linsh:LIN-011 a sh:NodeShape ; sh:targetClass req:Requirement ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-011: a Validated or Active requirement is satisfied by a design parameter that a design element realizes." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this ?value
+WHERE {
+  $this req:status ?s . FILTER (?s IN ("Validated", "Active"))
+  { FILTER NOT EXISTS { $this req:satisfiedBy ?any } BIND ($this AS ?value) }
+  UNION
+  { $this req:satisfiedBy ?value . FILTER NOT EXISTS { ?de spec:realizes ?value } }
+}""" ] .
+
+linsh:LIN-012 a sh:NodeShape ; sh:targetClass req:RequirementsFinding ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-012: an open blocking finding blocks the next baseline." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this 
+WHERE {
+  $this req:status "Open" .
+}""" ] .
+
+linsh:LIN-013 a sh:NodeShape ; sh:targetClass spec:Baseline ;
+  sh:property [ sh:path spec:sklSnapshot ; sh:minCount 1 ; sh:message "LIN-013: the baseline pins its SKL snapshot." ] ;
+  sh:property [ sh:path spec:ssotSnapshot ; sh:minCount 1 ; sh:message "LIN-013: the baseline pins its SSOT snapshot." ] ;
+  sh:property [ sh:path spec:lineageRuleSet ; sh:minCount 1 ; sh:message "LIN-013: the baseline records the lineage rule set it was checked against." ] .
+
+linsh:LIN-014 a sh:NodeShape ; sh:targetClass spec:Baseline ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-014: a Must criterion has no Passed result built against this baseline." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this ?value
+WHERE {
+  ?r a req:Requirement ; req:status "Active" ; req:priority "Must" ; req:hasCriterion ?value .
+  FILTER NOT EXISTS { ?res spec:verifies ?value ; spec:outcome "Passed" ; spec:builtAgainst $this }
+}""" ] .
+
+linsh:LIN-015 a sh:NodeShape ; sh:targetClass gov:SuspectLink ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Violation ;
+    sh:message "LIN-015: a suspect link blocks the next baseline until a person clears it or re-reviews the downstream element." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this 
+WHERE {
+  $this gov:linkStatus "Suspect" .
+}""" ] .
+
+linsh:LIN-016 a sh:NodeShape ; sh:targetClass job:Outcome ; sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Warning ;
+    sh:message "LIN-016: an approved outcome has no approved feature and no deferral." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this 
+WHERE {
+  $this gov:approvalStatus "Approved" .
+  FILTER NOT EXISTS { ?f pm:addressesOutcome $this ; gov:approvalStatus "Approved" }
+}""" ] .
+linsh:LIN-016-element a sh:NodeShape ; sh:targetClass spec:DesignElement ; sh:severity sh:Warning ;
+  sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Warning ;
+    sh:message "LIN-016: a design element traces back to no requirement." ;
+    sh:prefixes linsh:prefixes ;
+    sh:select """
+SELECT $this 
+WHERE {
+  FILTER NOT EXISTS { $this spec:realizes ?dp . ?r req:satisfiedBy ?dp }
+}""" ] .

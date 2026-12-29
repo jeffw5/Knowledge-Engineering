@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mappings</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-levels.js"></script>
+<style>
+.lvtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.lvtabs a{padding:6px 12px;border:1px solid var(--ke-line);border-radius:16px;font-size:12.5px;color:var(--ke-ink2);text-decoration:none}
+.lvtabs a.on{background:var(--ke-accent);border-color:var(--ke-accent);color:#fff}
+tr.pick{cursor:pointer} tr.pick:hover td{background:var(--ke-sunk)} tr.sel td{background:var(--ke-accent-soft)}
+.lk{border:1px solid var(--ke-line-soft);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.lk h3{margin:0 0 6px;font-size:13px} .lk .x{cursor:pointer;margin-left:4px;color:var(--ke-muted)}
+.lk .row{display:flex;gap:8px;align-items:center;margin-top:8px} .lk select{flex:1}
+.vchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--ke-line);border-radius:12px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Mappings within a level <span class="sep">•</span> REA 2.0 §12.2</div>
+      <h1 id="h1">Mappings</h1>
+      <p class="lede">One vocabulary maps elements inside a level: refines, depends on, conflicts with and contributes to. Both ends sit at the same level; links between levels are made where the element is authored. Two approved elements that conflict need a recorded resolution before the next baseline.</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" data-goto="" id="chkBtn">Checks at this level</button></div>
+  </div>
+  <div class="lvtabs" id="tabs"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
+    <div class="card"><div class="card-h"><h2 id="listH">Elements</h2><input class="inp" id="q" placeholder="Filter" style="max-width:180px"></div><div class="tw"><table id="elT"></table></div></div>
+    <div class="card" id="edit"><div class="card-h"><h2 id="selH">Select an element</h2></div><div id="links"><p class="muted">Pick an element on the left to see and edit its links.</p></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Conflicts at this level</h2><span class="muted">LO-07 · LR-06 · section 9 for shall-statements</span></div><div class="tw"><table id="cfT"></table></div></div>
+  <div class="card"><div class="card-h"><h2>Rule results for mappings</h2></div><div id="rv"></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI, L = RLEV; let m = REM.load(), sel = null;
+  const lv = (k => L.LEVELS[k] ? k : 'outcome')(new URLSearchParams(location.search).get('level'));
+  const LVL = L.LEVELS[lv], CHECK = { outcome: 'checks-outcome', requirement: 'checks-requirement', specification: 'checks-specification' }[lv];
+  $('#chkBtn').dataset.goto = CHECK;
+  const label = x => (LVL.text(x) || '').slice(0, 110);
+  function render(){
+    document.title = 'Mappings · ' + LVL.label; $('#h1').textContent = 'Mappings · ' + LVL.label;
+    $('#tabs').innerHTML = Object.keys(L.LEVELS).map(k => `<a href="?level=${k}" class="${k === lv ? 'on' : ''}">${esc(L.LEVELS[k].label)}</a>`).join('');
+    const V = RLIN.check(m), all = L.items(m, lv), q = $('#q').value.trim().toLowerCase();
+    const rows = all.filter(x => !q || (x.id + ' ' + label(x)).toLowerCase().indexOf(q) >= 0);
+    $('#listH').textContent = all.length + ' ' + LVL.one + (all.length === 1 ? '' : 's');
+    $('#elT').innerHTML = `<thead><tr><th>ID</th><th>${lv === 'specification' ? 'Statement' : lv === 'outcome' ? 'Outcome' : 'Name'}</th><th>Status</th><th>Links</th><th>Rules</th></tr></thead><tbody>${rows.map(x => {
+      const n = LVL.links.reduce((a, k) => a + (x[k] || []).length, 0) + (x.parent ? 1 : 0);
+      return `<tr class="pick ${x.id === sel ? 'sel' : ''}" data-pick="${esc(x.id)}"><td class="id">${esc(x.id)}</td><td>${esc(label(x))}</td><td>${L.status(x.status)}</td><td>${n || '<span class="faint">0</span>'}</td><td>${L.dots(V.filter(v => LVL.rules.concat(lv === 'outcome' ? [] : []).indexOf(v.rule) >= 0), x.id)}</td></tr>`; }).join('')}</tbody>`;
+    links(V); conflicts(); rules(V);
+  }
+  function links(V){
+    const x = L.items(m, lv).find(y => y.id === sel);
+    if (!x) { $('#selH').textContent = 'Select an element'; return; }
+    $('#selH').innerHTML = `${esc(x.id)} <span class="muted" style="font-weight:400">${esc(label(x))}</span>`;
+    const others = L.items(m, lv).filter(y => y.id !== x.id);
+    let h = '';
+    if (LVL.readOnly.refines) h += `<div class="lk"><h3>${L.LINK_LABEL.refines} <code>${L.LINK_TERM[lv].refines}</code></h3>${x.parent ? `<span class="vchip">${esc(x.parent)}</span>` : '<span class="faint">none</span>'}<p class="note" style="margin:6px 0 0">Set where the ${lv === 'requirement' ? 'sub-feature is authored (Feature Authoring)' : 'statement is authored (RE Authoring)'}.</p></div>`;
+    LVL.links.forEach(k => {
+      const cur = x[k] || [];
+      h += `<div class="lk"><h3>${L.LINK_LABEL[k]} <code>${L.LINK_TERM[lv][k]}</code></h3>${cur.length ? cur.map(t => `<span class="vchip">${esc(t)}<span class="x" data-rm="${k}|${esc(t)}" title="Remove">×</span></span>`).join('') : '<span class="faint">none</span>'}
+        <div class="row"><select data-add="${k}"><option value="">Add a ${esc(LVL.one)}…</option>${others.filter(y => cur.indexOf(y.id) < 0).map(y => `<option value="${esc(y.id)}">${esc(y.id)} · ${esc(label(y).slice(0, 70))}</option>`).join('')}</select></div></div>`;
+    });
+    if (lv !== 'specification' && (x.conflictsWith || []).length)
+      h += `<div class="lk"><h3>Conflict resolution <code>map:conflictResolution</code></h3><p class="note" style="margin:0 0 6px">The decision that settles the conflict, for example the trade-off agreed and who agreed it. Deferring one of the two also settles it.</p>
+        <div class="row"><input class="inp" id="res" value="${esc(x.conflictResolution || '')}" placeholder="Decision, who, when"><button class="btn sm pri" id="saveRes">Save</button></div></div>`;
+    const mine = V.filter(v => v.node === x.id && !v.disp && ['LO-06', 'LO-07', 'LR-05', 'LR-06', 'LX-01'].indexOf(v.rule) >= 0);
+    if (mine.length) h += mine.map(v => `<div class="callout" style="border-left-color:var(--ke-${v.effect === 'advisory' ? 'warn' : 'bad'})"><b>${v.rule}</b> ${esc(v.msg)}</div>`).join('');
+    $('#links').innerHTML = h;
+  }
+  function conflicts(){
+    const arr = L.items(m, lv), done = {}, rows = [];
+    arr.forEach(x => (x.conflictsWith || []).forEach(t => { const k = [x.id, t].sort().join('|'); if (done[k]) return; done[k] = 1; const y = arr.find(z => z.id === t);
+      rows.push([x, t, y]); }));
+    $('#cfT').innerHTML = rows.length ? `<thead><tr><th>Element</th><th>Conflicts with</th><th>Both approved</th><th>Resolution</th></tr></thead><tbody>${rows.map(([x, t, y]) => { const both = x.status === 'Approved' && y && y.status === 'Approved', res = x.conflictResolution || (y && y.conflictResolution) || '';
+      return `<tr><td class="id">${esc(x.id)}</td><td class="id">${esc(t)}</td><td>${both ? 'Yes' : 'No'}</td><td>${res ? esc(res) : both ? '<span class="chip bad">Needed before the next baseline</span>' : '<span class="faint">not needed yet</span>'}</td></tr>`; }).join('')}</tbody>`
+      : `<tbody><tr><td class="muted">No conflicts recorded at this level.${lv === 'specification' ? ' Conflicts between shall-statements are also asserted at design time by the Consistency & Conflict Analyzer.' : ''}</td></tr></tbody>`;
+  }
+  function rules(V){
+    const mine = V.filter(v => LVL.rules.indexOf(v.rule) >= 0 && !v.disp);
+    $('#rv').innerHTML = mine.length ? mine.map(v => `<div class="callout" style="border-left-color:var(--ke-${v.effect === 'advisory' ? 'warn' : 'bad'})"><b>${v.rule}</b> <span class="id">${esc(v.node)}</span> ${esc(v.msg)}</div>`).join('') : `<p class="muted">Every mapping rule at this level passes (${LVL.rules.join(', ')}).</p>`;
+  }
+  function save(note){ REM.log(m, 'map', sel, note); REM.save(m); render(); }
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-pick]'); if (p) { sel = p.dataset.pick; return render(); }
+    const r = e.target.closest('[data-rm]'); if (r) { const [k, t] = r.dataset.rm.split('|'), x = L.items(m, lv).find(y => y.id === sel);
+      x[k] = (x[k] || []).filter(z => z !== t);
+      if (k === 'conflictsWith') { const y = L.items(m, lv).find(z => z.id === t); if (y) y.conflictsWith = (y.conflictsWith || []).filter(z => z !== sel); }
+      return save(`${sel} no longer ${L.LINK_LABEL[k].toLowerCase()} ${t} (${L.LINK_TERM[lv][k]}).`); }
+    if (e.target.id === 'saveRes') { const x = L.items(m, lv).find(y => y.id === sel); x.conflictResolution = $('#res').value.trim();
+      return save(`Conflict resolution for ${sel}: ${x.conflictResolution || '(cleared)'}.`); }
+  });
+  document.addEventListener('change', e => {
+    const a = e.target.closest('[data-add]'); if (!a || !a.value) return;
+    const k = a.dataset.add, t = a.value, x = L.items(m, lv).find(y => y.id === sel);
+    x[k] = Array.from(new Set((x[k] || []).concat([t])));
+    if (k === 'conflictsWith') { const y = L.items(m, lv).find(z => z.id === t); if (y) y.conflictsWith = Array.from(new Set((y.conflictsWith || []).concat([sel]))); }
+    save(`${sel} ${L.LINK_LABEL[k].toLowerCase()} ${t} (${L.LINK_TERM[lv][k]}).`);
+  });
+  $('#q').addEventListener('input', render);
+  L.wire(); UI.resetButton(mm => { m = mm; sel = null; render(); });
+  REM.onChange(() => { m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

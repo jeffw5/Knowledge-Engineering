@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persona Registry</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-registry.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-levels.js"></script><script src="../assets/re-pin.js"></script>
+<script src="../assets/ke-turtle.js"></script><script src="../assets/c360-data.js"></script><script src="../assets/re-persona.js"></script>
+<style>
+.reg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1050px){.reg{grid-template-columns:1fr}}
+.pm{display:block;width:100%;text-align:left;background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.pm:hover{border-color:var(--ke-accent)}.pm.on{border-color:var(--ke-accent);box-shadow:inset 3px 0 0 var(--ke-accent)}
+.pm .t{font-weight:700;font-size:13.5px}.pm .s{font-size:11.5px;color:var(--ke-muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pm .n{float:right;font:700 11px var(--ke-mono);color:var(--ke-accent)}
+.tag{font:600 10px var(--ke-sans);padding:2px 6px;border-radius:3px;border:1px solid var(--ke-line);color:var(--ke-muted);white-space:nowrap}
+.tag.ok{border-color:var(--ke-ok);color:var(--ke-ok)}.tag.warn{border-color:var(--ke-warn);color:var(--ke-warn)}.tag.acc{border-color:var(--ke-accent);color:var(--ke-accent)}.tag.int{border-color:#2E6F6A;color:#2E6F6A}.tag.ext{border-color:#8B2635;color:#8B2635}
+.pstate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
+.note{font-size:12px;color:var(--ke-muted);margin-top:8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.filters select{flex:1 1 120px;min-width:0;max-width:100%}
+.job input,.job select:not(.mini){height:28px;border:1px solid var(--ke-line);border-radius:5px;padding:0 8px;background:var(--ke-surface);color:var(--ke-ink);font:13px var(--ke-sans);min-width:0;width:100%}
+.job input:focus,.job select:focus{outline:2px solid var(--ke-accent);outline-offset:-1px}
+.facet{border:1px solid var(--ke-line);border-radius:8px;padding:12px 14px;margin-top:12px}
+.facet h3{margin:0 0 2px;font-size:13.5px}.facet .fd{font-size:11.5px;color:var(--ke-muted);margin-bottom:8px}
+.facet .form{margin-top:4px}
+.fld .cpt{font:500 9.5px var(--ke-mono);color:var(--ke-faint);text-transform:none;letter-spacing:0;margin-left:4px}
+.job{border:1px solid var(--ke-line);border-radius:8px;padding:10px 12px;margin-top:10px}
+.job.emo{border-left:4px solid #8B2635}.job.fun{border-left:4px solid var(--ke-accent)}
+.jh{display:grid;grid-template-columns:54px 130px 1fr auto;gap:8px;align-items:center}
+.jid{font:700 11px var(--ke-mono);color:var(--ke-accent)}
+.stp{display:grid;grid-template-columns:62px 150px 1fr auto;gap:6px;align-items:center;margin:8px 0 0 18px}
+.oc{display:grid;grid-template-columns:78px 110px 1fr auto;gap:6px;align-items:center;margin:5px 0 0 82px}
+.oc .jid,.stp .jid{font-size:10.5px}
+.mini{height:26px;padding:0 8px;font-size:11.5px;border-radius:5px;border:1px solid var(--ke-line);background:var(--ke-surface);color:var(--ke-ink2)}
+.mini:hover{border-color:var(--ke-accent);color:var(--ke-accent)}.mini.x:hover{border-color:var(--ke-bad);color:var(--ke-bad)}
+.adds{display:flex;gap:6px;margin:8px 0 0 18px;flex-wrap:wrap}
+.tplbox{border:1px dashed var(--ke-accent);border-radius:8px;padding:10px 12px;margin-top:10px;background:var(--ke-accent-soft)}
+.empty{padding:18px;text-align:center;color:var(--ke-muted);font-size:13px}
+pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px solid var(--ke-line);border-radius:6px;padding:10px;font:11px/1.5 var(--ke-mono);white-space:pre-wrap;word-break:break-all}
+.dirty{color:var(--ke-warn);font-weight:700;font-size:12px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">01 Outcomes <span class="sep">•</span> The Customers we build for <span class="sep">•</span> REA 2.0 §12.1</div>
+      <h1>Persona Registry</h1>
+      <p class="lede">One <b>persona instance</b> per voice-of-the-customer (VOC) interview: who the Customer is (profile), the <b>functional and emotional jobs</b> they do, the <b>steps</b> of each functional job and <b>their own desired outcomes</b> at each step. The persona model is the SKL's Core Domain (<code>core:persona</code>, <code>core:job</code>, <code>core:job-step</code>, <code>core:desired-outcome</code>) and profile values are classified by the SKL persona and party taxonomies, but the instances are kept out of the SKL. The registry is an <b>assembly</b>: each persona instance links, by IRI, to its VOC interview, the person, organization, title and customer role it represents, and its own jobs, steps and outcomes, each kept in its class graph of the GraphDB repository <b class="mono" id="repoName">instances-customer-360</b> (REA 2.1 §12.9, §12.11).</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" id="vocBtn">Import VOC interviews</button><button class="btn" id="pinBtn">Pin into the REG</button><button class="btn pri" id="newBtn">New persona instance</button></div>
+  </div>
+  <div class="pstate"><span class="srcpill" id="ppill"></span><button class="btn" id="pAct" hidden></button></div>
+  <div class="srcbanner warn" id="pbanner" hidden></div>
+  <div class="card" id="vocCard" hidden><div class="card-h"><h2>Import VOC interviews</h2><span class="muted" id="vocSrc"></span></div><div class="tw"><table id="vocT"></table></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="vocGo">Create persona instances</button><button class="btn" id="vocClose">Close</button></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="reg">
+    <div class="card"><div class="card-h"><h2>Persona instances</h2><span class="muted">pr:PersonaInstance</span></div>
+      <div class="filters"><select class="inp" id="fKind" aria-label="Customer"><option value="">Internal and external</option><option>Internal</option><option>External</option></select><select class="inp" id="fType" aria-label="Persona type"><option value="">Any type</option></select></div>
+      <div id="list"></div></div>
+    <div class="card" id="edCard">
+      <div class="card-h"><h2 id="edH">Persona instance</h2><span><span class="dirty" id="dirty" hidden>Unsaved changes</span> <span id="edChips"></span></span></div>
+      <div class="tabsx"><button class="on" data-pane="pProfile">Profile</button><button data-pane="pJobs">Jobs, steps and outcomes</button><button data-pane="pGraph">Graph</button></div>
+      <div class="pane on" id="pProfile">
+        <div class="form" style="margin-top:10px"><div class="fld w2"><label>Persona instance ID</label><input id="iId" disabled></div><div class="fld w2"><label>Status</label><select id="iStatus"><option>Draft</option><option>Active</option><option>Retired</option></select></div><div class="fld w2"><label>Graph</label><input id="iGraph" disabled></div></div>
+        <div id="facets"></div>
+      </div>
+      <div class="pane" id="pJobs">
+        <p class="note" style="margin-top:8px">Functional jobs are broken into steps, each with this Customer's desired outcomes. Emotional jobs say how they want to feel and have no steps. Start a job from a PEO Outcome Benchmark template, then reword it in the Customer's own language, or write it from scratch.</p>
+        <div id="jobs"></div>
+        <div class="adds" style="margin-left:0"><button class="btn sm" data-add="fun">Add functional job</button><button class="btn sm" data-add="emo">Add emotional job</button><button class="btn sm" id="tplOpen">Add job from a template</button></div>
+        <div class="tplbox" id="tplBox" hidden>
+          <div class="form"><div class="fld w4"><label>Benchmark job <span class="cpt" id="tplHint"></span></label><select id="tplJob"></select></div><div class="fld w2"><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-weight:500;letter-spacing:0"><input type="checkbox" id="tplOut" checked> with its desired outcomes</label></div></div>
+          <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm pri" id="tplAdd">Add</button><button class="btn sm" id="tplClose">Cancel</button></div>
+        </div>
+      </div>
+      <div class="pane" id="pGraph"><p class="note" style="margin-top:8px">The named graph this persona instance is saved as.</p><pre class="ttl" id="ttl"></pre></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="saveBtn">Save to GraphDB</button><button class="btn" id="cancelBtn">Discard changes</button><span class="note" id="edInfo" style="margin:0"></span></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI, by = 'Jeffrey Wallk';
+  let D = { templates: null, instances: [] }, cur = null, sel = null, dirty = false, m = REM.load();
+  $('#repoName').textContent = PIR.repo();
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const T = () => D.templates, types = () => T() ? T().personas : [];
+  const typeName = iri => { const t = types().find(p => p.iri === iri); return t ? t.label : (iri ? iri.split('/').pop() : ''); };
+  const stages = () => T() ? T().steps : [];
+
+  // ── repository state ─────────────────────────────────────────────────────
+  function paintRepo(){
+    const st = PIR.status(), a = $('#pAct'), b = $('#pbanner'), p = $('#ppill');
+    a.hidden = true; b.hidden = true; a.className = 'btn';
+    const need = st.mode === 'graphdb' && !st.hasOntology;
+    const legacy = st.mode === 'graphdb' && st.hasLegacy && !D.instances.length;
+    if (st.mode === 'graphdb') { p.className = 'srcpill ' + (need ? 'empty' : 'live'); p.innerHTML = `<span class="dot"></span>GraphDB · ${esc(st.repo)} · ${Number(st.triples).toLocaleString()} instance triples · ${D.instances.length} persona instances`;
+      if (need) { a.hidden = false; a.className = 'btn pri'; a.textContent = 'Load the Customer 360 model into ' + C360.repo(); a.dataset.act = 'load';
+        b.hidden = false; b.innerHTML = `<b>Load the Customer 360 model into ${esc(C360.repo())}.</b> The persona types and the job, step and outcome templates are the PEO Outcome Benchmark, kept in ${esc(C360.repo())} with the Customer 360 ontologies and the CHG-004 persona registry ontology and instance shapes. Persona instances are written to ${esc(st.repo)}. Graph Catalog (06 Govern &amp; operate) shows every repository and graph.`; }
+      else if (legacy) { a.hidden = false; a.className = 'btn pri'; a.textContent = 'Copy the 2.4 persona instances from ' + PIR.legacyRepo(); a.dataset.act = 'migrate';
+        b.hidden = false; b.innerHTML = `<b>${esc(PIR.legacyRepo())} still holds persona instances written by RE Workbench 2.4.</b> Copy them into ${esc(st.repo)} as assemblies with the persona registry ontology 0.2.0 terms. The old repository is left untouched.`; } }
+    else if (st.mode === 'error' && st.reason === 'norepo') { p.className = 'srcpill empty'; p.innerHTML = `<span class="dot"></span>GraphDB · no ${esc(st.repo)} repository`; a.hidden = false; a.className = 'btn pri'; a.textContent = 'Create the ' + st.repo + ' repository'; a.dataset.act = 'create';
+      b.hidden = false; b.innerHTML = `<b>GraphDB has no repository called "${esc(st.repo)}".</b> Everything captured from people (VOC interviews, persona instances, parties, jobs, outcome reviews, Job Study results, demand requests) lives in this repository, apart from the SKL and the REG (REA 2.1 §12.11). Create it here or in Graph Catalog.`; }
+    else if (st.mode === 'connecting') { p.className = 'srcpill connecting'; p.innerHTML = '<span class="dot"></span>Connecting to GraphDB…'; }
+    else { p.className = 'srcpill offline'; p.innerHTML = `<span class="dot"></span>${esc(st.repo)} · not connected`;
+      b.hidden = false; b.innerHTML = `<b>Not connected to GraphDB, so no persona instances are shown.</b> Start GraphDB and <code>start.command</code>, then open the workbench at <a href="${UI.serverUrl()}" target="_top">${esc(UI.serverUrl())}</a>.`; }
+  }
+  $('#pAct').addEventListener('click', async e => {
+    const a = e.currentTarget; a.disabled = true; const t = a.textContent; a.textContent = 'Working…';
+    try { if (a.dataset.act === 'create') { await PIR.createRepo(); UI.toast('Repository ' + PIR.repo() + ' created'); }
+      else if (a.dataset.act === 'migrate') { const n = await PIR.migrateLegacy(by); UI.toast('Copied ' + n + ' persona instances into ' + PIR.repo()); }
+      else { await PIR.loadTemplates(); UI.toast('Customer 360 model loaded into ' + C360.repo()); } await refresh(); }
+    catch (err) { UI.toast(err.message); } finally { a.disabled = false; a.textContent = t; paintRepo(); }
+  });
+  async function refresh(keep){
+    const ok = await PIR.probe();
+    if (ok) { try { D = await PIR.read(); } catch (e) { D = { templates: null, instances: [] }; UI.toast(e.message); } } else D = { templates: null, instances: [] };
+    paintRepo(); filters(); render();
+    const id = keep || (sel && D.instances.some(i => i.id === sel) ? sel : (D.instances[0] || {}).id);
+    open(id || null);
+  }
+  // ── left: instances ──────────────────────────────────────────────────────
+  function filters(){
+    const v = $('#fType').value;
+    $('#fType').innerHTML = '<option value="">Any type</option>' + types().map(t => `<option value="${esc(t.iri)}">${esc(t.label)}</option>`).join('');
+    $('#fType').value = v;
+  }
+  function kpis(){
+    const I = D.instances, ext = I.filter(i => i.profile.customerKind === 'External').length, int = I.filter(i => i.profile.customerKind === 'Internal').length;
+    const jobs = I.flatMap(i => i.jobs), steps = jobs.flatMap(j => j.steps), outs = steps.flatMap(s => s.outcomes);
+    const pinned = I.filter(i => (m.personaInstances || []).some(x => x.src === i.iri)).length;
+    const K = [['Persona instances', I.length, ext + ' external · ' + int + ' internal'], ['Jobs', jobs.length, jobs.filter(j => j.kind === 'Functional').length + ' functional · ' + jobs.filter(j => j.kind === 'Emotional').length + ' emotional'],
+      ['Job steps', steps.length, 'of functional jobs'], ['Desired outcomes', outs.length, outs.filter(o => o.from).length + ' from templates'], ['Pinned in the REG', pinned + ' of ' + I.length, 'persona types: ' + types().length]];
+    $('#kpis').innerHTML = K.map(([a, v, s]) => `<div class="kpi"><div class="k">${a}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  }
+  function list(){
+    const fk = $('#fKind').value, ft = $('#fType').value;
+    const I = D.instances.filter(i => (!fk || i.profile.customerKind === fk) && (!ft || i.profile.personaType === ft));
+    $('#list').innerHTML = I.map(i => { const k = i.profile.customerKind, outs = i.jobs.flatMap(j => j.steps).flatMap(s => s.outcomes).length, inReg = (m.personaInstances || []).some(x => x.src === i.iri);
+      return `<button class="pm ${sel === i.id ? 'on' : ''}" data-i="${esc(i.id)}"><span class="n">${esc(i.id)}</span><div class="t">${esc(i.profile.name || '(no name)')}</div>
+        <div class="s">${k ? `<span class="tag ${k === 'Internal' ? 'int' : 'ext'}">${esc(k)}</span>` : ''}<span>${esc(typeName(i.profile.personaType) || 'No type')}</span></div>
+        <div class="s"><span>${i.jobs.length} jobs · ${outs} outcomes</span>${i.profile.interviewDate ? `<span>VOC ${esc(i.profile.interviewDate)}</span>` : ''}${i.status !== 'Active' ? `<span class="tag ${i.status === 'Retired' ? '' : 'warn'}">${esc(i.status)}</span>` : ''}${inReg ? '<span class="tag ok">In the REG</span>' : ''}</div></button>`; }).join('')
+      || `<div class="empty">${D.instances.length ? 'No persona instance matches.' : (PIR.status().mode === 'graphdb' ? 'No persona instances yet. Click <b>New persona instance</b>, or <b>Import VOC interviews</b>.' : 'Connect to GraphDB to see the persona instances.')}</div>`;
+  }
+  function render(){ kpis(); list(); }
+  // ── editor ───────────────────────────────────────────────────────────────
+  function blankInst(){ return { id: PIR.nextId(D.instances), status: 'Draft', profile: { customerKind: 'External' }, jobs: [], isNew: true }; }
+  function open(id){
+    const i = id ? D.instances.find(x => x.id === id) : null;
+    sel = id; cur = i ? clone(i) : null; setDirty(false);
+    const on = PIR.status().mode === 'graphdb' && !!D.templates;
+    document.querySelectorAll('#edCard input:not([disabled]), #edCard textarea, #edCard select, #edCard button').forEach(x => x.disabled = !on || !cur);
+    draw(); list();
+  }
+  function setDirty(v){ dirty = v; $('#dirty').hidden = !v; }
+  function draw(){
+    const c = cur;
+    $('#edH').textContent = c ? (c.profile.name || 'New persona instance') : 'Persona instance';
+    $('#iId').value = c ? c.id : ''; $('#iStatus').value = c ? c.status : 'Draft'; $('#iGraph').value = c ? PIR.graphOf(c.id).replace('https://www.insperity.com/', '…/') : '';
+    const inReg = c && (m.personaInstances || []).find(x => x.src === PIR.iriOf(c.id));
+    $('#edChips').innerHTML = c ? `${c.isNew ? '<span class="tag warn">Not saved yet</span>' : ''} ${inReg ? '<span class="tag ok">Pinned in the REG</span>' : '<span class="tag">Not in the REG</span>'}` : '';
+    $('#edInfo').textContent = c && c.modified ? 'Last saved ' + c.modified : '';
+    // profile
+    $('#facets').innerHTML = !c ? '<div class="empty">Select a persona instance, or create one.</div>' : PIR.FACETS.map(f => `<div class="facet"><h3>${esc(f.label)}</h3><div class="fd">${esc(FD[f.key])}</div><div class="form">`
+      + f.fields.map(([k, lab, concept, input]) => { const v = c.profile[k] || '', w = input === 'area' ? 'w6' : 'w3', cp = '<span class="cpt">' + esc(concept.split('/').slice(-2).join(':')) + '</span>';
+        if (input === 'kind') return `<div class="fld w2"><label>${esc(lab)}${cp}</label><select data-pf="${k}"><option></option><option ${v === 'External' ? 'selected' : ''}>External</option><option ${v === 'Internal' ? 'selected' : ''}>Internal</option></select></div>`;
+        if (input === 'type') return `<div class="fld w3"><label>${esc(lab)}${cp}</label><select data-pf="${k}"><option value="">(none)</option>${types().map(t => `<option value="${esc(t.iri)}" ${v === t.iri ? 'selected' : ''}>${esc(t.id)} · ${esc(t.label)}</option>`).join('')}</select></div>`;
+        if (input === 'area') return `<div class="fld ${w}"><label>${esc(lab)}${cp}</label><textarea rows="2" data-pf="${k}">${esc(v)}</textarea></div>`;
+        return `<div class="fld ${w}"><label>${esc(lab)}${cp}</label><input ${input === 'date' ? 'type="date"' : ''} data-pf="${k}" value="${esc(v)}"></div>`; }).join('') + '</div></div>').join('');
+    drawJobs(); drawTtl();
+  }
+  const FD = { identification: 'Who this Customer is. Profile data in the SKL persona taxonomy.', demographics: 'Statistical and qualitative facts about them: persona demographics, industry and ethnographics.',
+    party: 'Internal or external Customer, and the party (client company, business unit or team) they speak for.', preferences: 'How they like to be communicated with and served: preference data.',
+    type: 'The persona type they belong to, from the PEO Outcome Benchmark client personas, and their segment.', history: 'Their past with us: prior history, products and services used, feedback, journey.',
+    event: 'The VOC interview this instance was captured in, and other events that matter to them.' };
+  function stageOpts(v){ return '<option value="">Stage…</option>' + stages().map(s => `<option value="${esc(s.iri)}" ${v === s.iri ? 'selected' : ''}>${esc(s.label)}</option>`).join(''); }
+  function metricOpts(v){ const M = T() ? Object.values(T().metrics) : []; return '<option value="">Metric…</option>' + M.map(x => `<option value="${esc(x.iri)}" ${v === x.iri ? 'selected' : ''}>${esc(x.label)}</option>`).join(''); }
+  function drawJobs(){
+    const c = cur; if (!c) { $('#jobs').innerHTML = ''; return; }
+    PIR.renumber(c);
+    $('#jobs').innerHTML = c.jobs.length ? c.jobs.map((j, ji) => `<div class="job ${j.kind === 'Emotional' ? 'emo' : 'fun'}">
+      <div class="jh"><span class="jid">${esc(j.id)}</span><select data-j="${ji}" data-jf="kind"><option ${j.kind === 'Functional' ? 'selected' : ''}>Functional</option><option ${j.kind === 'Emotional' ? 'selected' : ''}>Emotional</option></select>
+        <input data-j="${ji}" data-jf="stmt" value="${esc(j.stmt || '')}" placeholder="${j.kind === 'Emotional' ? 'How they want to feel, e.g. Feel confident nothing was missed' : 'The job in their words, e.g. Pay employees accurately and on time'}" aria-label="Job statement">
+        <span><button class="mini" data-mv="${ji}|-1" title="Move up">↑</button> <button class="mini" data-mv="${ji}|1" title="Move down">↓</button> <button class="mini x" data-rm="${ji}" title="Remove job">✕</button></span></div>
+      ${j.from ? `<div class="note" style="margin:4px 0 0 62px">From template ${esc(T() && T().jobs[j.from] ? T().jobs[j.from].id : j.from.split('/').pop())}</div>` : ''}
+      ${j.kind === 'Emotional' ? '' : (j.steps.map((s, si) => `<div class="stp"><span class="jid">${esc(s.id)}</span><select data-j="${ji}" data-s="${si}" data-sf="stage">${stageOpts(s.stage)}</select><input data-j="${ji}" data-s="${si}" data-sf="stmt" value="${esc(s.stmt || '')}" placeholder="Job step in their words" aria-label="Step"><span><button class="mini" data-o-add="${ji}|${si}">+ outcome</button> <button class="mini x" data-s-rm="${ji}|${si}" title="Remove step">✕</button></span></div>`
+        + s.outcomes.map((o, oi) => `<div class="oc"><span class="jid">${esc(o.id)}</span><select data-j="${ji}" data-s="${si}" data-o="${oi}" data-of="direction"><option value="">Direction…</option>${['Minimize', 'Maximize', 'Increase', 'Reduce'].map(d => `<option ${o.direction === d ? 'selected' : ''}>${d}</option>`).join('')}</select><input data-j="${ji}" data-s="${si}" data-o="${oi}" data-of="stmt" value="${esc(o.stmt || '')}" placeholder="Desired outcome, e.g. Minimize the time it takes to…" aria-label="Desired outcome"><span><select class="mini" data-j="${ji}" data-s="${si}" data-o="${oi}" data-of="metric" aria-label="Metric">${metricOpts(o.metric)}</select> <button class="mini x" data-o-rm="${ji}|${si}|${oi}" title="Remove outcome">✕</button></span></div>`).join('')).join('')
+        + `<div class="adds"><button class="mini" data-s-add="${ji}">+ job step</button></div>`)}
+    </div>`).join('') : '<div class="empty">No jobs yet.</div>';
+  }
+  function drawTtl(){ $('#ttl').textContent = cur ? PIR.toTurtle(PIR.renumber(clone(cur)), by) : ''; }
+  // edits
+  document.addEventListener('input', e => {
+    const t = e.target; if (!cur || !t.closest('#edCard')) return;
+    if (t.dataset.pf) cur.profile[t.dataset.pf] = t.value;
+    else if (t.id === 'iStatus') cur.status = t.value;
+    else if (t.dataset.jf) { cur.jobs[+t.dataset.j][t.dataset.jf] = t.value; if (t.dataset.jf === 'kind') drawJobs(); }
+    else if (t.dataset.sf) cur.jobs[+t.dataset.j].steps[+t.dataset.s][t.dataset.sf] = t.value;
+    else if (t.dataset.of) cur.jobs[+t.dataset.j].steps[+t.dataset.s].outcomes[+t.dataset.o][t.dataset.of] = t.value;
+    else return;
+    if (t.dataset.pf === 'name') $('#edH').textContent = t.value || 'New persona instance';
+    setDirty(true); drawTtl();
+  });
+  document.addEventListener('change', e => { if (e.target.closest('#edCard') && e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.i) { if (dirty && !confirm('Discard unsaved changes?')) return; open(b.dataset.i); return; }
+    if (!cur) return;
+    const J = cur.jobs, P = s => s.split('|').map(Number);
+    if (b.dataset.add) { J.push({ kind: b.dataset.add === 'emo' ? 'Emotional' : 'Functional', stmt: '', steps: [] }); }
+    else if (b.dataset.rm) { J.splice(+b.dataset.rm, 1); }
+    else if (b.dataset.mv) { const [i, d] = P(b.dataset.mv), k = i + d; if (k < 0 || k >= J.length) return; [J[i], J[k]] = [J[k], J[i]]; }
+    else if (b.dataset.sAdd) { J[+b.dataset.sAdd].steps.push({ stmt: '', stage: '', outcomes: [] }); }
+    else if (b.dataset.sRm) { const [i, s] = P(b.dataset.sRm); J[i].steps.splice(s, 1); }
+    else if (b.dataset.oAdd) { const [i, s] = P(b.dataset.oAdd); J[i].steps[s].outcomes.push({ stmt: '', direction: 'Minimize' }); }
+    else if (b.dataset.oRm) { const [i, s, o] = P(b.dataset.oRm); J[i].steps[s].outcomes.splice(o, 1); }
+    else return;
+    setDirty(true); drawJobs(); drawTtl();
+  });
+  // templates
+  function tplOptions(){
+    const tp = cur && cur.profile.personaType, all = T() ? Object.values(T().jobs) : [], mine = tp ? all.filter(j => j.executors.includes(tp) || j.participants.includes(tp)) : [];
+    const rest = all.filter(j => !mine.includes(j)), o = j => `<option value="${esc(j.iri)}">${esc(j.id)} · ${esc(j.stmt)}${j.kind === 'emotional' ? ' (emotional)' : ''}</option>`, s = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true });
+    $('#tplJob').innerHTML = (mine.length ? `<optgroup label="Jobs of ${esc(typeName(tp))}">${mine.sort(s).map(o).join('')}</optgroup>` : '') + `<optgroup label="${mine.length ? 'Other jobs' : 'All benchmark jobs'}">${rest.sort(s).map(o).join('')}</optgroup>`;
+    $('#tplHint').textContent = tp ? '' : '(set the persona type to see its jobs first)';
+  }
+  $('#tplOpen').addEventListener('click', () => { tplOptions(); $('#tplBox').hidden = false; });
+  $('#tplClose').addEventListener('click', () => { $('#tplBox').hidden = true; });
+  $('#tplAdd').addEventListener('click', () => { const j = PIR.fromTemplate(T(), $('#tplJob').value, $('#tplOut').checked); if (!j) return; cur.jobs.push(j); $('#tplBox').hidden = true; setDirty(true); drawJobs(); drawTtl();
+    UI.toast('Added ' + (j.steps.length ? j.steps.length + ' steps and ' + j.steps.reduce((a, s) => a + s.outcomes.length, 0) + ' outcomes' : 'the job') + '. Reword them in this Customer\'s language.'); });
+  // save
+  async function save(){
+    if (!cur) return;
+    if (!(cur.profile.name || '').trim()) { UI.toast('Give the persona instance a name (Identification)'); return; }
+    if (!cur.profile.customerKind) { UI.toast('Say whether this is an internal or an external customer (Party)'); return; }
+    if (cur.isNew && D.instances.some(i => i.id === cur.id)) cur.id = PIR.nextId(D.instances);
+    $('#saveBtn').disabled = true;
+    try { await PIR.saveInstance(cur, by); const id = cur.id; setDirty(false); await refresh(id); UI.toast('Saved ' + id + ' to ' + PIR.repo()); }
+    catch (e) { UI.toast(e.message); } finally { $('#saveBtn').disabled = false; }
+  }
+  $('#saveBtn').addEventListener('click', save);
+  $('#cancelBtn').addEventListener('click', () => { if (cur && cur.isNew) { cur = null; sel = null; draw(); setDirty(false); list(); } else open(sel); });
+  $('#newBtn').addEventListener('click', () => { if (PIR.status().mode !== 'graphdb' || !D.templates) { UI.toast('Connect to ' + PIR.repo() + ' and load the Customer 360 model first'); return; } if (dirty && !confirm('Discard unsaved changes?')) return;
+    cur = blankInst(); sel = null; setDirty(true); document.querySelectorAll('#edCard input:not([disabled]), #edCard textarea, #edCard select, #edCard button').forEach(x => x.disabled = false); draw(); list(); });
+  ['#fKind', '#fType'].forEach(s => $(s).addEventListener('change', list));
+  // ── VOC interviews from Customer 360 (value-kb) ──────────────────────────
+  let VOC = [];
+  async function vocOpen(){
+    $('#vocCard').hidden = false; $('#vocSrc').textContent = 'Reading Customer 360…'; $('#vocT').innerHTML = '';
+    try {
+      const res = await C360.load(), M = res.model || C360.buildModel(res.quads), have = new Set(D.instances.map(i => i.interview).filter(Boolean));
+      VOC = Object.values(M.interviews || {});
+      $('#vocSrc').textContent = (res.source === 'graphdb' ? 'GraphDB ' + C360.instRepo() : 'not connected to GraphDB') + ' · ' + VOC.length + ' interviews';
+      $('#vocT').innerHTML = '<thead><tr><th style="width:34px"></th><th>Interview</th><th>Persona</th><th>Date</th><th>Interviewer</th><th>Profile</th><th>In the registry</th></tr></thead><tbody>'
+        + (VOC.map((v, k) => `<tr><td><input type="checkbox" data-voc="${k}" ${have.has(v.iri) ? 'disabled' : 'checked'}></td><td class="id">${esc(v.id)}</td><td>${esc(M.lbl(v.persona) || '')}</td><td>${esc(v.date || '')}</td><td>${esc(v.interviewer || '')}</td><td style="font-size:12px">${esc([v.profile, v.size, v.industry].filter(Boolean).join(' · '))}</td><td>${have.has(v.iri) ? '<span class="tag ok">Already</span>' : '<span class="tag">New</span>'}</td></tr>`).join('')
+          || '<tr><td colspan="7"><div class="empty">Customer 360 has no VOC interviews yet. Capture them in Appreciative Inquiry (01 Outcomes), or create persona instances here directly.</div></td></tr>') + '</tbody>';
+    } catch (e) { $('#vocSrc').textContent = 'Customer 360 could not be read: ' + e.message; }
+  }
+  async function vocGo(){
+    const pick = [...document.querySelectorAll('[data-voc]:checked')].map(x => VOC[+x.dataset.voc]); if (!pick.length) { UI.toast('Tick at least one interview'); return; }
+    let made = 0;
+    for (const v of pick) {
+      const inst = { id: /^VOC-\d+$/.test(v.id) && !D.instances.some(i => i.id === v.id) ? v.id : PIR.nextId(D.instances), status: 'Draft', interview: v.iri, jobs: [], isNew: true,
+        profile: { name: v.label, customerKind: 'External', personaType: types().some(t => t.iri === v.persona) ? v.persona : '', segment: v.profile || '', companySize: v.size || '', industry: v.industry || '', interviewDate: v.date || '', interviewer: v.interviewer || '', interviewRef: v.id } };
+      try { await PIR.saveInstance(inst, by); D.instances.push(Object.assign(inst, { iri: PIR.iriOf(inst.id) })); made++; } catch (e) { UI.toast(e.message); break; }
+    }
+    $('#vocCard').hidden = true; await refresh(); UI.toast('Created ' + made + ' persona instances from VOC interviews. Add their jobs, steps and outcomes next.');
+  }
+  $('#vocBtn').addEventListener('click', () => { if (PIR.status().mode !== 'graphdb' || !D.templates) { UI.toast('Connect to ' + PIR.repo() + ' and load the Customer 360 model first'); return; } vocOpen(); });
+  $('#vocGo').addEventListener('click', vocGo); $('#vocClose').addEventListener('click', () => { $('#vocCard').hidden = true; });
+  // ── pin into the REG ─────────────────────────────────────────────────────
+  async function pin(){
+    if (!D.templates) { UI.toast('Connect to ' + PIR.repo() + ' first'); return; }
+    const b = $('#pinBtn'); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Click again: pin into the REG'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Pin into the REG'; }, 4000); return; }
+    delete b.dataset.armed; b.textContent = 'Pin into the REG';
+    try {
+      m = REM.load();
+      // the persona types, job and outcome templates (with Job Study scores) and Customer 360 interviews and reviews, plus the registry's persona instances
+      const res = await C360.load(), M = res.model, P = REPIN.plan(M, { NS: C360.NS, results: C360.studyResults(), includeExample: false, score: C360.score, opp: C360.opp });
+      const n = PIR.addToPlan(P, D.instances, D.templates);
+      REPIN.apply(m, P, { origin: 'Persona Registry (GraphDB ' + C360.repo() + ' and ' + PIR.repo() + ')', repo: C360.repo() + ' + ' + PIR.repo() });
+      REM.save(m); render(); draw();
+      UI.toast(`Pinned ${n.instances} persona instances (${n.jobs} jobs, ${n.steps} steps, ${n.outcomes} outcomes of their own; ${n.evidence} links as evidence for template outcomes)` + (REG.status().mode === 'graphdb' && !REG.status().empty ? '' : ' · REG not connected: kept in this browser'));
+    } catch (e) { UI.toast(e.message); }
+  }
+  $('#pinBtn').addEventListener('click', pin);
+  UI.tabs(document); RLEV.wire();
+  UI.resetButton(() => { m = REM.load(); refresh(sel); });
+  REM.onChange(() => { m = REM.load(); render(); });
+  refresh();
+})();
+</script>
+</body></html>

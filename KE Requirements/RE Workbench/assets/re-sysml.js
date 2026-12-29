@@ -32,10 +32,11 @@
   }
 
   /* S: { title, reqs, des, dps, ifs, acs } (the scope), all: { des, ifs } (the whole model, for ports and satisfy),
-     opt: { pkg, doc, base } */
+     opt: { pkg, doc, node } (node(path, id) gives the REG IRI) */
   function generate(S, all, opt) {
     opt = opt || {}; all = all || S;
-    var base = opt.base || 'http://example.org/reg/';
+    // REG node IRIs (1.10.0): pass REG.node; the fallback follows the REG's default layout
+    var node = opt.node || function (p, id) { return (opt.base || 'https://www.insperity.com/') + 'resource/reg/' + p + '/' + encodeURIComponent(id); };
     var L = ["package '" + opt.pkg + "' {", '    doc /* ' + comment(opt.doc) + ' */',
       '    private import ScalarValues::*;', '    private import ISQ::*;', '    private import SI::*;', '',
       '    metadata def REGRef { doc /* The REG or SKL IRI this element is generated from. */ attribute iri : String; }', ''];
@@ -56,7 +57,7 @@
 
     S.reqs.forEach(function (r) {
       var x = bound(r);
-      L.push('    requirement def <\'' + r.id + '\'> ' + sn(r.id) + ' {', '        @REGRef { iri = "' + base + 'req/' + r.id + '"; }',
+      L.push('    requirement def <\'' + r.id + '\'> ' + sn(r.id) + ' {', '        @REGRef { iri = "' + node('req', r.id) + '"; }',
         '        doc /* ' + comment(r.statement) + ' */', '        attribute priority : String = "' + r.priority + '";', '        attribute rightValue : String = "' + r.rv + '";');
       if (x.kind === 'expressed') {
         L.push('        attribute ' + x.attr + ' : ' + x.type + ';' + (x.unitNote ? '   // ' + x.unitNote : ''), '        require constraint { ' + x.expr + ' }');

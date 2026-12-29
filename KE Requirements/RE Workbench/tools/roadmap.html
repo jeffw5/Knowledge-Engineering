@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution Roadmap</title>
+<link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-levels.js"></script>
+<style>
+.rm{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr));gap:8px}
+.rm .h{font:700 11px/1.2 var(--ke-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);padding:6px 4px}
+.rm .w{font:700 12px var(--ke-sans);color:var(--ke-ink2);padding:10px 4px;border-top:1px solid var(--ke-line-soft)}
+.rm .c{border-top:1px solid var(--ke-line-soft);padding:6px 0;min-height:44px}
+.it{border:1px solid var(--ke-line);border-left:3px solid var(--ke-accent);border-radius:0 6px 6px 0;padding:7px 9px;margin-bottom:6px;background:var(--ke-surface);font-size:12px}
+.it.bad{border-left-color:var(--ke-bad)} .it b{font-size:12.5px} .it .meta{color:var(--ke-muted);margin-top:3px}
+.it select,.it input{font-size:11.5px;padding:2px 4px;margin-top:4px}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Baseline &amp; execution <span class="sep">•</span> lineage forward to the execution roadmaps <span class="sep">•</span> REA 2.0 §12.4</div>
+      <h1>Execution Roadmap</h1>
+      <p class="lede">What the specifications need from the SSOT, the SKL and the Semantic Services registry, as roadmap items in waves with owners. Each item fulfils the specification elements that need it, so the roadmap traces back to requirements, outcomes, strategy and policy. The REG proposes; the SSOT pillar owners, SKL stewards and registry owner decide and release (federation rule 9). The order follows the change order: SSOT and SKL before the registry entries that need them (RM-04).</p>
+    </div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" id="csv">Download roadmap (CSV)</button><button class="btn" data-goto="checks-release">Release checks</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div class="card-h"><h2>Needs a roadmap item</h2><span class="muted">RM-01 · RM-02</span></div><div id="needs"></div></div>
+  <div class="card"><div class="card-h"><h2>Roadmaps by wave</h2><span class="muted" id="rmNote"></span></div><div class="rm" id="grid"></div></div>
+  <div class="card"><div class="card-h"><h2>New SSOT change request</h2><span class="muted">gov:SSOTChangeRequest · a rule, constraint, calculation or measure template the SSOT snapshot lacks (federation rule 3)</span></div>
+    <div class="form"><div class="fld w2"><label>Name</label><input id="sName"></div><div class="fld w2"><label>Raised by (shall-statement)</label><select id="sReq"></select></div><div class="fld w1"><label>Wave</label><input id="sWave" type="number" min="1" value="1"></div><div class="fld w1"><label>&nbsp;</label><button class="btn" id="addS">Add</button></div>
+      <div class="fld w6"><label>What the SSOT should hold</label><input id="sProp"></div></div></div>
+  <div class="card"><div class="card-h"><h2>Roadmap rule results</h2></div><div id="rv"></div></div>
+</div>
+<script>
+(function(){
+  const {$, esc} = UI, L = RLEV; let m = REM.load();
+  const COLS = [['SSOT', 'ssotRequests', 'SSOT change requests'], ['SKL', 'extensionRequests', 'SKL update requests'], ['Registry', 'registryProposals', 'Registry entry proposals']];
+  const rmOf = kind => m.roadmaps.find(r => r.kind === kind);
+  function ensureRoadmaps(){ COLS.forEach(([k]) => { if (!rmOf(k)) m.roadmaps.push({ id: 'RM-' + (k === 'Registry' ? 'REG' : k), name: k + ' roadmap', kind: k, owner: k === 'SSOT' ? 'SSOT pillar owners' : k === 'SKL' ? 'SKL domain stewards' : 'Semantic Services registry owner' }); }); }
+  function render(){
+    const V = RLIN.check(m), items = RLIN.roadmapItems(m), M = RLIN.measures(m, V), rmV = V.filter(v => v.level === 'roadmap' && !v.disp);
+    $('#kpis').innerHTML = [['Roadmap items', items.length, COLS.map(([k, c]) => (m[c] || []).length + ' ' + k).join(' · '), ''], ['Roadmap coverage', M['LM-06'].d ? Math.round(100 * M['LM-06'].n / M['LM-06'].d) + '%' : '—', M['LM-06'].n + ' of ' + M['LM-06'].d + ' needs placed (LM-06)', M['LM-06'].n === M['LM-06'].d ? 'ok' : 'warn'],
+      ['Waves', Math.max(0, ...items.map(i => i.wave || 0)) || '—', 'planned', ''], ['Roadmap violations', rmV.length, rmV.filter(v => v.effect !== 'advisory').length + ' block the baseline', rmV.length ? 'warn' : 'ok']]
+      .map(([a, b, c, d]) => `<div class="kpi"><div class="k">${esc(a)}</div><div class="v ${d}">${b}</div><div class="s">${esc(c)}</div></div>`).join('');
+    // needs
+    const props = m.registryProposals || [], needDe = m.des.filter(e => (e.kind === 'agent' || e.kind === 'service') && !(e.registryEntry && e.registryStatus === 'Released') && !props.some(p => (p.fulfils || []).indexOf(e.id) >= 0));
+    const loose = items.filter(i => i.coll !== 'registryProposals' && (!i.roadmap || !i.wave || !i.owner));
+    $('#needs').innerHTML = (needDe.length || loose.length) ? needDe.map(e => `<div class="callout" style="border-left-color:var(--ke-bad)"><b>RM-01</b> <span class="id">${esc(e.id)}</span> ${esc(e.name)} is a${e.kind === 'agent' ? 'n agent' : ' service'} with no released registry entry. <button class="btn sm" data-propose="${esc(e.id)}">Propose a registry entry</button></div>`).join('')
+      + loose.map(i => `<div class="callout" style="border-left-color:var(--ke-bad)"><b>RM-02</b> <span class="id">${esc(i.id)}</span> ${esc(i.name || i.term || '')} is not on its roadmap with a wave and an owner. <button class="btn sm" data-place="${esc(i.coll)}|${esc(i.id)}">Place on the ${i.coll === 'ssotRequests' ? 'SSOT' : 'SKL'} roadmap, wave 1</button></div>`).join('')
+      : '<p class="muted">Every agent and service has a released registry entry or a proposal, and every SSOT and SKL request is on its roadmap.</p>';
+    // grid
+    const waves = Array.from(new Set(items.map(i => i.wave || 0).concat([1, 2]))).filter(w => w > 0).sort((a, b) => a - b);
+    $('#rmNote').textContent = COLS.map(([k]) => { const r = rmOf(k); return r ? r.name + ': ' + r.owner : ''; }).join(' · ');
+    let g = '<div class="h">Wave</div>' + COLS.map(([k, c, t]) => `<div class="h">${esc(t)}</div>`).join('');
+    waves.forEach(w => { g += `<div class="w">Wave ${w}</div>` + COLS.map(([k, c]) => `<div class="c">${(m[c] || []).filter(i => (i.wave || 0) === w).map(i => card(i, c, V)).join('')}</div>`).join(''); });
+    const unplaced = items.filter(i => !i.wave);
+    if (unplaced.length) g += `<div class="w">No wave</div>` + COLS.map(([k, c]) => `<div class="c">${(m[c] || []).filter(i => !i.wave).map(i => card(i, c, V)).join('')}</div>`).join('');
+    $('#grid').innerHTML = g;
+    $('#sReq').innerHTML = m.reqs.map(r => `<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('');
+    $('#rv').innerHTML = rmV.length ? rmV.map(v => `<div class="callout" style="border-left-color:var(--ke-${v.effect === 'advisory' ? 'warn' : 'bad'})"><b>${v.rule}</b> <span class="id">${esc(v.node)}</span> ${esc(v.msg)}</div>`).join('') : '<p class="muted">RM-01 to RM-04 pass.</p>';
+  }
+  function card(i, coll, V){
+    const bad = V.some(v => v.node === i.id && v.level === 'roadmap' && !v.disp);
+    return `<div class="it ${bad ? 'bad' : ''}"><span class="id">${esc(i.id)}</span> <b>${esc(i.name || i.term || '')}</b>${i.entryType ? ` <span class="chip">${esc(i.entryType)}</span>` : ''}
+      <div class="meta">${esc(i.proposed || i.contract || i.proposal || '')}</div><div class="meta">Fulfils: ${(i.fulfils || []).map(esc).join(', ') || '<b>nothing (RM-03)</b>'} · ${esc(i.status || 'Proposed')}</div>
+      <div>Wave <input type="number" min="1" style="width:48px" data-wave="${coll}|${esc(i.id)}" value="${i.wave || ''}"> Owner <input style="width:140px" data-owner="${coll}|${esc(i.id)}" value="${esc(i.owner || '')}"></div></div>`;
+  }
+  function save(note, id){ REM.log(m, 'roadmap', id, note); REM.save(m); render(); }
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-propose]'); if (p) { ensureRoadmaps(); const de = m.des.find(x => x.id === p.dataset.propose), id = L.nextId(m.registryProposals, 'RP-');
+      const entry = de.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const ssot = RLIN.roadmapItems(m).filter(i => i.coll !== 'registryProposals' && (i.fulfils || []).some(x => (de.dps || []).indexOf(x) >= 0 || x === de.id)).map(i => i.wave || 1);
+      m.registryProposals.push({ id, name: de.name, entry, entryType: de.kind === 'agent' ? 'agent' : 'microservice', contract: 'Decision contract to be written from the build packet for ' + de.id + '.', status: 'Proposed', roadmap: rmOf('Registry').id, wave: Math.max(2, ...ssot.map(w => w + 1)), owner: rmOf('Registry').owner, fulfils: [de.id], dependsOn: [] });
+      de.registryEntry = entry; de.registryStatus = 'Planned';
+      return save(`Registry entry proposal ${id} (${entry}) for ${de.id} placed on the Registry roadmap.`, id); }
+    const pl = e.target.closest('[data-place]'); if (pl) { ensureRoadmaps(); const [c, id] = pl.dataset.place.split('|'), x = m[c].find(y => y.id === id), k = c === 'ssotRequests' ? 'SSOT' : 'SKL';
+      x.roadmap = rmOf(k).id; x.wave = x.wave || 1; x.owner = x.owner || rmOf(k).owner; return save(`${id} placed on the ${k} roadmap, wave ${x.wave}.`, id); }
+    if (e.target.id === 'addS') { ensureRoadmaps(); const name = $('#sName').value.trim(); if (!name) return UI.toast('Name the request first');
+      const id = L.nextId(m.ssotRequests, 'SCR-'), req = $('#sReq').value;
+      m.ssotRequests.push({ id, name, proposed: $('#sProp').value.trim(), status: 'Proposed', req, roadmap: rmOf('SSOT').id, wave: +$('#sWave').value || 1, owner: rmOf('SSOT').owner, fulfils: req ? [req] : [], dependsOn: [] });
+      $('#sName').value = ''; $('#sProp').value = ''; return save(`SSOT change request ${id} raised by ${req}.`, id); }
+  });
+  document.addEventListener('change', e => {
+    const w = e.target.closest('[data-wave]'); if (w) { const [c, id] = w.dataset.wave.split('|'), x = m[c].find(y => y.id === id); x.wave = +w.value || null; return save(`${id} moved to wave ${x.wave}.`, id); }
+    const o = e.target.closest('[data-owner]'); if (o) { const [c, id] = o.dataset.owner.split('|'), x = m[c].find(y => y.id === id); x.owner = o.value.trim(); return save(`${id} owner set to ${x.owner}.`, id); }
+  });
+  $('#csv').addEventListener('click', () => {
+    const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+    const rows = [['roadmap', 'wave', 'id', 'kind', 'name', 'owner', 'status', 'fulfils', 'traces to features', 'traces to outcomes']].concat(RLIN.roadmapItems(m).map(i => {
+      const feats = new Set(), outs = new Set();
+      (i.fulfils || []).forEach(x => { const r = m.reqs.find(y => y.id === x), de = m.des.find(y => y.id === x); const f = r ? r.feature : de ? de.feature : null; if (f) { feats.add(f); const ft = m.features.find(y => y.id === f); (ft ? ft.outcomes || [] : []).forEach(o => outs.add(o)); } if (r && r.outcome) outs.add(r.outcome); });
+      return [(m.roadmaps.find(r => r.id === i.roadmap) || {}).kind || '', i.wave || '', i.id, i.coll === 'ssotRequests' ? 'SSOT change request' : i.coll === 'extensionRequests' ? 'SKL update request' : 'Registry entry proposal', i.name || i.term || '', i.owner || '', i.status || '', (i.fulfils || []).join(' '), Array.from(feats).join(' '), Array.from(outs).join(' ')]; }));
+    UI.download('execution-roadmap.csv', rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
+  });
+  L.wire(); UI.resetButton(mm => { m = mm; render(); });
+  REM.onChange(() => { m = REM.load(); render(); });
+  render();
+})();
+</script>
+</body></html>

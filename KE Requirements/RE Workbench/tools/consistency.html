@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Consistency &amp; Conflict Analyzer</title>
 <link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
-<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script>
+<script src="../assets/ke-bridge.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-findings.js"></script><script src="../assets/re-ui.js"></script>
 <style>
 .fl{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--ke-line-soft);border-left:3px solid var(--ke-line);border-radius:0 6px 6px 0;margin-bottom:6px;background:var(--ke-surface)}
 .fl.block{border-left-color:var(--ke-bad)} .fl.advisory{border-left-color:var(--ke-warn)} .fl.accepted{opacity:.6}
@@ -14,11 +14,11 @@
 <div class="wrap">
   <div class="head">
     <div>
-      <div class="eyebrow">Assure <span class="sep">•</span> REA v1.0 §8</div>
+      <div class="eyebrow">03 Specifications <span class="sep">•</span> REA v2.0 §9</div>
       <h1>Consistency &amp; Conflict Analyzer</h1>
       <p class="lede">Eleven checks run on every draft before it can become a baseline. Deterministic checks block; model-assisted checks advise. Each failure is a <code>req:RequirementsFinding</code> with its RDSG mechanism, and a fix you apply here is logged as a change record.</p>
     </div>
-    <div class="acts"><button class="btn" id="resetBtn">Reset sample model</button><button class="btn" id="fixAll">Apply all suggested fixes</button><button class="btn pri" data-goto="baseline">Baseline &amp; generate →</button></div>
+    <div class="acts"><button class="btn" id="resetBtn">Reload from GraphDB</button><button class="btn" id="fixAll">Apply all suggested fixes</button><button class="btn pri" data-goto="baseline">Baseline &amp; generate →</button></div>
   </div>
   <div id="gate"></div>
   <div class="kpis" id="kpis"></div>
@@ -32,6 +32,7 @@
 (function(){
   const {$, esc} = UI; let m = REM.load(), filter = null;
   function render(){
+    REF.recordAll(m, { by: 'Consistency & Conflict Analyzer' });
     const F = RECHK.run(m), B = RECHK.blockers(F), A = F.filter(f=>f.sev==='advisory'), open = A.filter(f=>!f.disp);
     $('#gate').innerHTML = B.length
       ? `<div class="banner bad"><b>Baseline blocked.</b> ${B.length} blocking finding${B.length>1?'s':''} must be resolved before a baseline can be released.</div>`

@@ -174,6 +174,7 @@ def render(breaker: CircuitBreaker, title: str = "AI Circuit Breaker -- Governan
 <style>
 {_MERGED_CSS}
 </style>
+<script src="../sae-home.js" defer></script>
 </head>
 <body>
 <header>

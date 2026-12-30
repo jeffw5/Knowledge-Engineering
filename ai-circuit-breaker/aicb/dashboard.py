@@ -239,6 +239,7 @@ def render(breaker: CircuitBreaker, title: str = "AI Circuit Breaker -- Trust Me
 <style>
 {_CSS}
 </style>
+<script src="../sae-home.js" defer></script>
 </head>
 <body>
 <header>

@@ -2,6 +2,21 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.21.1', date: '2026-12-29', title: 'Policy Authoring Point: every standard by category, with controls',
+    groups: [
+      { kind: 'added', items: [
+        'The policy list is now exhaustive: the policy registry, every standard in the Semantic Governance scheme (ISO and IEEE, including the parts of each series), and every standard and policy the SSOT Rules, Logic & Calcs registry implements (its Policies implemented tab). Registry match patterns join them, so each policy appears once; entries not yet in the policy registry are marked SG (Semantic Governance standard) or RS (rules registry) and can be given a lifecycle and lines of authority like any other.',
+        'Categories lead the page: three panels (standards and frameworks, laws and regulations, internal policies and agreements) with a chip for each category and its count. ISO/IEC 27000 family comes first. Categories follow the rules registry families, then the Semantic Governance groups, then the policy kind. A Source filter shows the policy registry, Semantic Governance standards, the rules registry, or only policies with controls.',
+        'Controls tab: ISO/IEC 27001 Annex A, ISO/IEC 42001 Annex A and clauses 4–10 (ISO 9001, 27001, 42001), each control with how the SSOT supports it and the SSOT items that enforce it, read from the rules registry and from citations in the items\' own text. A filter shows only the controls nothing enforces.',
+        'A policy\'s record shows its Semantic Governance details (designation, publication status, scope, why it matters), what it requires and the SSOT items that implement it, and, for ISO/IEC 27001, 27002, 42001 and ISO 9001, its control set with the enforcing items. The table adds a Controls column.'
+      ]},
+      { kind: 'changed', items: [
+        'Policies and Authorities are laid out as registers. The filters sit in one row above a full-width table, grouped by kind. Policies show jurisdiction, status, effective dates, who issued, enforces and owns each one, and how many SSOT items derive from it; authorities show jurisdiction, membership and how many policies each issues, enforces and owns. Missing lines of authority are flagged in the table.',
+        'Choosing a row opens the record beside the table, which drops its authority columns to make room; on a narrow window it opens over the table. Close it with the × button, by choosing the row again, or with Esc. Rows can be moved through with the arrow keys and opened with Enter.'
+      ]}
+    ]
+  },
+  {
     version: '4.21.0', date: '2026-12-29', title: 'Customer 360 moves to the RE Workbench',
     groups: [
       { kind: 'changed', items: [

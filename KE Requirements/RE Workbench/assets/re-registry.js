@@ -27,8 +27,9 @@ window.KE_REGISTRY = {
       note: 'Version 1.0 is the edition the workbench tools implement. It has been superseded by 1.1.' }
   ],
   releases: [
-    { version: '2.7.1', date: '2026-12-29', cls: 'Patch (Persona Registry job maps and graph diagram)', rea: '2.1',
+    { version: '2.7.1', date: '2026-12-29', cls: 'Patch (VOC interviews, Persona Registry job maps and graph diagram)', rea: '2.1',
       changes: [
+        'Appreciative Inquiry is renamed VOC (Persona Interviews) in 01 Outcomes, its sidebar code becomes VI, and the pages that point to it use the new name. Its left panel lists every persona with its number of interviews, in a list that scrolls on its own; choosing a persona shows only its interviews, and the + beside a persona starts a new interview for it.',
         'Persona Registry: Jobs, steps and outcomes is laid out as a job map. Jobs sit in a strip at the top; the selected job shows its steps in order as cards, coloured by universal job step, with a bar of the steps it covers. Click a step to edit its stage, its wording and its desired outcomes below the map, and move it earlier or later. Removing a job, or a step that has outcomes, asks first.',
         'Persona Registry: the Graph tab draws the persona instance as a diagram instead of showing only its Turtle. Sources, parties and roles on the left, then the instance with its profile and assembly run, its jobs, job steps and desired outcomes. Click a node for its triples, record graph and links; Expand shows the diagram across the whole window; Turtle shows the text as before. The diagram is drawn from the same Turtle that is saved, with no outside libraries.'
       ] },
@@ -211,7 +212,7 @@ window.KE_REGISTRY = {
       id: 'outcomes', label: 'Outcomes', eyebrow: 'Level 1 · desired outcomes · REA 2.0 §12.1–12.3',
       blurb: 'Desired outcomes of persona jobs, captured and scored in Customer 360, pinned into the REG with the strategy and policy they serve, mapped within the level and approved by the outcome owner.',
       tools: [
-        { id: 'ke-inquiry', code: 'AI', file: 'tools/appreciative-inquiry.html', title: 'Appreciative Inquiry', live: true,
+        { id: 'ke-inquiry', code: 'VI', file: 'tools/appreciative-inquiry.html', title: 'VOC (Persona Interviews)', live: true,
           desc: 'Capture VOC interviews through the appreciative inquiry 4-D cycle and code them into functional, emotional and social jobs, job steps and desired outcomes. Publishing writes the VOC interview, persona interview, job, job step and desired outcome graphs of instances-customer-360.',
           functions: ['Authoring service'], std: ['12.1'] },
         { id: 'persona-registry', code: 'PR', file: 'tools/persona-registry.html', title: 'Persona Registry', live: true, isNew: true,

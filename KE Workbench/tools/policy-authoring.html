@@ -77,7 +77,47 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog .fr{margin-top:10px}dialog label{display:block;font-size:11.5px;color:var(--ke-muted);margin-bottom:3px}
 dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
 @media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.list{max-height:340px}}
+/* categories, controls (1.2) */
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.catg{background:var(--ke-surface);border:1px solid var(--ke-line);border-radius:10px;padding:10px 12px}
+.catg h3{margin:0 0 7px;font:700 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);display:flex;gap:6px;align-items:center}
+.catg h3 b{color:var(--ke-ink)}
+.cchips{display:flex;flex-wrap:wrap;gap:4px}
+.cchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ke-line);border-radius:99px;padding:2px 9px;font-size:11.5px;line-height:1.5;background:var(--ke-surface);cursor:pointer;color:var(--ke-ink)}
+.cchip .dot{width:8px;height:8px}.cchip .c{font-size:10.5px;color:var(--ke-muted)}
+.cchip:hover{border-color:var(--ke-accent)}.cchip[aria-pressed="true"]{background:var(--ke-accent);border-color:var(--ke-accent);color:var(--ke-accent-ink)}.cchip[aria-pressed="true"] .c{color:inherit;opacity:.85}
+.cchip.star{border-color:var(--ke-accent);font-weight:700}
+.allc{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.segc{display:inline-flex;border:1px solid var(--ke-line);border-radius:7px;overflow:hidden}.segc button{border:0;background:var(--ke-surface);padding:6px 12px;font-weight:600;font-size:12px;cursor:pointer;color:var(--ke-muted)}.segc button[aria-pressed="true"]{background:var(--ke-accent-soft);color:var(--ke-accent)}
+.ids{display:flex;flex-wrap:wrap;gap:4px}.sid{font:600 11px var(--ke-mono);border:1px solid var(--ke-line);border-radius:4px;padding:0 5px;color:var(--ke-accent);text-decoration:none;white-space:nowrap}.sid:hover{border-color:var(--ke-accent)}
+.mgap{color:var(--ke-warn);font-size:10.5px;font-weight:700;margin-left:4px}.mnote{display:block;font-size:11.5px;color:var(--ke-ink2);margin-bottom:3px}
+.ctl-t td{vertical-align:top}.ctl-t td.id{font:600 11.5px var(--ke-mono);white-space:nowrap}
+.src-b{font:600 9.5px var(--ke-mono);border-radius:4px;padding:0 4px;border:1px solid var(--ke-line);color:var(--ke-muted);margin-left:5px;vertical-align:1px}
+.req{background:var(--ke-band);border-radius:6px;padding:8px 10px;font-size:12.5px}
+@media (max-width:1100px){.cats{grid-template-columns:minmax(0,1fr)}}
+/* register layout (1.1): filters in one row, a full-width table, the record opens beside it */
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.fbar input,.fbar select{padding:6px 8px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-surface);min-width:0}
+.fbar .fq{flex:1 1 260px;max-width:420px}.fbar select{flex:0 1 auto;max-width:190px}
+.reg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.reg.open{grid-template-columns:minmax(0,1fr) minmax(440px,46%)}
+.reg.open .c-opt{display:none}
+.tcard{padding:0;overflow:hidden}
+.rtw{max-height:calc(100vh - 150px);overflow:auto}
+.rt td{padding:7px 10px;border-bottom:1px solid var(--ke-line-soft);vertical-align:middle}.rt th{padding:8px 10px;z-index:1}
+.rt th.num,.rt td.num{text-align:right;white-space:nowrap}
+.rt tr.row{cursor:pointer}.rt tr.row:hover td{background:var(--ke-band)}.rt tr.row.on td{background:var(--ke-accent-soft)}
+.rt tr.row:focus-visible{outline:2px solid var(--ke-accent);outline-offset:-2px}
+.rt tr.row td:first-child{font-weight:600;border-left:3px solid transparent}.rt tr.row.on td:first-child{border-left-color:var(--ke-accent)}
+.rt tr.gh td{background:var(--ke-sunk);font:700 10.5px var(--ke-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ke-muted);padding:9px 10px 5px;position:sticky;top:31px}
+.rt tr.gh td .c{font-weight:400;margin-left:4px}
+.rt .who{color:var(--ke-ink2);font-size:12px}.rt .gap{white-space:nowrap}.rt .none{color:var(--ke-faint)}.rt .dates{white-space:nowrap;font:11.5px var(--ke-mono);color:var(--ke-ink2)}
+.drawer{position:sticky;top:calc(var(--barh,52px) + 10px);max-height:calc(100vh - var(--barh,52px) - 24px);overflow:auto}
+.dhead{display:flex;justify-content:flex-end;margin:-4px -4px -18px 0}
+.dclose{border:1px solid var(--ke-line);background:var(--ke-surface);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:15px;line-height:1;color:var(--ke-muted)}.dclose:hover{color:var(--ke-ink);border-color:var(--ke-accent)}
+@media (max-width:1100px){.reg.open{grid-template-columns:minmax(0,1fr)}.reg.open .c-opt{display:table-cell}.drawer{position:fixed;top:calc(var(--barh,52px) + 8px);right:8px;bottom:8px;width:min(560px,calc(100vw - 16px));max-height:none;z-index:6;box-shadow:0 8px 30px rgba(0,0,0,.25)}}
 </style>
+<script src="../../sae-home.js" defer></script>
 </head>
 <body>
 <div class="bar">
@@ -85,6 +125,7 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
   <div class="tabs" id="tabs">
     <button data-v="policies" class="on">Policies<span class="n" id="nPol"></span></button>
     <button data-v="authorities">Authorities<span class="n" id="nAuth"></span></button>
+    <button data-v="controls">Controls<span class="n" id="nCtl"></span></button>
     <button data-v="mappings">Policy mapping<span class="n" id="nMap"></span></button>
     <button data-v="gaps">Gaps<span class="n" id="nGap"></span></button>
     <button data-v="ingestion">Ingestion</button>
@@ -97,32 +138,34 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
 <div class="wrap">
   <!-- POLICIES -->
   <section class="view on" id="v-policies">
-    <div class="grid">
-      <div class="card">
-        <div class="ctl">
-          <input type="search" id="pq" placeholder="Search policies by name, kind, jurisdiction or authority…" aria-label="Search policies">
-          <div class="row2"><select id="pkind" aria-label="Kind"></select><select id="pstate" aria-label="Status"></select></div>
-          <div class="row2"><select id="pjur" aria-label="Jurisdiction"></select><select id="pgap" aria-label="Gaps"><option value="">Any line of authority</option><option value="noIssuer">No issuer</option><option value="noEnf">Law or regulation with no enforcer</option><option value="noOwner">No internal owner</option><option value="noStatus">No status</option></select></div>
-          <div class="hint" id="pcount"></div>
-        </div>
-        <div class="list" id="plist"></div>
-      </div>
-      <div class="card" id="pdetail"><p class="hint">Choose a policy.</p></div>
+    <div class="cats" id="pcats" aria-label="Policy categories"></div>
+    <div class="fbar">
+      <input type="search" id="pq" class="fq" placeholder="Search policies by name, kind, jurisdiction or authority…" aria-label="Search policies">
+      <select id="pkind" aria-label="Kind"></select><select id="psrc" aria-label="Source"><option value="">Every source</option><option value="reg">In the policy registry</option><option value="scheme">Semantic Governance standards</option><option value="rs">In the SSOT rules registry</option><option value="ctl">Has controls</option></select><select id="pstate" aria-label="Status"></select><select id="pjur" aria-label="Jurisdiction"></select><select id="pgap" aria-label="Gaps"><option value="">Any line of authority</option><option value="noIssuer">No issuer</option><option value="noEnf">Law or regulation with no enforcer</option><option value="noOwner">No internal owner</option><option value="noStatus">No status</option></select>
+      <span class="hint" id="pcount"></span>
+    </div>
+    <div class="reg" id="preg">
+      <div class="card tcard"><div class="rtw"><table class="rt"><thead><tr><th>Policy</th><th>Jurisdiction</th><th>Status</th><th>Effective</th><th class="c-opt">Issued by</th><th class="c-opt">Enforced by</th><th class="c-opt">Owned by</th><th class="num" title="Controls the policy defines (ISO/IEC 27001 and 42001 Annex A, clauses 4–10)">Controls</th><th class="num" title="SSOT rules, constraints, logic, calculations and measures that implement it or derive from it">SSOT</th></tr></thead><tbody id="plist"></tbody></table></div></div>
+      <div class="card drawer" id="pdetail" hidden></div>
     </div>
   </section>
   <!-- AUTHORITIES -->
   <section class="view" id="v-authorities">
-    <div class="grid">
-      <div class="card">
-        <div class="ctl">
-          <input type="search" id="aq" placeholder="Search authorities…" aria-label="Search authorities">
-          <select id="akind" aria-label="Kind"></select>
-          <div style="display:flex;gap:6px;align-items:center"><span class="hint" id="acount"></span><span class="sp"></span><button class="btn sm" id="btnNewAuth">+ New authority</button></div>
-        </div>
-        <div class="list" id="alist"></div>
-      </div>
-      <div class="card" id="adetail"><p class="hint">Choose an authority.</p></div>
+    <div class="fbar">
+      <input type="search" id="aq" class="fq" placeholder="Search authorities by name, kind or jurisdiction…" aria-label="Search authorities">
+      <select id="akind" aria-label="Kind"></select>
+      <span class="hint" id="acount"></span><span class="sp"></span><button class="btn sm" id="btnNewAuth">+ New authority</button>
     </div>
+    <div class="reg" id="areg">
+      <div class="card tcard"><div class="rtw"><table class="rt"><thead><tr><th>Authority</th><th>Jurisdiction</th><th class="c-opt">Member of</th><th class="num">Issues</th><th class="num">Enforces</th><th class="num">Owns</th></tr></thead><tbody id="alist"></tbody></table></div></div>
+      <div class="card drawer" id="adetail" hidden></div>
+    </div>
+  </section>
+  <!-- CONTROLS -->
+  <section class="view" id="v-controls">
+    <div class="fbar"><div class="segc" id="cset" role="group" aria-label="Control set"></div><label class="hint" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="cgaps"> Only what no SSOT item supports</label><span class="hint" id="ccount"></span></div>
+    <p class="hint" id="cnote" style="margin:-4px 0 10px"></p>
+    <div class="card tcard"><div class="rtw" id="ctable"></div></div>
   </section>
   <!-- MAPPINGS -->
   <section class="view" id="v-mappings">
@@ -193,7 +236,7 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
   async function load() {
     $('status').textContent = 'Loading…';
     const G = `<${GA}>`;
-    const [pk, lab, kl, jur, auth, st, dates, maps, der, ked, parties, plab, pjur, pmem, relDefs, stLab, jurAll, partyKinds] = await Promise.all([
+    const [pk, lab, kl, jur, auth, st, dates, maps, der, ked, parties, plab, pjur, pmem, relDefs, stLab, jurAll, partyKinds, pats, kc, kstd, rs] = await Promise.all([
       q(`SELECT DISTINCT ?x ?k WHERE { { GRAPH <${POLR}> { ?x ccl:hasArtifactKind ?k } } UNION { GRAPH ${G} { ?x ccl:hasArtifactKind ?k FILTER NOT EXISTS { ?x ccl:recordedIn ?r } FILTER NOT EXISTS { ?x ccl:calculatedBy ?c } } } UNION { GRAPH <${GOV}> { ?x ccl:hasArtifactKind ?k } } GRAPH ?pg { ?k skos:broader* <${POLT}policy> } }`),
       q(`SELECT ?x ?l WHERE { ?x ccl:hasArtifactKind ?k . ?x skos:prefLabel|rdfs:label ?l FILTER(LANG(?l)="en"||LANG(?l)="") }`),
       q(`SELECT ?k ?l WHERE { ?k skos:inScheme <${POLT}> ; skos:prefLabel ?l }`),
@@ -211,11 +254,16 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
       q(`SELECT ?p ?l ?d ?inv ?sym WHERE { ?p rdfs:subPropertyOf rel:relatedPolicy ; rdfs:label ?l OPTIONAL { ?p skos:definition ?d } OPTIONAL { ?p owl:inverseOf ?inv } OPTIONAL { ?p a owl:SymmetricProperty BIND(true AS ?sym) } }`),
       q(`SELECT ?s ?l ?d WHERE { VALUES ?s { ${STAGES.map(s => `<${CORE}${s}>`).join(' ')} } OPTIONAL { ?s rdfs:label ?l } OPTIONAL { ?s skos:definition ?d } }`),
       q(`SELECT ?j ?l WHERE { ?j skos:inScheme <${ISP}taxonomy/jurisdiction/> ; skos:prefLabel ?l }`),
-      q(`SELECT ?k ?l ?b WHERE { ?k skos:inScheme <${PT}> ; skos:prefLabel ?l ; skos:broader* <${PT}authority> OPTIONAL { ?k skos:broader ?b } }`)]);
+      q(`SELECT ?k ?l ?b WHERE { ?k skos:inScheme <${PT}> ; skos:prefLabel ?l ; skos:broader* <${PT}authority> OPTIONAL { ?k skos:broader ?b } }`),
+      q(`SELECT DISTINCT ?x ?m WHERE { ?x ccl:matchPattern ?m }`),
+      q(`SELECT ?c ?b ?l ?top WHERE { ?c skos:inScheme ke:Scheme . OPTIONAL { ?c skos:broader ?b } OPTIONAL { ?c skos:prefLabel ?l FILTER(LANG(?l)="en"||LANG(?l)="") } OPTIONAL { ?c skos:topConceptOf ?t BIND(1 AS ?top) } }`),
+      q(`SELECT ?s ?n ?des ?st ?desc ?rel ?ct ?page WHERE { ?s a ke:Standard . OPTIONAL { ?s skos:notation ?n } OPTIONAL { ?s ke:designation ?des } OPTIONAL { ?s ke:status/skos:prefLabel ?st } OPTIONAL { ?s <http://purl.org/dc/terms/description> ?desc } OPTIONAL { ?s ke:relevance ?rel } OPTIONAL { ?s ke:contentType ?ct } OPTIONAL { ?s ke:isoPage ?page } }`).catch(() => []),
+      rsLoad()]);
     const P = {}, A = {}, KL = {}, PL = {}, AL = {};
     kl.forEach(r => KL[r.k] = r.l); lab.forEach(r => { if (!PL[r.x]) PL[r.x] = r.l; }); plab.forEach(r => { if (!AL[r.a]) AL[r.a] = r.l; });
     pk.forEach(r => { const x = P[r.x] || (P[r.x] = { iri: r.x, kinds: [], jur: [], auth: { issuedBy: [], enforcedBy: [], ownedBy: [] }, status: null, from: null, until: null, derived: [], out: [], inn: [] }); if (!x.kinds.includes(KL[r.k] || local(r.k))) x.kinds.push(KL[r.k] || local(r.k)); x.kindIri = x.kindIri || r.k; });
-    Object.values(P).forEach(x => { x.label = PL[x.iri] || local(x.iri); x.kind = x.kinds[0]; });
+    Object.values(P).forEach(x => { x.label = PL[x.iri] || local(x.iri); x.kind = x.kinds[0]; x.src = ['reg']; });
+    mergeStandards(P, pats, kc, kstd, rs, KL);
     jur.forEach(r => { if (P[r.x] && !P[r.x].jur.includes(r.l)) P[r.x].jur.push(r.l); });
     parties.forEach(r => { const a = A[r.a] || (A[r.a] = { iri: r.a, kinds: [], graphs: [], jur: [], members: [], label: null, issues: [], enforces: [], owns: [] }); if (!a.kinds.includes(r.k)) a.kinds.push(r.k); if (!a.graphs.includes(r.g)) a.graphs.push(r.g); });
     const KN = {}; partyKinds.forEach(r => KN[r.k] = r.l);
@@ -233,11 +281,11 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
     const M = []; maps.forEach(r => { if (!RD[r.p]) return; M.push({ a: r.a, p: r.p, b: r.b, g: r.g }); if (P[r.a]) P[r.a].out.push({ p: r.p, o: r.b, g: r.g }); if (P[r.b]) P[r.b].inn.push({ p: r.p, s: r.a, g: r.g }); });
     const SL = {}; stLab.forEach(r => SL[local(r.s)] = { label: r.l || local(r.s), def: r.d || '' });
     const JUR = jurAll.map(r => ({ iri: r.j, label: r.l })).sort((a, b) => a.label.localeCompare(b.label));
-    D = { P, A, M, RD, SL, JUR, KN, partyKinds };
+    D = { P, A, M, RD, SL, JUR, KN, partyKinds, RS: rs };
     Object.values(P).forEach(x => { x.gaps = { noIssuer: !x.auth.issuedBy.length, noEnf: isLegal(x) && !x.auth.enforcedBy.length, noOwner: !x.auth.ownedBy.length, noStatus: !x.status }; });
-    $('nPol').textContent = Object.keys(P).length; $('nAuth').textContent = Object.keys(A).length; $('nMap').textContent = M.length;
+    $('nPol').textContent = Object.keys(P).length; $('nCtl').textContent = rs.DATA ? rs.DATA.annexa.length + (rs.MSS ? rs.MSS.annex42001.length : 0) : ''; $('nAuth').textContent = Object.keys(A).length; $('nMap').textContent = M.length;
     $('nGap').textContent = Object.values(P).filter(x => x.gaps.noOwner || x.gaps.noIssuer || x.gaps.noEnf).length;
-    $('status').textContent = 'From GraphDB repository ' + S.repo();
+    $('status').textContent = 'From GraphDB repository ' + S.repo() + (rs.err ? ' · SSOT rules registry not loaded' : '');
     fillPolicyFilters(); renderAll();
   }
   const LEGAL = ['Statute', 'Regulation', 'Legal norm source', 'Agency guidance', 'Court decision', 'Executive order'];
@@ -245,7 +293,148 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
   const pLabel = i => D.P[i] ? D.P[i].label : local(i);
   const aLabel = i => D.A[i] ? D.A[i].label : local(i);
   const stBadge = s => s ? `<span class="st ${esc(s)}" title="${esc((D.SL[s] || {}).def || '')}">${esc((D.SL[s] || {}).label || s)}</span>` : '<span class="st none" title="No lifecycle status recorded">no status</span>';
-  function renderAll() { renderPolicyList(); renderPolicy(); renderAuthList(); renderAuth(); renderMappings(); renderGaps(); renderIngestion(); }
+  function renderAll() { renderCats(); renderPolicyList(); renderPolicy(); renderAuthList(); renderAuth(); renderControls(); renderMappings(); renderGaps(); renderIngestion(); }
+  /* ------------------------------------------------ standards, categories and controls (1.2)
+     The policy list is the policy registry, plus every standard of the Semantic Governance scheme (ke:Standard,
+     ISO and IEEE, grouped as the Semantic Governance document groups them), plus every standard and policy the
+     SSOT Rules, Logic & Calcs registry implements (graph ssot/rules-map/DATA). One entry per policy: registry
+     match patterns join a scheme standard or a rules-registry entry to the registry policy it names. The rules
+     registry's family is the category where it has one (the families on its Policies implemented tab), then the
+     scheme group, then the policy kind. Controls (ISO/IEC 27001 and 42001 Annex A, clauses 4–10) and the SSOT
+     items that support them come from ssot/rules-map/DATA and MSS, and from citations in the items' own text. */
+  const SV = 'https://www.insperity.com/ssot/vocab#', RDFN = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+  function ssotDecode(g, rows) {
+    const idx = {}, key = t => t.type === 'bnode' ? '_:' + t.value : t.value;
+    rows.forEach(b => { const k = key(b.s); (idx[k] = idx[k] || []).push([b.p.value, b.o]); });
+    const one = (k, p) => { const a = idx[k] || []; for (let i = 0; i < a.length; i++) if (a[i][0] === p) return a[i][1]; return null; };
+    const val = (t, d) => {
+      if (d > 200) throw new Error('Nesting too deep in ' + g);
+      if (t.type === 'literal' || t.type === 'typed-literal') { const dt = t.datatype || '';
+        if (/#(integer|int|long)$/.test(dt)) return parseInt(t.value, 10); if (/#(double|decimal|float)$/.test(dt)) return parseFloat(t.value);
+        if (/#boolean$/.test(dt)) return t.value === 'true' || t.value === '1'; return t.value; }
+      if (t.type === 'uri' && t.value === SV + 'null') return null;
+      const k = key(t), ty = one(k, RDFN + 'type');
+      if (ty && ty.value === RDFN + 'Seq') { const n = parseInt((one(k, SV + 'length') || { value: '0' }).value, 10), arr = new Array(n); for (let i = 0; i < n; i++) { const it = one(k, RDFN + '_' + (i + 1)); arr[i] = it ? val(it, d + 1) : undefined; } return arr; }
+      const ks = one(k, SV + 'keys');
+      if (ks) { const o = {}; JSON.parse(ks.value).forEach(kk => { const x = one(k, SV + encodeURIComponent(kk)); o[kk] = x ? val(x, d + 1) : undefined; }); return o; }
+      return t.type === 'uri' ? t.value : null;
+    };
+    const root = one(g, SV + 'value'); if (!root) throw new Error('no ssot:value'); return val(root, 0);
+  }
+  async function rsLoad() {
+    try {
+      const gs = ['DATA', 'MSS'].map(n => ISP + 'ssot/rules-map/' + n);
+      const rows = await S.select(`SELECT ?g ?s ?p ?o WHERE { VALUES ?g { ${gs.map(g => '<' + g + '>').join(' ')} } GRAPH ?g { ?s ?p ?o } }`);
+      const by = {}; rows.forEach(r => (by[r.g] = by[r.g] || []).push({ s: r['s$'], p: r['p$'], o: r['o$'] }));
+      if (!by[gs[0]]) return { err: 'graph ssot/rules-map/DATA is not in GraphDB' };
+      const DATA = ssotDecode(gs[0], by[gs[0]]), MSS = by[gs[1]] ? ssotDecode(gs[1], by[gs[1]]) : null;
+      const ALL = {}; (DATA.rules || []).concat(DATA.econs || [], DATA.ecalcs || []).forEach(r => { if (r && r.id) ALL[r.id] = r; });
+      (DATA.cons || []).forEach(c => { if (!ALL[c[0]]) ALL[c[0]] = { id: c[0], name: c[1] }; }); (DATA.calcs || []).forEach(c => { if (!ALL[c[0]]) ALL[c[0]] = { id: c[0], name: c[1] }; });
+      return { DATA, MSS, ALL, CITES: cites(ALL) };
+    } catch (e) { return { err: e.message }; }
+  }
+  // 'std|ref' -> Set of SSOT item ids, read from citations in the items' own text (as the SSOT Rules registry does)
+  function cites(ALL) {
+    const C = {}, STDRE = /(ISO 9001|ISO\/IEC 27001|ISO\/IEC 42001)(?::\d{4})?/g, key = { 'ISO 9001': '9001', 'ISO/IEC 27001': '27001', 'ISO/IEC 42001': '42001' };
+    const expand = (a, b) => { if (!b) return [a]; const pre = a.startsWith('A.') ? 'A.' : '', ra = a.replace(/^A\./, '').split('.'), pb = b.replace(/^A\./, '').split('.');
+      if (ra.length !== pb.length || ra.slice(0, -1).join('.') !== pb.slice(0, -1).join('.')) return [a, pre + pb.join('.')];
+      const out = []; for (let i = +ra[ra.length - 1]; i <= +pb[pb.length - 1] && out.length < 50; i++) out.push(pre + ra.slice(0, -1).concat(i).join('.')); return out; };
+    Object.values(ALL).forEach(r => {
+      const text = Object.values(r).filter(v => typeof v === 'string').join(' ; '); let m; STDRE.lastIndex = 0;
+      while ((m = STDRE.exec(text))) {
+        const sd = key[m[1]], rest = text.slice(STDRE.lastIndex, STDRE.lastIndex + 80), stop = rest.search(/[;)"]|\bISO\b|\bNIST\b|\bIEEE\b|\bSOC\b/), tail = stop < 0 ? rest : rest.slice(0, stop);
+        const refs = [], rr = /(A\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)(?:\s*[–-]\s*(A\.\d+(?:\.\d+)*|\d+(?:\.\d+)+))?/g; let x;
+        while ((x = rr.exec(tail))) refs.push(...expand(x[1], x[2]));
+        (refs.length ? refs : ['*']).forEach(ref => { const k = sd + '|' + ref; (C[k] = C[k] || new Set()).add(r.id); });
+      }
+    });
+    return C;
+  }
+  const INTK = ['Internal standard', 'Organizational policy', 'Contractual instrument', 'Records retention policy', 'Terms of service', 'Plan document', 'Contract'];
+  const SG = { std: 'Standards and frameworks', law: 'Laws and regulations', int: 'Internal policies and agreements' };
+  const newPol = (iri, label, kind) => ({ iri, label, kinds: [kind], kind, jur: [], auth: { issuedBy: [], enforcedBy: [], ownedBy: [] }, status: null, from: null, until: null, derived: [], out: [], inn: [], src: [] });
+  function mergeStandards(P, pats, kc, kstd, rs, KL) {
+    const PAT = {}; pats.forEach(r => { try { (PAT[r.x] = PAT[r.x] || []).push(new RegExp(r.m)); } catch (e) {} });
+    const byPat = t => { const i = Object.keys(PAT).find(k => P[k] && PAT[k].some(re => re.test(t))); return i ? P[i] : null; };
+    const C = {}; kc.forEach(r => { const c = C[r.c] || (C[r.c] = { b: [], l: '', top: false }); if (r.b && !c.b.includes(r.b)) c.b.push(r.b); if (r.l && !c.l) c.l = r.l; if (r.top) c.top = true; });
+    const catOf = i => { let n = i, prev = null, g = 0; while (n && C[n] && !C[n].top && g++ < 12) { prev = n; n = C[n].b[0]; } if (!n || !C[n] || !C[n].top) return ''; return prev && prev !== i ? C[prev].l : C[n].l; };
+    const KS = {}; kstd.forEach(r => { const k = KS[r.s] || (KS[r.s] = { iri: r.s }); ['n', 'des', 'st', 'desc', 'rel', 'ct', 'page'].forEach(f => { if (r[f] && !k[f]) k[f] = r[f]; }); });
+    Object.values(KS).forEach(k => {
+      k.label = (C[k.iri] && C[k.iri].l) || k.n || local(k.iri); k.cat = catOf(k.iri);
+      if (k.n && /^(Part\b|.*\b(edition|draft)\b)/i.test(k.label) && k.label.indexOf(k.n) < 0) k.label = k.n + ' — ' + k.label; // a part or edition of a series names its series
+      let x = P[k.iri] || byPat(k.n || k.label) || byPat(k.des || '');
+      if (!x) { x = P[k.iri] = newPol(k.iri, k.label, /IEEE/.test(k.n || k.label) && !/ISO/.test(k.n || '') ? 'IEEE standard' : 'International standard'); }
+      if (!x.src.includes('scheme')) x.src.push('scheme'); x.scheme = k;
+    });
+    if (rs.DATA) (rs.DATA.std || []).forEach(sd => {
+      const [id, name, fam, kind, req, items] = sd;
+      let x = byPat(name) || Object.values(P).find(p => p.scheme && p.scheme.n && name.startsWith(p.scheme.n + ':') || p.scheme && p.scheme.n === name);
+      if (!x) { const iri = POLR + 'rules-map/' + id; x = P[iri] = newPol(iri, name, kind); }
+      if (!x.src.includes('rs')) x.src.push('rs');
+      (x.rs = x.rs || []).push({ id, name, fam, kind, req, items: String(items || '').split(/;\s*/).filter(Boolean) });
+    });
+    Object.values(P).forEach(x => {
+      x.cat = (x.rs && x.rs[0].fam) || (x.scheme && x.scheme.cat) || x.kind || 'Uncategorized';
+      x.sg = /^Law\b/.test(x.cat) || x.kinds.some(k => LEGAL.includes(k)) ? 'law' : x.cat === 'Internal policy' || x.kinds.some(k => INTK.includes(k)) ? 'int' : 'std';
+      const t = [x.label, x.scheme && x.scheme.n, ...(x.rs || []).map(r => r.name)].join(' ');
+      x.ctl = []; if (/ISO\/IEC 2700[12]\b/.test(t)) x.ctl.push('a27001'); if (/ISO\/IEC 42001\b/.test(t)) x.ctl.push('a42001'); if (/ISO\/IEC 27001\b|ISO\/IEC 42001\b|ISO 9001\b/.test(t)) x.ctl.push('clauses');
+      x.ssot = [...new Set([...(x.rs || []).flatMap(r => r.items)])];
+    });
+  }
+  const ctlN = x => !D.RS.DATA ? 0 : x.ctl.includes('a27001') ? D.RS.DATA.annexa.length : x.ctl.includes('a42001') ? (D.RS.MSS ? D.RS.MSS.annex42001.length : 0) : x.ctl.includes('clauses') && D.RS.MSS ? D.RS.MSS.clauses.length : 0;
+  const sid = id => { const r = D.RS.ALL && D.RS.ALL[id]; return `<a class="sid" href="ssot-editor.html#${encodeURIComponent(id)}" target="_blank" rel="noopener" title="${esc(r ? r.name : 'Open in the SSOT Editor')}">${esc(id)}</a>`; };
+  const sids = a => a.length ? `<span class="ids">${a.map(sid).join('')}</span>` : '';
+  const citesOf = (sd, pred) => { const s = new Set(), C = D.RS.CITES || {}; Object.keys(C).forEach(k => { const [a, ref] = k.split('|'); if (a === sd && pred(ref)) C[k].forEach(i => s.add(i)); }); return [...s].sort(); };
+  const CSET = { a27001: 'ISO/IEC 27001 Annex A', a42001: 'ISO/IEC 42001 Annex A', clauses: 'Clauses 4–10 · ISO 9001 · 27001 · 42001' };
+  // One control set as a table: each control, how the SSOT supports it and the SSOT items that enforce it
+  function ctlTable(set, gaps) {
+    const R = D.RS, MSS = R.MSS; let html = '', n = 0, shown = 0, covered = 0, grp = '';
+    if (set === 'a27001') {
+      const listed = new Set(R.DATA.annexa.map(a => a[0]));
+      html = '<table class="ctl-t"><thead><tr><th>Control</th><th>Title</th><th>How the SSOT supports it</th><th>Enforced by</th><th>Also cited by</th></tr></thead><tbody>';
+      R.DATA.annexa.forEach(a => { n++; const cur = String(a[3] || '').split(/;\s*/).filter(Boolean), more = citesOf('27001', ref => ref === a[0]).filter(i => !cur.includes(i)); if (cur.length || more.length) covered++;
+        if (gaps && (cur.length || more.length)) return; shown++;
+        html += `<tr><td class="id">${esc(a[0])}</td><td><b>${esc(a[1])}</b>${cur.length || more.length ? '' : '<span class="mgap">nothing enforces it</span>'}</td><td>${esc(a[2])}</td><td>${sids(cur)}</td><td>${sids(more)}</td></tr>`; });
+      if (!gaps) [...new Set(Object.keys(R.CITES).filter(k => k.startsWith('27001|A.')).map(k => k.split('|')[1]))].filter(c => !listed.has(c)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .forEach(c => { html += `<tr><td class="id">${esc(c)}</td><td class="hint">Cited in SSOT text, not in the control list</td><td></td><td></td><td>${sids(citesOf('27001', ref => ref === c))}</td></tr>`; });
+      return { html: html + '</tbody></table>', count: `${covered} of ${n} controls enforced by at least one SSOT item · the Statement of Applicability (CTL-004) records all 93` + (gaps ? ` · showing ${shown}` : '') };
+    }
+    if (!MSS) return { html: '<p class="hint" style="padding:12px">The clause and control lists are not in GraphDB (graph ssot/rules-map/MSS). Load them with python3 ingest/ssot_tools_load.py.</p>', count: '' };
+    if (set === 'a42001') {
+      html = '<table class="ctl-t"><thead><tr><th>Control</th><th>Title</th><th>Enforced by (cite the control)</th><th>Through its objective</th></tr></thead><tbody>';
+      MSS.annex42001.forEach(([c, obj, t]) => { n++; const oid = obj.split(' ')[0], d = citesOf('42001', ref => ref === c || ref.startsWith(c + '.')), o = citesOf('42001', ref => ref === oid).filter(i => !d.includes(i)); if (d.length || o.length) covered++;
+        if (gaps && (d.length || o.length)) return; shown++;
+        if (obj !== grp) { grp = obj; html += `<tr class="gh"><td colspan="4">${esc(obj)}</td></tr>`; }
+        html += `<tr><td class="id">${esc(c)}</td><td><b>${esc(t)}</b>${d.length || o.length ? '' : '<span class="mgap">nothing enforces it</span>'}</td><td>${sids(d)}</td><td>${sids(o)}</td></tr>`; });
+      return { html: html + '</tbody></table>', count: `${covered} of ${n} controls supported by at least one SSOT item` + (gaps ? ` · showing ${shown}` : '') };
+    }
+    const MSTD = MSS.standards || [];
+    const clauseRow = ref => { if (ref.startsWith('A.') || ref === '*') return null; const p = ref.split('.'), two = p.slice(0, 2).join('.'); if (MSS.clauses.some(c => c.c === two)) return p[0] === '10' && p[1] === '3' ? '10.1' : two; return MSS.clauses.some(c => c.c === p[0] + '.1') ? p[0] + '.1' : null; };
+    html = `<table class="ctl-t"><thead><tr><th>Clause</th><th>Title</th>${MSTD.map(s => `<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>`;
+    MSS.clauses.forEach(c => { n++; const cells = MSTD.map(s => { const note = c['s' + s.key], a = citesOf(s.key, ref => clauseRow(ref) === c.c); return { h: (note ? `<span class="mnote">${esc(note)}</span>` : '') + sids(a), k: a.length }; }), any = cells.some(z => z.k);
+      if (any) covered++; if (gaps && any) return; shown++;
+      if (c.grp !== grp) { grp = c.grp; html += `<tr class="gh"><td colspan="${2 + MSTD.length}">${esc(grp)}</td></tr>`; }
+      html += `<tr><td class="id">${esc(c.c)}</td><td><b>${esc(c.t)}</b>${any ? '' : '<span class="mgap">no SSOT item cites it</span>'}</td>${cells.map(z => `<td>${z.h}</td>`).join('')}</tr>`; });
+    return { html: html + '</tbody></table>', count: `${covered} of ${n} clauses cited by at least one SSOT item` + (gaps ? ` · showing ${shown}` : '') };
+  }
+  let cSel = 'a27001', catSel = '';
+  function renderControls() {
+    const R = D.RS;
+    $('cset').innerHTML = Object.keys(CSET).map(k => `<button data-cs="${k}" aria-pressed="${cSel === k}">${esc(CSET[k])}</button>`).join('');
+    $('cset').querySelectorAll('[data-cs]').forEach(b => b.addEventListener('click', () => { cSel = b.dataset.cs; renderControls(); }));
+    if (!R.DATA) { $('ctable').innerHTML = `<p class="hint" style="padding:12px">The SSOT Rules, Logic &amp; Calcs registry is not in GraphDB (${esc(R.err || '')}). Load it with python3 ingest/ssot_tools_load.py.</p>`; $('ccount').textContent = ''; $('cnote').textContent = ''; return; }
+    const t = ctlTable(cSel, $('cgaps').checked); $('ctable').innerHTML = t.html; $('ccount').textContent = t.count;
+    const pol = Object.values(D.P).filter(x => x.ctl.includes(cSel)).map(x => x.label);
+    $('cnote').textContent = (cSel === 'clauses' && R.MSS ? R.MSS.note + ' ' : '') + (pol.length ? 'Policies that define this set: ' + pol.join(', ') + '.' : '');
+  }
+  function renderCats() {
+    const ps = Object.values(D.P), by = { std: {}, law: {}, int: {} };
+    ps.forEach(x => { by[x.sg][x.cat] = (by[x.sg][x.cat] || 0) + 1; });
+    const chip = (c, n) => `<button class="cchip${/27000/.test(c) ? ' star' : ''}" data-cat="${esc(c)}" aria-pressed="${catSel === c}"><span class="dot" style="background:${colorOf(c)}"></span>${esc(c)}<span class="c">${n}</span></button>`;
+    $('pcats').innerHTML = `<div class="allc"><button class="cchip" data-cat="" aria-pressed="${!catSel}">All policies<span class="c">${ps.length}</span></button><span class="hint">${Object.keys(SG).map(g => `${Object.values(by[g]).reduce((a, b) => a + b, 0)} ${SG[g].toLowerCase()}`).join(' · ')}</span></div>`
+      + Object.keys(SG).map(g => `<div class="catg"><h3><b>${esc(SG[g])}</b> ${Object.values(by[g]).reduce((a, b) => a + b, 0)}</h3><div class="cchips">${Object.entries(by[g]).sort((a, b) => (/27000/.test(b[0]) - /27000/.test(a[0])) || b[1] - a[1] || a[0].localeCompare(b[0])).map(([c, n]) => chip(c, n)).join('')}</div></div>`).join('');
+    $('pcats').querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { catSel = catSel === b.dataset.cat ? '' : b.dataset.cat; renderCats(); renderPolicyList(); }));
+  }
   /* ------------------------------------------------ policies */
   function fillPolicyFilters() {
     const ps = Object.values(D.P), cnt = (f) => ps.filter(f).length;
@@ -256,17 +445,27 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
     $('pjur').innerHTML = `<option value="">Every jurisdiction</option>` + jurs.map(j => `<option value="${esc(j)}">${esc(j)} (${cnt(x => x.jur.includes(j))})</option>`).join('') + `<option value="__none">No jurisdiction (${cnt(x => !x.jur.length)})</option>`;
   }
   function policyRows() {
-    const t = $('pq').value.trim().toLowerCase(), k = $('pkind').value, s = $('pstate').value, j = $('pjur').value, g = $('pgap').value;
-    return Object.values(D.P).filter(x => (!k || x.kind === k) && (!s || (s === '__none' ? !x.status : x.status === s)) && (!j || (j === '__none' ? !x.jur.length : x.jur.includes(j))) && (!g || x.gaps[g])
-      && (!t || [x.label, x.kinds.join(' '), x.jur.join(' '), ...Object.values(x.auth).flat().map(a => a.label), x.iri].join(' ').toLowerCase().includes(t)));
+    const t = $('pq').value.trim().toLowerCase(), k = $('pkind').value, s = $('pstate').value, j = $('pjur').value, g = $('pgap').value, src = $('psrc').value;
+    return Object.values(D.P).filter(x => (!k || x.kind === k) && (!s || (s === '__none' ? !x.status : x.status === s)) && (!j || (j === '__none' ? !x.jur.length : x.jur.includes(j))) && (!g || x.gaps[g]) && (!catSel || x.cat === catSel) && (!src || (src === 'ctl' ? x.ctl.length : x.src.includes(src)))
+      && (!t || [x.label, x.cat, x.kinds.join(' '), x.jur.join(' '), x.scheme ? x.scheme.n || '' : '', ...(x.rs || []).map(r => r.id + ' ' + r.name), ...Object.values(x.auth).flat().map(a => a.label), x.iri].join(' ').toLowerCase().includes(t)));
+  }
+  const who = vs => vs.length ? `<span class="who">${vs.map(v => esc(v.label)).join(', ')}</span>` : '<span class="none">—</span>';
+  const span = x => x.from || x.until ? `<span class="dates">${esc(x.from || '…')} – ${esc(x.until || 'open')}</span>` : '<span class="none">—</span>';
+  function rowKeys(tb, onPick) {
+    tb.querySelectorAll('tr.row').forEach(tr => { tr.addEventListener('click', () => onPick(tr.dataset.i));
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(tr.dataset.i); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const rs = [...tb.querySelectorAll('tr.row')], n = rs[rs.indexOf(tr) + (e.key === 'ArrowDown' ? 1 : -1)]; if (n) n.focus(); } }); });
   }
   function renderPolicyList() {
     const rows = policyRows(); $('pcount').textContent = rows.length + ' of ' + Object.keys(D.P).length + ' policies';
-    const grp = {}; rows.forEach(x => (grp[x.kind] = grp[x.kind] || []).push(x));
-    $('plist').innerHTML = Object.keys(grp).sort().map(k => `<div class="grp"><span class="dot" style="background:${colorOf(k)}"></span>${esc(k)} <span style="font-weight:400">${grp[k].length}</span></div>`
-      + grp[k].sort((a, b) => a.label.localeCompare(b.label)).map(x => `<div class="it${selP === x.iri ? ' on' : ''}" data-i="${esc(x.iri)}">${esc(x.label)}<span class="r">${x.gaps.noOwner ? '<span class="gap" title="No internal owner">owner?</span>' : ''}${x.derived.length ? `<span class="n" title="SSOT items that derive from it">${x.derived.length}</span>` : ''}${stBadge(x.status)}</span></div>`).join('')).join('')
-      || '<p class="hint" style="padding:0 14px">Nothing matches.</p>';
-    $('plist').querySelectorAll('.it').forEach(el => el.addEventListener('click', () => { selP = el.dataset.i; $('plist').querySelectorAll('.it.on').forEach(n => n.classList.remove('on')); el.classList.add('on'); renderPolicy(); }));
+    const grp = {}; rows.forEach(x => (grp[x.cat] = grp[x.cat] || []).push(x));
+    $('plist').innerHTML = Object.keys(grp).sort((a, b) => (/27000/.test(b) - /27000/.test(a)) || a.localeCompare(b)).map(k => `<tr class="gh"><td colspan="9"><span class="dot" style="background:${colorOf(k)}"></span> ${esc(k)}<span class="c">${grp[k].length}</span></td></tr>`
+      + grp[k].sort((a, b) => a.label.localeCompare(b.label)).map(x => `<tr class="row${selP === x.iri ? ' on' : ''}" data-i="${esc(x.iri)}" tabindex="0" aria-selected="${selP === x.iri}">
+        <td>${esc(x.label)}${x.src.includes('reg') ? '' : `<span class="src-b" title="${x.src.includes('scheme') ? 'A standard named in the Semantic Governance document' : 'Implemented in the SSOT Rules, Logic &amp; Calcs registry'}; not yet in the policy registry">${x.src.includes('scheme') ? 'SG' : 'RS'}</span>`}</td><td>${x.jur.length ? esc(x.jur.join(', ')) : '<span class="none">—</span>'}</td><td>${stBadge(x.status)}</td><td>${span(x)}</td>
+        <td class="c-opt">${x.auth.issuedBy.length ? who(x.auth.issuedBy) : '<span class="gap">no issuer</span>'}</td><td class="c-opt">${x.auth.enforcedBy.length ? who(x.auth.enforcedBy) : x.gaps.noEnf ? '<span class="gap">no enforcer</span>' : '<span class="none">—</span>'}</td>
+        <td class="c-opt">${x.auth.ownedBy.length ? who(x.auth.ownedBy) : '<span class="gap">no owner</span>'}</td><td class="num">${ctlN(x) ? `<span class="n" title="${esc(x.ctl.map(c => CSET[c]).join('; '))}">${ctlN(x)}</span>` : '<span class="none">—</span>'}</td><td class="num">${(() => { const n = new Set([...x.derived, ...x.ssot]).size; return n ? `<span class="n" title="SSOT items that implement it or derive from it">${n}</span>` : '<span class="none">—</span>'; })()}</td></tr>`).join('')).join('')
+      || '<tr><td colspan="9" class="hint">Nothing matches.</td></tr>';
+    rowKeys($('plist'), i => { selP = selP === i ? null : i; renderPolicyList(); renderPolicy(); const on = $('plist').querySelector('tr.row.on'); if (on) on.focus(); });
   }
   function authChips(x, p) {
     const vs = x.auth[p];
@@ -281,20 +480,28 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
   }
   function renderPolicy(msg) {
     const x = D.P[selP], box = $('pdetail');
-    if (!x) { box.innerHTML = '<p class="hint">Choose a policy.</p>'; return; }
+    $('preg').classList.toggle('open', !!x); box.hidden = !x; barH();
+    if (!x) { box.innerHTML = ''; return; }
     const ssot = x.derived.map(id => `<a class="lk" href="ssot-editor.html#${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(id)}</a>`).join(' ');
-    box.innerHTML = `<div class="eyebrow">${esc(x.kinds.join(' · '))} · Policy</div><h2>${esc(x.label)}</h2><div class="iri">${esc(x.iri)}</div>
+    const sch = x.scheme, ctlBlock = x.ctl.length && D.RS.DATA ? x.ctl.map(c => { const t = ctlTable(c, false); return `<div class="sec"><div class="h">${esc(CSET[c])} <button class="btn sm" data-goctl="${c}">Open in Controls</button></div><p class="hint" style="margin:0 0 6px">${esc(t.count)}</p><div class="rtw" style="max-height:360px;border:1px solid var(--ke-line);border-radius:6px">${t.html}</div></div>`; }).join('') : '';
+    box.innerHTML = `<div class="eyebrow">${esc(x.cat)} · ${esc(x.kinds.join(' · '))}</div><h2>${esc(x.label)}</h2><div class="iri">${esc(x.iri)}</div>
       <div class="sec"><div class="h">Lifecycle</div><div class="kv">
         <div class="k">Status</div><div><select id="pSt" class="inl"><option value="">No status recorded</option>${STAGES.map(s => `<option value="${s}" ${x.status === s ? 'selected' : ''}>${esc((D.SL[s] || {}).label || s)}</option>`).join('')}</select> <span class="hint" id="pStDef">${esc((D.SL[x.status] || {}).def || '')}</span></div>
         <div class="k">Effective from</div><div><input type="date" id="pFrom" class="inl" value="${esc(x.from || '')}"></div>
         <div class="k">Effective until</div><div><input type="date" id="pUntil" class="inl" value="${esc(x.until || '')}"> <button class="btn sm" id="pSaveLc" disabled>Save lifecycle</button></div>
         ${x.edition ? `<div class="k">Edition</div><div>${esc(x.edition)}${x.pubStatus ? ' · ' + esc(x.pubStatus) : ''}</div>` : ''}
-        <div class="k">Jurisdiction</div><div>${x.jur.length ? esc(x.jur.join(', ')) : '—'}</div></div></div>
+        <div class="k">Jurisdiction</div><div>${x.jur.length ? esc(x.jur.join(', ')) : '—'}</div>
+        <div class="k">Listed in</div><div>${[x.src.includes('reg') ? 'Policy registry' : '', x.src.includes('scheme') ? 'Semantic Governance standards' : '', x.src.includes('rs') ? 'SSOT Rules, Logic &amp; Calcs registry (' + x.rs.map(r => esc(r.id)).join(', ') + ')' : ''].filter(Boolean).join(' · ')}</div></div></div>
+      ${sch ? `<div class="sec"><div class="h">Standard</div><div class="kv">${sch.des ? `<div class="k">Designation</div><div>${esc(sch.des)}</div>` : ''}${sch.st ? `<div class="k">Publication status</div><div>${esc(sch.st)}</div>` : ''}${sch.ct ? `<div class="k">Content type</div><div>${esc(sch.ct)}</div>` : ''}${sch.cat ? `<div class="k">Semantic Governance group</div><div>${esc(sch.cat)}</div>` : ''}${sch.desc ? `<div class="k">Scope</div><div>${esc(sch.desc)}</div>` : ''}${sch.rel ? `<div class="k">Why it matters here</div><div>${esc(sch.rel)}</div>` : ''}${sch.page ? `<div class="k">Source</div><div><a class="lk" href="${esc(sch.page)}" target="_blank" rel="noopener">${esc(sch.page)}</a></div>` : ''}</div></div>` : ''}
       <div class="sec"><div class="h">Lines of authority</div><div class="kv">${Object.keys(AUTHP).map(p => `<div class="k">${AUTHP[p]}</div><div>${authChips(x, p)}</div>`).join('')}</div></div>
+      ${x.rs ? `<div class="sec"><div class="h">What it requires and the SSOT items that implement it</div>${x.rs.map(r => `<div class="req"><b>${esc(r.id)} · ${esc(r.name)}</b> <span class="kind">${esc(r.kind)}</span><div style="margin:4px 0 6px">${esc(r.req)}</div>${sids(r.items) || '<span class="gap">no SSOT item implements it</span>'}</div>`).join('<div style="height:6px"></div>')}</div>` : ''}
+      ${ctlBlock}
       <div class="sec"><div class="h">Policy mapping <button class="btn sm" id="pAddMap">+ Map to a policy</button></div>${mapRows(x)}</div>
       <div class="sec"><div class="h">Derived by (SSOT rules, constraints, logic, calculations, measures)</div>${ssot || '<p class="hint">Nothing in the SSOT derives from this policy.</p>'}
         <p class="hint" style="margin-bottom:0">Maintained in Rules, Logic &amp; Calcs (derives from). A released change here will open change requests there for each of these.</p></div>
       <div id="pMsg">${msg || ''}</div>`;
+    box.insertAdjacentHTML('afterbegin', '<div class="dhead"><button class="dclose" id="pClose" title="Close (Esc)" aria-label="Close the policy">×</button></div>');
+    $('pClose').onclick = () => { selP = null; renderPolicyList(); renderPolicy(); };
     const dirtyLc = () => ($('pSt').value || null) !== (x.status || null) || ($('pFrom').value || null) !== (x.from || null) || ($('pUntil').value || null) !== (x.until || null);
     ['pSt', 'pFrom', 'pUntil'].forEach(i => $(i).addEventListener('input', () => { $('pSaveLc').disabled = !dirtyLc(); $('pStDef').textContent = (D.SL[$('pSt').value] || {}).def || ''; }));
     $('pSaveLc').onclick = () => saveLifecycle(x);
@@ -304,6 +511,7 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
     box.querySelectorAll('[data-rma]').forEach(b => b.addEventListener('click', () => writeAuth(x, b.dataset.rma, b.dataset.v, false)));
     box.querySelectorAll('[data-rmm]').forEach(b => b.addEventListener('click', () => { const [a, p, o] = b.dataset.rmm.split('|'); writeMap(a, p, o, false); }));
     $('pAddMap').onclick = () => openMapDialog(x.iri);
+    box.querySelectorAll('[data-goctl]').forEach(b => b.addEventListener('click', () => { cSel = b.dataset.goctl; go('controls'); }));
   }
   /* ------------------------------------------------ pickers */
   const polItems = () => Object.values(D.P).map(x => ({ iri: x.iri, label: x.label, qname: x.jur.slice(0, 2).join(', '), def: x.kinds.join(', '), fam: 'k:' + x.kind, famLabel: x.kind, color: colorOf(x.kind) }));
@@ -371,15 +579,20 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
     const kinds = [...new Set(as.map(a => a.kind))].sort();
     const cur = $('akind').value; $('akind').innerHTML = `<option value="">Every kind (${as.length})</option>` + kinds.map(x => `<option value="${esc(x)}" ${x === cur ? 'selected' : ''}>${esc(x)} (${as.filter(a => a.kind === x).length})</option>`).join('');
     const rows = as.filter(a => (!k || a.kind === k) && (!t || [a.label, a.kind, a.jur.join(' '), a.iri].join(' ').toLowerCase().includes(t)));
-    $('acount').textContent = rows.length + ' authorities';
+    $('acount').textContent = rows.length + ' of ' + as.length + ' authorities';
     const grp = {}; rows.forEach(a => (grp[a.kind] = grp[a.kind] || []).push(a));
-    $('alist').innerHTML = Object.keys(grp).sort().map(g => `<div class="grp"><span class="dot" style="background:${colorOf('a:' + g)}"></span>${esc(g)} <span style="font-weight:400">${grp[g].length}</span></div>`
-      + grp[g].sort((a, b) => a.label.localeCompare(b.label)).map(a => `<div class="it${selA === a.iri ? ' on' : ''}" data-i="${esc(a.iri)}">${esc(a.label)}<span class="r">${a.issues.length + a.enforces.length + a.owns.length ? `<span class="n" title="Policies it issues, enforces or owns">${a.issues.length + a.enforces.length + a.owns.length}</span>` : ''}</span></div>`).join('')).join('');
-    $('alist').querySelectorAll('.it').forEach(el => el.addEventListener('click', () => { selA = el.dataset.i; $('alist').querySelectorAll('.it.on').forEach(n => n.classList.remove('on')); el.classList.add('on'); renderAuth(); }));
+    const cnt = n => n ? `<span class="n">${n}</span>` : '<span class="none">—</span>';
+    $('alist').innerHTML = Object.keys(grp).sort().map(g => `<tr class="gh"><td colspan="6"><span class="dot" style="background:${colorOf('a:' + g)}"></span> ${esc(g)}<span class="c">${grp[g].length}</span></td></tr>`
+      + grp[g].sort((a, b) => a.label.localeCompare(b.label)).map(a => `<tr class="row${selA === a.iri ? ' on' : ''}" data-i="${esc(a.iri)}" tabindex="0" aria-selected="${selA === a.iri}">
+        <td>${esc(a.label)}</td><td>${a.jur.length ? esc(a.jur.join(', ')) : '<span class="none">—</span>'}</td><td class="c-opt">${a.members.length ? `<span class="who">${a.members.map(m => esc(aLabel(m))).join(', ')}</span>` : '<span class="none">—</span>'}</td>
+        <td class="num">${cnt(a.issues.length)}</td><td class="num">${cnt(a.enforces.length)}</td><td class="num">${cnt(a.owns.length)}</td></tr>`).join('')).join('')
+      || '<tr><td colspan="6" class="hint">Nothing matches.</td></tr>';
+    rowKeys($('alist'), i => { selA = selA === i ? null : i; renderAuthList(); renderAuth(); const on = $('alist').querySelector('tr.row.on'); if (on) on.focus(); });
   }
   function renderAuth() {
     const a = D.A[selA], box = $('adetail');
-    if (!a) { box.innerHTML = '<p class="hint">Choose an authority.</p>'; return; }
+    $('areg').classList.toggle('open', !!a); box.hidden = !a; barH();
+    if (!a) { box.innerHTML = ''; return; }
     const pl = xs => xs.length ? xs.map(i => `<a class="lk" data-pol="${esc(i)}">${esc(pLabel(i))}</a>`).join('<br>') : '<span class="hint">—</span>';
     const kids = Object.values(D.A).filter(b => b.members.includes(a.iri));
     box.innerHTML = `<div class="eyebrow">${esc(a.kind)} · Authority</div><h2>${esc(a.label)}</h2><div class="iri">${esc(a.iri)}</div>
@@ -390,6 +603,8 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
       <div class="sec"><div class="kv"><div class="k">Issues (${a.issues.length})</div><div>${pl(a.issues)}</div><div class="k">Enforces (${a.enforces.length})</div><div>${pl(a.enforces)}</div><div class="k">Owns (${a.owns.length})</div><div>${pl(a.owns)}</div></div></div>`;
     box.querySelectorAll('[data-pol]').forEach(el => el.addEventListener('click', () => { selP = el.dataset.pol; go('policies'); }));
     box.querySelectorAll('[data-auth]').forEach(el => el.addEventListener('click', () => { selA = el.dataset.auth; renderAuthList(); renderAuth(); }));
+    box.insertAdjacentHTML('afterbegin', '<div class="dhead"><button class="dclose" id="aClose" title="Close (Esc)" aria-label="Close the authority">×</button></div>');
+    $('aClose').onclick = () => { selA = null; renderAuthList(); renderAuth(); };
   }
   let naMem = null;
   $('btnNewAuth').onclick = () => {
@@ -448,11 +663,17 @@ dialog input,dialog select{width:100%;padding:6px 8px;border:1px solid var(--ke-
   }
   /* ------------------------------------------------ wiring */
   function go(v) { if (!D) return; view = v; $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-    if (v === 'policies') { renderPolicyList(); renderPolicy(); const on = $('plist').querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
-    if (v === 'authorities') { renderAuthList(); renderAuth(); const on = $('alist').querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+    if (v === 'policies') { renderPolicyList(); renderPolicy(); const on = $('plist').querySelector('tr.row.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+    if (v === 'controls') renderControls();
+    if (v === 'authorities') { renderAuthList(); renderAuth(); const on = $('alist').querySelector('tr.row.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
     try { history.replaceState(null, '', '#' + v); } catch (e) {} }
   $('tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
-  ['pq', 'pkind', 'pstate', 'pjur', 'pgap'].forEach(i => $(i).addEventListener('input', renderPolicyList));
+  ['pq', 'pkind', 'pstate', 'pjur', 'pgap', 'psrc'].forEach(i => $(i).addEventListener('input', renderPolicyList));
+  $('cgaps').addEventListener('input', renderControls);
+  function barH() { document.documentElement.style.setProperty('--barh', document.querySelector('.bar').offsetHeight + 'px'); }
+  barH(); window.addEventListener('resize', barH);
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || e.defaultPrevented) return;
+    if (view === 'policies' && selP) { selP = null; renderPolicyList(); renderPolicy(); } else if (view === 'authorities' && selA) { selA = null; renderAuthList(); renderAuth(); } });
   ['aq', 'akind'].forEach(i => $(i).addEventListener('input', renderAuthList));
   ['mq', 'mrel'].forEach(i => $(i).addEventListener('input', renderMappings));
   $('btnReload').onclick = () => load().catch(e => $('status').textContent = e.message);

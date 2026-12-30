@@ -2076,6 +2076,7 @@ def render(title: str = "AI Circuit Breaker -- Architecture Explorer") -> str:
 <style>
 {_CSS}
 </style>
+<script src="../sae-home.js" defer></script>
 </head>
 <body>
 <header>

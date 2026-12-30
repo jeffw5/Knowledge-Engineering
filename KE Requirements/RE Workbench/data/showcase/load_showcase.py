@@ -141,7 +141,7 @@ def main():
         req('POST', f'/repositories/{repo}/statements', open(os.path.join(HERE, r['file']), 'rb').read(), 'application/x-trig')
     after = {r: sum(graph_counts(r).values()) for r, _ in REPOS}
     print('Done:', ', '.join(f'{r} {n:,} triples' for r, n in after.items()))
-    print('Open the RE Workbench and click "Reload from GraphDB" on any page (or reload it). Start with Appreciative Inquiry (01 Outcomes).')
+    print('Open the RE Workbench and click "Reload from GraphDB" on any page (or reload it). Start with VOC (Persona Interviews) (01 Outcomes).')
 
 if __name__ == '__main__':
     if '--if-needed' in sys.argv:

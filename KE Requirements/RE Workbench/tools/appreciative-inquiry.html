@@ -4,14 +4,22 @@
 <script src="../assets/ke-bridge.js"></script>
 <!-- /ke-workbench:head -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Appreciative Inquiry</title>
+<title>VOC (Persona Interviews)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/c360.css">
 <style>
 .layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
-.ivlist{position:sticky;top:12px;display:grid;grid-template-rows:auto minmax(0,1fr);max-height:calc(100vh - 24px)}
-@media (max-width:980px){.ivlist{position:static;max-height:none}}
+.ivlist{position:sticky;top:12px;display:grid;grid-template-rows:auto auto minmax(0,auto) auto minmax(0,1fr);max-height:calc(100vh - 24px)}
+.plh{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 16px 4px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.plist{overflow-y:auto;max-height:min(42vh,360px);padding:2px 6px 6px;scrollbar-gutter:stable}
+.prow{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%;box-sizing:border-box;padding:6px 8px;border-radius:4px;font-size:12.5px;cursor:pointer;border:0;background:none;color:var(--ink);text-align:left}
+.prow:hover{background:var(--surface-2)}.prow[aria-pressed="true"]{background:var(--machine-soft)}.prow:focus-visible{outline:2px solid var(--machine)}
+.prow .pd{width:8px;height:8px;border-radius:50%}.prow .pid{font-family:var(--f-mono);font-size:10px;color:var(--muted);margin-right:4px}
+.prow .cnt{font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}.prow .cnt.zero{color:var(--faint)}
+.prow .add{border:1px solid var(--line);background:var(--surface);border-radius:4px;font-size:11px;padding:0 6px;line-height:18px;color:var(--muted);cursor:pointer;visibility:hidden}
+.prow:hover .add,.prow:focus-within .add,.prow[aria-pressed="true"] .add{visibility:visible}.prow .add:hover{color:var(--machine);border-color:var(--machine)}
+@media (max-width:980px){.ivlist{position:static;max-height:none}.plist{max-height:240px}}
 .ivlist .pb{padding:10px 12px;gap:8px}
 .ivitems{overflow:auto;padding:4px 6px 8px}
 .ivitem{all:unset;box-sizing:border-box;display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:8px 10px;border-radius:4px;cursor:pointer;font-size:12.5px;align-items:start}
@@ -68,11 +76,12 @@
 .newp{display:grid;gap:10px;padding:10px 12px;border:1px dashed var(--human);border-radius:var(--radius);background:var(--human-soft)}
 #dl-fallback textarea{width:100%;height:160px;font-family:var(--f-mono);font-size:11px}
 </style>
+<script src="../../../sae-home.js" defer></script>
 </head><body>
 <header class="masthead"><div class="wrap">
   <div class="id">
     <div class="eyebrow">Customer 360 · qualitative analysis · appreciative inquiry (4-D)</div>
-    <h1>Persona interviews</h1>
+    <h1>VOC (Persona Interviews)</h1>
     <p class="lede">Interview people who fit a persona about their work at its best, then code what they say into functional, emotional and social jobs, the steps of those jobs and the outcomes they use to judge success. Codes become evidence for the persona model in Persona Models and candidates for the next Job Study wave.</p>
   </div>
   <div class="stat-rail" id="stats"></div>
@@ -91,8 +100,10 @@
         <div class="pb">
           <button class="btn primary" id="new-iv" type="button">+ New interview</button>
           <input type="search" id="iv-q" placeholder="Search interviews…" aria-label="Search interviews">
-          <select id="iv-p" aria-label="Filter by persona"><option value="">All personas</option></select>
         </div>
+        <div class="plh">Personas</div>
+        <div class="plist" id="plist" role="list" aria-label="Personas"></div>
+        <div class="plh" id="ivh">Interviews</div>
         <div class="ivitems" id="ivitems" role="list"></div>
       </aside>
       <div class="editor" id="editor"></div>
@@ -103,7 +114,7 @@
 
   <section id="v-guide" hidden>
     <div class="section"><div class="section-head"><h2>Where this sits in the loop</h2></div>
-      <div class="loop"><span class="here">Appreciative Inquiry</span><i>→</i><span>Persona Models</span><i>→</i><span>Job Study survey</span><i>→</i><span>Outcome Review</span><i>→</i><span>Outcome Playbook</span><i>→</i><span>Requirements gateway</span><i>→</i><span>Demand planning</span><i>→</i><span>Re-measure</span><i>↺</i></div>
+      <div class="loop"><span class="here">VOC (Persona Interviews)</span><i>→</i><span>Persona Models</span><i>→</i><span>Job Study survey</span><i>→</i><span>Outcome Review</span><i>→</i><span>Outcome Playbook</span><i>→</i><span>Requirements gateway</span><i>→</i><span>Demand planning</span><i>→</i><span>Re-measure</span><i>↺</i></div>
     </div>
     <div class="guide">
       <div class="panel"><div class="ph"><h3>Method</h3></div><div class="pb">
@@ -395,11 +406,21 @@
       .map(([c, n, l]) => `<div class="stat ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
   }
   function renderList(){
-    const sel = $('iv-p'), cur = ui.p;
-    sel.innerHTML = '<option value="">All personas</option>' + personaList().map(p => `<option value="${esc(p.iri)}">${esc(p.id)} · ${esc(p.short)}</option>`).join('');
-    sel.value = cur;
-    const q = ui.q.toLowerCase();
-    const list = allInterviews().filter(x => (!ui.p || x.iv.persona === ui.p) && (!q || [x.iv.id, x.iv.profile, personaLabel(x.iv.persona), x.iv.topic].join(' ').toLowerCase().includes(q)));
+    const q = ui.q.toLowerCase(), every = allInterviews(), cnt = iri => every.filter(x => x.iv.persona === iri).length;
+    const extra = [...new Set(every.map(x => x.iv.persona).filter(i => i && i !== '__new' && !personaList().some(p => p.iri === i)))];
+    const none = every.filter(x => !x.iv.persona || x.iv.persona === '__new').length;
+    const prow = (iri, id, label, n, col, canAdd) => `<div class="prow" role="listitem button" tabindex="0" data-p="${esc(iri)}" aria-pressed="${ui.p === iri}"><span class="pd" style="background:${col}"></span><span>${id ? `<span class="pid">${esc(id)}</span>` : ''}${esc(label)}</span><span class="cnt${n ? '' : ' zero'}" title="Interviews">${n}</span>${canAdd ? `<button class="add" data-newp="${esc(iri)}" title="New interview with ${esc(label)}" aria-label="New interview with ${esc(label)}">+</button>` : '<span></span>'}</div>`;
+    $('plist').innerHTML = prow('', '', 'All personas', every.length, 'var(--line)', false)
+      + personaList().map(p => prow(p.iri, p.id, p.short, cnt(p.iri), pcol(p.iri), true)).join('')
+      + extra.map(i => prow(i, '', personaLabel(i), cnt(i), pcol(i), true)).join('')
+      + (none ? prow('__none', '', 'No persona yet, or a new persona', none, 'var(--human)', false) : '');
+    $('plist').querySelectorAll('.prow').forEach(r => { const pick = () => { ui.p = ui.p === r.dataset.p && r.dataset.p ? '' : r.dataset.p; saveUI(); renderList(); };
+      r.addEventListener('click', e => { if (e.target.closest('[data-newp]')) return; pick(); });
+      r.addEventListener('keydown', e => { if (e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(); } }); });
+    $('plist').querySelectorAll('[data-newp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); want.persona = b.dataset.newp; ui.p = b.dataset.newp; newInterview(); }));
+    const on = $('plist').querySelector('.prow[aria-pressed="true"]'); if (on && on.dataset.p) on.scrollIntoView({ block: 'nearest' });
+    const list = every.filter(x => (!ui.p || (ui.p === '__none' ? !x.iv.persona || x.iv.persona === '__new' : x.iv.persona === ui.p)) && (!q || [x.iv.id, x.iv.profile, personaLabel(x.iv.persona), x.iv.topic].join(' ').toLowerCase().includes(q)));
+    $('ivh').innerHTML = `<span>Interviews${ui.p ? ' · ' + esc(ui.p === '__none' ? 'no persona yet' : personaLabel(ui.p)) : ''}</span><span>${list.length}</span>`;
     const groups = {}; list.forEach(x => { const k = x.local ? (x.iv.publishedAt ? 'Published' : 'Drafts in this browser') : 'In GraphDB'; (groups[k] = groups[k] || []).push(x); });
     $('ivitems').innerHTML = ['Drafts in this browser', 'Published', 'In GraphDB'].filter(k => groups[k]).map(k => `<div class="grp">${k} · ${groups[k].length}</div>` + groups[k].map(x => {
       const iv = x.iv, n = (iv.codes || []).length;
@@ -692,7 +713,6 @@
   ['capture', 'synth', 'guide'].forEach(k => $('tab-' + k).onclick = () => activate(k));
   $('new-iv').onclick = newInterview;
   $('iv-q').oninput = e => { ui.q = e.target.value; saveUI(); renderList(); };
-  $('iv-p').onchange = e => { ui.p = e.target.value; saveUI(); renderList(); };
   function renderStatus(){
     const sb = $('sourcebar'); sb.className = 'sourcebar ' + (RES.source === 'graphdb' ? 'live' : 'off');
     const unpub = Object.values(store).filter(iv => !iv.publishedAt || (iv.savedAt && iv.savedAt > iv.publishedAt + 1000)).length;

@@ -614,6 +614,7 @@
   .graph-detail .open-job{ margin-top:8px; }
 
 </style>
+<script src="../../../sae-home.js" defer></script>
 </head><body>
 <header class="masthead" id="masthead">
   <div class="masthead-inner">
@@ -631,7 +632,7 @@
   <button class="tabbtn" id="tab-explore" role="tab" aria-selected="true" aria-controls="view-explore">Explore</button>
   <button class="tabbtn" id="tab-graph" role="tab" aria-selected="false" aria-controls="view-graph">Graph</button>
   <button class="tabbtn" id="tab-jobs" role="tab" aria-selected="false" aria-controls="view-jobs">Job study</button>
-  <button class="tab-link" id="go-ai" type="button" title="Open Appreciative Inquiry with this persona selected">Interview this persona ↗</button>
+  <button class="tab-link" id="go-ai" type="button" title="Open VOC (Persona Interviews) with this persona selected">Interview this persona ↗</button>
 </nav>
 
 <div class="controls">
@@ -1177,7 +1178,7 @@
     $('pname').textContent = 'No persona instances'; $('prole').textContent = 'The repository has no jtbd:client-persona instances yet.';
     $('view-explore').innerHTML = `<div class="empty-state"><h2>Nothing to show yet</h2>
       <p>GraphDB is connected (repository <b>${esc(C.repo())}</b>) but holds no client persona instances. Load the Customer 360 schema and the PEO Outcome Benchmark instances, or capture new personas through interviews.</p>
-      <div class="btnrow"><button class="reset-btn" id="empty-load" type="button">Load Customer 360 model</button><button class="reset-btn" id="empty-ai" type="button">Open Appreciative Inquiry</button></div></div>`;
+      <div class="btnrow"><button class="reset-btn" id="empty-load" type="button">Load Customer 360 model</button><button class="reset-btn" id="empty-ai" type="button">Open VOC (Persona Interviews)</button></div></div>`;
     $('empty-load').onclick = async e => { e.target.disabled = true; e.target.textContent = 'Loading…'; try { await C.loadBundledIntoGraphDB(); boot(true); } catch(err){ e.target.disabled = false; e.target.textContent = 'Load Customer 360 model'; alert(err.message); } };
     $('empty-ai').onclick = () => openTool('appreciative-inquiry');
   }

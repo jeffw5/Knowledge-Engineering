@@ -1,5 +1,5 @@
 """CHG-004 module ontologies: Appreciative Inquiry 0.4.0 (VOC interview document and links) and
-Persona Registry 0.2.0 (assembly of a persona instance from the Customer 360 instance graphs)."""
+Persona Registry 0.3.0 (assembly of a persona instance from the Customer 360 instance graphs)."""
 import sys, re
 B, OUT = sys.argv[1], sys.argv[2]
 NOW = "2026-12-29T15:00:00Z"; TODAY = "2026-12-29"
@@ -65,7 +65,7 @@ open(f"{OUT}/ontology-appreciative-inquiry-0.4.0.ttl", "w").write(s + add)
 P = lambda *a, **k: prop("pr", PRN, *a, **k)
 C = lambda *a, **k: cls("pr", PRN, *a, **k)
 pr = f"""# ==========================================================================
-#  Persona registry ontology  ·  {PRN}  ·  version 0.2.0  ·  Draft
+#  Persona registry ontology  ·  {PRN}  ·  version 0.3.0  ·  Draft
 #  Change package CHG-004 (voice of the customer, persona and party), written {NOW}
 #  Target named graph: <{PRN}> (graph IRI = asset URI, Graph Naming Standard)
 #  The Persona Registry is an assembly: a persona instance is put together from parts that live in the
@@ -104,9 +104,11 @@ pr = f"""# =====================================================================
     dcterms:publisher <https://www.insperity.com/resource/core/Organization/insperity> ;
     dcterms:conformsTo <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl> , <https://www.insperity.com/standard/semantic-governance/2.5/> ;
     dcterms:replaces <https://www.insperity.com/ontology/persona-registry> ;
-    skos:changeNote "0.2.0 ({TODAY}): change package CHG-004. Renamed to the Graph Naming Standard (ontology-domain-persona-registry); identifiers brought to the Part III case rules; the persona instance redefined as an assembly of parts from the Customer 360 instance graphs; persona categories reserved for later."@en ;
-    owl:versionInfo "0.2.0" ;
-    owl:versionIRI <{PRN}0.2.0/> ;
+    skos:changeNote "0.2.0 ({TODAY}): change package CHG-004. Renamed to the Graph Naming Standard (ontology-domain-persona-registry); identifiers brought to the Part III case rules; the persona instance redefined as an assembly of parts from the Customer 360 instance graphs; persona categories reserved for later."@en ,
+        "0.3.0 ({TODAY}): the persona profile becomes its own record (pr:persona-profile, held in the profile instance graph), linked from the persona instance by pr:hasProfile; profile attributes now belong to the profile. Semantic Governance 2.5 IG-02, Semantic Architecture 7.3 D61."@en ;
+    owl:versionInfo "0.3.0" ;
+    owl:versionIRI <{PRN}0.3.0/> ;
+    owl:priorVersion <{PRN}0.2.0/> ;
     core:hasLifecycleStatus core:Draft ;
     dcterms:created "{TODAY}"^^xsd:date ;
     dcterms:modified "{NOW}"^^xsd:dateTime .
@@ -114,8 +116,11 @@ pr = f"""# =====================================================================
 pr += C("persona-instance", "Persona instance",
   "A persona that describes one real internal or external customer as captured in one voice-of-the-customer interview, assembled from the parts of that interview held in the Customer 360 instance graphs.",
   ["core:persona"], '\n    skos:scopeNote "One VOC interview yields one persona instance. The instance links to its parts (person, organization, title, role, jobs, steps and outcomes) by IRI and copies none of them. Persona types, such as the PEO Outcome Benchmark client personas, are linked by pr:hasPersonaType; persona categories found later from commonalities are linked by pr:hasPersonaCategory."@en ;')
+pr += C("persona-profile", "Persona profile",
+  "An entity that is the profile of one persona instance: the set of its profile attributes in the seven profile facets, held as its own record in the profile instance graph.",
+  ["prov:Entity"], '\n    skos:scopeNote "A profile is kept apart from the persona instance so the instance stays an assembly of links, and so profile data, which may be personal, can be screened, retained and withdrawn on its own."@en ;')
 pr += C("profile-attribute", "Profile attribute",
-  "An entity that holds one value of a persona instance's profile, classified by a concept of the core persona or party taxonomy and placed in one profile facet.",
+  "An entity that holds one value of a persona profile, classified by a concept of the core persona or party taxonomy and placed in one profile facet.",
   ["prov:Entity"])
 pr += C("profile-facet", "Profile facet",
   "An entity that is one of the seven groupings of a persona instance's profile: identification, demographics, party, preferences, type, history and event.",
@@ -123,7 +128,7 @@ pr += C("profile-facet", "Profile facet",
 pr += C("persona-assembly", "Persona assembly",
   "An activity in which the Persona Registry assembly service puts a persona instance together from the parts of one VOC interview held in the Customer 360 instance graphs.",
   ["prov:Activity"])
-pr += "\n[] a owl:AllDisjointClasses ;\n    owl:members ( pr:profile-attribute pr:profile-facet ) .\n"
+pr += "\n[] a owl:AllDisjointClasses ;\n    owl:members ( pr:persona-profile pr:profile-attribute pr:profile-facet ) .\n"
 facets = [("identification", "Identification", "who the customer is: name, user identifier, contact details, location and language", 1),
           ("demographics", "Demographics", "the customer's industry, company size, segment and similar descriptors", 2),
           ("party", "Party", "the person and organization the persona represents and whether it is an internal or an external customer", 3),
@@ -149,7 +154,9 @@ pr += P("representsOrganization", "o", "represents organization", "An object pro
 pr += P("includesTitle", "o", "includes title", "An object property that relates a persona instance to the title the represented person held at the time of the interview.", "pr:persona-instance", "core:title",
   '\n    skos:scopeNote "The person\'s current titles are given by core:hasTitle in the person instance graph; this link keeps the title as it was when the interview took place."@en ;')
 pr += P("includesRole", "o", "includes role", "An object property that relates a persona instance to a role the represented person or organization bore at the time of the interview, such as an internal or external customer role.", "pr:persona-instance", "core:role")
-pr += P("hasProfileAttribute", "o", "has profile attribute", "An object property that relates a persona instance to one of its profile attributes.", "pr:persona-instance", "pr:profile-attribute")
+pr += P("hasProfile", "o", "has profile", "An object property that relates a persona instance to its persona profile, held in the profile instance graph.", "pr:persona-instance", "pr:persona-profile", "\n    owl:inverseOf pr:isProfileOf ;")
+pr += P("isProfileOf", "o", "is profile of", "An object property that relates a persona profile to the persona instance it describes.", "pr:persona-profile", "pr:persona-instance", "\n    owl:inverseOf pr:hasProfile ;")
+pr += P("hasProfileAttribute", "o", "has profile attribute", "An object property that relates a persona profile to one of its profile attributes.", "pr:persona-profile", "pr:profile-attribute")
 pr += P("isInFacet", "o", "is in facet", "An object property that relates a profile attribute to the profile facet it belongs to.", "pr:profile-attribute", "pr:profile-facet")
 pr += P("hasPersonaType", "o", "has persona type", "An object property that relates a persona instance to the persona type it belongs to, such as a PEO Outcome Benchmark client persona.", "pr:persona-instance", "jtbd:client-persona")
 pr += P("hasPersonaCategory", "o", "has persona category", "An object property that relates a persona instance to a persona category defined later from the commonalities found across persona instances.", "pr:persona-instance", "skos:Concept",
@@ -162,5 +169,5 @@ pr += P("hasFacetOrder", "d", "has facet order", "A data property that gives the
 pr += P("hasRegistryStatus", "d", "has registry status", "A data property that gives the status of a persona instance in the registry: Draft, Active or Retired.", "pr:persona-instance", "xsd:string")
 pr += P("hasAssemblyTime", "d", "has assembly time", "A data property that gives the time a persona assembly run finished.", "pr:persona-assembly", "xsd:dateTime")
 pr += P("hasOutcomeDirection", "d", "has outcome direction", "A data property that gives the direction of a desired outcome: Minimize or Maximize.", "core:desired-outcome", "xsd:string")
-open(f"{OUT}/ontology-domain-persona-registry-0.2.0.ttl", "w").write(pr)
+open(f"{OUT}/ontology-domain-persona-registry-0.3.0.ttl", "w").write(pr)
 print("ok")

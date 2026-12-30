@@ -18,6 +18,21 @@ From then on, every edit in any tool is written to GraphDB as it happens. Only t
 
 The *Requirements Engineering Architecture* is kept in the folder above this one (KE Requirements), as `Requirements Engineering Architecture v<N>.pdf` with its `.docx`. The repository server lists every edition it finds there at `/architecture/`, and **Requirements Engineering Architecture** in the Reference group shows them, newest first, drawing the pages itself. Opened from disk, with no server, the viewer draws the pages too: `build_architecture_js.py` copies each edition from KE Requirements into `docs/architecture-v<N>.js` (and lists them in `docs/architecture-index.js`), because a page opened from disk may load scripts but not read files. Run it after saving a new edition; the repository server runs it each time it starts.
 
+## Repositories and showcase data (workbench 2.7.0, REA 2.1 §12.11)
+
+Model repositories hold kinds of thing; instance repositories, one per instance scope, hold the things themselves, so the
+core and domain ontologies stay small as instance data for events and scenarios is added.
+
+| Repository | Holds |
+|---|---|
+| `reg` | REG ontology and governance records: pins, policies, reviews, suspect links, roadmaps, baselines and their snapshots, check runs, generated outputs, change records |
+| `instances-requirements` | REG level records, one record graph each under `…/graph/requirements/{class}/{id}`: strategy, portfolio, pinned persona types and instances, jobs, steps, outcomes, scores, demand; features, sub-features, needs, shall-statements, design records |
+| `value-kb` | Customer 360 model and reference data |
+| `instances-customer-360` | Customer 360 instance data under `…/graph/customer-360/{class}/{id}`, including persona profiles (`profile/{id}`) |
+
+The **Graph Catalog** (06 Govern & operate) creates what is missing, moves records that 2.0 to 2.6 wrote into `reg`, and
+loads or removes the **showcase data** in `data/showcase` (synthetic; see its README).
+
 ## Getting connected (workbench 2.2.0)
 
 The workbench loads no sample data. To work on the REG:

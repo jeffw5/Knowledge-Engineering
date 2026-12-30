@@ -4,7 +4,7 @@
      …/graph/customer-360/job/{id}, job-step/{id}, desired-outcome/{id}   its functional and emotional jobs, steps and outcomes
      …/graph/customer-360/person/{id}, organization/{org}, title/{title}, role/{role}   the parties it represents
    One persona instance per VOC interview; its id is the interview's (VOC-0001), or PI-nnn when it was created by hand.
-   Terms: the Persona registry ontology 0.2.0 (pr:, ontology-domain-persona-registry), the SKL Core 0.2.0 jobs and party
+   Terms: the Persona registry ontology 0.3.0 (pr:, ontology-domain-persona-registry), the SKL Core 0.2.0 jobs and party
    model (core:), with jobs-to-be-done types kept so the Customer 360 tools read the same records. Persona types and the
    job, step and outcome templates are the PEO Outcome Benchmark in value-kb, read through C360 (assets/c360-data.js).
    The 2.4 registry (repository persona-instances, graphs …/graph/persona-registry/…) is read only to migrate it. */
@@ -15,7 +15,7 @@
     LPR = B + 'ontology/persona-registry/', LGB = B + 'graph/persona-registry/',
     SKOS = 'http://www.w3.org/2004/02/skos/core#', RDFS = 'http://www.w3.org/2000/01/rdf-schema#', RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
     DC = 'http://purl.org/dc/terms/', OWL = 'http://www.w3.org/2002/07/owl#', XSD = 'http://www.w3.org/2001/XMLSchema#', PROV = 'http://www.w3.org/ns/prov#';
-  var ONTO_GRAPH = PR, PARTS = ['persona', 'job', 'job-step', 'desired-outcome', 'person', 'role'];
+  var ONTO_GRAPH = PR, PARTS = ['persona', 'profile', 'job', 'job-step', 'desired-outcome', 'person', 'role'];
 
   // ── the profile, by facet, each field classified by an SKL taxonomy concept ──────────────────────
   var FACETS = [
@@ -113,7 +113,11 @@
     return Object.keys(S).filter(function (k) { return typed(S[k], PR + 'persona-instance'); }).map(function (k) {
       var e = S[k], inst = { iri: k, graph: e.g, id: v(e, DC + 'identifier') || k.split('/').pop(), status: v(e, PR + 'hasRegistryStatus') || 'Draft',
         interview: v(e, PROV + 'wasDerivedFrom'), doc: v(e, PR + 'isAssembledFrom'), created: v(e, DC + 'created'), modified: v(e, DC + 'modified'), profile: {}, jobs: [] };
-      vs(e, PR + 'hasProfileAttribute').forEach(function (a) { var ae = S[a]; if (!ae) return; var key = v(ae, PR + 'hasAttributeKey'); if (key) inst.profile[key] = v(ae, PR + 'hasAttributeValue'); });
+      // the profile is its own record (Persona registry ontology 0.3.0): persona → pr:hasProfile → profile → attributes;
+      // attributes linked straight from the instance are read too, as written before 0.3.0
+      var profs = vs(e, PR + 'hasProfile'), attrIris = vs(e, PR + 'hasProfileAttribute');
+      profs.forEach(function (pf) { attrIris = attrIris.concat(vs(S[pf], PR + 'hasProfileAttribute')); });
+      attrIris.forEach(function (a) { var ae = S[a]; if (!ae) return; var key = v(ae, PR + 'hasAttributeKey'); if (key) inst.profile[key] = v(ae, PR + 'hasAttributeValue'); });
       var t = v(e, PR + 'hasPersonaType'); if (t) inst.profile.personaType = t;
       vs(e, CORE + 'performsJob').forEach(function (j) {
         var je = S[j]; if (!je) return;
@@ -196,10 +200,11 @@
       + (orgRole ? block(orgRole, [OWL + 'NamedIndividual', CORE + 'role'], [P(CORE + 'roleOf', I(org)), P(DC + 'subject', I(ROLETAX + 'client')), P(RDFS + 'label', L('Client role of ' + orgId(Pf.partyName), 'en'))]) : '')];
     if (ttl) extra.title = [titleId(Pf.role), block(ttl, [OWL + 'NamedIndividual', CORE + 'title'], [P(SKOS + 'prefLabel', L(Pf.role, 'en')), P(DC + 'subject', I(TITLETAX + 'title'))])];
     used.push(person, role); if (org) used.push(org); if (ttl) used.push(ttl); if (doc) used.push(doc); if (inst.interview) used.push(inst.interview);
-    // jobs, steps, outcomes: ids VOC-0001-j1, -j1-s1, -j1-s1-o1 (Semantic Governance 2.5 IG-03)
+    // jobs, steps, outcomes the registry adds (from templates or typed in): ids VOC-0001-pj1, -pj1-s1, -pj1-s1-o1 in the record graphs
+    // job/VOC-0001-persona …, so they never collide with the jobs Appreciative Inquiry coded from the same interview (VOC-0001-j1 in job/VOC-0001)
     var jobIris = [];
     (inst.jobs || []).forEach(function (j, ji) {
-      var jid = inst.id + '-' + String(j.id || ('j' + (ji + 1))).toLowerCase(), J = rec('job', jid); jobIris.push(J); used.push(J);
+      var jid = inst.id + '-p' + String(j.id || ('j' + (ji + 1))).toLowerCase().replace(/^p/, ''), J = rec('job', jid); jobIris.push(J); used.push(J);
       var steps = j.kind === 'Emotional' ? [] : (j.steps || []);
       add('job', block(J, [OWL + 'NamedIndividual', CORE + 'job', JT + (j.kind === 'Emotional' ? 'emotional-job' : 'core-functional-job')], [P(JT + 'hasIdentifier', L(jid)), P(SKOS + 'prefLabel', L(j.stmt || jid, 'en')),
         P(JT + 'hasJobStatement', L(j.stmt || '', 'en')), P(JT + 'hasJobExecutor', I(me)), steps.length ? P(CORE + 'hasStep', steps.map(function (s, si) { return I(rec('job-step', jid + '-' + (s.id ? s.id.replace(/^.*?-([sS]\d+)$/, '$1').toLowerCase() : 's' + (si + 1)))); }).join(', ')) : '',
@@ -219,27 +224,28 @@
         });
       });
     });
-    // the persona instance, its profile attributes and the assembly run
-    var asm = me + '/assembly';
+    // the persona instance and the assembly run; its profile and attributes are the profile record (profile/{id})
+    var asm = me + '/assembly', prof = rec('profile', inst.id);
     add('persona', block(me, [OWL + 'NamedIndividual', PR + 'persona-instance', CORE + 'persona'], [P(DC + 'identifier', L(inst.id)), P(SKOS + 'prefLabel', L(Pf.name || ('Persona instance ' + inst.id), 'en')),
       P(PR + 'hasRegistryStatus', L(inst.status || 'Draft')), doc ? P(PR + 'isAssembledFrom', I(doc)) : '', inst.interview ? P(PROV + 'wasDerivedFrom', I(inst.interview)) : '',
       P(PR + 'representsPerson', I(person)), org ? P(PR + 'representsOrganization', I(org)) : '', ttl ? P(PR + 'includesTitle', I(ttl)) : '', P(PR + 'includesRole', I(role)),
-      Pf.personaType ? P(PR + 'hasPersonaType', I(Pf.personaType)) : '', jobIris.length ? P(CORE + 'performsJob', jobIris.map(I).join(', ')) + ' ;\n    ' + P(JT + 'executesJob', jobIris.map(I).join(', ')) : '',
+      Pf.personaType ? P(PR + 'hasPersonaType', I(Pf.personaType)) : '', P(PR + 'hasProfile', I(prof)), jobIris.length ? P(CORE + 'performsJob', jobIris.map(I).join(', ')) + ' ;\n    ' + P(JT + 'executesJob', jobIris.map(I).join(', ')) : '',
       P(PR + 'wasAssembledBy', I(asm)), P(DC + 'created', '"' + (inst.created || today) + '"^^' + I(XSD + 'date')), P(DC + 'modified', '"' + today + '"^^' + I(XSD + 'date')), P(DC + 'contributor', L(by || 'Jeffrey Wallk'))]));
     var attrs = [];
     Object.keys(FIELD).forEach(function (k) {
-      var val = Pf[k]; if (val == null || val === '') return; var f = FIELD[k], a = me + '/attribute/' + k; attrs.push(I(a));
-      add('persona', block(a, [PR + 'profile-attribute'], [P(PR + 'hasAttributeKey', L(k)), P(PR + 'hasAttributeValue', L(val)), P(PR + 'isInFacet', I(PR + f.facet + '-facet')), P(DC + 'subject', I(f.concept)),
+      var val = Pf[k]; if (val == null || val === '') return; var f = FIELD[k], a = prof + '/attribute/' + k; attrs.push(I(a));
+      add('profile', block(a, [PR + 'profile-attribute'], [P(PR + 'hasAttributeKey', L(k)), P(PR + 'hasAttributeValue', L(val)), P(PR + 'isInFacet', I(PR + f.facet + '-facet')), P(DC + 'subject', I(f.concept)),
         P(RDFS + 'label', L(f.label, 'en')), P(PR + 'isPersonalData', '"' + (PERSONAL[f.facet] ? 'true' : 'false') + '"^^' + I(XSD + 'boolean'))]));
     });
-    if (attrs.length) add('persona', I(me) + ' ' + I(PR + 'hasProfileAttribute') + ' ' + attrs.join(', ') + ' .\n');
+    add('profile', block(prof, [OWL + 'NamedIndividual', PR + 'persona-profile'], [P(PR + 'isProfileOf', I(me)), P(DC + 'identifier', L(inst.id)), attrs.length ? P(PR + 'hasProfileAttribute', attrs.join(', ')) : '']));
+    used.push(prof);
     add('persona', block(asm, [PR + 'persona-assembly'], [P(PR + 'hasAssemblyTime', '"' + now + '"^^' + I(XSD + 'dateTime')), used.length ? P(PR + 'usedPart', used.map(I).join(', ')) : '']));
     var res = {}; Object.keys(out).forEach(function (k) { res[k] = out[k].join('\n'); });
     return { parts: res, extra: extra };
   }
   function toTurtle(inst, by) {
     var x = toParts(inst, by), t = [];
-    Object.keys(x.parts).forEach(function (k) { t.push('# graph ' + graph(k, k === 'person' || k === 'role' ? personId(inst) + (k === 'role' ? '-roles' : '') : inst.id) + '\n' + x.parts[k]); });
+    Object.keys(x.parts).forEach(function (k) { t.push('# graph ' + graph(k, k === 'person' || k === 'role' ? personId(inst) + (k === 'role' ? '-roles' : '') : /^(job|job-step|desired-outcome)$/.test(k) ? inst.id + '-persona' : inst.id) + '\n' + x.parts[k]); });
     Object.keys(x.extra).forEach(function (k) { t.push('# graph ' + graph(k, x.extra[k][0]) + '\n' + x.extra[k][1]); });
     return t.join('\n');
   }
@@ -252,7 +258,7 @@
   function saveInstance(inst, by) {
     renumber(inst);
     var x = toParts(inst, by), pId = personId(inst), writes = [];
-    var gid = { persona: inst.id, job: inst.id, 'job-step': inst.id, 'desired-outcome': inst.id, person: pId, role: pId + '-roles' };
+    var gid = { persona: inst.id, profile: inst.id, job: inst.id + '-persona', 'job-step': inst.id + '-persona', 'desired-outcome': inst.id + '-persona', person: pId, role: pId + '-roles' };
     PARTS.forEach(function (cls) { var g = graph(cls, gid[cls]); writes.push(x.parts[cls] ? C360.putGraph(g, x.parts[cls]) : (inst.isNew ? Promise.resolve() : C360.deleteGraph(g).catch(function () {}))); });
     Object.keys(x.extra).forEach(function (k) { writes.push(C360.putGraph(graph(k, x.extra[k][0]), x.extra[k][1])); });
     return Promise.all(writes).then(function () { return graphOf(inst.id); });
@@ -265,7 +271,7 @@
       .then(function (rows) { return parseLegacy(rows.map(function (b) { return { s: term(b.s), p: term(b.p), o: term(b.o), g: b.g.value }; })); });
   }
   function term(b) { if (!b) return null; if (b.type === 'uri') return { t: 'iri', v: b.value }; if (b.type === 'bnode') return { t: 'bnode', v: b.value }; var o = { t: 'lit', v: b.value }; if (b['xml:lang']) o.lang = b['xml:lang']; if (b.datatype) o.dt = b.datatype; return o; }
-  // Copies every 2.4 persona instance into instances-customer-360 with the 0.2.0 terms. The old repository is left as it is.
+  // Copies every 2.4 persona instance into instances-customer-360 with the 0.3.0 terms. The old repository is left as it is.
   function migrateLegacy(by) {
     return legacyRead().then(function (list) {
       return list.reduce(function (p, inst) { return p.then(function (n) { delete inst.iri; delete inst.graph; return saveInstance(inst, by).then(function () { return n + 1; }); }); }, Promise.resolve(0));

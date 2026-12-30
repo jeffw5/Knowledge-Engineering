@@ -1,0 +1,308 @@
+# ==========================================================================
+#  Persona registry ontology  ·  https://www.insperity.com/ontology/domain-persona-registry/  ·  version 0.3.0  ·  Draft
+#  Change package CHG-004 (voice of the customer, persona and party), written 2026-12-29T15:00:00Z
+#  Target named graph: <https://www.insperity.com/ontology/domain-persona-registry/> (graph IRI = asset URI, Graph Naming Standard)
+#  The Persona Registry is an assembly: a persona instance is put together from parts that live in the
+#  Customer 360 instance graphs (VOC interview, persona interview, person, organization, title, role, job,
+#  job step, desired outcome). The parts keep their own IRIs; the persona instance links to them and does
+#  not copy them. The persona model is the SKL Core's; these terms only describe the assembly.
+#  Supersedes the proposed Persona Registry ontology 0.1.0 (https://www.insperity.com/ontology/persona-registry/).
+# ==========================================================================
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix vaem:    <http://www.linkedmodel.org/schema/vaem#> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix core:    <https://www.insperity.com/ontology/core/> .
+@prefix jtbd:    <https://www.insperity.com/ontology/jobs-to-be-done/> .
+@prefix ai:      <https://www.insperity.com/ontology/appreciative-inquiry/> .
+@prefix domaintax:<https://www.insperity.com/taxonomy/core-domain/> .
+@prefix pr:      <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+<https://www.insperity.com/ontology/domain-persona-registry/> a owl:Ontology ;
+    rdfs:label "Persona registry ontology"@en ;
+    skos:prefLabel "Persona registry ontology"@en ;
+    dcterms:title "Persona registry ontology"@en ;
+    skos:altLabel "Ontology | Domain | Persona registry"@en ;
+    dcterms:description "Describes how a persona instance in the Persona Registry is assembled from the parts held in the Customer 360 instance graphs: the voice-of-the-customer interview it came from, the person, organization, title and role it represents, its profile attributes, and its jobs, job steps and desired outcomes. Persona categories can be added later from the commonalities found across instances."@en ;
+    owl:imports <https://www.insperity.com/ontology/core/> , <https://www.insperity.com/ontology/appreciative-inquiry/> ;
+    dcterms:subject domaintax:EnterpriseArchitecture ;
+    vaem:namespace "https://www.insperity.com/ontology/domain-persona-registry/"^^xsd:anyURI ;
+    vann:preferredNamespacePrefix "pr" ;
+    dcterms:language "en" ;
+    dcterms:creator "Jeffrey Wallk" ;
+    dcterms:publisher <https://www.insperity.com/resource/core/Organization/insperity> ;
+    dcterms:conformsTo <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl> , <https://www.insperity.com/standard/semantic-governance/2.5/> ;
+    dcterms:replaces <https://www.insperity.com/ontology/persona-registry> ;
+    skos:changeNote "0.2.0 (2026-12-29): change package CHG-004. Renamed to the Graph Naming Standard (ontology-domain-persona-registry); identifiers brought to the Part III case rules; the persona instance redefined as an assembly of parts from the Customer 360 instance graphs; persona categories reserved for later."@en ,
+        "0.3.0 (2026-12-29): the persona profile becomes its own record (pr:persona-profile, held in the profile instance graph), linked from the persona instance by pr:hasProfile; profile attributes now belong to the profile. Semantic Governance 2.5 IG-02, Semantic Architecture 7.3 D61."@en ;
+    owl:versionInfo "0.3.0" ;
+    owl:versionIRI <https://www.insperity.com/ontology/domain-persona-registry/0.3.0/> ;
+    owl:priorVersion <https://www.insperity.com/ontology/domain-persona-registry/0.2.0/> ;
+    core:hasLifecycleStatus core:Draft ;
+    dcterms:created "2026-12-29"^^xsd:date ;
+    dcterms:modified "2026-12-29T15:00:00Z"^^xsd:dateTime .
+
+pr:persona-instance a owl:Class ;
+    rdfs:label "Persona instance"@en ;
+    skos:prefLabel "Persona instance"@en ;
+    skos:definition "A persona that describes one real internal or external customer as captured in one voice-of-the-customer interview, assembled from the parts of that interview held in the Customer 360 instance graphs."@en ;
+    rdfs:subClassOf core:persona ;
+    skos:scopeNote "One VOC interview yields one persona instance. The instance links to its parts (person, organization, title, role, jobs, steps and outcomes) by IRI and copies none of them. Persona types, such as the PEO Outcome Benchmark client personas, are linked by pr:hasPersonaType; persona categories found later from commonalities are linked by pr:hasPersonaCategory."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:persona-profile a owl:Class ;
+    rdfs:label "Persona profile"@en ;
+    skos:prefLabel "Persona profile"@en ;
+    skos:definition "An entity that is the profile of one persona instance: the set of its profile attributes in the seven profile facets, held as its own record in the profile instance graph."@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:scopeNote "A profile is kept apart from the persona instance so the instance stays an assembly of links, and so profile data, which may be personal, can be screened, retained and withdrawn on its own."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:profile-attribute a owl:Class ;
+    rdfs:label "Profile attribute"@en ;
+    skos:prefLabel "Profile attribute"@en ;
+    skos:definition "An entity that holds one value of a persona profile, classified by a concept of the core persona or party taxonomy and placed in one profile facet."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:profile-facet a owl:Class ;
+    rdfs:label "Profile facet"@en ;
+    skos:prefLabel "Profile facet"@en ;
+    skos:definition "An entity that is one of the seven groupings of a persona instance's profile: identification, demographics, party, preferences, type, history and event."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:persona-assembly a owl:Class ;
+    rdfs:label "Persona assembly"@en ;
+    skos:prefLabel "Persona assembly"@en ;
+    skos:definition "An activity in which the Persona Registry assembly service puts a persona instance together from the parts of one VOC interview held in the Customer 360 instance graphs."@en ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( pr:persona-profile pr:profile-attribute pr:profile-facet ) .
+
+pr:identification-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "Identification"@en ;
+    skos:prefLabel "Identification"@en ;
+    skos:definition "The profile facet that holds who the customer is: name, user identifier, contact details, location and language."@en ;
+    pr:hasFacetOrder 1 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:demographics-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "Demographics"@en ;
+    skos:prefLabel "Demographics"@en ;
+    skos:definition "The profile facet that holds the customer's industry, company size, segment and similar descriptors."@en ;
+    pr:hasFacetOrder 2 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:party-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "Party"@en ;
+    skos:prefLabel "Party"@en ;
+    skos:definition "The profile facet that holds the person and organization the persona represents and whether it is an internal or an external customer."@en ;
+    pr:hasFacetOrder 3 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:preferences-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "Preferences"@en ;
+    skos:prefLabel "Preferences"@en ;
+    skos:definition "The profile facet that holds how the customer prefers to communicate, the content and topics they want, and their accessibility, notification and privacy settings."@en ;
+    pr:hasFacetOrder 4 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:type-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "Type"@en ;
+    skos:prefLabel "Type"@en ;
+    skos:definition "The profile facet that holds the persona type and any persona category the instance belongs to."@en ;
+    pr:hasFacetOrder 5 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:history-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "History"@en ;
+    skos:prefLabel "History"@en ;
+    skos:definition "The profile facet that holds the customer's prior history, selections, feedback, ratings and journey."@en ;
+    pr:hasFacetOrder 6 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:event-facet a owl:NamedIndividual , pr:profile-facet ;
+    rdfs:label "Event"@en ;
+    skos:prefLabel "Event"@en ;
+    skos:definition "The profile facet that holds the voice-of-the-customer interview and the other events that matter to the instance."@en ;
+    pr:hasFacetOrder 7 ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+# ---- links from a persona instance to its parts ----
+
+pr:isAssembledFrom a owl:ObjectProperty ;
+    rdfs:label "is assembled from"@en ;
+    skos:prefLabel "is assembled from"@en ;
+    skos:definition "An object property that relates a persona instance to the VOC interview document whose parts it was assembled from."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range ai:voice-of-the-customer-interview ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:wasAssembledBy a owl:ObjectProperty ;
+    rdfs:label "was assembled by"@en ;
+    skos:prefLabel "was assembled by"@en ;
+    skos:definition "An object property that relates a persona instance to the persona assembly run that produced it."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range pr:persona-assembly ;
+    rdfs:subPropertyOf prov:wasGeneratedBy ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:usedPart a owl:ObjectProperty ;
+    rdfs:label "used part"@en ;
+    skos:prefLabel "used part"@en ;
+    skos:definition "An object property that relates a persona assembly run to a part it read from a Customer 360 instance graph."@en ;
+    rdfs:domain pr:persona-assembly ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:representsPerson a owl:ObjectProperty ;
+    rdfs:label "represents person"@en ;
+    skos:prefLabel "represents person"@en ;
+    skos:definition "An object property that relates a persona instance to the person, held in the person instance graph, whose interview it was assembled from."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range core:person ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:representsOrganization a owl:ObjectProperty ;
+    rdfs:label "represents organization"@en ;
+    skos:prefLabel "represents organization"@en ;
+    skos:definition "An object property that relates a persona instance to the organization, held in the organization instance graph, that the interviewee spoke for."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range core:organization ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:includesTitle a owl:ObjectProperty ;
+    rdfs:label "includes title"@en ;
+    skos:prefLabel "includes title"@en ;
+    skos:definition "An object property that relates a persona instance to the title the represented person held at the time of the interview."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range core:title ;
+    skos:scopeNote "The person's current titles are given by core:hasTitle in the person instance graph; this link keeps the title as it was when the interview took place."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:includesRole a owl:ObjectProperty ;
+    rdfs:label "includes role"@en ;
+    skos:prefLabel "includes role"@en ;
+    skos:definition "An object property that relates a persona instance to a role the represented person or organization bore at the time of the interview, such as an internal or external customer role."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range core:role ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasProfile a owl:ObjectProperty ;
+    rdfs:label "has profile"@en ;
+    skos:prefLabel "has profile"@en ;
+    skos:definition "An object property that relates a persona instance to its persona profile, held in the profile instance graph."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range pr:persona-profile ;
+    owl:inverseOf pr:isProfileOf ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:isProfileOf a owl:ObjectProperty ;
+    rdfs:label "is profile of"@en ;
+    skos:prefLabel "is profile of"@en ;
+    skos:definition "An object property that relates a persona profile to the persona instance it describes."@en ;
+    rdfs:domain pr:persona-profile ;
+    rdfs:range pr:persona-instance ;
+    owl:inverseOf pr:hasProfile ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasProfileAttribute a owl:ObjectProperty ;
+    rdfs:label "has profile attribute"@en ;
+    skos:prefLabel "has profile attribute"@en ;
+    skos:definition "An object property that relates a persona profile to one of its profile attributes."@en ;
+    rdfs:domain pr:persona-profile ;
+    rdfs:range pr:profile-attribute ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:isInFacet a owl:ObjectProperty ;
+    rdfs:label "is in facet"@en ;
+    skos:prefLabel "is in facet"@en ;
+    skos:definition "An object property that relates a profile attribute to the profile facet it belongs to."@en ;
+    rdfs:domain pr:profile-attribute ;
+    rdfs:range pr:profile-facet ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasPersonaType a owl:ObjectProperty ;
+    rdfs:label "has persona type"@en ;
+    skos:prefLabel "has persona type"@en ;
+    skos:definition "An object property that relates a persona instance to the persona type it belongs to, such as a PEO Outcome Benchmark client persona."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range jtbd:client-persona ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasPersonaCategory a owl:ObjectProperty ;
+    rdfs:label "has persona category"@en ;
+    skos:prefLabel "has persona category"@en ;
+    skos:definition "An object property that relates a persona instance to a persona category defined later from the commonalities found across persona instances."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range skos:Concept ;
+    skos:editorialNote "Reserved: no persona category taxonomy exists yet. Categories are to be defined once enough persona instances show commonalities."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+# ---- data properties ----
+
+pr:hasAttributeKey a owl:DatatypeProperty ;
+    rdfs:label "has attribute key"@en ;
+    skos:prefLabel "has attribute key"@en ;
+    skos:definition "A data property that gives the key of a profile attribute, such as persona-industry, matching the local name of its taxonomy concept."@en ;
+    rdfs:domain pr:profile-attribute ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasAttributeValue a owl:DatatypeProperty ;
+    rdfs:label "has attribute value"@en ;
+    skos:prefLabel "has attribute value"@en ;
+    skos:definition "A data property that gives the value of a profile attribute as captured."@en ;
+    rdfs:domain pr:profile-attribute ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:isPersonalData a owl:DatatypeProperty ;
+    rdfs:label "is personal data"@en ;
+    skos:prefLabel "is personal data"@en ;
+    skos:definition "A data property that states whether a profile attribute holds personal data, such as a name or an email address, and so falls under the personal data rules of Semantic Governance 3.13."@en ;
+    rdfs:domain pr:profile-attribute ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasFacetOrder a owl:DatatypeProperty ;
+    rdfs:label "has facet order"@en ;
+    skos:prefLabel "has facet order"@en ;
+    skos:definition "A data property that gives the display position of a profile facet."@en ;
+    rdfs:domain pr:profile-facet ;
+    rdfs:range xsd:integer ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasRegistryStatus a owl:DatatypeProperty ;
+    rdfs:label "has registry status"@en ;
+    skos:prefLabel "has registry status"@en ;
+    skos:definition "A data property that gives the status of a persona instance in the registry: Draft, Active or Retired."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasAssemblyTime a owl:DatatypeProperty ;
+    rdfs:label "has assembly time"@en ;
+    skos:prefLabel "has assembly time"@en ;
+    skos:definition "A data property that gives the time a persona assembly run finished."@en ;
+    rdfs:domain pr:persona-assembly ;
+    rdfs:range xsd:dateTime ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:hasOutcomeDirection a owl:DatatypeProperty ;
+    rdfs:label "has outcome direction"@en ;
+    skos:prefLabel "has outcome direction"@en ;
+    skos:definition "A data property that gives the direction of a desired outcome: Minimize or Maximize."@en ;
+    rdfs:domain core:desired-outcome ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .

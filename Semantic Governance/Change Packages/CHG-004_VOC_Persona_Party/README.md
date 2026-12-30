@@ -15,9 +15,9 @@ One asset per file. Each passes the Standards Conformance rules (`KE Workbench/a
 | vocabulary-core-title-0.1.0.ttl, taxonomy-core-title-0.1.0.ttl | Title | New: title; executive, management, professional, administrative and owner titles (formalized by `core:title`) |
 | vocabulary-core-role-0.2.0.ttl, taxonomy-core-role-0.2.0.ttl | Role | Customer role under commercial role, with internal customer and external customer; the alt label Customer moves off Client |
 | ontology-appreciative-inquiry-0.4.0.ttl | Appreciative Inquiry | `ai:voice-of-the-customer-interview` (alt label VOC interview); `isRecordedIn` / `isRecordOf`, `interviewsPersonaInstance`, `hasInterviewee`, `speaksFor`; document location, media type, checksum, identifier, screening; evidence links widened to the core jobs model |
-| ontology-domain-persona-registry-0.2.0.ttl | Persona registry | Replaces the proposed Persona Registry ontology 0.1.0: `pr:persona-instance`, `pr:profile-attribute`, `pr:profile-facet` (7 facets), `pr:persona-assembly`; links to the parts (`isAssembledFrom`, `representsPerson`, `representsOrganization`, `includesTitle`, `includesRole`, `hasProfileAttribute`); `hasPersonaCategory` reserved |
-| shapes-domain-customer-360-0.1.0.ttl | Instance shapes | 12 shapes for the instance graphs (VOC interview, persona interview, note, person, organization, title, role, job, job step, outcome, persona instance, profile attribute) |
-| instances-customer-360-example-0.1.0.trig | Synthetic example | One interview (VOC-0001) across the ten named graphs of `instances-customer-360`; conforms to the shapes. Development only, never production |
+| ontology-domain-persona-registry-0.3.0.ttl | Persona registry | Replaces the proposed Persona Registry ontology 0.1.0: `pr:persona-instance`, `pr:persona-profile` (0.3.0: the profile is its own record, linked by `hasProfile` / `isProfileOf`), `pr:profile-attribute`, `pr:profile-facet` (7 facets), `pr:persona-assembly`; links to the parts (`isAssembledFrom`, `representsPerson`, `representsOrganization`, `includesTitle`, `includesRole`, `hasProfileAttribute`); `hasPersonaCategory` reserved |
+| shapes-domain-customer-360-0.2.0.ttl | Instance shapes | 13 shapes for the instance graphs (VOC interview, persona interview, note, person, organization, title, role, job, job step, outcome, persona instance, persona profile, profile attribute); 0.2.0 adds the profile and lets a Draft persona instance have no jobs yet |
+| instances-customer-360-example-0.1.0.trig | Synthetic example | One interview (VOC-0001) across eleven class graphs of `instances-customer-360`, one record graph each (for example `persona/VOC-0001`, `profile/VOC-0001`); conforms to the shapes. Development only, never production |
 
 `trig/` holds the TriG forms of the core, title and role assets, as Baseline Core keeps them. The same core, title and role files are also written to `KE Baseline/Baseline Core v1.0/ttl` and `trig`.
 
@@ -35,4 +35,9 @@ One asset per file. Each passes the Standards Conformance rules (`KE Workbench/a
 
 ## Open items
 
-GN-D8 (instance scope and tier word); retention period (SCR-VOC-2); persona categories (deferred); whether the Appreciative Inquiry ontology is renamed `ontology-domain-appreciative-inquiry`; the RE Workbench Persona Registry page still writes the 2.4.0 `persona-instances` graphs until the assembly service is built.
+GN-D8 (instance scope and tier word); retention period (SCR-VOC-2); persona categories (deferred); whether the Appreciative Inquiry ontology is renamed `ontology-domain-appreciative-inquiry`; the RE Workbench Persona Registry page wrote the 2.4.0 `persona-instances` graphs until the assembly service is built.
+
+
+## Revision, 29 Dec 2026 (afternoon)
+
+Instance data has one repository per instance scope (Semantic Governance 2.5 IG-01 to IG-03, Semantic Architecture 7.3 D61, REA 2.1 section 12.11): `instances-customer-360` and `instances-requirements`; later events and scenarios. The persona profile is its own class graph (`profile/{id}`), so the Persona registry ontology moves to 0.3.0 and the shapes to 0.2.0; the 0.2.0 ontology and 0.1.0 shapes are in `_to_delete/`. The example now uses record graphs under each class graph.

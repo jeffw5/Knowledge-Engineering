@@ -3,7 +3,7 @@
 <title>Persona Registry</title>
 <link rel="stylesheet" href="../assets/ke-theme.css"><link rel="stylesheet" href="../assets/re-tool.css">
 <script src="../assets/ke-bridge.js"></script><script src="../assets/re-registry.js"></script><script src="../assets/re-graph.js"></script><script src="../assets/re-model.js"></script><script src="../assets/re-checks.js"></script><script src="../assets/re-ui.js"></script><script src="../assets/re-lineage-rules.js"></script><script src="../assets/re-lineage.js"></script><script src="../assets/re-levels.js"></script><script src="../assets/re-pin.js"></script>
-<script src="../assets/ke-turtle.js"></script><script src="../assets/c360-data.js"></script><script src="../assets/re-persona.js"></script>
+<script src="../assets/ke-turtle.js"></script><script src="../assets/c360-data.js"></script><script src="../assets/re-persona.js"></script><script src="../assets/persona-graph.js"></script>
 <style>
 .reg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:1050px){.reg{grid-template-columns:1fr}}
@@ -35,6 +35,47 @@
 .tplbox{border:1px dashed var(--ke-accent);border-radius:8px;padding:10px 12px;margin-top:10px;background:var(--ke-accent-soft)}
 .empty{padding:18px;text-align:center;color:var(--ke-muted);font-size:13px}
 pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px solid var(--ke-line);border-radius:6px;padding:10px;font:11px/1.5 var(--ke-mono);white-space:pre-wrap;word-break:break-all}
+.pg-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.pg-bar .note{margin:0}
+.seg{display:inline-flex;border:1px solid var(--ke-line);border-radius:6px;overflow:hidden}.seg button{padding:5px 12px;font-size:12px;font-weight:600;color:var(--ke-muted);background:var(--ke-surface)}.seg button.on{background:var(--ke-accent-soft);color:var(--ke-accent)}
+.pg-wrap{overflow:auto;max-height:620px;border:1px solid var(--ke-line);border-radius:6px;background:var(--ke-sunk)}
+.pg-wrap svg{display:block;font-family:var(--ke-sans)}
+.pg-col{font-size:10px;font-weight:700;letter-spacing:.06em;fill:var(--ke-muted)}
+.pg-edge{fill:none;stroke:var(--ke-faint);stroke-width:1.3}.pg-edge.hot{stroke:var(--ke-accent);stroke-width:2.2}
+.pg-arrowhead{fill:var(--ke-faint)}
+.pg-node{cursor:pointer;outline:none}.pg-box{fill:var(--ke-surface);stroke:var(--ke-line);stroke-width:1}
+.pg-node:hover .pg-box,.pg-node:focus .pg-box{stroke:var(--ke-accent)}.pg-node.sel .pg-box{stroke:var(--ke-accent);stroke-width:2}.pg-node.main .pg-box{stroke-width:1.6}
+.pg-cap{font-size:9px;font-weight:700;letter-spacing:.04em}.pg-lbl{font-size:11.5px;fill:var(--ke-ink)}
+.pg-detail{margin-top:10px}.pg-detail .pg-dh{font-size:13px;margin-bottom:2px}.pg-detail pre.ttl{margin-top:8px;max-height:260px}
+.pg-attrs{border-collapse:collapse;margin-top:8px;font-size:12px}.pg-attrs td{border-top:1px solid var(--ke-line);padding:3px 10px 3px 0;vertical-align:top}.pg-attrs td:first-child{color:var(--ke-muted);white-space:nowrap}
+.pg-full{position:fixed;inset:0;z-index:50;background:var(--ke-bg);padding:14px 18px;overflow:auto}.pg-full .pg-fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px}.pg-full .pg-wrap{max-height:none}
+.pg-rel{margin:6px 0 0 16px;font-size:12px;color:var(--ke-ink2)}
+#pJobs input,#pJobs select:not(.mini){height:30px;border:1px solid var(--ke-line);border-radius:5px;padding:0 8px;background:var(--ke-surface);color:var(--ke-ink);font:13px var(--ke-sans);min-width:0;width:100%}
+#pJobs input:focus,#pJobs select:focus{outline:2px solid var(--ke-accent);outline-offset:-1px}
+.mini:disabled{opacity:.4;cursor:default}
+.jstrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:12px}
+.jtab{flex:0 0 210px;display:grid;gap:3px;text-align:left;padding:9px 11px;border:1px solid var(--ke-line);border-left:4px solid var(--ke-accent);border-radius:8px;background:var(--ke-surface);color:var(--ke-ink);cursor:pointer}
+.jtab.emo{border-left-color:#8B2635}.jtab:hover{border-color:var(--ke-accent)}.jtab.on{background:var(--ke-accent-soft);border-color:var(--ke-accent);box-shadow:0 0 0 1px var(--ke-accent)}
+.jtab .jk{font:700 10px var(--ke-mono);color:var(--ke-muted);letter-spacing:.03em}.jtab .jt{font-size:12.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.jtab .jc{font-size:11px;color:var(--ke-muted)}
+.jcard{border:1px solid var(--ke-line);border-radius:8px;padding:12px 14px;margin-top:4px}
+.jh2{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center}
+.jbtns{display:inline-flex;gap:4px;margin-left:auto}
+.jmap-h{display:flex;gap:10px;align-items:baseline;margin-top:14px}.jmap-h .note{margin:0}
+.stagebar{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.stg{font-size:10.5px;padding:2px 7px;border-radius:10px;border:1px dashed var(--ke-line);color:var(--ke-faint)}
+.stg.has{border:1px solid var(--c);color:var(--ke-ink);background:color-mix(in srgb,var(--c) 12%,transparent)}.stg b{color:var(--c)}
+.jmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px;margin-top:10px}
+.scard{position:relative;display:grid;align-content:start;gap:4px;text-align:left;min-height:92px;padding:8px 10px;border:1px solid var(--ke-line);border-top:4px solid var(--c);border-radius:7px;background:var(--ke-surface);color:var(--ke-ink);cursor:pointer}
+.scard:not(.add)::after{content:'›';position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--ke-faint);font-size:18px;line-height:1}
+.scard:hover{border-color:var(--ke-accent);border-top-color:var(--c)}.scard.on{box-shadow:0 0 0 2px var(--ke-accent);background:var(--ke-accent-soft)}
+.scard .sk{font:700 9.5px var(--ke-mono);color:var(--c);letter-spacing:.03em;text-transform:uppercase}.scard .st{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.scard .so{font-size:10.5px;color:var(--ke-muted);margin-top:auto}
+.scard.add{border:1px dashed var(--ke-line);border-top:1px dashed var(--ke-line);color:var(--ke-muted);place-content:center;text-align:center;font-weight:600}.scard.add:hover{color:var(--ke-accent);border-color:var(--ke-accent)}
+.sdet{margin-top:14px;border:1px solid var(--ke-line);border-radius:8px;padding:12px 14px;background:var(--ke-sunk)}
+.sdh{display:flex;gap:8px;align-items:center;border-left:4px solid var(--c);padding-left:8px}.sdh b{font-size:14px}.sdh .muted{font-size:12px}
+.sform{display:grid;grid-template-columns:200px 1fr;gap:10px;margin-top:10px}.sform label{display:grid;gap:4px;font-size:10.5px;font-weight:700;color:var(--ke-muted);text-transform:uppercase;letter-spacing:.04em}
+.oh{display:flex;gap:10px;align-items:baseline;margin-top:14px}.oh .muted{font-size:12px}
+.olist{display:grid;gap:6px;margin:8px 0}
+.orow{display:grid;grid-template-columns:34px 112px 1fr 150px auto;gap:6px;align-items:center}.orow select.mini{width:100%}
+@media (max-width:900px){.sform{grid-template-columns:1fr}.orow{grid-template-columns:30px 100px 1fr auto}.orow select.mini{grid-column:2/-1}}
 .dirty{color:var(--ke-warn);font-weight:700;font-size:12px}
 </style>
 </head><body>
@@ -64,15 +105,16 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
         <div id="facets"></div>
       </div>
       <div class="pane" id="pJobs">
-        <p class="note" style="margin-top:8px">Functional jobs are broken into steps, each with this Customer's desired outcomes. Emotional jobs say how they want to feel and have no steps. Start a job from a PEO Outcome Benchmark template, then reword it in the Customer's own language, or write it from scratch.</p>
-        <div id="jobs"></div>
+        <p class="note" style="margin-top:8px">Pick a job, then click a step on its job map to edit the step and this Customer's desired outcomes at it. Emotional jobs say how they want to feel and have no steps. Start a job from a PEO Outcome Benchmark template, then reword it in the Customer's own language, or write it from scratch.</p>
         <div class="adds" style="margin-left:0"><button class="btn sm" data-add="fun">Add functional job</button><button class="btn sm" data-add="emo">Add emotional job</button><button class="btn sm" id="tplOpen">Add job from a template</button></div>
         <div class="tplbox" id="tplBox" hidden>
           <div class="form"><div class="fld w4"><label>Benchmark job <span class="cpt" id="tplHint"></span></label><select id="tplJob"></select></div><div class="fld w2"><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;text-transform:none;font-weight:500;letter-spacing:0"><input type="checkbox" id="tplOut" checked> with its desired outcomes</label></div></div>
           <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm pri" id="tplAdd">Add</button><button class="btn sm" id="tplClose">Cancel</button></div>
         </div>
+        <div id="jobs"></div>
       </div>
-      <div class="pane" id="pGraph"><p class="note" style="margin-top:8px">The named graph this persona instance is saved as.</p><pre class="ttl" id="ttl"></pre></div>
+      <div class="pane" id="pGraph"><div class="pg-bar"><p class="note" id="pgSum">The record graphs this persona instance is saved as.</p><span style="display:flex;gap:8px"><button class="btn" id="pgExpand" title="Show the diagram across the whole window">Expand</button><div class="seg" role="group" aria-label="Show the graph as"><button class="on" data-pgv="diagram">Diagram</button><button data-pgv="turtle">Turtle</button></div></span></div><div id="pgDiagram"></div><pre class="ttl" id="ttl" hidden></pre></div>
+      <div class="pg-full" id="pgFull" hidden role="dialog" aria-modal="true" aria-labelledby="pgFullH"><div class="pg-fh"><b id="pgFullH">Record graphs</b><button class="btn" id="pgClose">Close</button></div><div id="pgFullBody"></div></div>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="saveBtn">Save to GraphDB</button><button class="btn" id="cancelBtn">Discard changes</button><span class="note" id="edInfo" style="margin:0"></span></div>
     </div>
   </div>
@@ -97,7 +139,7 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
       if (need) { a.hidden = false; a.className = 'btn pri'; a.textContent = 'Load the Customer 360 model into ' + C360.repo(); a.dataset.act = 'load';
         b.hidden = false; b.innerHTML = `<b>Load the Customer 360 model into ${esc(C360.repo())}.</b> The persona types and the job, step and outcome templates are the PEO Outcome Benchmark, kept in ${esc(C360.repo())} with the Customer 360 ontologies and the CHG-004 persona registry ontology and instance shapes. Persona instances are written to ${esc(st.repo)}. Graph Catalog (06 Govern &amp; operate) shows every repository and graph.`; }
       else if (legacy) { a.hidden = false; a.className = 'btn pri'; a.textContent = 'Copy the 2.4 persona instances from ' + PIR.legacyRepo(); a.dataset.act = 'migrate';
-        b.hidden = false; b.innerHTML = `<b>${esc(PIR.legacyRepo())} still holds persona instances written by RE Workbench 2.4.</b> Copy them into ${esc(st.repo)} as assemblies with the persona registry ontology 0.2.0 terms. The old repository is left untouched.`; } }
+        b.hidden = false; b.innerHTML = `<b>${esc(PIR.legacyRepo())} still holds persona instances written by RE Workbench 2.4.</b> Copy them into ${esc(st.repo)} as assemblies with the persona registry ontology 0.3.0 terms (each with its own profile record). The old repository is left untouched.`; } }
     else if (st.mode === 'error' && st.reason === 'norepo') { p.className = 'srcpill empty'; p.innerHTML = `<span class="dot"></span>GraphDB · no ${esc(st.repo)} repository`; a.hidden = false; a.className = 'btn pri'; a.textContent = 'Create the ' + st.repo + ' repository'; a.dataset.act = 'create';
       b.hidden = false; b.innerHTML = `<b>GraphDB has no repository called "${esc(st.repo)}".</b> Everything captured from people (VOC interviews, persona instances, parties, jobs, outcome reviews, Job Study results, demand requests) lives in this repository, apart from the SKL and the REG (REA 2.1 §12.11). Create it here or in Graph Catalog.`; }
     else if (st.mode === 'connecting') { p.className = 'srcpill connecting'; p.innerHTML = '<span class="dot"></span>Connecting to GraphDB…'; }
@@ -146,7 +188,7 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
   function blankInst(){ return { id: PIR.nextId(D.instances), status: 'Draft', profile: { customerKind: 'External' }, jobs: [], isNew: true }; }
   function open(id){
     const i = id ? D.instances.find(x => x.id === id) : null;
-    sel = id; cur = i ? clone(i) : null; setDirty(false);
+    sel = id; cur = i ? clone(i) : null; setDirty(false); selJ = 0; selS = 0;
     const on = PIR.status().mode === 'graphdb' && !!D.templates;
     document.querySelectorAll('#edCard input:not([disabled]), #edCard textarea, #edCard select, #edCard button').forEach(x => x.disabled = !on || !cur);
     draw(); list();
@@ -174,20 +216,73 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
     event: 'The VOC interview this instance was captured in, and other events that matter to them.' };
   function stageOpts(v){ return '<option value="">Stage…</option>' + stages().map(s => `<option value="${esc(s.iri)}" ${v === s.iri ? 'selected' : ''}>${esc(s.label)}</option>`).join(''); }
   function metricOpts(v){ const M = T() ? Object.values(T().metrics) : []; return '<option value="">Metric…</option>' + M.map(x => `<option value="${esc(x.iri)}" ${v === x.iri ? 'selected' : ''}>${esc(x.label)}</option>`).join(''); }
+  // jobs: a strip of jobs, the selected job's map of steps, and the selected step with its outcomes
+  let selJ = 0, selS = 0;
+  const STC = ['#2E6E8E', '#7A5AA6', '#B8842B', '#2E7D5B', '#1C5FA8', '#A0522D', '#C27C2C', '#3F8F6A', '#6B7280', '#8B2635'];
+  const stageAt = iri => { const L = stages(), i = L.findIndex(x => x.iri === iri); return i < 0 ? null : { i, label: L[i].label, c: STC[i % STC.length] }; };
+  const tail = id => String(id || '').split('-').pop().toUpperCase();
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
   function drawJobs(){
     const c = cur; if (!c) { $('#jobs').innerHTML = ''; return; }
     PIR.renumber(c);
-    $('#jobs').innerHTML = c.jobs.length ? c.jobs.map((j, ji) => `<div class="job ${j.kind === 'Emotional' ? 'emo' : 'fun'}">
-      <div class="jh"><span class="jid">${esc(j.id)}</span><select data-j="${ji}" data-jf="kind"><option ${j.kind === 'Functional' ? 'selected' : ''}>Functional</option><option ${j.kind === 'Emotional' ? 'selected' : ''}>Emotional</option></select>
-        <input data-j="${ji}" data-jf="stmt" value="${esc(j.stmt || '')}" placeholder="${j.kind === 'Emotional' ? 'How they want to feel, e.g. Feel confident nothing was missed' : 'The job in their words, e.g. Pay employees accurately and on time'}" aria-label="Job statement">
-        <span><button class="mini" data-mv="${ji}|-1" title="Move up">↑</button> <button class="mini" data-mv="${ji}|1" title="Move down">↓</button> <button class="mini x" data-rm="${ji}" title="Remove job">✕</button></span></div>
-      ${j.from ? `<div class="note" style="margin:4px 0 0 62px">From template ${esc(T() && T().jobs[j.from] ? T().jobs[j.from].id : j.from.split('/').pop())}</div>` : ''}
-      ${j.kind === 'Emotional' ? '' : (j.steps.map((s, si) => `<div class="stp"><span class="jid">${esc(s.id)}</span><select data-j="${ji}" data-s="${si}" data-sf="stage">${stageOpts(s.stage)}</select><input data-j="${ji}" data-s="${si}" data-sf="stmt" value="${esc(s.stmt || '')}" placeholder="Job step in their words" aria-label="Step"><span><button class="mini" data-o-add="${ji}|${si}">+ outcome</button> <button class="mini x" data-s-rm="${ji}|${si}" title="Remove step">✕</button></span></div>`
-        + s.outcomes.map((o, oi) => `<div class="oc"><span class="jid">${esc(o.id)}</span><select data-j="${ji}" data-s="${si}" data-o="${oi}" data-of="direction"><option value="">Direction…</option>${['Minimize', 'Maximize', 'Increase', 'Reduce'].map(d => `<option ${o.direction === d ? 'selected' : ''}>${d}</option>`).join('')}</select><input data-j="${ji}" data-s="${si}" data-o="${oi}" data-of="stmt" value="${esc(o.stmt || '')}" placeholder="Desired outcome, e.g. Minimize the time it takes to…" aria-label="Desired outcome"><span><select class="mini" data-j="${ji}" data-s="${si}" data-o="${oi}" data-of="metric" aria-label="Metric">${metricOpts(o.metric)}</select> <button class="mini x" data-o-rm="${ji}|${si}|${oi}" title="Remove outcome">✕</button></span></div>`).join('')).join('')
-        + `<div class="adds"><button class="mini" data-s-add="${ji}">+ job step</button></div>`)}
-    </div>`).join('') : '<div class="empty">No jobs yet.</div>';
+    if (selJ >= c.jobs.length) selJ = Math.max(0, c.jobs.length - 1);
+    const j = c.jobs[selJ]; if (j && selS >= (j.steps || []).length) selS = Math.max(0, (j.steps || []).length - 1);
+    if (!c.jobs.length) { $('#jobs').innerHTML = '<div class="empty">No jobs yet. Add a functional job, an emotional job, or one from a template.</div>'; return; }
+    $('#jobs').innerHTML = '<div class="jstrip" id="jstrip" role="group" aria-label="Jobs"></div><div class="jcard" id="jcard"></div>';
+    drawStrip(); drawJobCard();
   }
-  function drawTtl(){ $('#ttl').textContent = cur ? PIR.toTurtle(PIR.renumber(clone(cur)), by) : ''; }
+  function drawStrip(){
+    if (!$('#jstrip')) return;
+    $('#jstrip').innerHTML = cur.jobs.map((j, ji) => { const emo = j.kind === 'Emotional', n = emo ? 0 : j.steps.length, o = emo ? 0 : j.steps.reduce((a, s) => a + s.outcomes.length, 0);
+      return `<button class="jtab ${emo ? 'emo' : 'fun'}${ji === selJ ? ' on' : ''}" data-jsel="${ji}" aria-pressed="${ji === selJ}"><span class="jk">${esc(tail(j.id))} · ${emo ? 'Emotional' : 'Functional'}</span><span class="jt">${esc(j.stmt || 'Untitled job')}</span><span class="jc">${emo ? 'How they want to feel' : plural(n, 'step') + ' · ' + plural(o, 'outcome')}</span></button>`; }).join('');
+  }
+  function drawJobCard(){
+    const ji = selJ, j = cur.jobs[ji], emo = j.kind === 'Emotional';
+    let h = `<div class="jh2"><select data-j="${ji}" data-jf="kind" aria-label="Job kind"><option ${!emo ? 'selected' : ''}>Functional</option><option ${emo ? 'selected' : ''}>Emotional</option></select>
+      <input data-j="${ji}" data-jf="stmt" value="${esc(j.stmt || '')}" placeholder="${emo ? 'How they want to feel, e.g. Feel confident nothing was missed' : 'The job in their words, e.g. Pay employees accurately and on time'}" aria-label="Job statement">
+      <span class="jbtns"><button class="mini" data-mv="${ji}|-1" title="Move job earlier" ${ji === 0 ? 'disabled' : ''}>←</button><button class="mini" data-mv="${ji}|1" title="Move job later" ${ji === cur.jobs.length - 1 ? 'disabled' : ''}>→</button><button class="mini x" data-rm="${ji}" title="Remove job">Remove job</button></span></div>`;
+    if (j.from) h += `<div class="note">From template ${esc(T() && T().jobs[j.from] ? T().jobs[j.from].id : j.from.split('/').pop())}</div>`;
+    if (emo) h += '<div class="note">An emotional job says how the Customer wants to feel. It has no steps or desired outcomes.</div>';
+    else h += '<div class="jmap-h"><b>Job map</b><span class="note">Steps in order. Click one to edit it and its desired outcomes.</span></div><div class="stagebar" id="stagebar" aria-label="Universal job steps covered"></div><div class="jmap" id="jmap" role="group" aria-label="Job steps"></div><div class="sdet" id="sdet"></div>';
+    $('#jcard').innerHTML = h;
+    if (!emo) { drawMap(); drawStep(); }
+  }
+  function drawMap(){
+    if (!$('#jmap')) return;
+    const j = cur.jobs[selJ], L = stages();
+    $('#stagebar').innerHTML = L.map((x, i) => { const n = j.steps.filter(s => s.stage === x.iri).length; return `<span class="stg${n ? ' has' : ''}" style="--c:${STC[i % STC.length]}" title="${esc(x.label)}: ${plural(n, 'step')}">${esc(x.label)}${n ? ' <b>' + n + '</b>' : ''}</span>`; }).join('');
+    $('#jmap').innerHTML = j.steps.map((s, si) => { const st = stageAt(s.stage);
+      return `<button class="scard${si === selS ? ' on' : ''}" data-ssel="${si}" style="--c:${st ? st.c : 'var(--ke-faint)'}" aria-pressed="${si === selS}"><span class="sk">${esc(tail(s.id))} · ${esc(st ? st.label : 'No stage')}</span><span class="st">${esc(s.stmt || 'Untitled step')}</span><span class="so">${plural(s.outcomes.length, 'outcome')}</span></button>`; }).join('')
+      + `<button class="scard add" data-s-add="${selJ}">+ Add step</button>`;
+  }
+  function drawStep(){
+    if (!$('#sdet')) return;
+    const ji = selJ, j = cur.jobs[ji], si = selS, s = j.steps[si];
+    if (!s) { $('#sdet').innerHTML = '<div class="empty">No steps yet. Add the first step of this job.</div>'; return; }
+    const st = stageAt(s.stage), at = `data-j="${ji}" data-s="${si}"`;
+    $('#sdet').innerHTML = `<div class="sdh" style="--c:${st ? st.c : 'var(--ke-faint)'}"><b>Step ${esc(tail(s.id))}</b><span class="muted">of ${esc(tail(j.id))} · ${esc(st ? st.label : 'no stage yet')}</span>
+        <span class="jbtns"><button class="mini" data-smv="${ji}|${si}|-1" title="Move step earlier" ${si === 0 ? 'disabled' : ''}>←</button><button class="mini" data-smv="${ji}|${si}|1" title="Move step later" ${si === j.steps.length - 1 ? 'disabled' : ''}>→</button><button class="mini x" data-s-rm="${ji}|${si}" title="Remove step">Remove step</button></span></div>
+      <div class="sform"><label>Universal job step<select ${at} data-sf="stage">${stageOpts(s.stage)}</select></label><label class="w">Step, in the Customer's words<input ${at} data-sf="stmt" value="${esc(s.stmt || '')}" placeholder="Job step in their words"></label></div>
+      ${s.from ? `<div class="note">From template step ${esc(s.from.split('/').pop())}</div>` : ''}
+      <div class="oh"><b>Desired outcomes</b><span class="muted">${plural(s.outcomes.length, 'outcome')} at this step</span></div>
+      <div class="olist">${s.outcomes.map((o, oi) => `<div class="orow"><span class="jid">${esc(tail(o.id))}</span><select ${at} data-o="${oi}" data-of="direction" aria-label="Direction"><option value="">Direction…</option>${['Minimize', 'Maximize', 'Increase', 'Reduce'].map(d => `<option ${o.direction === d ? 'selected' : ''}>${d}</option>`).join('')}</select><input ${at} data-o="${oi}" data-of="stmt" value="${esc(o.stmt || '')}" placeholder="Desired outcome, e.g. Minimize the time it takes to…" aria-label="Desired outcome"><select class="mini" ${at} data-o="${oi}" data-of="metric" aria-label="Metric">${metricOpts(o.metric)}</select><button class="mini x" data-o-rm="${ji}|${si}|${oi}" title="Remove outcome" aria-label="Remove outcome">✕</button></div>`).join('') || '<div class="note">No desired outcomes at this step yet.</div>'}</div>
+      <button class="mini" data-o-add="${ji}|${si}">+ Add outcome</button>`;
+  }
+  function drawTtl(){
+    const t = cur ? PIR.toTurtle(PIR.renumber(clone(cur)), by) : '';
+    $('#ttl').textContent = t;
+    if (!window.PGRAPH) return;
+    PGRAPH.draw($('#pgDiagram'), t, { onSummary: (c, e) => { const n = k => c[k] || 0;
+      $('#pgSum').textContent = `${n('job')} job${n('job') === 1 ? '' : 's'}, ${n('step')} steps and ${n('outcome')} outcomes, with the profile, parties and sources: ${e} links across the record graphs. Click a node for its triples.`; } });
+  }
+  document.querySelectorAll('[data-pgv]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-pgv]').forEach(x => x.classList.toggle('on', x === b));
+    const tt = b.dataset.pgv === 'turtle'; $('#ttl').hidden = !tt; $('#pgDiagram').hidden = tt;
+  }));
+  function pgClose(){ $('#pgFull').hidden = true; $('#pgFullBody').innerHTML = ''; }
+  $('#pgExpand').addEventListener('click', () => { if (!cur || !window.PGRAPH) return; $('#pgFullH').textContent = 'Record graphs of ' + (cur.profile.name || cur.id) + ' · ' + cur.id; $('#pgFull').hidden = false; PGRAPH.draw($('#pgFullBody'), $('#ttl').textContent); $('#pgClose').focus(); });
+  $('#pgClose').addEventListener('click', pgClose);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pgFull').hidden) pgClose(); });
   // edits
   document.addEventListener('input', e => {
     const t = e.target; if (!cur || !t.closest('#edCard')) return;
@@ -199,6 +294,7 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
     else return;
     if (t.dataset.pf === 'name') $('#edH').textContent = t.value || 'New persona instance';
     setDirty(true); drawTtl();
+    if (t.dataset.jf === 'stmt' || t.dataset.sf || t.dataset.of) { drawStrip(); drawMap(); if (t.dataset.sf === 'stage') { const h = $('#sdet .sdh'); if (h) { const st = stageAt(t.value); h.style.setProperty('--c', st ? st.c : 'var(--ke-faint)'); h.querySelector('.muted').textContent = 'of ' + tail(cur.jobs[selJ].id) + ' · ' + (st ? st.label : 'no stage yet'); } } }
   });
   document.addEventListener('change', e => { if (e.target.closest('#edCard') && e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
   document.addEventListener('click', e => {
@@ -206,15 +302,20 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
     if (b.dataset.i) { if (dirty && !confirm('Discard unsaved changes?')) return; open(b.dataset.i); return; }
     if (!cur) return;
     const J = cur.jobs, P = s => s.split('|').map(Number);
-    if (b.dataset.add) { J.push({ kind: b.dataset.add === 'emo' ? 'Emotional' : 'Functional', stmt: '', steps: [] }); }
-    else if (b.dataset.rm) { J.splice(+b.dataset.rm, 1); }
-    else if (b.dataset.mv) { const [i, d] = P(b.dataset.mv), k = i + d; if (k < 0 || k >= J.length) return; [J[i], J[k]] = [J[k], J[i]]; }
-    else if (b.dataset.sAdd) { J[+b.dataset.sAdd].steps.push({ stmt: '', stage: '', outcomes: [] }); }
-    else if (b.dataset.sRm) { const [i, s] = P(b.dataset.sRm); J[i].steps.splice(s, 1); }
-    else if (b.dataset.oAdd) { const [i, s] = P(b.dataset.oAdd); J[i].steps[s].outcomes.push({ stmt: '', direction: 'Minimize' }); }
+    if (b.dataset.jsel) { selJ = +b.dataset.jsel; selS = 0; drawJobs(); return; }
+    if (b.dataset.ssel) { selS = +b.dataset.ssel; drawMap(); drawStep(); return; }
+    let focus = '';
+    if (b.dataset.add) { J.push({ kind: b.dataset.add === 'emo' ? 'Emotional' : 'Functional', stmt: '', steps: [] }); selJ = J.length - 1; selS = 0; focus = '#jcard input[data-jf="stmt"]'; }
+    else if (b.dataset.rm) { if (!confirm('Remove this job with its steps and outcomes?')) return; J.splice(+b.dataset.rm, 1); selJ = Math.min(selJ, J.length - 1); selS = 0; }
+    else if (b.dataset.mv) { const [i, d] = P(b.dataset.mv), k = i + d; if (k < 0 || k >= J.length) return; [J[i], J[k]] = [J[k], J[i]]; selJ = k; }
+    else if (b.dataset.smv) { const [i, s, d] = P(b.dataset.smv), k = s + d, S = J[i].steps; if (k < 0 || k >= S.length) return; [S[s], S[k]] = [S[k], S[s]]; selS = k; }
+    else if (b.dataset.sAdd) { J[+b.dataset.sAdd].steps.push({ stmt: '', stage: '', outcomes: [] }); selS = J[+b.dataset.sAdd].steps.length - 1; focus = '#sdet input[data-sf="stmt"]'; }
+    else if (b.dataset.sRm) { const [i, s] = P(b.dataset.sRm); if (J[i].steps[s].outcomes.length && !confirm('Remove this step and its desired outcomes?')) return; J[i].steps.splice(s, 1); selS = Math.max(0, Math.min(selS, J[i].steps.length - 1)); }
+    else if (b.dataset.oAdd) { const [i, s] = P(b.dataset.oAdd); J[i].steps[s].outcomes.push({ stmt: '', direction: 'Minimize' }); focus = '#sdet .orow:last-child input'; }
     else if (b.dataset.oRm) { const [i, s, o] = P(b.dataset.oRm); J[i].steps[s].outcomes.splice(o, 1); }
     else return;
     setDirty(true); drawJobs(); drawTtl();
+    if (focus && $(focus)) $(focus).focus();
   });
   // templates
   function tplOptions(){
@@ -225,7 +326,7 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
   }
   $('#tplOpen').addEventListener('click', () => { tplOptions(); $('#tplBox').hidden = false; });
   $('#tplClose').addEventListener('click', () => { $('#tplBox').hidden = true; });
-  $('#tplAdd').addEventListener('click', () => { const j = PIR.fromTemplate(T(), $('#tplJob').value, $('#tplOut').checked); if (!j) return; cur.jobs.push(j); $('#tplBox').hidden = true; setDirty(true); drawJobs(); drawTtl();
+  $('#tplAdd').addEventListener('click', () => { const j = PIR.fromTemplate(T(), $('#tplJob').value, $('#tplOut').checked); if (!j) return; cur.jobs.push(j); selJ = cur.jobs.length - 1; selS = 0; $('#tplBox').hidden = true; setDirty(true); drawJobs(); drawTtl();
     UI.toast('Added ' + (j.steps.length ? j.steps.length + ' steps and ' + j.steps.reduce((a, s) => a + s.outcomes.length, 0) + ' outcomes' : 'the job') + '. Reword them in this Customer\'s language.'); });
   // save
   async function save(){

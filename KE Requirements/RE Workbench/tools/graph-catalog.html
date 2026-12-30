@@ -20,12 +20,22 @@
     <div>
       <div class="eyebrow">06 Govern &amp; operate <span class="sep">•</span> REA v2.1 §12.11 · Semantic Governance 2.5 §3.2</div>
       <h1>Graph Catalog</h1>
-      <p class="lede">Every GraphDB repository and named graph the RE Workbench reads and writes, what each holds, which page writes it, and how many triples it holds now. Build what is missing here: create the repositories, load the Customer 360 model, and copy data written by earlier releases into the instance graphs. No page reads sample data or files in place of these graphs.</p>
+      <p class="lede">Every GraphDB repository and named graph the RE Workbench reads and writes, what each holds, which page writes it, and how many triples it holds now. Model repositories hold kinds of thing; instance repositories, one per instance scope, hold the things themselves (REA 2.1 §12.11). Build what is missing here: create the repositories, load the Customer 360 model, and move data written by earlier releases into the instance graphs. No page reads sample data or files in place of these graphs.</p>
     </div>
     <div class="acts"><button class="btn" id="refresh">Count again</button></div>
   </div>
   <div id="banner"></div>
   <div class="kpis" id="kpis"></div>
+  <div class="card" id="showCard" hidden>
+    <div class="card-h"><h2>Showcase data <span class="kindtag">Synthetic</span></h2><span id="showState" class="muted"></span></div>
+    <p class="note" style="margin:0 0 8px">One worked example of the whole flow, for demonstrations: three VOC interviews (a controller, an HR manager and a finance manager at three invented companies) coded in Appreciative Inquiry;
+      persona instances with their profiles; SME outcome review and final decisions; the Job Study example results; three demand requests through the gateway; the Business Architecture and customer evidence pinned into the REG;
+      four features and their sub-features, eight shall-statements with acceptance criteria, design parameters, design elements and interfaces; mappings at every level; and the check runs, with a handful of deliberate defects for the checks to find
+      (an unresolved outcome conflict, a feature with no outcome, an agent's approval, shall-statements without acceptance criteria, an interface mismatch, a design element with no registry entry). Nothing in it is a real person or company.
+      It loads only into empty instance repositories and an empty REG, and <b>Remove showcase data</b> takes out exactly the graphs it added. The story and the defects are described in <code>data/showcase/README.md</code>.</p>
+    <div id="showWhy" class="note" style="margin:0 0 8px"></div>
+    <div class="acts2"><button class="btn pri" id="showLoad">Load showcase data</button> <button class="btn" id="showRemove">Remove showcase data</button></div>
+  </div>
   <div id="repos"></div>
   <div class="card" id="legacyCard" hidden>
     <div class="card-h"><h2>Data written by earlier releases</h2><span class="muted" id="legacyNote"></span></div>
@@ -47,7 +57,21 @@
     try { MODEL = await RECAT.modelGraphs(); } catch (e) { MODEL = []; }
     CNT = {};
     for (const r of RECAT.catalog()) if (IDS.includes(r.id)) { try { CNT[r.id] = await RECAT.counts(r.id); } catch (e) { CNT[r.id] = {}; } }
-    $('#banner').innerHTML = ''; draw(true);
+    try { if (IDS.includes(REG.repo()) && IDS.includes(REG.instRepo())) await REG.pull(); } catch (e) {}
+    try { SHOW = await RECAT.showcaseManifest(); } catch (e) { SHOW = null; }
+    $('#banner').innerHTML = ''; draw(true); drawShowcase(true);
+  }
+  // level records still in the reg graphs of RE Workbench 2.0 to 2.6
+  function legacyLevel(){ const st = REG.status(), c = CNT[REG.repo()] || {}, g = REG.graphBase();
+    return st.legacyLevel || ((c[g + 'requirements'] || 0) + (c[g + 'specification'] || 0) ? 1 : 0); }
+  let SHOW = null;
+  function drawShowcase(online){
+    const card = $('#showCard'); if (!SHOW || !online) { card.hidden = true; return; } card.hidden = false;
+    const st = RECAT.showcaseState(SHOW, CNT, IDS), n = Object.values(SHOW.repositories).reduce((a, r) => a + r.triples, 0);
+    $('#showState').textContent = st.loaded ? 'Loaded' : st.partial ? 'Partly loaded' : 'Not loaded';
+    $('#showWhy').innerHTML = st.loaded ? `Loaded: ${Object.keys(SHOW.repositories).map(r => esc(r) + ' ' + st.present[r] + ' graphs').join(' · ')}. Open Appreciative Inquiry, Demand Gateway, Feature Authoring, RE Authoring, the mappings and the level checks to walk the flow.`
+      : st.blockers.length ? '<b>Cannot load yet.</b> ' + st.blockers.map(esc).join(' ') : `Ready to load ${fmt(n)} triples into ${Object.keys(SHOW.repositories).map(esc).join(', ')}.`;
+    $('#showLoad').disabled = st.loaded || st.partial || !!st.blockers.length; $('#showRemove').disabled = !(st.loaded || st.partial);
   }
   function draw(online){
     const cat = RECAT.catalog(); let missing = 0, total = 0;
@@ -59,14 +83,14 @@
         return `<tr><td>${esc(g.label)}</td><td class="g">${esc(g.iri)}${g.prefix ? '…' : ''}</td><td class="n">${has ? (n ? '<span class="okc">' + fmt(n) + '</span>' + (g.prefix ? ' <span class="faint">in ' + k + ' graph' + (k === 1 ? '' : 's') + '</span>' : '') : '<span class="faint">empty</span>') : '—'}</td><td style="font-size:12px">${esc(g.writer)}</td></tr>`; }).join('');
       const act = !online ? '' : !has ? `<button class="btn pri" data-create="${esc(r.key)}">Create repository ${esc(r.id)}</button>`
         : r.key === 'model' ? `<button class="btn pri" data-loadmodel="1">Load Customer 360 model</button>`
-        : r.key === 'reg' ? `<a class="btn" href="reg-explorer.html">Initialize or inspect in REG Explorer</a>`
+        : r.key === 'reg' ? `<a class="btn" href="reg-explorer.html">Initialize or inspect in REG Explorer</a>` + (legacyLevel() ? ` <button class="btn pri" data-movelevel="1" ${IDS.includes(REG.instRepo()) ? '' : 'disabled title="Create ' + esc(REG.instRepo()) + ' first"'}>Move ${legacyLevel() > 1 ? legacyLevel() + ' level records' : 'level records'} to ${esc(REG.instRepo())}</button><div class="note" style="margin-top:6px">Features, specifications and pinned records written by RE Workbench 2.0 to 2.6 are still in the lifecycle, requirements and specification graphs of ${esc(r.id)}. Moving them keeps their IRIs; the REG records that govern them stay here.</div>` : '')
         : r.key === 'legacy' ? `<button class="btn pri" data-migrate="1">Copy persona instances into ${esc(C360.instRepo())}</button>` : '';
       return `<div class="card repo"><div class="card-h"><h2>${esc(r.id)} <span class="kindtag">${esc(r.kind)}</span></h2><span class="${has ? 'okc' : 'miss'}">${has ? 'In GraphDB' : online ? 'Missing' : 'Not checked'}</span></div>
         <p class="note" style="margin:0 0 8px"><b>${esc(r.title)}.</b> ${esc(r.about)}</p>
         <div class="tw"><table class="gtab"><thead><tr><th>Holds</th><th>Graph</th><th style="text-align:right">Triples</th><th>Written by</th></tr></thead><tbody>${rows}</tbody></table></div>
         <div class="acts2" style="margin-top:8px">${act}</div></div>`; }).join('');
     $('#kpis').innerHTML = online ? [['Repositories', cat.filter(r => !r.optional).length - missing + ' of ' + cat.filter(r => !r.optional).length, missing ? missing + ' missing' : 'all present'], ['Triples', fmt(total), 'in the catalogued graphs'],
-      ['Customer 360 model', (CNT[C360.repo()] || {})['https://www.insperity.com/graph/outcome-benchmark/client-personas'] ? 'Loaded' : 'Not loaded', C360.repo()], ['Instance data', fmt(Object.values(CNT[C360.instRepo()] || {}).reduce((a, b) => a + b, 0)), C360.instRepo()]]
+      ['Customer 360 model', (CNT[C360.repo()] || {})['https://www.insperity.com/graph/outcome-benchmark/client-personas'] ? 'Loaded' : 'Not loaded', C360.repo()], ['Customer 360 instances', fmt(Object.values(CNT[C360.instRepo()] || {}).reduce((a, b) => a + b, 0)), C360.instRepo()], ['Requirements instances', fmt(Object.values(CNT[REG.instRepo()] || {}).reduce((a, b) => a + b, 0)), REG.instRepo()]]
       .map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('') : '';
     const L = online && IDS.includes(C360.repo()) && IDS.includes(C360.instRepo()) ? RECAT.legacyGraphs(CNT[C360.repo()]) : [];
     $('#legacyCard').hidden = !L.length;
@@ -78,6 +102,10 @@
     const run = async (label, fn) => { t.disabled = true; const was = t.textContent; t.textContent = label; try { await fn(); } catch (err) { UI.toast(err.message); } finally { t.disabled = false; t.textContent = was; await load(); } };
     if (t.id === 'refresh') return load();
     if (t.dataset.create) { const r = RECAT.catalog().find(x => x.key === t.dataset.create); return run('Creating…', async () => { await REG.createRepo(r.id, r.title, 'https://www.insperity.com/'); UI.toast('Created ' + r.id); }); }
+    if (t.id === 'showLoad') return run('Loading…', async () => { await RECAT.loadShowcase(SHOW, (i, k, r) => { t.textContent = 'Loading ' + r + ' (' + i + ' of ' + k + ')…'; }); UI.toast('Showcase data loaded. Start with Appreciative Inquiry (01 Outcomes).'); });
+    if (t.id === 'showRemove') { if (!t.dataset.armed) { t.dataset.armed = '1'; t.textContent = 'Click again: remove every showcase graph'; setTimeout(() => { delete t.dataset.armed; t.textContent = 'Remove showcase data'; }, 5000); return; }
+      delete t.dataset.armed; return run('Removing…', async () => { await RECAT.removeShowcase(SHOW, (i, k, r) => { t.textContent = 'Removing from ' + r + ' (' + i + ' of ' + k + ')…'; }); UI.toast('Showcase data removed. Initialize the empty REG in REG Explorer before entering your own.'); }); }
+    if (t.dataset.movelevel) return run('Moving…', async () => { const r = await REG.moveToInstances(); UI.toast('Moved ' + (r.moved || 0) + ' level records into ' + REG.instRepo() + ' (+' + r.ins + ' / −' + r.del + ' triples)'); });
     if (t.dataset.loadmodel) return run('Loading…', async () => { const n = await C360.loadBundledIntoGraphDB(null, (i, k) => { t.textContent = 'Loading ' + i + ' of ' + k + '…'; }); UI.toast('Loaded ' + n + ' graphs into ' + C360.repo()); });
     if (t.dataset.migrate) return run('Copying…', async () => { if (!IDS.includes(C360.instRepo())) throw new Error('Create ' + C360.instRepo() + ' first'); const n = await PIR.migrateLegacy('Graph Catalog'); UI.toast('Copied ' + n + ' persona instances'); });
     if (t.id === 'moveBtn') return run('Copying…', async () => { const n = await RECAT.moveLegacy(RECAT.legacyGraphs(CNT[C360.repo()]), $('#rmOld').checked); UI.toast('Copied ' + n + ' graphs into ' + C360.instRepo()); });

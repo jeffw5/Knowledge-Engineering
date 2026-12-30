@@ -1,4 +1,4 @@
-# Customer 360 instance shapes  ·  https://www.insperity.com/shapes/domain-customer-360/  ·  version 0.1.0  ·  Draft
+# Customer 360 instance shapes  ·  https://www.insperity.com/shapes/domain-customer-360/  ·  version 0.2.0  ·  Draft
 # Change package CHG-004, written 2026-12-29T15:00:00Z
 
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -23,7 +23,7 @@
     skos:prefLabel "Customer 360 instance shapes"@en ;
     dcterms:title "Customer 360 instance shapes"@en ;
     skos:altLabel "Shapes | Domain | Customer 360"@en ;
-    dcterms:description "SHACL shapes that the Customer 360 instance graphs must meet before they are loaded into the instances-customer-360 repository: the voice of the customer interview document, its persona interview record, the person, organization, title and role it captured, the jobs, job steps and desired outcomes coded from it, and the persona instance assembled from those parts."@en ;
+    dcterms:description "SHACL shapes that the Customer 360 instance graphs must meet before they are loaded into the instances-customer-360 repository: the voice of the customer interview document, its persona interview record, the person, organization, title and role it captured, the jobs, job steps and desired outcomes coded from it, the persona instance assembled from those parts and its profile."@en ;
     owl:imports <https://www.insperity.com/ontology/core/> , <https://www.insperity.com/ontology/appreciative-inquiry/> , <https://www.insperity.com/ontology/domain-persona-registry/> ;
     dcterms:subject domaintax:EnterpriseArchitecture ;
     vaem:namespace "https://www.insperity.com/shapes/domain-customer-360/"^^xsd:anyURI ;
@@ -32,9 +32,11 @@
     dcterms:creator "Jeffrey Wallk" ;
     dcterms:publisher <https://www.insperity.com/resource/core/Organization/insperity> ;
     dcterms:conformsTo <https://www.insperity.com/standard/semantic-governance/2.5/> ;
-    skos:changeNote "0.1.0 (2026-12-29): new asset, change package CHG-004."@en ;
-    owl:versionInfo "0.1.0" ;
-    owl:versionIRI <https://www.insperity.com/shapes/domain-customer-360/0.1.0/> ;
+    skos:changeNote "0.1.0 (2026-12-29): new asset, change package CHG-004."@en ,
+        "0.2.0 (2026-12-29): persona profile shape; a persona instance links to its profile (Persona registry ontology 0.3.0); a Draft persona instance may have no jobs yet, and a job may be derived from a benchmark template."@en ;
+    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <https://www.insperity.com/shapes/domain-customer-360/0.2.0/> ;
+    owl:priorVersion <https://www.insperity.com/shapes/domain-customer-360/0.1.0/> ;
     core:hasLifecycleStatus core:Draft ;
     dcterms:created "2026-12-29"^^xsd:date ;
     dcterms:modified "2026-12-29T15:00:00Z"^^xsd:dateTime .
@@ -155,8 +157,17 @@ c360sh:persona-instance-shape a sh:NodeShape ;
     sh:property [ sh:path pr:includesRole ; sh:minCount 1 ; sh:class core:role ] ;
     sh:property [ sh:path pr:includesTitle ; sh:class core:title ] ;
     sh:property [ sh:path core:performsJob ; sh:class core:job ] ;
-    sh:property [ sh:path pr:hasProfileAttribute ; sh:class pr:profile-attribute ] ;
+    sh:property [ sh:path pr:hasProfile ; sh:maxCount 1 ; sh:class pr:persona-profile ] ;
     sh:property [ sh:path pr:hasRegistryStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "Draft" "Active" "Retired" ) ] .
+
+c360sh:persona-profile-shape a sh:NodeShape ;
+    rdfs:label "Persona profile shape"@en ;
+    skos:prefLabel "Persona profile shape"@en ;
+    skos:definition "A persona profile describes exactly one persona instance and holds its profile attributes."@en ;
+    sh:targetClass pr:persona-profile ;
+    rdfs:isDefinedBy <https://www.insperity.com/shapes/domain-customer-360/> ;
+    sh:property [ sh:path pr:isProfileOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class pr:persona-instance ] ;
+    sh:property [ sh:path pr:hasProfileAttribute ; sh:class pr:profile-attribute ] .
 
 c360sh:profile-attribute-shape a sh:NodeShape ;
     rdfs:label "Profile attribute shape"@en ;

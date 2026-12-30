@@ -80,8 +80,11 @@
       var s = UI.sourceState(), st = s.st, E = UI.esc;
       pill.className = 'srcpill ' + s.k; banner.className = 'srcbanner'; banner.hidden = true; b.disabled = false; b.className = 'btn';
       if (s.k === 'live') {
-        pill.innerHTML = '<span class="dot"></span>GraphDB · ' + E(st.repo) + (st.triples ? ' · ' + Number(st.triples).toLocaleString() + ' triples' : '') + (st.lastPull ? ' · pulled ' + new Date(st.lastPull).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+        pill.innerHTML = '<span class="dot"></span>GraphDB · ' + E(st.repo) + ' + ' + E(st.instRepo || 'instances-requirements') + (st.triples ? ' · ' + Number(st.triples).toLocaleString() + ' triples' : '') + (st.lastPull ? ' · pulled ' + new Date(st.lastPull).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+        try { var mm = window.REM && window.REM.load().meta; if (mm && mm.showcase === 'true') pill.innerHTML += ' · <b>showcase data</b>'; } catch (e) {}
         pill.title = st.msg || ''; b.textContent = 'Reload from GraphDB'; b.title = 'Pull the REG from GraphDB again and redraw this page';
+        if (st.legacyLevel) { banner.hidden = false; banner.className = 'srcbanner warn';
+          banner.innerHTML = '<b>' + Number(st.legacyLevel).toLocaleString() + ' level records are still in the ' + E(st.repo) + ' repository</b>, where RE Workbench 2.0 to 2.6 wrote them. They move to their record graphs in ' + E(st.instRepo || 'instances-requirements') + ' the next time this page saves, or now from the Graph Catalog (06 Govern &amp; operate). Their IRIs do not change.'; }
         return;
       }
       if (s.k === 'connecting') { pill.innerHTML = '<span class="dot"></span>Connecting to GraphDB…'; b.textContent = 'Reload from GraphDB'; b.disabled = true; return; }
@@ -89,14 +92,14 @@
       if (s.k === 'empty') {
         pill.innerHTML = '<span class="dot"></span>GraphDB · ' + E(st.repo) + ' · REG empty';
         b.textContent = 'Initialize empty REG'; b.className = 'btn pri'; b.title = 'Create the REG graphs and load the ontology in ' + st.repo + ', with no sample data';
-        banner.innerHTML = '<b>GraphDB is connected, but the REG in ' + E(st.repo) + ' has not been initialized.</b> Click <b>Initialize empty REG</b> to create its graphs and load the ontology, with no sample data. Then pin Customer 360 (Customer 360 Pin) and the Business Architecture (Strategy &amp; Policy).'
+        banner.innerHTML = '<b>GraphDB is connected, but the REG in ' + E(st.repo) + ' has not been initialized.</b> Click <b>Initialize empty REG</b> to create its graphs and load the ontology, with no sample data. Then pin Customer 360 (Customer Evidence Pin) and the Business Architecture (Strategy &amp; Policy).'
           + (st.legacy ? ' A REG under the old placeholder base was also found; it is left as it is.' : '');
         return;
       }
       if (s.k === 'norepo') {
         pill.innerHTML = '<span class="dot"></span>GraphDB · no ' + E(st.repo) + ' repository';
-        b.textContent = 'Create the ' + st.repo + ' repository'; b.className = 'btn pri';
-        banner.innerHTML = '<b>GraphDB is running, but it has no repository called "' + E(st.repo) + '".</b> Repositories found: ' + E((st.repos || []).join(', ') || 'none') + '. Click <b>Create the ' + E(st.repo) + ' repository</b>, then <b>Initialize empty REG</b>. To use another repository, change it in <a href="#" data-srcact="explorer">REG Explorer</a> settings.';
+        b.textContent = 'Create the ' + st.repo + ' repositor' + (/ and /.test(st.repo) ? 'ies' : 'y'); b.className = 'btn pri';
+        banner.innerHTML = '<b>GraphDB is running, but it has no ' + E(st.repo) + ' repository.</b> The REG uses two: reg (ontology and governance records) and instances-requirements (features, sub-features, specifications and pinned records, REA 2.1 §12.11). Repositories found: ' + E((st.repos || []).join(', ') || 'none') + '. Click <b>' + E(b.textContent) + '</b>, then <b>Initialize empty REG</b> if the REG is new. To use another repository, change it in <a href="#" data-srcact="explorer">REG Explorer</a> settings.';
         return;
       }
       pill.innerHTML = '<span class="dot"></span>Not connected to GraphDB'; pill.title = st.msg || '';
@@ -126,7 +129,7 @@
     },
     createRepo: function (btn) {
       btn.disabled = true; var t = btn.textContent; btn.textContent = 'Creating…';
-      return window.REG.createRepo().then(function (ok) { UI.toast(ok ? 'Repository ' + window.REG.repo() + ' created. Now initialize the empty REG.' : 'Created, but GraphDB does not list it yet'); return ok ? window.REM.pull() : null; })
+      return window.REG.createRepo().then(function (ok) { UI.toast(ok ? 'Repositories ' + window.REG.repo() + ' and ' + window.REG.instRepo() + ' are in GraphDB. Initialize the empty REG if it is new.' : 'Created, but GraphDB does not list both repositories yet'); return ok ? window.REM.pull() : null; })
         .catch(function (e) { UI.toast(e.message); }).then(function () { btn.disabled = false; btn.textContent = t; UI.repaintSources(); });
     },
     repaintSources: function () { (UI._sourceViews || []).forEach(function (f) { try { f(); } catch (e) {} }); },

@@ -126,7 +126,7 @@ Each shall-statement is allocated to one feature or sub-feature and addresses on
 *Rationale.* Policy POL-VOC-2.
 
 - *AC-VOC-03 (Test).* SHACL: persona-interview-shape requires ai:isConsentRecorded true; a load without it is blocked.
-- *Design parameters.* DP-VOC-4: SHACL shapes shapes-domain-customer-360 0.1.0
+- *Design parameters.* DP-VOC-4: SHACL shapes shapes-domain-customer-360 0.2.0
 
 ## FR-VOC-004 · Consent and personal-data screening
 
@@ -152,7 +152,7 @@ Each shall-statement is allocated to one feature or sub-feature and addresses on
 *Rationale.* Every interview is warehoused through the appreciative inquiry template.
 
 - *AC-VOC-05 (Test).* SHACL: interview-note-shape requires exactly one ai:hasInquiryPhase.
-- *Design parameters.* DP-VOC-4: SHACL shapes shapes-domain-customer-360 0.1.0
+- *Design parameters.* DP-VOC-4: SHACL shapes shapes-domain-customer-360 0.2.0
 
 ## FR-VOC-006 · Excerpt coding with researcher review
 
@@ -279,7 +279,7 @@ Each shall-statement is allocated to one feature or sub-feature and addresses on
 *Rationale.* Policy POL-VOC-4; a partial load would break the lineage.
 
 - *AC-VOC-15 (Test).* A load with one violating graph leaves instances-customer-360 unchanged and reports the violation.
-- *Design parameters.* DP-VOC-4: SHACL shapes shapes-domain-customer-360 0.1.0
+- *Design parameters.* DP-VOC-4: SHACL shapes shapes-domain-customer-360 0.2.0
 
 ## FR-VOC-016 · REG pin of persona instances and evidence lineage
 
@@ -354,8 +354,8 @@ Each shall-statement is allocated to one feature or sub-feature and addresses on
 | ER-VOC-2 | Core title vocabulary and taxonomy | vocabulary-core-title and taxonomy-core-title 0.1.0 | FR-VOC-009 |
 | ER-VOC-3 | Customer role | vocabulary-core-role and taxonomy-core-role 0.2.0: customer, internal customer, external customer | FR-VOC-010 |
 | ER-VOC-4 | ai:voice-of-the-customer-interview | Appreciative Inquiry ontology 0.4.0: the VOC interview document and its links | FR-VOC-001, FR-VOC-005 |
-| ER-VOC-5 | Persona registry ontology | ontology-domain-persona-registry 0.2.0: persona instance assembly terms | FR-VOC-011, FR-VOC-012, FR-VOC-013 |
-| ER-VOC-6 | Customer 360 instance shapes | shapes-domain-customer-360 0.1.0 | FR-VOC-015 |
+| ER-VOC-5 | Persona registry ontology | ontology-domain-persona-registry 0.3.0: persona instance assembly and persona profile terms | FR-VOC-011, FR-VOC-012, FR-VOC-013 |
+| ER-VOC-6 | Customer 360 instance shapes | shapes-domain-customer-360 0.2.0 | FR-VOC-015 |
 
 The SKL updates are delivered by the CHG-004 load set (Semantic Governance/Change Packages/CHG-004_VOC_Persona_Party/ttl).
 

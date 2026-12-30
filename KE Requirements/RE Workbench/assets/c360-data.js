@@ -56,7 +56,7 @@
   function endpoint(r) { return '/graphdb/repositories/' + encodeURIComponent(r || repo()); }
   // Instance classes: each has the graph prefix …/graph/customer-360/{class}/ in instances-customer-360
   var INSTANCE_CLASSES = ['voice-of-the-customer-interview', 'persona-interview', 'person', 'organization', 'title', 'role', 'job', 'job-step', 'desired-outcome',
-    'persona', 'outcome-review', 'job-study', 'demand-request', 'evidence-decision'];
+    'persona', 'profile', 'outcome-review', 'job-study', 'demand-request', 'evidence-decision'];
   function classGraph(cls) { return GRAPH_BASE + cls + '/'; }
   function recordGraph(cls, id) { return GRAPH_BASE + cls + '/' + String(id).replace(/[^A-Za-z0-9._-]+/g, '-'); }
   function recordIri(cls, id) { return BASE + 'resource/customer-360/' + cls + '/' + String(id).replace(/[^A-Za-z0-9._-]+/g, '-'); }

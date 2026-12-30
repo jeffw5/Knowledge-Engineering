@@ -27,12 +27,13 @@
 @prefix step:    <https://www.insperity.com/resource/customer-360/job-step/> .
 @prefix outc:    <https://www.insperity.com/resource/customer-360/desired-outcome/> .
 @prefix pi:      <https://www.insperity.com/resource/customer-360/persona/> .
+@prefix prof:    <https://www.insperity.com/resource/customer-360/profile/> .
 
 # SYNTHETIC EXAMPLE, change package CHG-004, 2026-12-29. Not a real interview, person or company.
-# One VOC interview (VOC-0001) mapped to the ten Customer 360 instance graphs of the instances-customer-360 repository.
+# One VOC interview (VOC-0001) mapped to the eleven Customer 360 class graphs (one record graph each) of the instances-customer-360 repository.
 # Every instance IRI is built from the VOC interview's stable identifier, except shared titles and parties.
 
-GRAPH <https://www.insperity.com/graph/customer-360/voice-of-the-customer-interview> {
+GRAPH <https://www.insperity.com/graph/customer-360/voice-of-the-customer-interview/VOC-0001> {
   voc:VOC-0001 a ai:voice-of-the-customer-interview ;
     ai:hasDocumentIdentifier "VOC-0001" ;
     ai:hasDocumentLocation "https://documents.insperity.example/voc/VOC-0001.txt"^^xsd:anyURI ;
@@ -42,7 +43,7 @@ GRAPH <https://www.insperity.com/graph/customer-360/voice-of-the-customer-interv
     ai:isRecordOf pint:VOC-0001 .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/persona-interview> {
+GRAPH <https://www.insperity.com/graph/customer-360/persona-interview/VOC-0001> {
   pint:VOC-0001 a ai:persona-interview ;
     ai:hasInterviewIdentifier "VOC-0001" ;
     ai:isRecordedIn voc:VOC-0001 ;
@@ -63,37 +64,37 @@ GRAPH <https://www.insperity.com/graph/customer-360/persona-interview> {
     ai:isEvidenceFor outc:VOC-0001-j1-s1-o1 .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/person> {
+GRAPH <https://www.insperity.com/graph/customer-360/person/p-7f3a91> {
   person:p-7f3a91 a core:person ;
     core:hasRole role:p-7f3a91-external-customer ;
     core:hasTitle title:payroll-manager ;
     core:memberOf org:o-2c18d4 .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/organization> {
+GRAPH <https://www.insperity.com/graph/customer-360/organization/o-2c18d4> {
   org:o-2c18d4 a core:organization ;
     skos:prefLabel "Example Manufacturing Co."@en ;
     core:hasRole role:o-2c18d4-client ;
     core:hasMember person:p-7f3a91 .
+  role:o-2c18d4-client a core:role ;
+    core:roleOf org:o-2c18d4 ;
+    dcterms:subject roletax:client .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/title> {
+GRAPH <https://www.insperity.com/graph/customer-360/title/payroll-manager> {
   title:payroll-manager a core:title ;
     skos:prefLabel "Payroll manager"@en ;
     dcterms:subject titletax:management-title ;
     core:signifiesRole role:p-7f3a91-external-customer .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/role> {
+GRAPH <https://www.insperity.com/graph/customer-360/role/p-7f3a91-roles> {
   role:p-7f3a91-external-customer a core:role ;
     core:roleOf person:p-7f3a91 ;
     dcterms:subject roletax:external-customer .
-  role:o-2c18d4-client a core:role ;
-    core:roleOf org:o-2c18d4 ;
-    dcterms:subject roletax:client .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/job> {
+GRAPH <https://www.insperity.com/graph/customer-360/job/VOC-0001> {
   job:VOC-0001-j1 a core:job , jtbd:core-functional-job ;
     skos:prefLabel "Close payroll for a pay period"@en ;
     core:hasStep step:VOC-0001-j1-s1 ;
@@ -103,21 +104,21 @@ GRAPH <https://www.insperity.com/graph/customer-360/job> {
     prov:wasDerivedFrom voc:VOC-0001 .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/job-step> {
+GRAPH <https://www.insperity.com/graph/customer-360/job-step/VOC-0001> {
   step:VOC-0001-j1-s1 a core:job-step ;
     skos:prefLabel "Confirm all pay changes are in before the cutoff"@en ;
     core:isStepOf job:VOC-0001-j1 ;
     core:hasOutcome outc:VOC-0001-j1-s1-o1 .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/desired-outcome> {
+GRAPH <https://www.insperity.com/graph/customer-360/desired-outcome/VOC-0001> {
   outc:VOC-0001-j1-s1-o1 a core:desired-outcome ;
     skos:prefLabel "Minimize the number of pay changes that arrive after the cutoff"@en ;
     pr:hasOutcomeDirection "Minimize" ;
     core:outcomeOf step:VOC-0001-j1-s1 .
 }
 
-GRAPH <https://www.insperity.com/graph/customer-360/persona> {
+GRAPH <https://www.insperity.com/graph/customer-360/persona/VOC-0001> {
   pi:VOC-0001 a pr:persona-instance ;
     skos:prefLabel "Persona instance VOC-0001"@en ;
     pr:hasRegistryStatus "Draft" ;
@@ -128,13 +129,19 @@ GRAPH <https://www.insperity.com/graph/customer-360/persona> {
     pr:includesTitle title:payroll-manager ;
     pr:includesRole role:p-7f3a91-external-customer ;
     core:performsJob job:VOC-0001-j1 , job:VOC-0001-j2 ;
-    pr:hasProfileAttribute pi:VOC-0001-a1 , pi:VOC-0001-a2 .
-  pi:VOC-0001-a1 a pr:profile-attribute ; pr:hasAttributeKey "persona-industry" ; pr:hasAttributeValue "Manufacturing" ;
-    pr:isInFacet pr:demographics-facet ; dcterms:subject ptax:persona-industry ; pr:isPersonalData false .
-  pi:VOC-0001-a2 a pr:profile-attribute ; pr:hasAttributeKey "preferred-communication" ; pr:hasAttributeValue "Email summary each Monday" ;
-    pr:isInFacet pr:preferences-facet ; dcterms:subject ptax:preferred-communication ; pr:isPersonalData false .
+    pr:hasProfile prof:VOC-0001 .
   pi:VOC-0001-assembly-1 a pr:persona-assembly ;
     pr:hasAssemblyTime "2026-12-29T15:00:00Z"^^xsd:dateTime ;
     pr:usedPart voc:VOC-0001 , pint:VOC-0001 , person:p-7f3a91 , org:o-2c18d4 , title:payroll-manager , role:p-7f3a91-external-customer ,
       job:VOC-0001-j1 , job:VOC-0001-j2 , step:VOC-0001-j1-s1 , outc:VOC-0001-j1-s1-o1 .
+}
+
+GRAPH <https://www.insperity.com/graph/customer-360/profile/VOC-0001> {
+  prof:VOC-0001 a pr:persona-profile ;
+    pr:isProfileOf pi:VOC-0001 ;
+    pr:hasProfileAttribute prof:VOC-0001-a1 , prof:VOC-0001-a2 .
+  prof:VOC-0001-a1 a pr:profile-attribute ; pr:hasAttributeKey "persona-industry" ; pr:hasAttributeValue "Manufacturing" ;
+    pr:isInFacet pr:demographics-facet ; dcterms:subject ptax:persona-industry ; pr:isPersonalData false .
+  prof:VOC-0001-a2 a pr:profile-attribute ; pr:hasAttributeKey "preferred-communication" ; pr:hasAttributeValue "Email summary each Monday" ;
+    pr:isInFacet pr:preferences-facet ; dcterms:subject ptax:preferred-communication ; pr:isPersonalData false .
 }

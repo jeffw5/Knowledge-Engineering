@@ -128,6 +128,26 @@
     lineage: ['objectives', 'capabilities', 'policies', 'personas', 'personaInstances', 'jobs', 'jobSteps', 'outcomes', 'features', 'reviews', 'scores', 'valueGaps'] };
   var GRAPHS = ['lifecycle', 'requirements', 'specification', 'governance', 'verification', 'changes', 'generated'];
   var byKey = {}; C.forEach(function (c) { byKey[c.key] = c; });
+  // Instance graphs (REA 2.1 §12.11, Semantic Governance 2.5 IG-01 to IG-03, RE Workbench 2.7.0): the level records live in
+  // their own repository, instances-requirements, one record graph per record under a class graph
+  //   <B>graph/requirements/{class}/{id}
+  // and keep their REG IRIs. The reg repository keeps the REG ontology and the records that govern the REG
+  // (pins, policies, reviews, roadmaps, baselines and their snapshots, checks, generated outputs, changes).
+  var INST = { portfolios: 'portfolio', initiatives: 'initiative', projects: 'project', objectives: 'strategic-objective', capabilities: 'capability',
+    personas: 'persona-type', personaInstances: 'persona-instance', jobs: 'job', jobSteps: 'job-step', outcomes: 'desired-outcome',
+    scores: 'opportunity-score', valueGaps: 'value-gap', demand: 'demand-request',
+    features: function (o) { return o.parent ? 'sub-feature' : 'feature'; },
+    needs: 'stakeholder-need', reqs: 'specification', ucas: 'uca-constraint', acs: 'acceptance-criterion',
+    dps: 'design-parameter', pvs: 'process-variable', des: 'design-element', ifs: 'interface' };
+  var INST_CLASSES = ['strategic-objective', 'capability', 'portfolio', 'initiative', 'project', 'persona-type', 'persona-instance', 'job', 'job-step', 'desired-outcome',
+    'opportunity-score', 'value-gap', 'demand-request', 'feature', 'sub-feature', 'stakeholder-need', 'specification', 'uca-constraint', 'acceptance-criterion',
+    'design-parameter', 'process-variable', 'design-element', 'interface'];
+  function IGB() { return base() + 'graph/requirements/'; }
+  function instRepo() { return ls('re-inst-repo', 'instances-requirements') || 'instances-requirements'; }
+  function instClass(c, o) { var k = INST[c.key]; return typeof k === 'function' ? k(o) : k; }
+  function recordGraph(cls, id) { return IGB() + cls + '/' + encodeURIComponent(id); }
+  function graphFor(c, o) { var k = INST[c.key]; return k ? recordGraph(instClass(c, o), o.id) : G(c.graph); }
+  function isInstGraph(g) { return String(g).replace(/^</, '').indexOf(IGB()) === 0; }
 
   function G(name) { return GB() + name; }
   function node(path, id) { return RB() + path + '/' + encodeURIComponent(id); }
@@ -145,7 +165,8 @@
   }
 
   // ── Model → quads ──────────────────────────────────────────────────────────────
-  function quads(m) {
+  // legacy: place the level records in the reg graphs they had before RE Workbench 2.7.0 (used to move them)
+  function quads(m, legacy) {
     var Q = [], T = I(RDF + 'type');
     function q(s, p, o, g) { Q.push([s, p, o, g]); }
     function emit(c, o, g) {
@@ -169,7 +190,7 @@
         else q(s, p, lit(v, kind), g);
       });
     }
-    C.forEach(function (c) { if (c.key === 'baselines') return; (m[c.key] || []).forEach(function (o) { emit(c, o, I(G(c.graph))); }); });
+    C.forEach(function (c) { if (c.key === 'baselines') return; (m[c.key] || []).forEach(function (o) { emit(c, o, I(legacy ? G(c.graph) : graphFor(c, o))); }); });
     M.forEach(function (c) {
       var g = I(G(c.graph)), obj = m[c.key] || {};
       Object.keys(obj).forEach(function (k) {
@@ -257,6 +278,7 @@
     var snaps = {};
     Object.keys(byG).forEach(function (g) {
       var name = g.slice(GB().length), rs = byG[g], mv = name.match(/^(requirements|specification|lineage)\/(\d[^/]*)$/);
+      if (isInstGraph(g)) { collect(rs, m); return; }
       if (GRAPHS.indexOf(name) >= 0) collect(rs, m);
       else if (mv) { snaps[mv[2]] = snaps[mv[2]] || {}; collect(rs, snaps[mv[2]]); }
       else if (/^skl-snapshot\//.test(name)) {
@@ -309,17 +331,17 @@
   var status = { mode: 'offline', repo: repo(), base: base(), msg: 'Not connected', lastPull: null, lastPush: null, pending: 0, triples: 0 };
   var listeners = [];
   function setStatus(p) {
-    Object.assign(status, p, { repo: repo(), base: base() });
+    Object.assign(status, p, { repo: p.repo || repo(), instRepo: instRepo(), base: base() });
     lsSet('re-graph-status', JSON.stringify(status));
     listeners.forEach(function (fn) { try { fn(status); } catch (e) {} });
   }
-  var EP = function () { return '/graphdb/repositories/' + encodeURIComponent(repo()); };
-  function select(q) {
-    return fetch(EP(), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json' }, body: 'query=' + encodeURIComponent(q) })
+  var EP = function (r) { return '/graphdb/repositories/' + encodeURIComponent(r || repo()); };
+  function select(q, r) {
+    return fetch(EP(r), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json' }, body: 'query=' + encodeURIComponent(q) })
       .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error('SPARQL ' + r.status + ': ' + t.slice(0, 200)); }); return r.json(); });
   }
-  function update(u) {
-    return fetch(EP() + '/statements', { method: 'POST', headers: { 'Content-Type': 'application/sparql-update' }, body: u })
+  function update(u, r) {
+    return fetch(EP(r) + '/statements', { method: 'POST', headers: { 'Content-Type': 'application/sparql-update' }, body: u })
       .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error('UPDATE ' + r.status + ': ' + t.slice(0, 200)); }); });
   }
   function syncedKey() { return 're-graph-synced|' + repo() + '|' + base(); }
@@ -342,8 +364,9 @@
       })
       .then(function (list) {
         var ids = (list || []).map(function (x) { return x.id; });
-        if (ids.indexOf(repo()) < 0) { setStatus({ mode: 'error', reason: 'norepo', msg: 'GraphDB is running but has no repository "' + repo() + '"', repos: ids }); return false; }
-        setStatus({ mode: 'graphdb', reason: '', msg: 'Connected to ' + repo(), repos: ids }); return true;
+        var missing = [repo(), instRepo()].filter(function (r) { return ids.indexOf(r) < 0; });
+        if (missing.length) { setStatus({ mode: 'error', reason: 'norepo', missing: missing, msg: 'GraphDB is running but has no repository ' + missing.map(function (r) { return '"' + r + '"'; }).join(' or '), repos: ids, repo: missing.join(' and ') }); return false; }
+        setStatus({ mode: 'graphdb', reason: '', missing: [], msg: 'Connected to ' + repo() + ' and ' + instRepo(), repos: ids }); return true;
       })
       .catch(function (e) {
         var why = e && e.reason || 'noserver';
@@ -353,9 +376,11 @@
   }
   function pull() {
     var GG = GB();
-    return select('SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "' + GG + '") && ?g != <' + GG + 'ontology>) }')
-      .then(function (j) {
-        var rows = j.results.bindings;
+    return Promise.all([
+      select('SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "' + GG + '") && ?g != <' + GG + 'ontology>) }'),
+      select('SELECT ?g ?s ?p ?o WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "' + IGB() + '")) }', instRepo())
+    ]).then(function (both) {
+        var regRows = both[0].results.bindings, instRows = both[1].results.bindings, rows = regRows.concat(instRows), j = { regRows: regRows, instRows: instRows };
         if (!rows.length) {
           // A REG written before 1.10.0 sits under the old placeholder base: say so, since initializing copies the browser model to the new base.
           return select('SELECT ?g WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "' + LEGACY_BASE + 'reg/")) } LIMIT 1').catch(function () { return { results: { bindings: [] } }; }).then(function (k) {
@@ -365,7 +390,14 @@
           });
         }
         var m = fromRows(rows); setSynced(new Set(quads(m).map(key)));
-        setStatus({ mode: 'graphdb', empty: false, triples: rows.length, lastPull: new Date().toISOString(), msg: 'Connected to ' + repo() + ' · ' + rows.length + ' triples' });
+        // level records still in the reg graphs of RE Workbench 2.0 to 2.6 (moved by moveToInstances, from the Graph Catalog or REG Explorer)
+        var lvlTypes = {}; Object.keys(INST).forEach(function (k) { lvlTypes[expand(byKey[k].type)] = 1; });
+        var oldG = ['lifecycle', 'requirements', 'specification'].map(G), legacySubj = {};
+        regRows.forEach(function (r) { if (oldG.indexOf(r.g.value) >= 0 && r.p.value === RDF + 'type' && lvlTypes[r.o.value]) legacySubj[r.s.value] = 1; });
+        j.legacyLevel = Object.keys(legacySubj).length;
+        // while records are in both layouts the next save must move them, so the synced set describes where they are now
+        if (j.legacyLevel) setSynced(new Set(quads(m, true).map(key)));
+        setStatus({ mode: 'graphdb', empty: false, triples: rows.length, regTriples: j.regRows.length, instTriples: j.instRows.length, legacyLevel: j.legacyLevel, lastPull: new Date().toISOString(), msg: 'Connected to ' + repo() + ' (' + j.regRows.length + ' triples) and ' + instRepo() + ' (' + j.instRows.length + ' instance triples)' });
         return m;
       });
   }
@@ -374,14 +406,30 @@
     var ins = now.filter(function (q) { return !was.has(key(q)); });
     var del = Array.from(was).filter(function (k) { return !keys.has(k); }).map(function (k) { var a = k.split(' '); return [a[0], a[1], a.slice(2, -1).join(' '), a[a.length - 1]]; });
     if (!ins.length && !del.length) return Promise.resolve({ ins: 0, del: 0 });
-    var u = (del.length ? 'DELETE DATA {\n' + dataBlock(del) + '\n}' : '') + (del.length && ins.length ? ' ;\n' : '') + (ins.length ? 'INSERT DATA {\n' + dataBlock(ins) + '\n}' : '');
+    function upd(d, i) { return (d.length ? 'DELETE DATA {\n' + dataBlock(d) + '\n}' : '') + (d.length && i.length ? ' ;\n' : '') + (i.length ? 'INSERT DATA {\n' + dataBlock(i) + '\n}' : ''); }
+    function inst(q) { return isInstGraph(q[3]); } function notInst(q) { return !isInstGraph(q[3]); }
+    var dI = del.filter(inst), iI = ins.filter(inst), dR = del.filter(notInst), iR = ins.filter(notInst);
     setStatus({ pending: ins.length + del.length });
-    return update(u).then(function () { setSynced(keys); setStatus({ pending: 0, lastPush: new Date().toISOString(), triples: keys.size, msg: 'Saved to ' + repo() + ': +' + ins.length + ' / −' + del.length + ' triples' }); return { ins: ins.length, del: del.length }; },
+    // instance records first, then the REG records that govern them
+    // deletes and inserts go as separate requests: some SPARQL stores reject two operations in one request
+    function run(d, i, r) { return (d.length ? update(upd(d, []), r) : Promise.resolve()).then(function () { return i.length ? update(upd([], i), r) : null; }); }
+    return run(dI, iI, instRepo())
+      .then(function () { return run(dR, iR); })
+      .then(function () { setSynced(keys); setStatus({ pending: 0, lastPush: new Date().toISOString(), triples: keys.size, msg: 'Saved: ' + repo() + ' +' + iR.length + ' / −' + dR.length + ', ' + instRepo() + ' +' + iI.length + ' / −' + dI.length + ' triples' }); return { ins: ins.length, del: del.length }; },
       function (e) { setStatus({ mode: 'error', msg: e.message }); throw e; });
   }
   // Creates the REG repository in GraphDB (GraphDB 10 repository config, no inference).
   function createRepo(id, label, baseIri) {
-    id = id || repo(); label = label || 'Requirements Engineering Graph (REG)'; baseIri = baseIri || base();
+    if (!id) {
+      // no id: create whichever of the two REG repositories is missing
+      return fetch('/graphdb/rest/repositories', { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+        var ids = (list || []).map(function (x) { return x.id; }), p = Promise.resolve();
+        if (ids.indexOf(repo()) < 0) p = p.then(function () { return createRepo(repo(), 'Requirements Engineering Graph (REG): ontology and governance records'); });
+        if (ids.indexOf(instRepo()) < 0) p = p.then(function () { return createRepo(instRepo(), 'Requirements instances (features, sub-features, specifications, pinned outcome-level records)'); });
+        return p.then(probe);
+      });
+    }
+    label = label || 'Requirements Engineering Graph (REG)'; baseIri = baseIri || base();
     var ttl = ['@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .', '@prefix rep: <http://www.openrdf.org/config/repository#> .',
       '@prefix sr: <http://www.openrdf.org/config/repository/sail#> .', '@prefix sail: <http://www.openrdf.org/config/sail#> .', '@prefix graphdb: <http://www.ontotext.com/config/graphdb#> .', '',
       '[] a rep:Repository ; rep:repositoryID "' + id + '" ; rdfs:label "' + label + '" ;',
@@ -390,13 +438,25 @@
     var fd = new FormData(); fd.append('config', new Blob([ttl], { type: 'text/turtle' }), 'reg-config.ttl');
     return fetch('/graphdb/rest/repositories', { method: 'POST', body: fd })
       .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error('GraphDB refused to create the repository (' + r.status + '): ' + t.slice(0, 160)); }); })
-      .then(function () { return id === repo() ? probe() : true; });
+      .then(function () { return true; });
+  }
+  // Moves the level records that RE Workbench 2.0 to 2.6 wrote to the reg graphs lifecycle, requirements and specification
+  // into their record graphs in instances-requirements (REA 2.1 §12.11). IRIs do not change; the REG records stay where they are.
+  function moveToInstances() {
+    return pull().then(function (m) {
+      if (!m) return { ins: 0, del: 0, moved: 0 };
+      var n = status.legacyLevel || 0;
+      setSynced(new Set(quads(m, true).map(key)));
+      return push(m).then(function (r) { r.moved = n; setStatus({ legacyLevel: 0, msg: 'Moved ' + n + ' level records from ' + repo() + ' to ' + instRepo() }); return r; });
+    });
   }
   function initialize(m, ontologyTtl) {
     var GG = GB(), drop = ['ontology'].concat(GRAPHS);
     return select('SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "' + GG + '")) }')
       .then(function (j) { j.results.bindings.forEach(function (b) { var n = b.g.value.slice(GG.length); if (drop.indexOf(n) < 0) drop.push(n); }); })
       .then(function () { return update(drop.map(function (n) { return 'DROP SILENT GRAPH <' + GG + n + '>'; }).join(' ;\n')); })
+      .then(function () { return select('SELECT DISTINCT ?g WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "' + IGB() + '")) }', instRepo()); })
+      .then(function (k) { var gs = k.results.bindings.map(function (b) { return b.g.value; }); return gs.length ? update(gs.map(function (g) { return 'DROP SILENT GRAPH <' + g + '>'; }).join(' ;\n'), instRepo()) : null; })
       .then(function () { return ontologyTtl ? fetch(EP() + '/statements?context=' + encodeURIComponent('<' + GG + 'ontology>'), { method: 'POST', headers: { 'Content-Type': 'text/turtle' }, body: rebase(ontologyTtl) }).then(function (r) { if (!r.ok) throw new Error('Ontology upload ' + r.status); }) : null; })
       .then(function () { setSynced(new Set()); return push(m); })
       .then(function (r) { setStatus({ empty: false, msg: 'REG initialized in ' + repo() + ' (' + r.ins + ' triples)' }); return r; });
@@ -405,7 +465,8 @@
   window.REG = {
     createRepo: createRepo,
     NS: NS, expand: expand, compact: compact, base: base, repo: repo, G: G, node: node, schema: C, maps: M, GRAPHS: GRAPHS, DEFAULT_BASE: DEFAULT_BASE, LEGACY_BASE: LEGACY_BASE,
-    graphBase: GB, resourceBase: RB, ontologyBase: OB, rebase: rebase, isSrc: isSrc, VERSIONED: VERSIONED, idOf: idOf,
+    graphBase: GB, resourceBase: RB, instRepo: instRepo, instGraphBase: IGB, INST: INST, INST_CLASSES: INST_CLASSES, recordGraph: recordGraph, graphFor: graphFor, isInstGraph: isInstGraph,
+    setInstRepo: function (r) { lsSet('re-inst-repo', r); setStatus({}); }, moveToInstances: moveToInstances, ontologyBase: OB, rebase: rebase, isSrc: isSrc, VERSIONED: VERSIONED, idOf: idOf,
     quads: quads, nquads: nquads, trig: trig, fromRows: fromRows,
     status: function () { return status; }, onStatus: function (fn) { listeners.push(fn); },
     probe: probe, pull: pull, push: push, initialize: initialize, select: select, update: update,

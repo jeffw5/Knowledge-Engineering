@@ -48,7 +48,7 @@
   </div>
 
   <div class="card">
-    <div class="card-h"><h2>How Customer 360 maps into the REG</h2><span class="muted">Graph <code id="lcG"></code></span></div>
+    <div class="card-h"><h2>How Customer 360 maps into the REG</h2><span class="muted">Record graphs under <code id="lcG"></code></span></div>
     <div class="tw"><table class="maptab">
       <thead><tr><th>Customer 360 (value-kb, instances-customer-360)</th><th>REG</th><th>Carried across</th></tr></thead>
       <tbody>
@@ -97,7 +97,7 @@
   }
   function plan(){ const P = REPIN.plan(M, { NS: C360.NS, personas: chosen(), results, includeExample: $('#incEx').checked, score: C360.score, opp: C360.opp }); if (PIRD) PIR.addToPlan(P, PIRD.instances, PIRD.templates); return P; }
   function render(){
-    $('#lcG').textContent = REG.G('lifecycle');
+    $('#lcG').textContent = REG.instRepo() + ' · ' + REG.instGraphBase() + '{class}/{id}';
     drawPins();
     if (!M) return;
     const P = plan(), D = REPIN.diff(m, P), any = KEYS.some(k => D[k].add.length || D[k].change.length || D[k].remove.length);

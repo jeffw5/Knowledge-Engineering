@@ -9,7 +9,10 @@
 #        serve.py                          the repository at http://localhost:3000/ (KE Workbench, KE Governance,
 #                                          RE Workbench, SAE Dashboard; /graphdb, /api/ingest, /architecture)
 #        KE Semantic Services/proxy.py     the Virtual Team workbench at http://localhost:3001/
-#   4. Waits until both answer, then opens the SAE Dashboard.
+#   4. Makes sure the RE Workbench data is in GraphDB: creates any missing repository, loads the Customer 360 model,
+#      and loads the showcase data (synthetic) when the instance repositories and the REG are empty. Real data is never
+#      touched: if any is there, this step only says so.  (KE Requirements/RE Workbench/data/showcase/load_showcase.py)
+#   5. Waits until both servers answer, then opens the SAE Dashboard and the RE Workbench.
 #
 # Logs: ~/Library/Logs/Knowledge-Engineering/   Stop everything: stop.command in this folder.
 # Settings: KE_ROOT, GRAPHDB_URL and PORT are passed to serve.py as usual.
@@ -61,6 +64,13 @@ else
   answers "$GRAPHDB/rest/repositories" && say "✓ GraphDB is running" || say "  ✗ GraphDB is still not answering; the pages work, the GraphDB tools show offline"
 fi
 
+# 2b. RE Workbench data: repositories, the Customer 360 model and, into an empty GraphDB, the showcase data
+SHOW="$ROOT/KE Requirements/RE Workbench/data/showcase/load_showcase.py"
+if [ -f "$SHOW" ] && answers "$GRAPHDB/rest/repositories"; then
+  say "  checking the RE Workbench data in GraphDB…"
+  GRAPHDB_URL="$GRAPHDB" python3 "$SHOW" --if-needed 2>&1 | tee "$LOGS/showcase.log" | sed 's/^/    /'
+fi
+
 # 3. start the servers in the background
 # A double-clicked .command does not read your shell profile, so pick up the Anthropic API key (needed by the
 # Semantic Services Workbench's agents and the KE Workbench's "Write with Claude") from ~/.ke-workbench.env, or
@@ -88,7 +98,7 @@ if [ -f "$SSA/proxy.py" ]; then
   )
 fi
 
-# 4. wait for them, then open the dashboard
+# 5. wait for them, then open the dashboard and the RE Workbench
 ok_serve=no; ok_ssa=no
 for i in $(seq 1 30); do
   answers "http://localhost:$PORT/" && ok_serve=yes
@@ -102,6 +112,7 @@ say ""
 [ "$ok_ssa" = yes ]   && say "✓ Semantic Services http://localhost:$SSA_PORT/   (Virtual Team workbench)" \
                       || say "✗ Semantic Services did not start: see $LOGS/semantic-services.log"
 [ "$ok_serve" = yes ] && open "http://localhost:$PORT/Semantic%20Ecosystem/SAE%20Dashboard.html"
+[ "$ok_serve" = yes ] && open "http://localhost:$PORT/KE%20Requirements/RE%20Workbench/"
 say ""
 say "Everything runs in the background. You can close this window."
 say "Logs: $LOGS    Stop everything: stop.command"

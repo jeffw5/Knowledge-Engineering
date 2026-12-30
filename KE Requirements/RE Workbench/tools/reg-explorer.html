@@ -69,13 +69,14 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
     <div class="card">
       <h2>Settings</h2>
       <div class="form2" style="margin-top:8px">
-        <div class="fld"><label>Repository</label><input id="sRepo"></div>
+        <div class="fld"><label>REG repository</label><input id="sRepo"></div>
+        <div class="fld"><label>Instance repository</label><input id="sInst"></div>
         <div class="fld"><label>Mode</label><select id="sMode"><option value="auto">Use GraphDB when reachable</option><option value="offline">Offline: browser copy only</option></select></div>
         <div class="fld" style="grid-column:span 2"><label>REG base IRI</label><input id="sBase"></div>
         <div class="fld" style="grid-column:span 2"><label>SKL namespace (skl:, core: = skl + core#)</label><input id="sSkl"></div>
       </div>
       <div class="acts2"><button class="btn pri" id="saveSet">Save and reconnect</button></div>
-      <p class="note">The REG base IRI is <code>https://www.insperity.com/</code> (RE Workbench 1.10.0). Graphs are <code>&lt;base&gt;graph/reg/requirements</code> (current) and <code>…/requirements/1.0.0</code> (a frozen baseline); resources are <code>&lt;base&gt;resource/reg/&lt;kind&gt;/&lt;id&gt;</code>; terms are <code>&lt;base&gt;ontology/reg/req#</code> and its siblings. A REG written before 1.10.0 under the placeholder <code>http://example.org/reg/</code> is not read: choose <b>Initialize empty REG</b> to start under the new base, then drop the old graphs in GraphDB.</p>
+      <p class="note">The REG base IRI is <code>https://www.insperity.com/</code> (RE Workbench 1.10.0). The level records (features, sub-features, specifications, needs, design records and the outcome-level records pinned from Customer 360) are in the repository <code>instances-requirements</code>, one record graph each under <code>&lt;base&gt;graph/requirements/{class}/{id}</code> (RE Workbench 2.7.0, REA 2.1 §12.11); the <code>reg</code> repository keeps the ontology, the governance graphs and frozen baselines such as <code>…/graph/reg/requirements/1.0.0</code>; resources are <code>&lt;base&gt;resource/reg/&lt;kind&gt;/&lt;id&gt;</code>; terms are <code>&lt;base&gt;ontology/reg/req#</code> and its siblings. A REG written before 1.10.0 under the placeholder <code>http://example.org/reg/</code> is not read: choose <b>Initialize empty REG</b> to start under the new base, then drop the old graphs in GraphDB.</p>
     </div>
   </div>
 
@@ -310,7 +311,7 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
       .map(([k,v,s,cl])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${cl||''}" style="font-size:${String(v).length>6?'15px':'22px'}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
     drawStatus(); drawGraph(); drawCatalog(); drawPresets(); drawGraphs();
   }
-  function settings(){ $('#sRepo').value = REG.repo(); $('#sBase').value = REG.base(); $('#sSkl').value = REG.NS().skl; try { $('#sMode').value = localStorage.getItem('re-graph-mode') || 'auto'; } catch(e){} }
+  function settings(){ $('#sRepo').value = REG.repo(); $('#sInst').value = REG.instRepo(); $('#sBase').value = REG.base(); $('#sSkl').value = REG.NS().skl; try { $('#sMode').value = localStorage.getItem('re-graph-mode') || 'auto'; } catch(e){} }
   function change(op, target, note){ REM.log(m, op, target, note); REM.save(m); }
   // ── Requirements package import (2.5.0) ──────────────────────────────────
   let PKG = null;
@@ -356,7 +357,7 @@ textarea.q{width:100%;min-height:170px;font:12px/1.5 var(--ke-mono);background:v
     if (t.id==='initEmpty') { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = REG.status().empty ? 'Click again: create the empty REG' : 'Click again: replaces the whole REG'; setTimeout(()=>{ delete t.dataset.armed; t.textContent = 'Initialize empty REG'; }, 4000); return; }
       delete t.dataset.armed; t.textContent = 'Initialize empty REG';
       try { const ttl = await (await fetch('../ontology/reg-ontology.ttl')).text(); const b = REM.blank(); REM.log(b, 'initialize-empty', 'REG', 'Initialized an empty REG in ' + REG.repo() + ' (no sample data).'); const r = await REG.initialize(b, ttl); await REM.pull(); UI.toast(`Empty REG initialized (${r.ins} triples): pin Customer 360 and the Business Architecture next`); } catch(err){ UI.toast(err.message); } return; }
-    if (t.id==='saveSet') { REG.setRepo($('#sRepo').value.trim() || 'reg'); REG.setBase($('#sBase').value.trim() || REG.DEFAULT_BASE); try { localStorage.setItem('re-skl-ns', $('#sSkl').value.trim()); } catch(err){}
+    if (t.id==='saveSet') { REG.setRepo($('#sRepo').value.trim() || 'reg'); REG.setInstRepo($('#sInst').value.trim() || 'instances-requirements'); REG.setBase($('#sBase').value.trim() || REG.DEFAULT_BASE); try { localStorage.setItem('re-skl-ns', $('#sSkl').value.trim()); } catch(err){}
       REG.setOffline($('#sMode').value==='offline'); const ok = await REG.probe(); if (ok) await REM.pull(); render(); UI.toast('Settings saved'); return; }
   });
   document.addEventListener('change', e => {

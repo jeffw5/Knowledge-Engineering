@@ -1,5 +1,5 @@
 # ==========================================================================
-#  Persona registry ontology  ·  https://www.insperity.com/ontology/domain-persona-registry/  ·  version 0.2.0  ·  Draft
+#  Persona registry ontology  ·  https://www.insperity.com/ontology/domain-persona-registry/  ·  version 0.3.0  ·  Draft
 #  Change package CHG-004 (voice of the customer, persona and party), written 2026-12-29T15:00:00Z
 #  Target named graph: <https://www.insperity.com/ontology/domain-persona-registry/> (graph IRI = asset URI, Graph Naming Standard)
 #  The Persona Registry is an assembly: a persona instance is put together from parts that live in the
@@ -38,9 +38,11 @@
     dcterms:publisher <https://www.insperity.com/resource/core/Organization/insperity> ;
     dcterms:conformsTo <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl> , <https://www.insperity.com/standard/semantic-governance/2.5/> ;
     dcterms:replaces <https://www.insperity.com/ontology/persona-registry> ;
-    skos:changeNote "0.2.0 (2026-12-29): change package CHG-004. Renamed to the Graph Naming Standard (ontology-domain-persona-registry); identifiers brought to the Part III case rules; the persona instance redefined as an assembly of parts from the Customer 360 instance graphs; persona categories reserved for later."@en ;
-    owl:versionInfo "0.2.0" ;
-    owl:versionIRI <https://www.insperity.com/ontology/domain-persona-registry/0.2.0/> ;
+    skos:changeNote "0.2.0 (2026-12-29): change package CHG-004. Renamed to the Graph Naming Standard (ontology-domain-persona-registry); identifiers brought to the Part III case rules; the persona instance redefined as an assembly of parts from the Customer 360 instance graphs; persona categories reserved for later."@en ,
+        "0.3.0 (2026-12-29): the persona profile becomes its own record (pr:persona-profile, held in the profile instance graph), linked from the persona instance by pr:hasProfile; profile attributes now belong to the profile. Semantic Governance 2.5 IG-02, Semantic Architecture 7.3 D61."@en ;
+    owl:versionInfo "0.3.0" ;
+    owl:versionIRI <https://www.insperity.com/ontology/domain-persona-registry/0.3.0/> ;
+    owl:priorVersion <https://www.insperity.com/ontology/domain-persona-registry/0.2.0/> ;
     core:hasLifecycleStatus core:Draft ;
     dcterms:created "2026-12-29"^^xsd:date ;
     dcterms:modified "2026-12-29T15:00:00Z"^^xsd:dateTime .
@@ -53,10 +55,18 @@ pr:persona-instance a owl:Class ;
     skos:scopeNote "One VOC interview yields one persona instance. The instance links to its parts (person, organization, title, role, jobs, steps and outcomes) by IRI and copies none of them. Persona types, such as the PEO Outcome Benchmark client personas, are linked by pr:hasPersonaType; persona categories found later from commonalities are linked by pr:hasPersonaCategory."@en ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
 
+pr:persona-profile a owl:Class ;
+    rdfs:label "Persona profile"@en ;
+    skos:prefLabel "Persona profile"@en ;
+    skos:definition "An entity that is the profile of one persona instance: the set of its profile attributes in the seven profile facets, held as its own record in the profile instance graph."@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:scopeNote "A profile is kept apart from the persona instance so the instance stays an assembly of links, and so profile data, which may be personal, can be screened, retained and withdrawn on its own."@en ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
 pr:profile-attribute a owl:Class ;
     rdfs:label "Profile attribute"@en ;
     skos:prefLabel "Profile attribute"@en ;
-    skos:definition "An entity that holds one value of a persona instance's profile, classified by a concept of the core persona or party taxonomy and placed in one profile facet."@en ;
+    skos:definition "An entity that holds one value of a persona profile, classified by a concept of the core persona or party taxonomy and placed in one profile facet."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
 
@@ -75,7 +85,7 @@ pr:persona-assembly a owl:Class ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( pr:profile-attribute pr:profile-facet ) .
+    owl:members ( pr:persona-profile pr:profile-attribute pr:profile-facet ) .
 
 pr:identification-facet a owl:NamedIndividual , pr:profile-facet ;
     rdfs:label "Identification"@en ;
@@ -188,11 +198,29 @@ pr:includesRole a owl:ObjectProperty ;
     rdfs:range core:role ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
 
+pr:hasProfile a owl:ObjectProperty ;
+    rdfs:label "has profile"@en ;
+    skos:prefLabel "has profile"@en ;
+    skos:definition "An object property that relates a persona instance to its persona profile, held in the profile instance graph."@en ;
+    rdfs:domain pr:persona-instance ;
+    rdfs:range pr:persona-profile ;
+    owl:inverseOf pr:isProfileOf ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
+pr:isProfileOf a owl:ObjectProperty ;
+    rdfs:label "is profile of"@en ;
+    skos:prefLabel "is profile of"@en ;
+    skos:definition "An object property that relates a persona profile to the persona instance it describes."@en ;
+    rdfs:domain pr:persona-profile ;
+    rdfs:range pr:persona-instance ;
+    owl:inverseOf pr:hasProfile ;
+    rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
+
 pr:hasProfileAttribute a owl:ObjectProperty ;
     rdfs:label "has profile attribute"@en ;
     skos:prefLabel "has profile attribute"@en ;
-    skos:definition "An object property that relates a persona instance to one of its profile attributes."@en ;
-    rdfs:domain pr:persona-instance ;
+    skos:definition "An object property that relates a persona profile to one of its profile attributes."@en ;
+    rdfs:domain pr:persona-profile ;
     rdfs:range pr:profile-attribute ;
     rdfs:isDefinedBy <https://www.insperity.com/ontology/domain-persona-registry/> .
 

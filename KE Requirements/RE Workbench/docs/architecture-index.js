@@ -5,7 +5,7 @@ window.RE_ARCH_EDITIONS = [
   "pdf": "Requirements Engineering Architecture v2.1.pdf",
   "docx": "Requirements Engineering Architecture v2.1.docx",
   "date": "2026-12-29",
-  "bytes": 1512294
+  "bytes": 1542652
  },
  {
   "version": "2.0",

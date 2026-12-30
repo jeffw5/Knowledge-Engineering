@@ -2,14 +2,16 @@
 """Requirements lineage triple audit (REA 1.2 §12).
 
 Counts, stage by stage, the artifacts of the end-to-end requirements flow that are held as triples in
-GraphDB, in both repositories they live in today:
+GraphDB, in the four repositories they live in (REA 2.1 §12.11):
 
-  value-kb   Customer 360 (KE Workbench): persona instances, jobs, steps, desired outcomes, interviews,
-             SME outcome reviews, demand requests
-  reg        Requirements Engineering Graph (RE Workbench): personas, jobs, steps, outcomes, interviews,
-             reviews, scores and demand requests pinned from Customer 360; features, requirements,
-             specification, check runs and findings, baselines and their generated outputs,
-             verification, suspect links
+  value-kb                Customer 360 model and reference data: persona types and job, step and outcome templates
+  instances-customer-360  Customer 360 instance data: interviews, persona instances, profiles, parties, jobs,
+                          steps, outcomes, SME outcome reviews, Job Study runs, demand requests
+  instances-requirements  REG level records, one record graph each: strategy, portfolio, personas, jobs, steps,
+                          outcomes, scores and demand requests pinned from Customer 360; features, sub-features,
+                          needs, specifications, design records
+  reg                     REG ontology and governance records: pins, policies, reviews, roadmaps, check runs and
+                          findings, baselines and their generated outputs, verification, suspect links, changes
 
 RE Workbench 1.10.0 writes the REG under https://www.insperity.com/ (graphs graph/reg/…, terms
 ontology/reg/…); a REG under the old placeholder http://example.org/reg/ is still recognized and flagged.
@@ -17,7 +19,7 @@ ontology/reg/…); a REG under the old placeholder http://example.org/reg/ is st
 and checks the links between them that lineage needs. Nothing is written.
 
   python3 audit_graphdb.py                       # GraphDB at http://localhost:7200
-  GRAPHDB_URL=http://host:7200 KE_REPO=value-kb REG_REPO=reg python3 audit_graphdb.py
+  GRAPHDB_URL=http://host:7200 KE_REPO=value-kb C360_REPO=instances-customer-360 INST_REPO=instances-requirements REG_REPO=reg python3 audit_graphdb.py
   python3 audit_graphdb.py --files a.ttl b.trig  # audit files instead (testing; needs rdflib)
   python3 audit_graphdb.py --md report.md        # also write the report as Markdown
 """
@@ -72,7 +74,7 @@ def reg_base(db):
         return None, str(e), None
     gs = [x['g'] for x in rows]
     for g in gs:
-        for tail in ('graph/reg/lifecycle', 'graph/reg/requirements'):
+        for tail in ('graph/reg/lifecycle', 'graph/reg/governance', 'graph/reg/requirements'):
             if g.endswith(tail):
                 return g[:-len(tail)], gs, 'current'
     for g in gs:
@@ -95,9 +97,10 @@ def main():
     a = ap.parse_args()
     url = os.environ.get('GRAPHDB_URL', 'http://localhost:7200')
     if a.files:
-        ke = reg = Files(a.files)
+        ke = reg = inst = c360 = Files(a.files)
     else:
         ke, reg = GraphDB(url, os.environ.get('KE_REPO', 'value-kb')), GraphDB(url, os.environ.get('REG_REPO', 'reg'))
+        inst, c360 = GraphDB(url, os.environ.get('INST_REPO', 'instances-requirements')), GraphDB(url, os.environ.get('C360_REPO', 'instances-customer-360'))
     B, graphs, layout = reg_base(reg)
     if isinstance(graphs, str):
         print('REG repository not reachable:', graphs)
@@ -106,50 +109,53 @@ def main():
 
     rows = []  # stage, artifact, repo, count, note
     def add(stage, art, db, cls, where='', note=''):
-        rows.append((stage, art, db.repo if db is ke else (reg.repo if db is reg else ''), count(db, cls, where), note))
+        rows.append((stage, art, db.repo, count(db, cls, where), note))
     def gap(stage, art, note):
         rows.append((stage, art, '—', 'not triples', note))
 
-    add('0 Strategy and policy', 'Strategic objective pinned from the Business Architecture (REG)', reg, pm + 'StrategicObjective', note='REA 2.0 §12.3')
-    add('0 Strategy and policy', 'Capability pinned from the Business Architecture (REG)', reg, pm + 'Capability')
+    add('0 Strategy and policy', 'Strategic objective pinned from the Business Architecture (REG)', inst, pm + 'StrategicObjective', note='REA 2.0 §12.3')
+    add('0 Strategy and policy', 'Capability pinned from the Business Architecture (REG)', inst, pm + 'Capability')
     add('0 Strategy and policy', 'Policy (REG)', reg, gov + 'Policy')
     add('0 Strategy and policy', 'of which with a policy kind', reg, gov + 'Policy', f'; <{gov}policyKind> ?k')
-    add('0 Strategy and policy', 'Outcome that serves an objective', reg, job + 'Outcome', f'; <{mp}servesObjective> ?o')
-    add('0 Strategy and policy', 'Feature that realizes a capability or serves an objective', reg, pm + 'Feature', f'. {{ ?s <{mp}realizesCapability> ?c }} UNION {{ ?s <{mp}servesObjective> ?c }}')
-    add('1 Persona instance', 'Client persona (Customer 360)', ke, J + 'client-persona')
-    add('1 Persona instance', 'Persona model pinned in the REG', reg, job + 'Persona')
-    add('1 Persona instance', 'Persona instance pinned in the REG', reg, job + 'PersonaInstance')
-    add('1 Persona instance', 'Interview (evidence)', ke, AI + 'persona-interview')
+    add('0 Strategy and policy', 'Outcome that serves an objective', inst, job + 'Outcome', f'; <{mp}servesObjective> ?o')
+    add('0 Strategy and policy', 'Feature that realizes a capability or serves an objective', inst, pm + 'Feature', f'. {{ ?s <{mp}realizesCapability> ?c }} UNION {{ ?s <{mp}servesObjective> ?c }}')
+    add('1 Persona instance', 'Client persona type (Customer 360 model)', ke, J + 'client-persona')
+    add('1 Persona instance', 'Persona instance (Customer 360)', c360, KE + 'ontology/domain-persona-registry/persona-instance')
+    add('1 Persona instance', 'Persona profile (Customer 360)', c360, KE + 'ontology/domain-persona-registry/persona-profile')
+    add('1 Persona instance', 'VOC interview (Customer 360)', c360, AI + 'voice-of-the-customer-interview')
+    add('1 Persona instance', 'Persona model pinned in the REG', inst, job + 'Persona')
+    add('1 Persona instance', 'Persona instance pinned in the REG', inst, job + 'PersonaInstance')
+    add('1 Persona instance', 'Interview (evidence)', c360, AI + 'persona-interview')
     add('2 Job and steps', 'Core functional job', ke, J + 'core-functional-job')
     add('2 Job and steps', 'Emotional job', ke, J + 'emotional-job')
     add('2 Job and steps', 'Job map step', ke, J + 'job-map-step')
-    add('2 Job and steps', 'Job pinned in the REG', reg, job + 'Job')
-    add('2 Job and steps', 'Job step pinned in the REG', reg, job + 'JobStep')
+    add('2 Job and steps', 'Job pinned in the REG', inst, job + 'Job')
+    add('2 Job and steps', 'Job step pinned in the REG', inst, job + 'JobStep')
     add('3 Desired outcomes', 'Desired outcome (Customer 360)', ke, J + 'desired-outcome')
-    add('3 Desired outcomes', 'Outcome pinned in the REG', reg, job + 'Outcome')
-    add('3 Desired outcomes', 'Functional outcome (REG)', reg, job + 'FunctionalOutcome')
-    add('3 Desired outcomes', 'Emotional outcome (REG)', reg, job + 'EmotionalOutcome')
-    add('3 Desired outcomes', 'Mapping between outcomes (refines, depends on, conflicts with, contributes to)', reg, job + 'Outcome', f'. {{ ?s <{mp}refines> ?x }} UNION {{ ?s <{mp}dependsOn> ?x }} UNION {{ ?s <{mp}conflictsWith> ?x }} UNION {{ ?s <{mp}contributesTo> ?x }}')
-    add('3 Value gap', 'Opportunity score per outcome and segment (REG)', reg, job + 'OpportunityScore', note='pinned from the Job Study by Customer 360 Pin')
-    add('3 Value gap', 'Value gap and playbook action per outcome (REG)', reg, job + 'ValueGap')
-    ex = count(reg, job + 'ValueGap', f'; <{job}exampleData> true')
-    if isinstance(ex, int) and ex: rows.append(('3 Value gap', 'of which Job Study example data', reg.repo, ex, 'load real results in the Job Study and pin again'))
-    add('4 Outcome review', 'SME item review (Customer 360)', ke, ORV + 'item-review')
-    add('4 Outcome review', 'Final review decision (Customer 360)', ke, ORV + 'review-decision')
+    add('3 Desired outcomes', 'Outcome pinned in the REG', inst, job + 'Outcome')
+    add('3 Desired outcomes', 'Functional outcome (REG)', inst, job + 'FunctionalOutcome')
+    add('3 Desired outcomes', 'Emotional outcome (REG)', inst, job + 'EmotionalOutcome')
+    add('3 Desired outcomes', 'Mapping between outcomes (refines, depends on, conflicts with, contributes to)', inst, job + 'Outcome', f'. {{ ?s <{mp}refines> ?x }} UNION {{ ?s <{mp}dependsOn> ?x }} UNION {{ ?s <{mp}conflictsWith> ?x }} UNION {{ ?s <{mp}contributesTo> ?x }}')
+    add('3 Value gap', 'Opportunity score per outcome and segment (REG)', inst, job + 'OpportunityScore', note='pinned from the Job Study by Customer 360 Pin')
+    add('3 Value gap', 'Value gap and playbook action per outcome (REG)', inst, job + 'ValueGap')
+    ex = count(inst, job + 'ValueGap', f'; <{job}exampleData> true')
+    if isinstance(ex, int) and ex: rows.append(('3 Value gap', 'of which Job Study example data', inst.repo, ex, 'load real results in the Job Study and pin again'))
+    add('4 Outcome review', 'SME item review (Customer 360)', c360, ORV + 'item-review')
+    add('4 Outcome review', 'Final review decision (Customer 360)', c360, ORV + 'review-decision')
     add('4 Outcome review', 'Review in the REG (outcomes and features)', reg, gov + 'Review')
-    add('5 Features', 'Demand request (Customer 360)', ke, DP + 'demand-request')
-    add('5 Features', 'Demand request pinned in the REG', reg, pm + 'DemandRequest')
-    add('5 Features', 'Feature (REG)', reg, pm + 'Feature')
-    add('5 Features', 'Sub-feature (REG)', reg, pm + 'SubFeature')
-    add('5 Features', 'Portfolio, initiative, project (REG)', reg, pm + 'Project')
-    add('5 Features', 'Mapping between features (depends on, conflicts with, contributes to)', reg, pm + 'Feature', f'. {{ ?s <{mp}dependsOn> ?x }} UNION {{ ?s <{mp}conflictsWith> ?x }} UNION {{ ?s <{mp}contributesTo> ?x }}')
-    add('6 Requirements', 'Stakeholder need', reg, req + 'StakeholderNeed')
-    add('6 Requirements', 'Requirement', reg, req + 'Requirement')
-    add('6 Requirements', 'Acceptance criterion', reg, req + 'AcceptanceCriterion')
-    add('6 Requirements', 'UCA constraint', reg, req + 'UCAConstraint')
-    add('7 Specification', 'Design parameter', reg, dp_ + 'DesignParameter')
-    add('7 Specification', 'Design element', reg, spec + 'DesignElement')
-    add('7 Specification', 'Interface', reg, spec + 'Interface')
+    add('5 Features', 'Demand request (Customer 360)', c360, DP + 'demand-request')
+    add('5 Features', 'Demand request pinned in the REG', inst, pm + 'DemandRequest')
+    add('5 Features', 'Feature (REG)', inst, pm + 'Feature')
+    add('5 Features', 'Sub-feature (REG)', inst, pm + 'SubFeature')
+    add('5 Features', 'Portfolio, initiative, project (REG)', inst, pm + 'Project')
+    add('5 Features', 'Mapping between features (depends on, conflicts with, contributes to)', inst, pm + 'Feature', f'. {{ ?s <{mp}dependsOn> ?x }} UNION {{ ?s <{mp}conflictsWith> ?x }} UNION {{ ?s <{mp}contributesTo> ?x }}')
+    add('6 Requirements', 'Stakeholder need', inst, req + 'StakeholderNeed')
+    add('6 Requirements', 'Requirement', inst, req + 'Requirement')
+    add('6 Requirements', 'Acceptance criterion', inst, req + 'AcceptanceCriterion')
+    add('6 Requirements', 'UCA constraint', inst, req + 'UCAConstraint')
+    add('7 Specification', 'Design parameter', inst, dp_ + 'DesignParameter')
+    add('7 Specification', 'Design element', inst, spec + 'DesignElement')
+    add('7 Specification', 'Interface', inst, spec + 'Interface')
     fmt = lambda f: f'; <{spec}format> "{f}"'
     add('7 Specification', 'SysML v2 text stored with its baseline', reg, spec + 'GeneratedArtifact', fmt('SysML v2 text'))
     add('8 Consistency', 'Check run (consistency and lineage)', reg, gov + 'CheckRun')
@@ -173,7 +179,7 @@ def main():
     add('10 Execution roadmap', 'SSOT change request', reg, gov + 'SSOTChangeRequest')
     add('10 Execution roadmap', 'SKL update request', reg, gov + 'SKLUpdateRequest')
     add('10 Execution roadmap', 'Registry entry proposal (agents and services)', reg, pm + 'RegistryEntryProposal')
-    add('10 Execution roadmap', 'Design element with a registry entry', reg, spec + 'DesignElement', f'; <{spec}registryEntry> ?e')
+    add('10 Execution roadmap', 'Design element with a registry entry', inst, spec + 'DesignElement', f'; <{spec}registryEntry> ?e')
     add('10 Trace', 'Build cycle', reg, spec + 'BuildCycle')
     add('10 Trace', 'Verification result', reg, spec + 'VerificationResult')
     add('11 Lineage', 'Suspect link', reg, gov + 'SuspectLink')
@@ -184,18 +190,19 @@ def main():
     links = []
     if B:
         try:
-            ex = reg.select('SELECT DISTINCT ?o WHERE { GRAPH ?g { ?s <http://www.w3.org/2004/02/skos/core#exactMatch> ?o } }')
+            ex = inst.select('SELECT DISTINCT ?o WHERE { GRAPH ?g { ?s <http://www.w3.org/2004/02/skos/core#exactMatch> ?o } }')
             objs = [r['o'] for r in ex]
             c360 = [o for o in objs if o.startswith(KE + 'resource/')]
             found = 0
             for i in range(0, len(c360), 100):
                 vals = ' '.join(f'<{o}>' for o in c360[i:i + 100])
-                found += len(ke.select(f'SELECT DISTINCT ?s WHERE {{ VALUES ?s {{ {vals} }} GRAPH ?g {{ ?s ?p ?o }} }}'))
+                q = f'SELECT DISTINCT ?s WHERE {{ VALUES ?s {{ {vals} }} GRAPH ?g {{ ?s ?p ?o }} }}'
+                found += len({r['s'] for db in (ke, c360) for r in db.select(q)})
             links.append(('REG elements pinned from the SKL or Customer 360 (skos:exactMatch)', len(objs)))
             links.append(('of which point to Customer 360 resources', len(c360)))
-            links.append(('of which resolve in ' + ke.repo, found))
+            links.append(('of which resolve in ' + ke.repo + ' or ' + c360.repo, found))
             for cls, label in ((job + 'Outcome', 'outcomes'), (job + 'Persona', 'personas'), (job + 'JobStep', 'job steps')):
-                n = reg.select(f'SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE {{ GRAPH ?g {{ ?s a <{cls}> ; <http://www.w3.org/2004/02/skos/core#exactMatch> ?o FILTER(STRSTARTS(STR(?o), "{KE}resource/")) }} }}')
+                n = inst.select(f'SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE {{ GRAPH ?g {{ ?s a <{cls}> ; <http://www.w3.org/2004/02/skos/core#exactMatch> ?o FILTER(STRSTARTS(STR(?o), "{KE}resource/")) }} }}')
                 links.append((f'REG {label} linked to Customer 360', int(float(n[0]['n'])) if n else 0))
         except Exception as e:
             links.append(('Cross-repository check failed', str(e)))

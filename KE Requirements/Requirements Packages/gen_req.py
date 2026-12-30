@@ -67,7 +67,7 @@ R["dps"] = [dict(id=f"DP-VOC-{i}", name=n) for i, n in enumerate([
   "Instance IRI pattern https://www.insperity.com/resource/customer-360/{class}/{stable-id}",
   "One named graph per class in instances-customer-360",
   "VOC identifier VOC-nnnn as the stable key; derived ids -j, -s, -o",
-  "SHACL shapes shapes-domain-customer-360 0.1.0",
+  "SHACL shapes shapes-domain-customer-360 0.2.0",
   "Title normalization rule (lower-case hyphenated designation)",
   "Profile facets and taxonomy concepts of the core persona taxonomy",
   "Persona assembly record (pr:persona-assembly, pr:usedPart)",
@@ -142,8 +142,8 @@ R["extensionRequests"] = [dict(id=f"ER-VOC-{i}", term=t, proposed=p, status="Pro
   ("Core title vocabulary and taxonomy", "vocabulary-core-title and taxonomy-core-title 0.1.0", "Taxonomy", ["FR-VOC-009"]),
   ("Customer role", "vocabulary-core-role and taxonomy-core-role 0.2.0: customer, internal customer, external customer", "Taxonomy", ["FR-VOC-010"]),
   ("ai:voice-of-the-customer-interview", "Appreciative Inquiry ontology 0.4.0: the VOC interview document and its links", "Ontology", ["FR-VOC-001", "FR-VOC-005"]),
-  ("Persona registry ontology", "ontology-domain-persona-registry 0.2.0: persona instance assembly terms", "Ontology", ["FR-VOC-011", "FR-VOC-012", "FR-VOC-013"]),
-  ("Customer 360 instance shapes", "shapes-domain-customer-360 0.1.0", "Shapes", ["FR-VOC-015"])], 1)]
+  ("Persona registry ontology", "ontology-domain-persona-registry 0.3.0: persona instance assembly and persona profile terms", "Ontology", ["FR-VOC-011", "FR-VOC-012", "FR-VOC-013"]),
+  ("Customer 360 instance shapes", "shapes-domain-customer-360 0.2.0", "Shapes", ["FR-VOC-015"])], 1)]
 R["ssotRequests"] = [dict(id=f"SCR-VOC-{i}", name=n, proposed=p, status="Proposed", req=rq, roadmap="RM-SSOT", wave=w, owner="SSOT pillar owners", fulfils=[rq], dependsOn=[]) for i, (n, p, rq, w) in enumerate([
   ("Consent rule for VOC interviews", "Rule: an interview is mapped only when consent is recorded; the evidence of consent is kept with the document.", "FR-VOC-003", 1),
   ("Retention of VOC documents and personal profile attributes", "Constraint: retention period per document class and for attributes marked personal data; deletion or anonymization on expiry.", "FR-VOC-004", 1),

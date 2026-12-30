@@ -2,7 +2,7 @@
    Workbench release follows MAJOR.MINOR.PATCH. MAJOR tracks the major version of the
    Requirements Engineering Architecture it implements (REA v1.x → workbench 1.x.x; REA 2.0 → workbench 2.x.x). */
 window.KE_REGISTRY = {
-  version: '2.6.0',
+  version: '2.7.1',
   released: '2026-12-29',
   architecture: { title: 'Requirements Engineering Architecture', version: '2.1', status: 'Draft', date: 'December 29, 2026' },
   /* Architecture editions. The documents themselves live in the KE Requirements folder (one level up,
@@ -27,6 +27,19 @@ window.KE_REGISTRY = {
       note: 'Version 1.0 is the edition the workbench tools implement. It has been superseded by 1.1.' }
   ],
   releases: [
+    { version: '2.7.1', date: '2026-12-29', cls: 'Patch (Persona Registry job maps and graph diagram)', rea: '2.1',
+      changes: [
+        'Persona Registry: Jobs, steps and outcomes is laid out as a job map. Jobs sit in a strip at the top; the selected job shows its steps in order as cards, coloured by universal job step, with a bar of the steps it covers. Click a step to edit its stage, its wording and its desired outcomes below the map, and move it earlier or later. Removing a job, or a step that has outcomes, asks first.',
+        'Persona Registry: the Graph tab draws the persona instance as a diagram instead of showing only its Turtle. Sources, parties and roles on the left, then the instance with its profile and assembly run, its jobs, job steps and desired outcomes. Click a node for its triples, record graph and links; Expand shows the diagram across the whole window; Turtle shows the text as before. The diagram is drawn from the same Turtle that is saved, with no outside libraries.'
+      ] },
+    { version: '2.7.0', date: '2026-12-29', cls: 'Minor (REG level records in their own instance repository; persona profiles; showcase data)', rea: '2.1',
+      changes: [
+        'The REG uses two repositories (REA 2.1 \u00a712.11, Semantic Governance 2.5 IG-01 to IG-03). Its level records, the features, sub-features, stakeholder needs, shall-statements, acceptance criteria, design records and the outcome-level records it pins (persona types and instances, jobs, steps, outcomes, scores, value gaps, demand), live in instances-requirements, one record graph each under https://www.insperity.com/graph/requirements/{class}/{id}. Their IRIs do not change. The reg repository keeps the REG ontology and the records that govern the REG: pins, policies, reviews, suspect links, roadmaps, baselines and their snapshots, check runs, generated outputs and change records.',
+        'Every REG page reads and writes both repositories; the header shows them. Records written by 2.0 to 2.6 into the reg graphs move to their record graphs on the next save, or at once from the Graph Catalog (Move level records). Create the instances-requirements repository from any page, REG Explorer or the Graph Catalog.',
+        'Persona profiles are their own records in instances-customer-360 (profile/{id}, pr:persona-profile, Persona registry ontology 0.3.0, Customer 360 instance shapes 0.2.0); the persona instance links to its profile. Jobs, steps and outcomes the Persona Registry adds sit in job/{id}-persona and its siblings, so they never overwrite the jobs Appreciative Inquiry coded from the same interview.',
+        'Showcase data (Graph Catalog): one synthetic worked example of the whole flow, from three VOC interviews through Appreciative Inquiry, persona instances and profiles, SME review, Job Study and demand requests, to the REG pins, features and sub-features, shall-statements, design records, mappings and stored check runs, with deliberate defects for the checks to find. It loads only into empty instance repositories and an empty REG and is removed graph by graph. See data/showcase/README.md.',
+        'The triple audit (audit_graphdb.py) counts across value-kb, instances-customer-360, instances-requirements and reg.'
+      ] },
     { version: '2.6.0', date: '2026-12-29', cls: 'Minor (Customer 360 pages move in; every page on its GraphDB graphs)', rea: '2.1',
       changes: [
         'The Customer 360 pages now live in the workbench instead of the KE Workbench: Appreciative Inquiry, Personas, Job Study (with Benchmark Themes, Jobs and Personas), Outcome Review, Outcome Playbook and Demand Gateway. Their sidebar entries open the local pages; tabs saved by earlier releases reopen at the new pages. The KE Workbench retires its Customer 360 group (KE Workbench 4.21.0).',

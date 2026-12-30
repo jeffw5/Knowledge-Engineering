@@ -2,16 +2,19 @@
    Workbench release follows MAJOR.MINOR.PATCH. MAJOR tracks the major version of the
    Requirements Engineering Architecture it implements (REA v1.x → workbench 1.x.x; REA 2.0 → workbench 2.x.x). */
 window.KE_REGISTRY = {
-  version: '2.7.1',
+  version: '2.8.0',
   released: '2026-12-29',
-  architecture: { title: 'Requirements Engineering Architecture', version: '2.1', status: 'Draft', date: 'December 29, 2026' },
+  architecture: { title: 'Requirements Engineering Architecture', version: '2.2', status: 'Draft', date: 'December 29, 2026' },
   /* Architecture editions. The documents themselves live in the KE Requirements folder (one level up,
      "Requirements Engineering Architecture v<N>.pdf"); proxy.py serves them at /architecture/ and the viewer
      (tools/architecture.html) lists every edition it finds there, newest first. The entries below add status,
      page count and notes, and their docs/ copies are used only when proxy.py is not serving the folder. */
   documents: [
-    { version: '2.1', file: 'docs/Requirements_Engineering_Architecture_v2.1.pdf', status: 'Draft', date: '2026-12-29', pages: 47, current: true, implemented: true,
-      role: 'Current edition. Persona instances come from voice-of-the-customer interviews through the Persona Registry assembly (12.9); requirements packages are imported as Draft (12.10). RE Workbench 2.5.0 implements the import; the Persona Registry page moves to the assembly when that service is built.',
+    { version: '2.2', file: 'docs/Requirements_Engineering_Architecture_v2.2.pdf', status: 'Draft', date: '2026-12-29', pages: 50, current: true, implemented: true,
+      role: 'Current edition. Each VOC interview records the persona profile it reveals, and the Persona Registry assembly copies it into the persona instance (12.9); the workbench sections follow RE Workbench 2.7.1 and 2.8.0 (12.8, 12.11). RE Workbench 2.8.0 implements it.',
+      note: 'Version 2.2 supersedes 2.1. A minor version: section 12.9 extended, sections 12.8 and 12.11 updated, decision RE-D23.' },
+    { version: '2.1', file: 'docs/Requirements_Engineering_Architecture_v2.1.pdf', status: 'Draft', date: '2026-12-29', pages: 47,
+      role: 'Superseded by 2.2. Persona instances come from voice-of-the-customer interviews through the Persona Registry assembly (12.9); requirements packages are imported as Draft (12.10); the GraphDB repositories and graphs are catalogued (12.11).',
       note: 'Version 2.1 supersedes 2.0. A minor version: sections 12.9 and 12.10, decisions RE-D19 to RE-D21.' },
     { version: '2.0', file: 'docs/Requirements_Engineering_Architecture_v2.0.pdf', status: 'Draft', date: '2026-12-28', pages: 42,
       role: 'Superseded by 2.1. Three levels, mappings within and between them, strategy and policy, execution roadmaps, checks by level.',
@@ -27,6 +30,11 @@ window.KE_REGISTRY = {
       note: 'Version 1.0 is the edition the workbench tools implement. It has been superseded by 1.1.' }
   ],
   releases: [
+    { version: '2.8.0', date: '2026-12-29', cls: 'Minor (persona profile from the VOC interview; implements REA 2.2)', rea: '2.2',
+      changes: [
+        'VOC (Persona Interviews): each interview has a Persona profile section with the Persona Registry profile fields an interview can tell you (party, demographics, values and motivations, preferences, history, channel; no names or contact details). They are published as profile attributes of the interview (Persona registry ontology 0.3.0 terms, prov:wasDerivedFrom the interview). Synthesis adds Persona profiles from interviews: for each persona, what its interviews say field by field, how many said it, and the gaps. Persona Registry, Import VOC interviews, copies them into the new persona instance\'s profile.',
+        'Architecture: the workbench implements Requirements Engineering Architecture 2.2 (Draft, 29 December 2026), which records the persona profile with the interview (section 12.9, decision RE-D23) and brings sections 12.8 and 12.11 in line with this release and 2.7.1. The Architecture page opens 2.2.'
+      ] },
     { version: '2.7.1', date: '2026-12-29', cls: 'Patch (VOC interviews, Persona Registry job maps and graph diagram)', rea: '2.1',
       changes: [
         'Appreciative Inquiry is renamed VOC (Persona Interviews) in 01 Outcomes, its sidebar code becomes VI, and the pages that point to it use the new name. Its left panel lists every persona with its number of interviews, in a list that scrolls on its own; choosing a persona shows only its interviews, and the + beside a persona starts a new interview for it.',

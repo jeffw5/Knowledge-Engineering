@@ -353,7 +353,7 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
       VOC = Object.values(M.interviews || {});
       $('#vocSrc').textContent = (res.source === 'graphdb' ? 'GraphDB ' + C360.instRepo() : 'not connected to GraphDB') + ' · ' + VOC.length + ' interviews';
       $('#vocT').innerHTML = '<thead><tr><th style="width:34px"></th><th>Interview</th><th>Persona</th><th>Date</th><th>Interviewer</th><th>Profile</th><th>In the registry</th></tr></thead><tbody>'
-        + (VOC.map((v, k) => `<tr><td><input type="checkbox" data-voc="${k}" ${have.has(v.iri) ? 'disabled' : 'checked'}></td><td class="id">${esc(v.id)}</td><td>${esc(M.lbl(v.persona) || '')}</td><td>${esc(v.date || '')}</td><td>${esc(v.interviewer || '')}</td><td style="font-size:12px">${esc([v.profile, v.size, v.industry].filter(Boolean).join(' · '))}</td><td>${have.has(v.iri) ? '<span class="tag ok">Already</span>' : '<span class="tag">New</span>'}</td></tr>`).join('')
+        + (VOC.map((v, k) => `<tr><td><input type="checkbox" data-voc="${k}" ${have.has(v.iri) ? 'disabled' : 'checked'}></td><td class="id">${esc(v.id)}</td><td>${esc(M.lbl(v.persona) || '')}</td><td>${esc(v.date || '')}</td><td>${esc(v.interviewer || '')}</td><td style="font-size:12px">${esc([v.profile, v.size, v.industry].filter(Boolean).join(' · '))}${Object.keys(v.attrs || {}).length ? ` <span class="tag" title="Persona profile fields recorded in the interview">+${Object.keys(v.attrs).length} profile fields</span>` : ''}</td><td>${have.has(v.iri) ? '<span class="tag ok">Already</span>' : '<span class="tag">New</span>'}</td></tr>`).join('')
           || '<tr><td colspan="7"><div class="empty">Customer 360 has no VOC interviews yet. Capture them in VOC (Persona Interviews) (01 Outcomes), or create persona instances here directly.</div></td></tr>') + '</tbody>';
     } catch (e) { $('#vocSrc').textContent = 'Customer 360 could not be read: ' + e.message; }
   }
@@ -363,6 +363,7 @@ pre.ttl{max-height:460px;overflow:auto;background:var(--ke-sunk);border:1px soli
     for (const v of pick) {
       const inst = { id: /^VOC-\d+$/.test(v.id) && !D.instances.some(i => i.id === v.id) ? v.id : PIR.nextId(D.instances), status: 'Draft', interview: v.iri, jobs: [], isNew: true,
         profile: { name: v.label, customerKind: 'External', personaType: types().some(t => t.iri === v.persona) ? v.persona : '', segment: v.profile || '', companySize: v.size || '', industry: v.industry || '', interviewDate: v.date || '', interviewer: v.interviewer || '', interviewRef: v.id } };
+      Object.keys(v.attrs || {}).forEach(k => { if (PIR.FIELD[k] && PIR.FIELD[k].facet !== 'identification' && v.attrs[k]) inst.profile[k] = v.attrs[k]; });
       try { await PIR.saveInstance(inst, by); D.instances.push(Object.assign(inst, { iri: PIR.iriOf(inst.id) })); made++; } catch (e) { UI.toast(e.message); break; }
     }
     $('#vocCard').hidden = true; await refresh(); UI.toast('Created ' + made + ' persona instances from VOC interviews. Add their jobs, steps and outcomes next.');

@@ -18,6 +18,13 @@ From then on, every edit in any tool is written to GraphDB as it happens. Only t
 
 The *Requirements Engineering Architecture* is kept in the folder above this one (KE Requirements), as `Requirements Engineering Architecture v<N>.pdf` with its `.docx`. The repository server lists every edition it finds there at `/architecture/`, and **Requirements Engineering Architecture** in the Reference group shows them, newest first, drawing the pages itself. Opened from disk, with no server, the viewer draws the pages too: `build_architecture_js.py` copies each edition from KE Requirements into `docs/architecture-v<N>.js` (and lists them in `docs/architecture-index.js`), because a page opened from disk may load scripts but not read files. Run it after saving a new edition; the repository server runs it each time it starts.
 
+## VOC interviews and persona profiles (workbench 2.8.0, REA 2.2 §12.9)
+
+- **VOC (Persona Interviews)** (01 Outcomes, formerly Appreciative Inquiry) lists every persona with its interview count; choose one to see its interviews, or + to start one.
+- Each interview has a **Persona profile** section: the Persona Registry profile fields an interview can tell (party, demographics, values and motivations, preferences, history, channel), never names or contact details. Publishing writes them as `pr:profile-attribute` records of the interview (`<interview>/attribute/<key>`, `prov:wasDerivedFrom` the interview) in its persona-interview record graph.
+- **Synthesis → Persona profiles from interviews** shows, for each persona, what its interviews say field by field and the gaps.
+- **Persona Registry → Import VOC interviews** copies the profile attributes into the new persona instance's profile. The Persona Registry also shows jobs, steps and outcomes as a job map and the instance's record graphs as a diagram (2.7.1).
+
 ## Repositories and showcase data (workbench 2.7.0, REA 2.1 §12.11)
 
 Model repositories hold kinds of thing; instance repositories, one per instance scope, hold the things themselves, so the

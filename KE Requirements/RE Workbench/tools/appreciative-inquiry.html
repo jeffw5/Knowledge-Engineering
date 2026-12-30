@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="../assets/c360.css">
 <style>
 .layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.pprof{display:grid;gap:14px}.pfacet .eyebrow{margin-bottom:6px}.pprof textarea{min-height:52px}
+.segc{display:flex;flex-wrap:wrap;gap:4px}.segc button{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted)}.segc button[aria-pressed="true"]{background:var(--machine-soft);color:var(--ink);border-color:var(--machine)}
 @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
 .ivlist{position:sticky;top:12px;display:grid;grid-template-rows:auto auto minmax(0,auto) auto minmax(0,1fr);max-height:calc(100vh - 24px)}
 .plh{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 16px 4px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
@@ -144,6 +146,7 @@
 
 <script src="../assets/ke-turtle.js"></script>
 <script src="../assets/c360-data.js"></script>
+<script src="../assets/re-persona.js"></script>
 <script>
 (function(){
   'use strict';
@@ -203,6 +206,12 @@
   const CODE_CLASS = { functional:'job', emotional:'job', social:'job', step:'job-step', outcome:'desired-outcome' }, CODE_SUFFIX = { functional:'j', emotional:'j', social:'j', step:'s', outcome:'o' };
   const codeIri = (iv, c) => C.recordIri(CODE_CLASS[c.type], iv.id + '-' + CODE_SUFFIX[c.type] + c.n);
   const shortId = iv => iv.id;
+  // ── persona profile fields: the Persona Registry profile (PIR.FACETS), without identification (no names or contact details)
+  // and without what the interview already records (persona type, participant profile, size, industry, date, interviewer)
+  const PSKIP = { identification: 1, type: 1 }, FSKIP = { industry: 1, companySize: 1, interviewDate: 1, interviewer: 1, interviewRef: 1, eventNotes: 1 };
+  const PFACETS = () => (window.PIR ? PIR.FACETS : []).filter(f => !PSKIP[f.key]).map(f => ({ key: f.key, label: f.label, fields: f.fields.filter(x => !FSKIP[x[0]]).map(x => ({ key: x[0], label: x[1], concept: x[2], input: x[3] || 'text' })) })).filter(f => f.fields.length);
+  const PFIELDS = () => PFACETS().flatMap(f => f.fields.map(x => Object.assign({ facet: f.key }, x)));
+  const pfilled = iv => PFIELDS().filter(f => String((iv.pprofile || {})[f.key] || '').trim()).length;
   function personaIri(iv){ return iv.persona === '__new' ? ivIri(iv) + '/persona-candidate' : iv.persona; }
 
   // Resolve a code's referenced job: an existing IRI or "code:n" for a job coded in the same interview
@@ -255,6 +264,11 @@
       `ai:isConsentRecorded "${iv.consent ? 'true' : 'false'}"^^xsd:boolean`,
       notes.length ? 'ai:hasInterviewNote ' + notes.map(ph => T(I + '/note-' + ph.key)).join(', ') : '',
       excerpts.length ? 'ai:hasInterviewExcerpt ' + excerpts.map(c => T(I + '/excerpt-' + c.n)).join(', ') : '', created]);
+    // persona profile attributes observed in this interview (Persona registry ontology 0.3.0 profile-attribute terms; the Persona Registry imports them)
+    const PRN = window.PIR ? PIR.NS.PR : 'https://www.insperity.com/ontology/domain-persona-registry/';
+    PFIELDS().filter(f => String((iv.pprofile || {})[f.key] || '').trim()).forEach(f => blk(I + '/attribute/' + f.key, ['<' + PRN + 'profile-attribute>'], [
+      `<${PRN}hasAttributeKey> ${L(f.key, null)}`, `<${PRN}hasAttributeValue> ${L(String(iv.pprofile[f.key]).trim(), null)}`, `<${PRN}isInFacet> <${PRN}${f.facet}-facet>`,
+      `dcterms:subject ${T(f.concept)}`, `rdfs:label ${L(f.label)}`, `<${PRN}isPersonalData> "false"^^xsd:boolean`, `prov:wasDerivedFrom ${T(I)}`]));
     notes.forEach(ph => blk(I + '/note-' + ph.key, ['owl:NamedIndividual', 'ai:interview-note'], [
       `rdfs:label ${L(ph.label + ' notes, ' + iv.id)}`, `ai:hasInquiryPhase phase:${ph.key}`, `ai:hasNoteText ${L(iv.notes[ph.key])}`]));
     excerpts.forEach(c => {
@@ -368,7 +382,7 @@
     const iv = { id, persona: v.persona, date: v.date, interviewer: v.interviewer, profile: v.profile, size: v.size, industry: v.industry, topic: v.topic,
       consent: v.consent, notes: {}, codes: [], publishedAt: Date.now(), createdAt: v.date,
       docLocation: doc ? M.v1(doc, NS.ai + 'hasDocumentLocation') : '', mediaType: doc ? M.v1(doc, NS.ai + 'hasMediaType') : '', checksum: doc ? M.v1(doc, NS.ai + 'hasDocumentChecksum') : '',
-      screened: doc ? M.v1(doc, NS.ai + 'isPersonalDataScreened') === 'true' : false };
+      screened: doc ? M.v1(doc, NS.ai + 'isPersonalDataScreened') === 'true' : false, pprofile: Object.assign({}, v.attrs || {}) };
     v.notes.forEach(n => { const k = C.local(n.phase); if (k) iv.notes[k] = n.text; });
     let n = 0; const made = {};
     function newCode(iri){
@@ -393,7 +407,7 @@
   }
   function allInterviews(){
     const list = Object.values(store).map(iv => ({ iv, local: true }));
-    Object.values(M ? M.interviews : {}).forEach(v => { if (!store[v.id]) list.push({ iv: { id: v.id, persona: v.persona, date: v.date, profile: v.profile, codes: v.excerpts, notes: {}, publishedAt: 1 }, local: false, iri: v.iri }); });
+    Object.values(M ? M.interviews : {}).forEach(v => { if (!store[v.id]) list.push({ iv: { id: v.id, persona: v.persona, date: v.date, profile: v.profile, codes: v.excerpts, notes: {}, publishedAt: 1, pprofile: v.attrs || {} }, local: false, iri: v.iri }); });
     return list.sort((a, b) => (b.iv.date || '').localeCompare(a.iv.date || '') || b.iv.id.localeCompare(a.iv.id));
   }
 
@@ -597,6 +611,11 @@
             <label class="check spanall"><input type="checkbox" id="f-screen" ${iv.screened ? 'checked' : ''}> The document was screened for personal data; names and contact details are not in these notes.</label>
           </div>
         </div></div>
+      <div class="panel"><div class="ph"><h3>Persona profile</h3><span class="note">${pfilled(iv)} of ${PFIELDS().length} filled · fill what the interview tells you; no names or contact details. Persona Registry imports these into the persona instance's profile.</span></div>
+        <div class="pb pprof">${PFACETS().map(f => `<div class="pfacet"><div class="eyebrow">${esc(f.label)}</div><div class="grid2">${f.fields.map(x => { const v = (iv.pprofile || {})[x.key] || '';
+          return x.input === 'kind' ? `<label class="f">${esc(x.label)}<select data-pf="${x.key}"><option value="">—</option>${['External', 'Internal'].map(o => `<option${v === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`
+            : x.input === 'area' ? `<label class="f span2">${esc(x.label)}<textarea data-pf="${x.key}" rows="2">${esc(v)}</textarea></label>`
+            : `<label class="f">${esc(x.label)}<input type="text" data-pf="${x.key}" value="${esc(v)}"></label>`; }).join('')}</div></div>`).join('') || '<p class="empty">The persona profile fields could not be loaded.</p>'}</div></div>
       <div class="panel"><div class="ph"><h3>Notes by phase</h3><span class="note">Select a passage, then code it.</span></div>
         ${PHASES.map(ph => `<div class="phase"><div style="display:grid;gap:6px;min-width:0"><h4><span class="n">${ph.n}</span>${ph.label}</h4>
           <textarea id="n-${ph.key}" data-phase="${ph.key}" aria-label="${ph.label} notes" placeholder="What they said about ${ph.prompt}…">${esc(iv.notes[ph.key] || '')}</textarea>
@@ -617,6 +636,9 @@
     bind('f-persona', 'persona', 'change'); bind('f-date', 'date', 'change'); bind('f-interviewer', 'interviewer'); bind('f-profile', 'profile'); bind('f-size', 'size', 'change');
     bind('f-industry', 'industry'); bind('f-topic', 'topic'); bind('f-job', 'focusJob', 'change'); bind('f-consent', 'consent', 'change'); bind('f-doc', 'docLocation'); bind('f-media', 'mediaType', 'change'); bind('f-sum', 'checksum'); bind('f-screen', 'screened', 'change');
     $('f-interviewer').addEventListener('change', e => C.lsSet('c360-ai-interviewer', e.target.value));
+    el.querySelectorAll('[data-pf]').forEach(f => f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', () => {
+      iv.pprofile = Object.assign({}, iv.pprofile || {}, { [f.dataset.pf]: f.value }); if (!f.value) delete iv.pprofile[f.dataset.pf];
+      store[iv.id] = iv; saveStore(); const n = f.closest('.panel').querySelector('.ph .note'); if (n) n.textContent = n.textContent.replace(/^\d+ of/, pfilled(iv) + ' of'); }));
     ['name', 'short', 'def'].forEach(k => { const f = $('f-np-' + k); if (f) f.addEventListener('input', () => { iv.newPersona = Object.assign({}, iv.newPersona || {}, { [k]: f.value }); store[iv.id] = iv; saveStore(); }); });
     PHASES.forEach(ph => { const t = $('n-' + ph.key); t.addEventListener('input', () => { iv.notes[ph.key] = t.value; store[iv.id] = iv; saveStore(); }); });
     el.querySelectorAll('[data-code]').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
@@ -659,6 +681,9 @@
         <div class="panel"><div class="pb cov">${rows.map(r => `<div class="covrow"><span><span class="tag" style="margin-right:6px">${esc(r.p.id)}</span>${esc(r.p.short)}</span>
           <div class="covbar" role="img" aria-label="${r.n} of ${TARGET} interviews"><i style="width:${r.n / max * 100}%"></i><i class="pub" style="width:${r.pub / max * 100}%"></i><span class="tgt" style="left:${TARGET / max * 100}%"></span></div>
           <span class="mono small">${r.n}/${TARGET} · ${r.codes} codes</span></div>`).join('')}</div></div></div>
+      <div class="section"><div class="section-head"><h2>Persona profiles from interviews</h2><span class="count">${PFIELDS().length} fields</span><span class="def">What the interviews say about each persona, field by field, with how many interviews said it. Empty fields are gaps to cover in the next interviews.</span></div>
+        <div class="panel"><div class="ph"><div class="segc" id="pp-sel">${personaList().map((p, i) => `<button type="button" data-pp="${esc(p.iri)}" aria-pressed="${(ui.pp || (personaList()[0] || {}).iri) === p.iri}">${esc(p.id)} · ${esc(p.short)}</button>`).join('')}</div></div>
+          <div class="scroll" id="pp-body"></div></div></div>
       <div class="section"><div class="section-head"><h2>Candidates from interviews</h2><span class="count">${cands.length}</span><span class="def">New jobs, steps and outcomes coded in interviews. Validate the ones subject-matter experts accept; retire duplicates. Validated outcomes go to the next survey wave.</span></div>
         <div class="panel"><div class="ph"><span class="note">Status changes are written to <span class="mono">${esc(DEC_GRAPH)}</span>${RES.online ? '' : ' (saved here until GraphDB is reachable)'}.</span>
           <button class="btn" id="exp-cands" type="button">Export validated outcomes for the survey</button></div>
@@ -675,6 +700,13 @@
             : '<tr><td colspan="5" class="empty">No excerpts linked to existing items yet.</td></tr>'}
         </tbody></table></div></div></div>`;
     el.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => setDecision(b.dataset.iri, b.dataset.dec));
+    const drawPP = () => { const pi = ui.pp || (personaList()[0] || {}).iri, mine = ivs.filter(x => x.iv.persona === pi), fs = PFIELDS();
+      const vals = f => { const c = {}; mine.forEach(x => { const v = String(((x.iv.pprofile || x.iv.attrs) || {})[f.key] || '').trim(); if (v) c[v] = (c[v] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+      const filled = fs.filter(f => vals(f).length).length;
+      $('pp-body').innerHTML = `<p class="note" style="padding:8px 14px 0">${mine.length} interview${mine.length === 1 ? '' : 's'} with ${esc(personaLabel(pi))} · ${filled} of ${fs.length} fields covered</p><table class="t"><thead><tr><th>Facet</th><th>Field</th><th>What the interviews say</th></tr></thead><tbody>`
+        + fs.map(f => { const v = vals(f); return `<tr><td class="mono small">${esc(f.facet)}</td><td>${esc(f.label)}</td><td>${v.length ? v.map(([t, n]) => `<div>${esc(t)}${n > 1 || mine.length > 1 ? ` <span class="tag">${n} of ${mine.length}</span>` : ''}</div>`).join('') : '<span class="badge amber">gap</span>'}</td></tr>`; }).join('') + '</tbody></table>';
+      $('pp-sel').querySelectorAll('[data-pp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pp === pi)); };
+    $('pp-sel').querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { ui.pp = b.dataset.pp; saveUI(); drawPP(); }); drawPP();
     $('exp-cands').onclick = () => {
       const val = Object.values(M.outcomes).filter(o => C.local(o.status) === 'validated');
       if (!val.length) { toast('No validated outcomes yet.'); return; }

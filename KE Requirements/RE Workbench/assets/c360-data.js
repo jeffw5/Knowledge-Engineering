@@ -301,6 +301,9 @@
         consent: v1(e, A + 'isConsentRecorded') === 'true', graph: graphOf(e), local: e.local, notes: [], excerpts: [] };
       vs(e, A + 'hasInterviewNote').forEach(function (n) { var ne = S[n]; if (ne) iv.notes.push({ iri: n, phase: vs(ne, A + 'hasInquiryPhase')[0] || '', text: v1(ne, A + 'hasNoteText') }); });
       vs(e, A + 'hasInterviewExcerpt').forEach(function (x) { var xe = S[x]; if (xe) iv.excerpts.push({ iri: x, phase: vs(xe, A + 'hasInquiryPhase')[0] || '', text: v1(xe, A + 'hasExcerptText'), evidenceFor: vs(xe, A + 'isEvidenceFor') }); });
+      // persona profile attributes observed in the interview: <interview>/attribute/<key>, pr:profile-attribute, prov:wasDerivedFrom the interview
+      iv.attrs = {}; var PRA = 'https://www.insperity.com/ontology/domain-persona-registry/', pre = e.iri + '/attribute/';
+      Object.keys(S).forEach(function (k) { if (k.indexOf(pre) !== 0) return; var ae = S[k], key = v1(ae, PRA + 'hasAttributeKey') || k.slice(pre.length), val = v1(ae, PRA + 'hasAttributeValue'); if (val) iv.attrs[key] = val; });
       M.interviews[e.iri] = iv;
     });
     // evidence index: element IRI → excerpts

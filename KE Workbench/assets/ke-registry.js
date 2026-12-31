@@ -1,6 +1,6 @@
 /* KE Workbench — tool registry (shared by the shell and the overview page). */
 window.KE_REGISTRY = {
-  version: '4.21.1',
+  version: '4.22.0',
   groups: [
     {
       id: 'model', label: 'Model & standards', eyebrow: 'Knowledge fabric · GraphDB',
@@ -83,24 +83,6 @@ window.KE_REGISTRY = {
         { id: 'decision-question-baseline', code: 'DQ', file: 'tools/decision-question-baseline.html', title: 'Decision Question Baseline', live: true,
           desc: 'Baseline of the decision and competency questions the knowledge must answer, with obligations, permissions and prohibitions.',
           functions: ['Governance workflow'], std: ['A.4'] }
-      ]
-    },
-    {
-      id: 'ops', label: 'Agents & operations', eyebrow: 'Operations Workbench · §1.3',
-      blurb: 'Run, monitor and review the agentic fabric and the lifecycle of governed artifacts.',
-      tools: [
-        { id: 'operations-dashboard', code: 'OD', file: 'tools/operations-dashboard.html', title: 'Operations Dashboard', isNew: true,
-          desc: 'Change log as PROV-O triples joined to the model inventory: activity, causality and root cause, domain expansion and improvement, conformance and policy compliance against the guide edition in force, where each guide retrofit item stands, and the actions to close each gap.',
-          functions: ['Change monitoring', 'Impact visualization', 'Governance workflow'], std: ['3.3', '3.4', '3.11'] },
-        { id: 'mapping-agent-dashboard', code: 'MA', file: 'tools/mapping-agent-dashboard.html', title: 'Mapping Agent Dashboard',
-          desc: 'Simulates the domain-sovereign mapping agents: routing, SHACL → SWRL → PEP validation gate, circuit breakers, human-in-the-loop review and KGCL commits.',
-          functions: ['Change monitoring', 'Governance workflow'], std: ['1.5', '2.6', '2.7'] },
-        { id: 'agent-service-map', code: 'AS', file: 'tools/agent-service-map.html', title: 'Agent & Service Map',
-          desc: 'Catalog of agents and microservices, their contracts, guardrails and the SSOT rules each depends on.',
-          functions: ['Impact visualization'], std: ['2.6'] },
-        { id: 'plm-lifecycle-dashboard', code: 'PL', file: 'tools/plm-lifecycle-dashboard.html', title: 'PLM Lifecycle Dashboard',
-          desc: 'Lifecycle view of knowledge artifacts from draft to retired, with phase, buffer and critical-path tracking.',
-          functions: ['Governance workflow', 'Artifact versioning'], std: ['3.3', '3.4'] }
       ]
     },
     {

@@ -1,6 +1,6 @@
 # KE Workbench
 
-One workbench for knowledge engineering. It brings the modeling tools, the SSOT for rules and logic, and the agent operations dashboards together under one overview, with a light/dark toggle. It applies the Part III standards of *Semantic Governance: Services, Architecture & Integration* in force — v2.4 (Draft; the full guides v2.3 and v2.4 are in `docs/`), set by `assets/ke-guide.js` — including the §3.11 metadata field set.
+One workbench for knowledge engineering. It brings the modeling tools and the SSOT for rules and logic together under one overview, with a light/dark toggle. It applies the Part III standards of *Semantic Governance: Services, Architecture & Integration* in force — v2.4 (Draft; the full guides v2.3 and v2.4 are in `docs/`), set by `assets/ke-guide.js` — including the §3.11 metadata field set.
 
 ## Run it
 
@@ -280,9 +280,11 @@ Section 04 of the sidebar. It realizes the persona model from qualitative resear
 - **Expansion**: proposed L1 domains, L2 contexts, service lines and L3 services from Insperity's catalog, competitors and the semantic knowledge layer, each with a recommendation, evidence and the customer questions it would strengthen. *Show proposed services* adds them to the Service breakdown tree.
 - Edit proposals and the crosswalk in `KE Domains/_build/service_map_expansion.py`, then run `python3 _build/build_service_map.py`. The landscape ratings are read from `tools/peo-service-landscape.html`, so edits there flow into the map on the next build. The report is `KE Domains/HR Service Operations/peo-service-map/market-and-expansion-report.md`.
 
-## Operations Dashboard (4.4.0)
+## Operations Dashboard (4.4.0; moved in 4.22.0)
 
-- **Page**: `tools/operations-dashboard.html` (Agents & operations). Tabs: Overview, Change log, Causality & root cause, Domains, Compliance, Standards guide, Actions, Workbench.
+- **Page**: moved to the Semantic TOM folder in 4.22.0 as `Semantic TOM/tools/operations-dashboard.html` (Knowledge Model Operations), opened from the TOM Working Demo 1.6. The *Agents & operations* group is retired: the Mapping Agent Dashboard and the Agent & Service Map are in the Semantic Services Workbench, and the PLM Lifecycle Dashboard is in `Semantic TOM/tools/`. Tabs: Overview, Change log, Causality & root cause, Domains, Compliance, Standards guide, Measures, Actions, Workbench.
+- **Evidence**: with GraphDB on, the page reads the KE Workbench writer stream in `audit-sae` (graphs under `https://www.insperity.com/audit/ke-workbench/`, SAE Metrology Architecture §8) when that repository exists, and the change-log graph until then.
+- **Data stays here**: the snapshot is still built by this workbench, and the page reads it from `KE Workbench/data/ops/`.
 - **Data**: `python3 ingest/build_ops_snapshot.py` (or *Rebuild snapshot* on the page, which calls `POST /api/ingest/ops-snapshot`) reads every `change-record-*.ttl`, the model files under `KE Baseline/Baseline Core v1.0/ttl`, `KE Domains/**/ttl` and `data/c360/`, the decisions, open questions, release notes and git history, and writes `data/ops/ops-snapshot.js`. Each rebuild appends a line to `data/ops/history.jsonl`, which the trend columns use.
 - **GraphDB**: when it is on, the page also reads `https://www.insperity.com/graph/change-log` and merges the records by IRI, so saves made in the editors (which go to GraphDB only) are included; the source bar shows how many records are only on disk or only in the graph.
 - **Policies and the guide retrofit** are defined in `ingest/ops_spec.py` (P01–P09, G01–G21). Edit them there and rebuild.

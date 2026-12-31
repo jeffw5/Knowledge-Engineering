@@ -2,6 +2,19 @@
    Add a new entry at the top for every release and bump `version` in ke-registry.js to match. */
 window.KE_RELEASES = [
   {
+    version: '4.22.0', date: '2026-12-30', title: 'Agents & operations group retired',
+    groups: [
+      { kind: 'changed', items: [
+        'The Agents & operations group leaves the workbench. Its agent pages belong to the Semantic Services Workbench and its operations pages to the Target Operating Model (Semantic TOM folder), so each page now lives with the architecture that owns it.',
+        'Mapping Agent Dashboard: use the Semantic Services Workbench copy (Service Builder). The two copies differed only in this workbench\'s theme adapter.',
+        'Agent & Service Map: moved to the Semantic Services Workbench, Registry group.',
+        'Operations Dashboard: moved to Semantic TOM/tools/operations-dashboard.html as Knowledge Model Operations, opened from the TOM Working Demo 1.6. With GraphDB on it reads the KE Workbench writer stream in audit-sae (SAE Metrology Architecture, section 8) when that repository exists, and the change-log graph until then. The snapshot is still built here (ingest/build_ops_snapshot.py, data/ops/).',
+        'PLM Lifecycle Dashboard: moved to Semantic TOM/tools/plm-lifecycle-dashboard.html, opened from the TOM Working Demo 1.6 as Product PLM.',
+        'Overview: the section 1.3 functions and the E.3 checklist no longer link to the moved pages; the R2RML check names the Mapping Agent Dashboard in the Semantic Services Workbench.'
+      ]}
+    ]
+  },
+  {
     version: '4.21.1', date: '2026-12-29', title: 'Policy Authoring Point: every standard by category, with controls',
     groups: [
       { kind: 'added', items: [

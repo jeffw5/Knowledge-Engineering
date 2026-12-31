@@ -49,6 +49,8 @@ ONLINE = {
     'catalog': 'https://claude.ai/artifact/HP2g5g5GxwngLUoHQ5R944',
     'sa_explorer': 'https://claude.ai/artifact/CyyiC8nVMg3oKxdLGduZwK',
     'sa_walk': 'https://claude.ai/artifact/Q8ecGLiZZrvwHR3Q6bge63',
+    'dm': 'https://claude.ai/artifact/2uXc53t84bgSyVLryvHf33',
+    'ma': 'https://claude.ai/artifact/JQA96y3nBhfT4bB3U1G64g',
 }
 # key: member key; cl: change-list heading; own: SAE 6.1 row; lc: SAE 9.2 row; ad: SAE 13 row; slot: colour
 MEMBERS = [
@@ -69,58 +71,46 @@ MEMBERS = [
 ]
 # document versions, newest first per member (dates from the SAE sources table and the member documents)
 VERSIONS = [
-    ('sae', 'Semantic Architecture Ecosystem (SAE)', '2.0', '14 Dec 2026', '1.2', '12 Dec 2026'),
-    ('bus', 'Business Architecture', '1.1 (draft)', '14 Dec 2026', '1.0', '14 Dec 2026'),
-    ('sem', 'Semantic Architecture', '7.2', '12 Dec 2026', '7.1', '6 Dec 2026'),
-    ('req', 'Requirements Engineering Architecture', '1.1', '12 Dec 2026', '1.0 (draft)', '11 Dec 2026'),
+    ('sae', 'Semantic Architecture Ecosystem (SAE)', '2.2 (draft)', '23 Dec 2026', '2.1', '15 Dec 2026'),
+    ('bus', 'Business Architecture', '2.0 (draft)', '14 Dec 2026', '1.1 (draft)', '14 Dec 2026'),
+    ('sem', 'Semantic Architecture', '7.3 (draft)', '29 Dec 2026', '7.2', '12 Dec 2026'),
+    ('req', 'Requirements Engineering Architecture', '2.2 (draft)', '29 Dec 2026', '2.1 (draft)', '29 Dec 2026'),
+    ('gov', 'Semantic Governance: Services, Architecture & Integration', '2.5 (draft)', '29 Dec 2026', '2.4 (draft)', ''),
     ('gov', 'SSOT Logic Architecture', 'v4', '12 Dec 2026', 'v3', '3 Dec 2026'),
     ('gov', 'SSOT Catalog', '1.1', '12 Dec 2026', 'first issue', '3 Dec 2026'),
     ('tom', 'TOM Architecture', '1.6 (draft)', '12 Dec 2026', '1.5 (draft)', '20 Nov 2026'),
-    ('ssa', 'Semantic Services Architecture', '2.1', '15 Dec 2026', 'Engineering Realization Architecture (ERA) 2.0', '12 Dec 2026'),
+    ('ssa', 'Semantic Services Architecture', '2.2', '24 Dec 2026', '2.1', '15 Dec 2026'),
 ]
 # reference documents: (member, title, kind, repo path relative to the repository root, or None, online url or None)
 REFS = [
-    ('sae', 'SAE, version 2.0 (PDF)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.pdf', ONLINE['sae']),
-    ('sae', 'SAE, version 2.0 (Word)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.docx', None),
-    ('sae', 'SAE, version 2.0 (Markdown master export)', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.0.md', None),
-    ('sae', 'SAE architecture change list (Markdown export)', 'Companion', 'Semantic Ecosystem/SAE_architecture_change_list.md', None),
-    ('sae', 'SAE Dashboard (this page)', 'Companion', 'Semantic Ecosystem/SAE Dashboard.html', None),
-    ('sae', 'Semantic architecture ecosystem deck', 'Companion', 'Semantic Ecosystem/Semantic architecture ecosystem.pptx', ONLINE['deck']),
-    ('sae', 'SAE, version 1.2 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.2.pdf', ONLINE['sae12']),
-    ('sae', 'SAE, version 1.1 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.1.pdf', None),
-    ('sae', 'SAE, version 1.0 (PDF)', 'Previous', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v1.0.pdf', None),
-    ('bus', 'Business Architecture 1.1 draft (PDF)', 'Current', 'Business Architecture/Business_Architecture_v1.1.pdf', ONLINE['ba']),
-    ('bus', 'Business Architecture 1.1 draft (Word)', 'Current', 'Business Architecture/Business_Architecture_v1.1.docx', None),
-    ('bus', 'Business Architecture 1.1 draft (Markdown)', 'Current', 'Business Architecture/Business_Architecture_v1.1.md', None),
-    ('bus', 'Business Architecture page', 'Companion', 'Business Architecture/Business Architecture.html', ONLINE['ba_page']),
-    ('bus', 'PEO Business Architecture Atlas (demo v1.0)', 'Tool', 'Business Architecture/PEO Business Architecture Atlas.html', ONLINE['atlas']),
-    ('bus', 'Business Architecture 1.0 (PDF)', 'Previous', 'Business Architecture/Business_Architecture_v1.0.pdf', None),
-    ('sem', 'Semantic Architecture 7.2 (PDF)', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.2.pdf', None),
-    ('sem', 'Semantic Architecture 7.2 (Word)', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.2.docx', None),
-    ('sem', 'Semantic Architecture Explorer', 'Companion', 'Semantic Architecture/Semantic Architecture Explorer.html', ONLINE['sa_explorer']),
-    ('sem', 'Semantic Architecture Walkthrough', 'Companion', 'Semantic Architecture/Semantic Architecture Walkthrough.html', ONLINE['sa_walk']),
-    ('sem', 'Semantic Architecture 7.1 (PDF)', 'Previous', 'Semantic Architecture/Semantic_Architecture_v7.1.pdf', None),
-    ('req', 'Requirements Engineering Architecture 1.1 (PDF)', 'Current', 'KE Requirements/Requirements Engineering Architecture v1.1.pdf', ONLINE['rea']),
-    ('req', 'Requirements Engineering Architecture 1.1 (Word)', 'Current', 'KE Requirements/Requirements Engineering Architecture v1.1.docx', None),
-    ('req', 'RE Workbench (run with proxy.py)', 'Tool', 'KE Requirements/RE Workbench/index.html', None),
-    ('req', 'REG lifecycle ontology', 'Tool', 'KE Requirements/RE Workbench/ontology/reg-ontology.ttl', None),
-    ('req', 'Requirements Engineering Architecture 1.0 (PDF)', 'Previous', 'KE Requirements/Requirements Engineering Architecture v1.0.pdf', None),
-    ('gov', 'SSOT Logic Architecture v4 (PDF)', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v4.pdf', None),
-    ('gov', 'SSOT Logic Architecture v4 (Word)', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v4.docx', None),
-    ('gov', 'SSOT Catalog 1.1 (PDF)', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Catalog_v1.1.pdf', ONLINE['catalog']),
-    ('gov', 'SSOT Dashboard prototype', 'Tool', 'Semantic Architecture/Governance SSOT/SSOT_Dashboard_Prototype.html', None),
-    ('gov', 'SSOT Logic Architecture v3 (Word)', 'Previous', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v3.docx', None),
-    ('tom', 'TOM Architecture 1.6 draft (PDF)', 'Current', 'Semantic TOM/TOM_Architecture_v1.6_DRAFT.pdf', None),
-    ('tom', 'TOM Architecture 1.6 draft (Word)', 'Current', 'Semantic TOM/TOM_Architecture_v1.6_DRAFT.docx', None),
-    ('tom', 'TOM working demo 1.5', 'Tool', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
-    ('tom', 'TOM Architecture 1.5 draft (PDF)', 'Previous', 'Semantic TOM/TOM_Architecture_v1.5_DRAFT.pdf', None),
-    ('ssa', 'Semantic Services Architecture 2.1 (PDF)', 'Current', 'KE Semantic Services/Semantic Services Architecture v2.1.pdf', None),
-    ('ssa', 'Semantic Services Architecture 2.1 (Word)', 'Current', 'KE Semantic Services/Semantic Services Architecture v2.1.docx', None),
-    ('ssa', 'Semantic Services workbench (Virtual Team; run with proxy.py)', 'Tool', 'KE Semantic Services/index.html', None),
-    ('ssa', 'Workbench release notes', 'Tool', 'KE Semantic Services/RELEASE_NOTES.md', None),
-    ('ssa', 'Engineering Realization Architecture 2.0 (PDF)', 'Previous', 'KE Semantic Services/Engineering Realization Architecture v2.0.pdf', ONLINE['era']),
-    ('ssa', 'Virtual Engineering Team & Agentic Fabric Specification (version 1)', 'Previous',
-     'KE Semantic Services/Virtual Engineering Team & Agentic Fabric Specification.pdf', None),
+    # the library lists the current issue of each architecture document, as PDF only; earlier versions stay in the
+    # repository and in each member's version history (VERSIONS). Kinds: Current (a member's architecture) or
+    # Solution (a solution architecture, SAE 5.7).
+    ('sae', 'Semantic Architecture Ecosystem (SAE) 2.2 draft', 'Current', 'Semantic Ecosystem/Semantic_Architecture_Ecosystem_v2.2.pdf', None),
+    ('sae', 'Demand Management Solution Architecture 0.1 draft', 'Solution', 'Semantic Ecosystem/Demand_Management_Solution_Architecture_v0.1.pdf', ONLINE['dm']),
+    ('bus', 'Business Architecture 2.0 draft', 'Current', 'Business Architecture/Business_Architecture_v2.0.pdf', None),
+    ('sem', 'Semantic Architecture 7.3 draft', 'Current', 'Semantic Architecture/Semantic_Architecture_v7.3.pdf', None),
+    ('req', 'Requirements Engineering Architecture 2.2 draft', 'Current', 'KE Requirements/Requirements Engineering Architecture v2.2.pdf', None),
+    ('gov', 'Semantic Governance: Services, Architecture & Integration 2.5 draft', 'Current', 'Semantic Governance/Semantic_Governance_v2.5_DRAFT.pdf', None),
+    ('gov', 'SSOT Logic Architecture v4', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Logic_Architecture_v4.pdf', None),
+    ('gov', 'SSOT Catalog 1.1', 'Current', 'Semantic Architecture/Governance SSOT/SSOT_Catalog_v1.1.pdf', ONLINE['catalog']),
+    ('tom', 'TOM Architecture 1.6 draft', 'Current', 'Semantic TOM/TOM_Architecture_v1.6_DRAFT.pdf', None),
+    ('tom', 'SAE Metrology Architecture: Evidence, Audit and Measurement 0.1 draft', 'Solution', 'Semantic TOM/SAE_Metrology_Architecture_v0.1.pdf', ONLINE['ma']),
+    ('ssa', 'Semantic Services Architecture 2.2', 'Current', 'KE Semantic Services/Semantic Services Architecture v2.2.pdf', None),
+]
+
+
+# solution architectures: designs that span members and propose changes to them, but own no artifact type and are
+# not members of the SAE. home = where the document lives ('sae' or a member key); changes = the members it changes.
+SOLUTIONS = [
+    {'name': 'Demand Management Solution Architecture', 'version': '0.1', 'status': 'Draft', 'date': '30 Dec 2026', 'home': 'sae',
+     'what': 'One front door for every change, through the 5Cs: Customer Needs, Compliance Needs, Corporate Needs, Continuous Improvement and Continuous Learning. A common demand record and lifecycle, the Enterprise Demand Gateway in the REA, and rationalization where each change is owned. Federated across the members, not a seventh architecture.',
+     'changes': ['gov', 'sem', 'req', 'bus', 'tom', 'ssa'], 'decisions': 'DM-D1 to DM-D8',
+     'path': 'Semantic Ecosystem/Demand_Management_Solution_Architecture_v0.1.pdf', 'online': ONLINE['dm']},
+    {'name': 'SAE Metrology Architecture: Evidence, Audit and Measurement', 'version': '0.1', 'status': 'Draft', 'date': '30 Dec 2026', 'home': 'tom',
+     'what': 'The evidence layer of the SAE: activity records chained in audit-sae, runtime detail in a real-time repository anchored by pointer and hash, measures computed from evidence with provenance, and calibration. Extends TOM 1.6 section 3.6; Demand Management is its first consumer.',
+     'changes': ['gov', 'sem', 'req', 'bus', 'tom', 'ssa'], 'decisions': 'MA-D1 to MA-D15',
+     'path': 'Semantic TOM/SAE_Metrology_Architecture_v0.1.pdf', 'online': ONLINE['ma']},
 ]
 
 
@@ -131,8 +121,7 @@ HTML_PAGES = {
     'sem': [('KE Workbench', 'KE Workbench/index.html', None)],
     'req': [('RE Workbench', 'KE Requirements/RE Workbench/index.html', None)],
     'gov': [('KE Governance', 'Semantic Governance/KE Governance.html', None)],
-    'tom': [('TOM working demo 1.5', 'Semantic TOM/TOM_Working_Demo_v1.5.html', None),
-            ('TOM Part 3 working demo 1.5', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html', None)],
+    'tom': [('TOM Working Demo', 'Semantic TOM/TOM_Working_Demo_v1.6.html', None)],
     'ssa': [('Semantic Services Architecture', 'KE Semantic Services/index.html', None)],
 }
 # HTML pages that need a server for their live data, with the note shown on their button
@@ -144,7 +133,7 @@ WORKBENCH = {'KE Requirements/RE Workbench/index.html': 'live data: start.comman
 
 # HTML pages that open in the dashboard's own tab instead of a new one
 SAME_TAB = {'KE Requirements/RE Workbench/index.html', 'Semantic Governance/KE Governance.html',
-            'Semantic TOM/TOM_Working_Demo_v1.5.html', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html',
+            'Semantic TOM/TOM_Working_Demo_v1.6.html', 'Semantic TOM/TOM_Working_Demo_v1.5.html', 'Semantic TOM/TOM_Part3_Working_Demo_v1.5.html',
             'KE Semantic Services/index.html',
             'Business Architecture/Business Architecture.html', 'Business Architecture/PEO Business Architecture Atlas.html',
             'KE Workbench/index.html'}
@@ -163,13 +152,14 @@ def href(path):
 
 
 refs = [{'m': m, 'title': t, 'kind': k, 'path': p, 'href': href(p)} for m, t, k, p, u in REFS if p]
+solutions = [dict(x, href=href(x['path'])) for x in SOLUTIONS]
 versions = [{'m': m, 'doc': d, 'cur': c, 'date': dt, 'prev': p, 'pdate': pd} for m, d, c, dt, p, pd in VERSIONS]
 for mb in MEMBERS:
     mb['html'] = [{'label': l, 'path': p, 'href': href(p), 'wb': WORKBENCH.get(p, ''), 'same': p in SAME_TAB} for l, p, u in HTML_PAGES[mb['key']]]
     cl = next((c for c in members_cl if c['name'] == mb['cl']), {'items': []})
     mb['items'] = cl['items']
 
-data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions,
+data = {'doc': sae, 'members': MEMBERS, 'waves': waves, 'refs': refs, 'versions': versions, 'solutions': solutions,
         'changes': href('Semantic Ecosystem/SAE_architecture_change_list.md'), 'repo': GH_REPO, 'dash': href('Semantic Ecosystem/SAE Dashboard.html'),
         'repo_paths': sorted({r['path'] for r in refs if r['path']} | {p for v in HTML_PAGES.values() for _, p, _ in v})}
 # links in the SAE text point at claude.ai copies; point them at the same documents in the repository
@@ -187,6 +177,8 @@ TO_GITHUB = {
     ONLINE['sa_explorer']: 'Semantic Architecture/Semantic Architecture Explorer.html',
     ONLINE['sa_walk']: 'Semantic Architecture/Semantic Architecture Walkthrough.html',
     'https://claude.ai/artifact/2YkytWQznzakLdsVE38rxk': 'Semantic Ecosystem/SAE Dashboard.html',
+    ONLINE['dm']: 'Semantic Ecosystem/Demand_Management_Solution_Architecture_v0.1.pdf',
+    ONLINE['ma']: 'Semantic TOM/SAE_Metrology_Architecture_v0.1.pdf',
 }
 model = json.dumps(data, ensure_ascii=False)
 for url, path in TO_GITHUB.items():

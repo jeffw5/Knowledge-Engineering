@@ -1,6 +1,7 @@
 /* Semantic Services Workbench — tool registry (shared by the shell and the overview page).
-   Same shape as the KE Workbench's ke-registry.js, so these tools can also be
-   listed in the Workbench's "Agents & operations" group. */
+   Same shape as the KE Workbench's ke-registry.js. The KE Workbench no longer has an
+   "Agents & operations" group (KE Workbench 4.22.0): its agent pages live here, and its
+   operations pages live in the Semantic TOM folder. */
 window.VT_REGISTRY = {
   version: '2.2.0',   // replaced at runtime by the latest release from the Releases tool
   groups: [
@@ -23,6 +24,9 @@ window.VT_REGISTRY = {
         { id: 'agent-registry', code: 'AR', file: 'tools/agent-registry.html', title: 'Agent Registry', live: true,
           desc: 'Virtual Team agents with versioned prompts, and the Semantic Services catalog — inbound, processing and outbound agents and microservices — with specs, contracts, guardrails, dependencies and every approved build. Build, re-test or extend any entry.',
           functions: ['Artifact versioning', 'Governance workflow', 'Impact visualization'] },
+        { id: 'agent-service-map', code: 'AS', file: 'tools/agent-service-map.html', title: 'Agent & Service Map',
+          desc: 'The runtime agents of the PEO Sales Advisor (Keel and North Star) as they run in Copilot: agent families, Copilot packages and deployment, each agent\u2019s triggers, tools, guardrails and the SSOT rules, constraints and calcs it applies. Moved from the KE Workbench.',
+          functions: ['Impact visualization', 'Artifact versioning'] },
         { id: 'design-intake', code: 'DI', file: 'tools/design-intake.html', title: 'Design Intake', live: true,
           desc: 'Extract the agents, microservices, calculations, rules and constraints a design document specifies; review and approve each one; load components into the Agent Registry and publish the SSOT items and their links as a pre-load for the KE Workbench’s SSOT Rules & Standards Map.',
           functions: ['Governance workflow', 'Artifact versioning', 'Impact visualization'] },

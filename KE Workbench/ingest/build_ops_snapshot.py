@@ -11,7 +11,7 @@ Reads   ../**/change-record-*.ttl              PROV-O change records written by 
         assets/ke-releases.js, ingest/feedback/dispositions.jsonl, git history of the repository
         ingest/ops_spec.py                      guide retrofit items, where each edition resolves them, process policies
         assets/ke-guide.js                      the guide edition the workbench applies (ingest/guide_sync.py)
-Writes  data/ops/ops-snapshot.js                read by tools/operations-dashboard.html
+Writes  data/ops/ops-snapshot.js                read by Semantic TOM/tools/operations-dashboard.html (moved there in 4.22.0)
         data/ops/history.jsonl                  one summary line per build, for trends
 The dashboard merges change records it finds in GraphDB (…/graph/change-log) with the ones in the snapshot.
 """

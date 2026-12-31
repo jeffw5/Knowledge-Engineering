@@ -143,7 +143,7 @@ section{margin-top:22px}
 .mem{display:inline-flex;align-items:center;gap:8px}.mem i{width:10px;height:10px;border-radius:2px;flex:none}
 .pl{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
 .pl.Proposed{color:var(--warn)}.pl.Open{color:var(--crit)}.pl.Decided{color:var(--good)}.pl.Blocks{color:var(--crit)}.pl.Warns{color:var(--warn)}
-.pl.Current{color:var(--good)}.pl.Previous{color:var(--ke-faint)}.pl.Companion{color:var(--accent)}.pl.Tool{color:var(--ke-kind-ont)}
+.pl.Current{color:var(--good)}.pl.Previous{color:var(--ke-faint)}.pl.Companion{color:var(--accent)}.pl.Tool{color:var(--ke-kind-ont)}.pl.Solution{color:var(--coral)}
 ul.open{margin:0;padding-left:18px}ul.open li{margin:4px 0;color:var(--ink2)}
 .wave{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .wave:first-child{border-top:0}.wave b{font-size:13px}.wave small{display:block;color:var(--muted);font-size:11.5px}
@@ -349,11 +349,12 @@ function htmlPagesRow(m){
 function refLinks(r){
   return '<span class="acts"><a href="'+r.href+'" target="_blank" rel="noopener">Open</a></span>';
 }
+var KINDL={Solution:'Solution architecture'};
 function refsTable(list,showMember){
   var h='<div class="tblwrap"><table class="tbl" id="rt"><thead><tr>'+(showMember?'<th>Architecture</th>':'')+'<th>Document</th><th>Kind</th><th>File</th></tr></thead><tbody>';
   list.forEach(function(r){var m=r.m==='sae'?null:mbByKey(r.m);
     h+='<tr data-m="'+r.m+'" data-k="'+r.kind+'">'+(showMember?'<td>'+(m?memChip(m,esc(m.short)):'<span class="mem"><i style="background:var(--coral)"></i>SAE</span>')+'</td>':'')+
-      '<td>'+esc(r.title)+'<div class="path">'+esc(r.path)+'</div></td><td><span class="pl '+r.kind+'">'+r.kind+'</span></td><td>'+refLinks(r)+'</td></tr>'});
+      '<td>'+esc(r.title)+'<div class="path">'+esc(r.path)+'</div></td><td><span class="pl '+r.kind+'">'+(KINDL[r.kind]||r.kind)+'</span></td><td>'+refLinks(r)+'</td></tr>'});
   return h+'</tbody></table></div>';
 }
 function whereNote(){
@@ -428,6 +429,7 @@ function pDashboard(){
   MB.forEach(function(m){var o=rowDict(rowStarting(tables(sub('6.1'))[0],m.own)),a=rowDict(rowStarting(adopt,m.ad));
     h+='<tr><td>'+memLink(m)+'</td><td>'+(a['Version issued']||'')+'</td><td>'+(o['Store']||'')+'</td><td>'+(o['Change cycle']||'')+'</td><td>'+(o['Owner role']||'')+'</td></tr>'});
   h+='</tbody></table></div></section>';
+  h+=solutionsPanel();
   h+='<section class="panel"><h2>Decisions awaiting the council</h2><p class="note">From SAE section 14.2, with where each is applied.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>ID</th><th>Decision</th><th>Status</th><th>Note</th></tr></thead><tbody>'+
     dec.filter(function(d){return d.status!=='Decided'}).map(function(d){return '<tr><td>'+esc(d.id)+'</td><td>'+d.text+'</td><td><span class="pl '+esc(d.status)+'">'+esc(d.status)+'</span></td><td>'+d.note+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   var ol=MB.filter(function(m){return m.open.length}).map(function(m){return '<p style="margin:10px 0 4px"><a href="#'+m.page+'">'+memChip(m,'<b>'+esc(m.short)+'</b>')+'</a></p><ul class="open">'+m.open.map(function(o){return '<li>'+o.text+'</li>'}).join('')+'</ul>'}).join('');
@@ -620,13 +622,22 @@ function pVersions(){
   return h;
 }
 
+/* Solution architectures: they span members and propose changes to them, but own no artifact type */
+function solutionsPanel(){
+  var S=D.solutions||[];if(!S.length)return '';
+  var h='<section class="panel"><h2>Solution architectures</h2><p class="note">Designs that span the members and propose changes to them. They are not members: each change they propose is made in the member that owns it, in the SAE change order.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Solution architecture</th><th>Version</th><th>Lives with</th><th>Changes</th><th>Decisions</th><th>File</th></tr></thead><tbody>';
+  S.forEach(function(x){var home=x.home==='sae'?'<span class="mem"><i style="background:var(--coral)"></i>SAE</span>':memChip(mbByKey(x.home),esc(mbByKey(x.home).short));
+    h+='<tr><td><b>'+esc(x.name)+'</b><div style="font-size:12.5px;font-weight:400;color:var(--ke-muted);margin-top:4px;line-height:1.45;max-width:520px">'+esc(x.what)+'</div></td><td>'+esc(x.version)+' '+esc(x.status)+'<div style="font-size:12.5px;color:var(--ke-muted)">'+esc(x.date)+'</div></td><td>'+home+'</td><td>'+x.changes.map(function(k){var m=mbByKey(k);return m?'<a href="#'+m.page+'">'+memChip(m,esc(m.short))+'</a>':''}).join(' ')+'</td><td>'+esc(x.decisions)+'</td><td><span class="acts"><a href="'+x.href+'" target="_blank" rel="noopener">Open</a></span></td></tr>'});
+  return h+'</tbody></table></div></section>';
+}
+
 /* Reference docs */
 function pLibrary(){
-  var h=head('Reference docs','Document library','Every document in the ecosystem: the current issue of each architecture, its companions and tools, and the versions it replaced.');
+  var h=head('Reference docs','Document library','The current issue of each architecture document and solution architecture, as PDF. Earlier versions stay in the repository; their dates are under Member versions.');
   h+=whereNote();
   h+='<div class="filters" role="group" aria-label="Filter by architecture"><button class="tab" data-rm="" aria-pressed="true">All</button><button class="tab" data-rm="sae" aria-pressed="false">SAE</button>'+
     MB.map(function(m){return '<button class="tab" data-rm="'+m.key+'" aria-pressed="false">'+esc(m.short)+'</button>'}).join('')+'</div>';
-  h+='<div class="filters" role="group" aria-label="Filter by kind"><button class="tab" data-rk="" aria-pressed="true">Any kind</button>'+['Current','Companion','Tool','Previous'].map(function(k){return '<button class="tab" data-rk="'+k+'" aria-pressed="false">'+k+'</button>'}).join('')+
+  h+='<div class="filters" role="group" aria-label="Filter by kind"><button class="tab" data-rk="" aria-pressed="true">Any kind</button>'+['Current','Solution'].map(function(k){return '<button class="tab" data-rk="'+k+'" aria-pressed="false">'+(KINDL[k]||k)+'</button>'}).join('')+
     '<input type="text" id="rq" placeholder="Search documents" aria-label="Search documents"></div>';
   h+=refsTable(D.refs,true);
   return h;

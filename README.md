@@ -16,7 +16,7 @@ The architectures of the Semantic Architecture Ecosystem (SAE), their documents,
 
 **Tools that read or write GraphDB, ingestion and the RE Workbench's PDF viewer** need the repository server:
 
-- **Mac:** double-click `start.command` in this folder for a clean (re)start of everything, in the background: it stops any old server on ports 3000, 3001 and 8765, checks GraphDB (starting GraphDB Desktop if it is down; GraphDB itself is never stopped), starts `serve.py` and the KE Semantic Services workbench (port 3001), waits until both answer and opens the SAE Dashboard. No terminal windows stay open; logs are in `~/Library/Logs/Knowledge-Engineering/`. `stop.command` stops them.
+- **Mac:** double-click `start.command` in this folder for a clean (re)start of everything, in the background: it stops any old server on ports 3000, 3001, 3002 and 8765, checks GraphDB (starting GraphDB Desktop if it is down; GraphDB itself is never stopped), makes sure the RE Workbench data is loaded, starts `serve.py`, the KE Semantic Services workbench (port 3001) and the KE Roadmap (port 3002), waits until all three answer and opens the SAE Dashboard and the RE Workbench. It is the only start command: `start-workbench.command` and `start-roadmap.command` hand over to it. No terminal windows stay open; logs are in `~/Library/Logs/Knowledge-Engineering/`. `stop.command` stops them.
 - **Terminal:** `cd ~/Documents/GitHub/Knowledge-Engineering && python3 serve.py`, then open http://localhost:3000/.
 
 `serve.py` serves this whole folder at http://localhost:3000/ with the website's layout, and adds:
@@ -40,7 +40,7 @@ Example: `KE_ROOT=~/Desktop/Knowledge-Engineering python3 serve.py`.
 
 On the website, the GraphDB tools show *GraphDB offline*; everything else works.
 
-**KE Semantic Services** (formerly KE Realization) runs on its own app server (`KE Semantic Services/proxy.py`, port 3001, in its `.venv`); `start.command` starts it with the repository server. The older per-folder servers, `KE Workbench/proxy.py` (with `start-workbench.command`) and `KE Requirements/RE Workbench/proxy.py`, still work on their own and will be retired once the repository server has been checked.
+**KE Semantic Services** (formerly KE Realization) runs on its own app server (`KE Semantic Services/proxy.py`, port 3001, in its `.venv`); `start.command` starts it with the repository server. **KE Roadmap** also has its own app server (`KE Roadmap/app/roadmap_server.py`, port 3002), started the same way. The older per-folder servers, `KE Workbench/proxy.py` and `KE Requirements/RE Workbench/proxy.py`, still work on their own and will be retired once the repository server has been checked.
 
 ## Links
 

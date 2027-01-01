@@ -1,8 +1,4 @@
 #!/bin/bash
-# Starts the KE Roadmap app on http://127.0.0.1:3002/ and opens the roadmap.
-# If an older copy of the app is already running, it is stopped first so code changes take effect.
-cd "$(dirname "$0")" || exit 1
-for pid in $(lsof -tiTCP:3002 -sTCP:LISTEN 2>/dev/null); do
-  if ps -o command= -p "$pid" | grep -q roadmap_server.py; then kill "$pid"; sleep 1; fi
-done
-exec python3 roadmap_server.py
+# The KE Roadmap now starts with everything else: this hands over to start.command in the
+# Knowledge-Engineering folder, the one start command. The roadmap is then at http://127.0.0.1:3002/web/roadmap.html
+exec "$(cd "$(dirname "$0")/../.." && pwd)/start.command"

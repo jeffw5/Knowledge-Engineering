@@ -50,6 +50,16 @@
 .ed.suspect{stroke:var(--ke-bad);stroke-width:2.2;stroke-dasharray:6 4;opacity:.95}
 .ed.hl{stroke:var(--ke-accent);opacity:.95;stroke-width:1.8}
 .ed.hl.dn{stroke:var(--ke-ok)}
+.ed.hl.direct{stroke-width:2.8;opacity:1}
+.ed.hl.suspect{stroke:var(--ke-bad)}
+.dim .nd.hl:not(.sel) rect.box{stroke-width:2.2}
+.rtag{pointer-events:none}
+.rtag rect{fill:var(--ke-accent)}
+.rtag.dn rect{fill:var(--ke-ok)}
+.rtag text{font:700 9px var(--ke-sans);fill:var(--ke-surface)}
+.insp .rel{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:4px 0;border-top:1px solid var(--ke-line)}
+.insp .rel .rn{flex:none;width:104px;color:var(--ke-muted);font-size:11.5px}
+.insp .rel .off{color:var(--ke-faint);font-size:11px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--ke-muted);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--ke-faint)}
@@ -124,7 +134,7 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
         <div class="canvas" id="canvas">
           <div class="ctl"><button id="zi" title="Zoom in" aria-label="Zoom in">+</button><button id="zo" title="Zoom out" aria-label="Zoom out">−</button><button id="zf" title="Fit" aria-label="Fit to screen">⤢</button></div>
           <svg id="svg" aria-label="Lineage graph"><g id="vp"></g></svg>
-          <div class="hint">Click an element to inspect it · drag to pan · scroll or pinch to zoom · drag an element to move it</div>
+          <div class="hint">Click any concept to highlight its relationships · click the background to clear · drag to pan · scroll or pinch to zoom · drag an element to move it</div>
         </div>
         <div class="legend" id="legend"></div>
       </div>
@@ -251,9 +261,10 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
       let d;
       if (layout === 'lanes') { const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2; if (x2 > x1 - 2) { const c = Math.max(30, (x2 - x1) / 2); d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`; } else { const xs = a.x + W / 2, xe = b.x + W / 2; d = `M${xs},${a.y + H} C${xs},${a.y + H + 40} ${xe},${b.y + H + 40} ${xe},${b.y + H}`; } }
       else d = `M${a.x + W / 2},${a.y + H / 2} L${b.x + W / 2},${b.y + H / 2}`;
-      const on = hl && hl.has(e.from) && hl.has(e.to) && e.cls !== 'faint';
-      const dn = on && tr.down.has(e.to) && tr.down.has(e.from) && !(tr.up.has(e.to));
-      h += `<path class="ed ${e.cls} ${on ? 'hl' : ''} ${dn ? 'dn' : ''}" d="${d}"><title>${esc(e.from)} → ${esc(e.to)} · ${esc(e.rel)}</title></path>`;
+      const direct = !!hl && (e.from === sel || e.to === sel) && hl.has(e.from) && hl.has(e.to);
+      const on = direct || (hl && trDir !== 'near' && hl.has(e.from) && hl.has(e.to) && e.cls !== 'faint');
+      const dn = direct ? e.from === sel : on && tr.down.has(e.to) && tr.down.has(e.from) && !(tr.up.has(e.to));
+      h += `<path class="ed ${e.cls} ${on ? 'hl' : ''} ${dn ? 'dn' : ''} ${direct ? 'direct' : ''}" d="${d}"><title>${esc(e.from)} → ${esc(e.to)} · ${esc(e.rel)}</title></path>`;
     });
     G.nodes.forEach(n => {
       if (!vis.has(n.id)) return; const p = pos[n.id]; if (!p) return;
@@ -265,6 +276,9 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
         <text class="nlb" x="11" y="34">${esc(trunc(n.label, 27))}</text>
         ${nb || na ? `<circle class="vdot" cx="${W - 2}" cy="2" r="8" fill="${nb ? 'var(--ke-bad)' : 'var(--ke-warn)'}"/><text class="vtx" x="${W - 2}" y="5" text-anchor="middle">${nb + na}</text>` : ''}</g>`;
     });
+    // Name each direct relationship on the related element.
+    if (hl) { const tags = {}; relationsOf(sel).forEach(x => { if (!hl.has(x.id) || !vis.has(x.id) || !pos[x.id]) return; const e = G.edges.find(e => e.rel === x.rel && (x.dn ? e.to : e.from) === x.id && (x.dn ? e.from : e.to) === sel); if (!showFaint && e && (e.cls === 'faint' || e.cls === 'anchor')) return; const t = tags[x.id] = tags[x.id] || { dn: x.dn, n: [] }; if (t.n.indexOf(x.name) < 0) t.n.push(x.name); });
+      Object.keys(tags).forEach(id => { const t = trunc(tags[id].n.join(' · '), 32), w = Math.min(W, t.length * 5 + 12), p = pos[id]; h += `<g class="rtag ${tags[id].dn ? 'dn' : ''}" transform="translate(${p.x + 8},${p.y + H - 3})"><rect width="${w}" height="13" rx="6.5"/><text x="${w / 2}" y="9.6" text-anchor="middle">${esc(t)}</text></g>`; }); }
     $('#vp').innerHTML = h;
     $('#svg').classList.toggle('dim', !!hl);
     $('#vp').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
@@ -279,6 +293,37 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
     draw();
   }
   function focus(id){ const p = pos[id]; if (!p) return; const r = $('#svg').getBoundingClientRect(); view.k = Math.max(view.k, .8); view.x = r.width / 2 - (p.x + W / 2) * view.k; view.y = r.height / 2 - (p.y + H / 2) * view.k; draw(); }
+
+  // ── Highlighting ─────────────────────────────────────────────────────────
+  // 'near' lights only the elements directly related to the selection; 'all', 'up' and 'down' walk the lineage.
+  function traceOf(id, dir){
+    if (dir !== 'near') return L.trace(G, id, dir);
+    const up = new Set([id]), down = new Set([id]);
+    G.edges.forEach(e => { if (e.to === id) up.add(e.from); if (e.from === id) down.add(e.to); });
+    return { up, down, all: new Set([...up, ...down]) };
+  }
+  // Selecting always highlights. The reach last chosen (direct, full, upstream, downstream) carries over to the next click.
+  function select(id){ sel = id; trDir = id ? trDir || 'near' : null; tr = id ? traceOf(id, trDir) : null; }
+  // Edges run upstream to downstream. Most predicates are stated on the downstream element; these are stated on the upstream one.
+  const STATED_UP = ['req:satisfiedBy', 'req:hasCriterion', 'spec:inBaseline', 'pm:targetsOutcome', 'map:conflictsWith'];
+  function relName(rel){ return /^gov:SuspectLink/.test(rel) ? 'suspect link' : rel.replace(/^[^:]*:/, '').replace(/([A-Z])/g, ' $1').toLowerCase(); }
+  function relationsOf(id){
+    return G.edges.filter(e => e.from === id || e.to === id).map(e => { const dn = e.from === id; return { id: dn ? e.to : e.from, dn, rel: e.rel, name: relName(e.rel), says: (STATED_UP.indexOf(e.rel) >= 0) === dn }; });
+  }
+  function relationsHtml(id){
+    const R = relationsOf(id); if (!R.length) return '<h3>Relationships</h3><p class="muted">Nothing is linked to this element.</p>';
+    const vis = visibleSet();
+    const row = x => `<div class="rel" title="${esc(x.says ? id + ' ' + x.rel + ' ' + x.id : x.id + ' ' + x.rel + ' ' + id)}"><span class="rn">${x.says ? esc(x.name) + ' →' : '← ' + esc(x.name)}</span><span><button class="lnk id" data-pick="${esc(x.id)}">${esc(x.id)}</button> ${esc(trunc(G.byId[x.id].label, 70))}${vis.has(x.id) ? '' : ` <span class="off">(${off.has(G.byId[x.id].stage) ? 'lane hidden: ' + esc(STAGE[G.byId[x.id].stage].label) : 'filtered out'})</span>`}</span></div>`;
+    const part = (t, a) => a.length ? `<h3>${t} (${a.length})</h3>${a.map(row).join('')}` : '';
+    return part('Upstream relationships', R.filter(x => !x.dn)) + part('Downstream relationships', R.filter(x => x.dn));
+  }
+  // Zoom so that every highlighted element is on screen.
+  function fitHighlight(){
+    if (!tr) return; const vis = visibleSet(), ps = [...tr.all].filter(id => vis.has(id)).map(id => pos[id]).filter(Boolean); if (!ps.length) return;
+    const x0 = Math.min(...ps.map(p => p.x)) - 24, x1 = Math.max(...ps.map(p => p.x + W)) + 24, y0 = Math.min(...ps.map(p => p.y)) - 24, y1 = Math.max(...ps.map(p => p.y + H)) + 30;
+    const b = $('#svg').getBoundingClientRect(), k = Math.min(b.width / (x1 - x0), b.height / (y1 - y0), 1.4);
+    view = { k, x: (b.width - (x1 + x0) * k) / 2, y: (b.height - (y1 + y0) * k) / 2 }; draw();
+  }
 
   // ── Inspector ────────────────────────────────────────────────────────────
   function subjectIri(id){ for (const c of REG.schema) if ((m[c.key] || []).some(x => x.id === id)) return REG.node(c.path, id); return null; }
@@ -321,8 +366,9 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
     const revs = canReview ? L.reviewsOf(m, sel) : [];
     el.innerHTML = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="id">${esc(n.anchor ? 'Right Value: ' + n.anchor : n.id)}</span><span class="chip">${esc(n.type)}</span>${n.status ? `<span class="chip ${STATUS_CLS[n.status] || ''}">${esc(n.status)}</span>` : ''}</div>
       <p style="margin-top:6px;font-size:12.5px">${esc(n.label)}</p><dl class="kv">${kv.join('')}</dl>
-      <div class="acts"><button class="btn sm ${trDir === 'all' ? 'pri' : ''}" data-tr="all">Trace full lineage</button><button class="btn sm ${trDir === 'up' ? 'pri' : ''}" data-tr="up">Upstream</button><button class="btn sm ${trDir === 'down' ? 'pri' : ''}" data-tr="down">Downstream</button>${tr ? '<button class="btn sm" data-tr="none">Clear trace</button>' : ''}</div>
-      ${tr ? `<p class="note">Trace: ${tr.up.size - 1} upstream, ${tr.down.size - 1} downstream${tr.all.size > tr.up.size + tr.down.size - 1 ? ', with their reviews and findings' : ''}.</p>` : ''}
+      <div class="acts"><button class="btn sm ${trDir === 'near' ? 'pri' : ''}" data-tr="near">Direct</button><button class="btn sm ${trDir === 'all' ? 'pri' : ''}" data-tr="all">Full lineage</button><button class="btn sm ${trDir === 'up' ? 'pri' : ''}" data-tr="up">Upstream</button><button class="btn sm ${trDir === 'down' ? 'pri' : ''}" data-tr="down">Downstream</button>${tr ? '<button class="btn sm" id="zhl">Zoom to highlighted</button><button class="btn sm" data-tr="none">Clear highlight</button>' : ''}</div>
+      ${tr ? `<p class="note">${trDir === 'near' ? 'Directly related' : 'Trace'}: ${tr.up.size - 1} upstream, ${tr.down.size - 1} downstream${tr.all.size > tr.up.size + tr.down.size - 1 ? ', with their reviews and findings' : ''}.</p>` : ''}
+      ${relationsHtml(sel)}
       <h3>Lineage rules</h3>${vs.length ? vs.map(v => `<div class="vi"><div class="h"><span class="id">${v.rule}</span>${chip(v.effect)}${v.disp ? '<span class="chip ok">Accepted</span>' : ''}</div><b>${esc(L.rule[v.rule].name)}.</b> ${esc(v.msg)}<div class="fx">Fix: ${esc(v.fix)}</div>
         <div class="acts">${gotoBtn(L.rule[v.rule].stage)}</div>
         ${v.effect === 'advisory' && !v.disp ? `<form data-acc="${esc(v.key)}"><div class="fld"><label>Accept as it stands: your name and role</label><input name="who" required></div><div class="fld"><label>Why it can stand</label><input name="why" required></div><div class="acts"><button class="btn sm">Accept advisory</button></div></form>` : v.disp ? `<div class="fx">${esc(v.disp)}</div>` : ''}</div>`).join('') : '<p class="muted">No rule is broken here.</p>'}
@@ -384,8 +430,9 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
 
 <h3>2. Trace a lineage</h3>
 <ol>
-<li>Click an element, or type its ID in <b>Find</b> and press Enter, then <b>Trace full lineage</b>: upstream to the strategy, policy, outcome and persona instance in blue; downstream through the specification to baseline, verification and roadmap items in green.</li>
-<li>Use <b>Upstream</b> or <b>Downstream</b> for one direction, a <b>Right Value anchor</b> to follow one value, and <b>Triples in the REG</b> to see what an element holds in GraphDB.</li>
+<li>Click any element, or type its ID in <b>Find</b> and press Enter. Everything directly related to it is highlighted, each with the name of its relationship, and the rest is dimmed. The panel lists the same relationships; click one to move to it. Click the background to clear.</li>
+<li>Choose <b>Full lineage</b> to follow the links all the way: upstream to the strategy, policy, outcome and persona instance in blue; downstream through the specification to baseline, verification and roadmap items in green.</li>
+<li>The choice stays on for the next element you click. Use <b>Upstream</b> or <b>Downstream</b> for one direction, <b>Zoom to highlighted</b> to bring it all on screen, a <b>Right Value anchor</b> to follow one value, and <b>Triples in the REG</b> to see what an element holds in GraphDB.</li>
 </ol>
 
 <h3>3. Check each level and fix what fails</h3>
@@ -433,7 +480,7 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
   function refresh(keepView){
     m = REM.load(); compute();
     if (sel && !G.byId[sel]) { sel = null; tr = null; trDir = null; }
-    if (tr && sel) tr = L.trace(G, sel, trDir);
+    if (tr && sel) tr = traceOf(sel, trDir);
     kpis(); rules(); draw(); inspector();
     if (!keepView) fit();
   }
@@ -448,7 +495,7 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
   $('#q').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const q = e.target.value.trim().toLowerCase(); if (!q) return;
     const n = G.nodes.find(n => n.id.toLowerCase() === q) || G.nodes.find(n => n.id.toLowerCase().includes(q) || String(n.label).toLowerCase().includes(q));
     if (!n) { UI.toast('Nothing matches “' + e.target.value + '”'); return; } if (off.has(n.stage)) { off.delete(n.stage); stagesUI(); }
-    if (!visibleSet().has(n.id)) { $('#anchor').value = ''; $('#show').value = ''; } sel = n.id; draw(); focus(n.id); inspector(); });
+    if (!visibleSet().has(n.id)) { $('#anchor').value = ''; $('#show').value = ''; } select(n.id); draw(); focus(n.id); inspector(); });
   $('#fit').addEventListener('click', () => fit(true)); $('#zf').addEventListener('click', () => fit(true));
   $('#clr').addEventListener('click', () => { $('#anchor').value = ''; $('#show').value = ''; $('#faint').checked = true; off.clear(); if (VIEWS) D.stages.forEach(x => { if (VIEWS.stages.indexOf(x.key) < 0) off.add(x.key); }); else { off.add('oreview'); off.add('freview'); } stagesUI(); sel = null; tr = null; trDir = null; moved = {}; draw(); inspector(); fit(); });
   function zoom(f, cx, cy){ const r = $('#svg').getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx; cy = cy == null ? r.height / 2 : cy; const k = Math.max(.15, Math.min(3, view.k * f)); view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; $('#vp').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); }
@@ -460,11 +507,12 @@ details.tr pre{max-height:220px;font-size:10.5px;margin-top:6px;white-space:pre-
   svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (!drag.moved) return;
     if (drag.id) { moved[drag.id] = { x: drag.p.x + dx / view.k, y: drag.p.y + dy / view.k }; pos[drag.id] = Object.assign({}, pos[drag.id], moved[drag.id]); draw(); }
     else { view.x = drag.vx + dx; view.y = drag.vy + dy; $('#vp').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); } });
-  svg.addEventListener('pointerup', e => { svg.classList.remove('drag'); if (drag && !drag.moved) { const g = e.target.closest('.nd'); if (g) { sel = g.dataset.id; if (tr) { trDir = trDir || 'all'; tr = L.trace(G, sel, trDir); } } else { sel = null; tr = null; trDir = null; } draw(); inspector(); } drag = null; });
+  svg.addEventListener('pointerup', e => { svg.classList.remove('drag'); if (drag && !drag.moved) { select(drag.id); /* the canvas holds the pointer, so the element is the one pressed, not e.target */ draw(); inspector(); } drag = null; });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tr]'), p = e.target.closest('[data-pick]'), r = e.target.closest('[data-rule]'), g = e.target.closest('[data-goto]');
-    if (t) { trDir = t.dataset.tr === 'none' ? null : t.dataset.tr; tr = trDir ? L.trace(G, sel, trDir) : null; draw(); inspector(); }
-    if (p) { const id = p.dataset.pick; if (G.byId[id]) { if (off.has(G.byId[id].stage)) { off.delete(G.byId[id].stage); stagesUI(); } $('#show').value = ''; $('#anchor').value = ''; sel = id; draw(); focus(id); inspector(); } }
+    if (t) { trDir = t.dataset.tr === 'none' ? null : t.dataset.tr; tr = trDir ? traceOf(sel, trDir) : null; draw(); inspector(); }
+    if (e.target.closest('#zhl')) fitHighlight();
+    if (p) { const id = p.dataset.pick; if (G.byId[id]) { if (off.has(G.byId[id].stage)) { off.delete(G.byId[id].stage); stagesUI(); } $('#show').value = ''; $('#anchor').value = ''; select(id); draw(); focus(id); inspector(); } }
     if (r) { $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === 'p-graph')); $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-graph'));
       let o = $('#show').querySelector('option[value="rule:' + r.dataset.rule + '"]'); if (!o) { o = document.createElement('option'); o.value = 'rule:' + r.dataset.rule; o.textContent = 'Breaks ' + r.dataset.rule; $('#show').appendChild(o); }
       $('#show').value = o.value; const st = L.rule[r.dataset.rule].stage; off.delete(st); stagesUI(); draw(); fit(); }

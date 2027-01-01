@@ -1,18 +1,20 @@
 #!/bin/bash
-# Double-click in Finder to (re)start everything for the Knowledge-Engineering repository, in the background.
+# The one start command for the Knowledge-Engineering repository: every workbench and the whole ecosystem.
+# Double-click in Finder to (re)start everything, in the background.
 #
-#   1. Stops anything still listening on the servers' ports (3000, 3001 and the old RE Workbench port 8765),
+#   1. Stops anything still listening on the servers' ports (3000, 3001, 3002 and the old RE Workbench port 8765),
 #      so no old instance keeps running or overlaps.
 #   2. Checks GraphDB on :7200 and, if it is down, starts GraphDB Desktop (or `graphdb -d` if that is installed).
 #      GraphDB itself is never stopped.
 #   3. Starts, in the background with logs instead of terminal windows:
 #        serve.py                          the repository at http://localhost:3000/ (KE Workbench, KE Governance,
 #                                          RE Workbench, SAE Dashboard; /graphdb, /api/ingest, /architecture)
-#        KE Semantic Services/proxy.py     the Virtual Team workbench at http://localhost:3001/
+#        KE Semantic Services/proxy.py     the Semantic Services Workbench at http://localhost:3001/
+#        KE Roadmap/app/roadmap_server.py  the KE Roadmap at http://127.0.0.1:3002/
 #   4. Makes sure the RE Workbench data is in GraphDB: creates any missing repository, loads the Customer 360 model,
 #      and loads the showcase data (synthetic) when the instance repositories and the REG are empty. Real data is never
 #      touched: if any is there, this step only says so.  (KE Requirements/RE Workbench/data/showcase/load_showcase.py)
-#   5. Waits until both servers answer, then opens the SAE Dashboard and the RE Workbench.
+#   5. Waits until all three servers answer, then opens the SAE Dashboard and the RE Workbench.
 #
 # Logs: ~/Library/Logs/Knowledge-Engineering/   Stop everything: stop.command in this folder.
 # Settings: KE_ROOT, GRAPHDB_URL and PORT are passed to serve.py as usual.
@@ -23,6 +25,8 @@ LOGS="$HOME/Library/Logs/Knowledge-Engineering"
 mkdir -p "$LOGS"
 PORT="${PORT:-3000}"
 SSA_PORT=3001
+ROADMAP_PORT=3002
+PORTS="$PORT $SSA_PORT $ROADMAP_PORT 8765"
 GRAPHDB="${GRAPHDB_URL:-http://127.0.0.1:7200}"
 
 say() { printf '%s\n' "$*"; }
@@ -33,7 +37,7 @@ say "Knowledge-Engineering: clean restart"
 say ""
 
 # 1. stop old instances
-for p in "$PORT" "$SSA_PORT" 8765; do
+for p in $PORTS; do
   pids=$(listening "$p")
   if [ -n "$pids" ]; then
     say "  stopping the old server on port $p ($pids)"
@@ -41,10 +45,11 @@ for p in "$PORT" "$SSA_PORT" 8765; do
   fi
 done
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  [ -z "$(listening "$PORT")$(listening "$SSA_PORT")$(listening 8765)" ] && break
+  busy=""; for p in $PORTS; do busy="$busy$(listening "$p")"; done
+  [ -z "$busy" ] && break
   sleep 0.5
 done
-for p in "$PORT" "$SSA_PORT" 8765; do
+for p in $PORTS; do
   pids=$(listening "$p"); [ -n "$pids" ] && { say "  port $p still busy, forcing it ($pids)"; kill -9 $pids 2>/dev/null; }
 done
 
@@ -98,19 +103,31 @@ if [ -f "$SSA/proxy.py" ]; then
   )
 fi
 
+ROADMAP="$ROOT/KE Roadmap/app"
+if [ -f "$ROADMAP/roadmap_server.py" ]; then
+  (
+    cd "$ROADMAP"
+    nohup python3 roadmap_server.py --port "$ROADMAP_PORT" >"$LOGS/roadmap.log" 2>&1 &
+    echo $! >"$LOGS/roadmap.pid"
+  )
+fi
+
 # 5. wait for them, then open the dashboard and the RE Workbench
-ok_serve=no; ok_ssa=no
-for i in $(seq 1 30); do
+ok_serve=no; ok_ssa=no; ok_roadmap=no
+for i in $(seq 1 80); do
   answers "http://localhost:$PORT/" && ok_serve=yes
   answers "http://localhost:$SSA_PORT/" && ok_ssa=yes
-  [ "$ok_serve" = yes ] && [ "$ok_ssa" = yes ] && break
+  answers "http://127.0.0.1:$ROADMAP_PORT/" && ok_roadmap=yes
+  [ "$ok_serve" = yes ] && [ "$ok_ssa" = yes ] && [ "$ok_roadmap" = yes ] && break
   sleep 0.5
 done
 say ""
 [ "$ok_serve" = yes ] && say "✓ Repository        http://localhost:$PORT/   (SAE Dashboard, KE Workbench, KE Governance, RE Workbench)" \
                       || say "✗ Repository server did not start: see $LOGS/serve.log"
-[ "$ok_ssa" = yes ]   && say "✓ Semantic Services http://localhost:$SSA_PORT/   (Virtual Team workbench)" \
+[ "$ok_ssa" = yes ]   && say "✓ Semantic Services http://localhost:$SSA_PORT/   (Semantic Services Workbench)" \
                       || say "✗ Semantic Services did not start: see $LOGS/semantic-services.log"
+[ "$ok_roadmap" = yes ] && say "✓ KE Roadmap        http://127.0.0.1:$ROADMAP_PORT/web/roadmap.html" \
+                        || say "✗ KE Roadmap did not start: see $LOGS/roadmap.log"
 [ "$ok_serve" = yes ] && open "http://localhost:$PORT/Semantic%20Ecosystem/SAE%20Dashboard.html"
 [ "$ok_serve" = yes ] && open "http://localhost:$PORT/KE%20Requirements/RE%20Workbench/"
 say ""

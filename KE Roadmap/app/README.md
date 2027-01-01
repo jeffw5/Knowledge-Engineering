@@ -9,7 +9,7 @@ only in GraphDB: this app reads the agent registry graph and the SKL, and writes
 
 ## Start
 
-Double-click `start-roadmap.command`, or:
+Double-click `start.command` in the Knowledge-Engineering folder: it starts the roadmap with all the other workbenches (`start-roadmap.command` hands over to it). To run the roadmap on its own:
 
 ```bash
 cd "KE Roadmap/app"
@@ -77,7 +77,7 @@ cross-program graph, `graphs.json`, and each program's `program.json` into its f
 
 ```
 roadmap_server.py        entry point
-start-roadmap.command    double-click launcher (macOS)
+start-roadmap.command    hands over to start.command in the Knowledge-Engineering folder
 ke_roadmap/model.py      program documents ↔ Turtle and N-Triples (delivery-roadmap vocabulary)
 ke_roadmap/schedule.py   critical-path plan with pauses, queue rule, harmonized dates, conflicts
 ke_roadmap/store.py      GraphDB record, local cache, vocabulary install, export

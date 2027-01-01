@@ -2,7 +2,7 @@
    Workbench release follows MAJOR.MINOR.PATCH. MAJOR tracks the major version of the
    Requirements Engineering Architecture it implements (REA v1.x → workbench 1.x.x; REA 2.0 → workbench 2.x.x). */
 window.KE_REGISTRY = {
-  version: '2.8.0',
+  version: '2.8.1',
   released: '2026-12-29',
   architecture: { title: 'Requirements Engineering Architecture', version: '2.2', status: 'Draft', date: 'December 29, 2026' },
   /* Architecture editions. The documents themselves live in the KE Requirements folder (one level up,
@@ -30,6 +30,11 @@ window.KE_REGISTRY = {
       note: 'Version 1.0 is the edition the workbench tools implement. It has been superseded by 1.1.' }
   ],
   releases: [
+    { version: '2.8.1', date: '2026-12-30', cls: 'Patch (click to highlight relationships in the lineage graph)', rea: '2.2',
+      changes: [
+        'Outcome Approval, Feature Approval and Lineage Lanes: clicking an element in the graph selects it again (the click was lost while the canvas held the pointer) and highlights everything directly related to it, with the name of each relationship. The rest of the graph is dimmed; clicking the background clears it.',
+        'The panel lists the upstream and downstream relationships of the selected element, including those in hidden lanes. Full lineage, Upstream and Downstream widen the highlight and stay on for the next click; Zoom to highlighted brings it all on screen.'
+      ] },
     { version: '2.8.0', date: '2026-12-29', cls: 'Minor (persona profile from the VOC interview; implements REA 2.2)', rea: '2.2',
       changes: [
         'VOC (Persona Interviews): each interview has a Persona profile section with the Persona Registry profile fields an interview can tell you (party, demographics, values and motivations, preferences, history, channel; no names or contact details). They are published as profile attributes of the interview (Persona registry ontology 0.3.0 terms, prov:wasDerivedFrom the interview). Synthesis adds Persona profiles from interviews: for each persona, what its interviews say field by field, how many said it, and the gaps. Persona Registry, Import VOC interviews, copies them into the new persona instance\'s profile.',
